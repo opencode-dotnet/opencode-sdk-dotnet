@@ -9,6 +9,15 @@ Nightly builds of `master` are on
 [GitHub Packages](docs/guide/getting-started.md#nightly-builds-github-packages) as nightlies of the next version,
 `{version}-nightly.{yyyyMMdd}.g{shortSha}`.
 
+## [2.1.1] - 2026-12-03
+
+**`2.1.1` pins opencode `2.4.3`.** It is a patch release that moves the protocol pin from `2.4.1`,
+so generated types change the way upstream changed them: a machine reports one `Status` in place of
+its online, paired and connection fields, and the `server.connected` event's data names the live
+event stream. Both are listed as **breaking** under protocol changes. Experimental push
+notifications, spaces, feature flags and skill files are added, and a background-service
+`service.json` that cannot be read or decoded is refused instead of read as empty settings.
+
 ### 🔌 Protocol changes
 
 - The SDK pins opencode `2.4.3`, where it pinned `2.4.1`.
@@ -2408,6 +2417,7 @@ migration to perform, because no earlier version was ever published.
 - **Pre-1.0 API.** The public surface is locked by a reviewed baseline, but it may still move
   before `1.0.0`. Breaking changes will be called out here with impact and migration path.
 
+[2.1.1]: https://github.com/opencode-dotnet/opencode-sdk-dotnet/releases/tag/v2.1.1
 [2.1.0]: https://github.com/opencode-dotnet/opencode-sdk-dotnet/releases/tag/v2.1.0
 [2.0.1]: https://github.com/opencode-dotnet/opencode-sdk-dotnet/releases/tag/v2.0.1
 [2.0.0]: https://github.com/opencode-dotnet/opencode-sdk-dotnet/releases/tag/v2.0.0
