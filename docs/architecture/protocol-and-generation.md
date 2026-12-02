@@ -1,6 +1,6 @@
 # Protocol and Generation Architecture
 
-Date: 2026-11-17
+Date: 2026-12-02
 
 Canonical current rules for the protocol surface, generator, generated models, and runtime
 materialization boundary. ADRs record why these decisions were made; dated research records the
@@ -222,9 +222,11 @@ Curation may:
   retires when upstream's fix makes it stale (ADR-0013).
 
 A request-body or stream-cause claim renames a key only when its claiming edges, and references from
-the keys the claim itself names, are its sole reachable referrers; when any other reachable schema
-or operation root references it, binding refuses at that key, naming the referrers, and no curation
-row overrides the refusal.
+the keys the claim itself names, are its sole reachable referrers. A request body that is exactly a
+reference to a nominal component that another reachable root also references makes no claim: the
+body binds as that component, under the component's own name. Any other claim on a key with another
+reachable referrer refuses at that key, naming the referrers, and no curation row overrides the
+refusal.
 
 A route value whose mechanical name is a C# keyword requires a `parameterNames` row; a declared
 header with such a name refuses.
@@ -478,21 +480,21 @@ materializable.
   all. Generated response adapters project page items, the opaque next cursor, and the continuation
   request into one hand-written traversal core. Method names, descriptions, and upstream source do
   not independently confer pagination semantics (ADR-0013, ADR-0017).
-- A query parameter binds by shape: a required parameter becomes a `required`, non-nullable
-  request property and makes the request itself a required method and route argument; an optional
-  parameter binds nullable and is omitted from the wire when unset, whether or not its schema
-  admits JSON null. A query member's description is the parameter schema's own, then its resolved
-  target's, so an optional parameter documents itself the same with or without a null arm. A plain
-  string binds as the integer its `queryParameterTypes` row names, where upstream's server decodes
-  it as a number and upstream's generated client takes one, or as a
-  string under a reason-bearing `stringQueryParameters` row; a plain string with neither row fails
-  generation, and a row whose parameter the document now declares as a number, or no longer
-  carries, fails it too (ADR-0037). The integer travels as its invariant decimal text and the
-  server enforces its range. The spine's own value sets (list order, the parent-session filter)
-  and the optional deep-object location selector, plain or null-wrapped, bind their spine types. The exact true/false text
-  binds `bool?` for an optional parameter and `bool` for a required one, and the route builder
-  writes lowercase `true` or `false`; an unset optional is omitted. Any other string enum becomes
-  a generated extensible enum whose spelling the route builder writes as given, refusing a default
+- A query parameter binds by shape: a required parameter becomes a `required`, non-nullable request
+  property and makes the request itself a required method and route argument; an optional parameter
+  binds nullable and is omitted from the wire when unset, whether or not its schema admits JSON
+  null. A query member's description is the parameter's own, then the parameter schema's, then its
+  resolved target's, so an optional parameter documents itself the same with or without a null arm.
+  A plain string binds as the integer its `queryParameterTypes` row names, where upstream's server
+  decodes it as a number and upstream's generated client takes one, or as a string under a
+  reason-bearing `stringQueryParameters` row; a plain string with neither row fails generation, and
+  a row whose parameter the document now declares as a number, or no longer carries, fails it too
+  (ADR-0037). The integer travels as its invariant decimal text and the server enforces its range.
+  The spine's own value sets (list order, the parent-session filter) and the optional deep-object
+  location selector, plain or null-wrapped, bind their spine types. The exact true/false text binds
+  `bool?` for an optional parameter and `bool` for a required one, and the route builder writes
+  lowercase `true` or `false`; an unset optional is omitted. Any other string enum becomes a
+  generated extensible enum whose spelling the route builder writes as given, refusing a default
   value; a value-or-list of such an enum binds a read-only list of it, written as one key per
   element as upstream's client writes an array, and nothing for an unset or empty list; every other
   query shape refuses by name.

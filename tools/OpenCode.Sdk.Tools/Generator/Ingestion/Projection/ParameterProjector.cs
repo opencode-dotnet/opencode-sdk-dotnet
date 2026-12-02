@@ -87,6 +87,7 @@ internal sealed class ParameterProjector
                     _ => throw new InvalidOperationException($"Unreachable parameter location '{parameter.In}'."),
                 },
                 Schema = schema,
+                Description = parameter.Description,
                 IsRequired = parameter.Required,
                 IsDeepObject = isDeepObject,
             });

@@ -13,20 +13,28 @@ internal sealed class ClaimReferrerValidator(SpecDocument document, ReachableSch
     public void Check(string key, string claim, IEnumerable<SchemaNode> claimingEdges,
         IReadOnlyCollection<string> claimedKeys, BindingErrorCollector errors)
     {
-        // Equal reference records can belong to different wire roles; edge exemptions use reference identity.
-        var exemptions = claimingEdges.ToHashSet(ReferenceEqualityComparer.Instance);
-        var referrers = _reachable.GraphKeys
-            .Where(owner => !claimedKeys.Contains(owner, StringComparer.Ordinal)
-                && _document.Schemas.TryGetValue(owner, out var schema) && References(schema))
-            .Select(static owner => $"schema '{owner}'")
-            .Concat(_selected.Where(operation => OperationRoots(operation).Any(References))
-                .Select(static operation => $"operation '{operation.OperationId}'"))
-            .Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToArray();
+        var referrers = Referrers(key, claimingEdges, claimedKeys);
         if (referrers.Length > 0)
         {
             errors.Add(BindingErrorCategory.Naming, key,
                 $"{claim} claim cannot rename a key also referenced by {string.Join(", ", referrers)}");
         }
+    }
+
+    /// <summary>Whether a reachable root other than <paramref name="edge"/> also references <paramref name="key"/>.</summary>
+    public bool IsShared(string key, SchemaNode edge) => Referrers(key, [edge], [key]).Length > 0;
+
+    private string[] Referrers(string key, IEnumerable<SchemaNode> claimingEdges, IReadOnlyCollection<string> claimedKeys)
+    {
+        // Equal reference records can belong to different wire roles; edge exemptions use reference identity.
+        var exemptions = claimingEdges.ToHashSet(ReferenceEqualityComparer.Instance);
+        return [.. _reachable.GraphKeys
+            .Where(owner => !claimedKeys.Contains(owner, StringComparer.Ordinal)
+                && _document.Schemas.TryGetValue(owner, out var schema) && References(schema))
+            .Select(static owner => $"schema '{owner}'")
+            .Concat(_selected.Where(operation => OperationRoots(operation).Any(References))
+                .Select(static operation => $"operation '{operation.OperationId}'"))
+            .Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)];
 
         bool References(SchemaNode? schema) => schema is not null && !exemptions.Contains(schema)
             && ((schema is RefNode reference && string.Equals(reference.Target, key, StringComparison.Ordinal))

@@ -13,8 +13,10 @@ internal static class RequestBodyRootNameResolver
     /// </summary>
     /// <remarks>
     /// A claim renames a root only when the selected bodies and the root's own references are its
-    /// sole reachable referrers; another schema or operation root refuses. Two selected operations
-    /// claiming one root under different names refuse. Nested component dependencies stay shared.
+    /// sole reachable referrers; another schema or operation root refuses. A body that is exactly a
+    /// reference to a component another reachable root also references, another selected body
+    /// included, makes no claim and binds as the component. Two selected operations claiming one
+    /// root under different names refuse. Nested component dependencies stay shared.
     /// </remarks>
     public static IReadOnlyDictionary<string, string> Resolve(IReadOnlyList<SpecOperation> selected,
         ClaimReferrerValidator referrers, BindingErrorCollector errors)
@@ -22,7 +24,8 @@ internal static class RequestBodyRootNameResolver
         var names = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var operation in selected)
         {
-            if (operation.RequestBody?.Schema is not RefNode reference)
+            if (operation.RequestBody?.Schema is not RefNode reference
+                || (IsComponent(reference.Target) && referrers.IsShared(reference.Target, reference)))
             {
                 continue;
             }
@@ -47,4 +50,8 @@ internal static class RequestBodyRootNameResolver
 
         return new ReadOnlyDictionary<string, string>(names);
     }
+
+    /// <summary>A component key names a whole document component: neither an operation-inline root nor a pointer into a schema.</summary>
+    private static bool IsComponent(string key) =>
+        !key.StartsWith("op:", StringComparison.Ordinal) && !key.Contains('#', StringComparison.Ordinal);
 }

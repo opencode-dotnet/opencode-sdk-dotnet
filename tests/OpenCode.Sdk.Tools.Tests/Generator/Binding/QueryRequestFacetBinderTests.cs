@@ -11,11 +11,15 @@ namespace OpenCode.Sdk.Tools.Tests.Generator.Binding;
 public sealed class QueryRequestFacetBinderTests
 {
     [Test]
-    [Arguments("single", "Host.")]
-    [Arguments("nullable", "Host.")]
-    [Arguments("plain", "Target.")]
-    [Arguments("enum", "Host.")]
-    public async Task Bind_Should_Prefer_The_Parameter_Description_Over_Its_Target(string shape, string expected)
+    [Arguments("single", null, "Host.")]
+    [Arguments("nullable", null, "Host.")]
+    [Arguments("plain", null, "Target.")]
+    [Arguments("enum", null, "Host.")]
+    [Arguments("single", "Own.", "Own.")]
+    [Arguments("nullable", "Own.", "Own.")]
+    [Arguments("plain", "Own.", "Own.")]
+    [Arguments("enum", "Own.", "Own.")]
+    public async Task Bind_Should_Prefer_The_Parameter_Then_Its_Schema_Over_Its_Target(string shape, string? own, string expected)
     {
         void ParameterSchema(SchemaBuilder schema)
         {
@@ -30,7 +34,7 @@ public sealed class QueryRequestFacetBinderTests
                 schema.Description("Host.");
             }
         }
-        var context = await CreateContextAsync(operation => operation.Parameter("state", "query", ParameterSchema),
+        var context = await CreateContextAsync(operation => operation.Parameter("state", "query", ParameterSchema, description: own),
             static spec => spec
                 .WithSchema("Target", static schema => schema.Type("string").Enum("true", "false").Description("Target."))
                 .WithSchema("EnumTarget", static schema => schema.Type("string").Enum("open", "closed").Description("Target.")),
@@ -39,6 +43,19 @@ public sealed class QueryRequestFacetBinderTests
         await Assert.That(result).IsTypeOf<FacetResult<QueryRequestPlan?>.Bound>();
         var property = ((FacetResult<QueryRequestPlan?>.Bound)result).Value!.Properties.Single();
         await Assert.That(property.Description).IsEqualTo(expected);
+    }
+
+    [Test]
+    public async Task Bind_Should_Prefer_The_Location_Parameter_Own_Description()
+    {
+        var context = await CreateContextAsync(static operation => operation.Parameter("location", "query", static schema => schema
+                .Type("object").AdditionalPropertiesFalse().Description("Schema.")
+                .Property("directory", static property => property.AnyOf(static branch => branch.Type("string"), static branch => branch.Type("null"))),
+            deepObject: true, description: "Own."));
+        var result = new QueryRequestFacetBinder(context).Bind();
+        await Assert.That(result).IsTypeOf<FacetResult<QueryRequestPlan?>.Bound>();
+        var property = ((FacetResult<QueryRequestPlan?>.Bound)result).Value!.Properties.Single();
+        await Assert.That(property.Description).IsEqualTo("Own.");
     }
 
     [Test]

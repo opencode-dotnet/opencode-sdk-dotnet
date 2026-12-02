@@ -6,7 +6,7 @@ internal sealed class OperationParameterBuilder(JsonObject operation)
 {
     private readonly JsonObject _operation = operation ?? throw new ArgumentNullException(nameof(operation));
 
-    public void Add(string name, string location, Action<SchemaBuilder> configure, bool required, bool deepObject)
+    public void Add(string name, string location, Action<SchemaBuilder> configure, bool required, bool deepObject, string? description = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
         ArgumentException.ThrowIfNullOrWhiteSpace(location);
@@ -27,6 +27,11 @@ internal sealed class OperationParameterBuilder(JsonObject operation)
         {
             parameter["style"] = "deepObject";
             parameter["explode"] = true;
+        }
+
+        if (description is not null)
+        {
+            parameter["description"] = description;
         }
 
         GetParameters().Add(parameter);
