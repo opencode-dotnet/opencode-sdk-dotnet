@@ -173,11 +173,10 @@ internal sealed class SessionConversation(OpenCodeClient client, ILogger<Session
                         // The snapshot carries no delta cursor. A buffered delta can repeat text after refresh until the part's end replaces it.
                         await LoadAsync(cancellationToken);
                     }
-                    else if (CatalogFolder(item) is { } folder)
+                    else if (CatalogLocation(item) is (true, var location))
                     {
-                        // As upstream's app does, the choices are read again when the server announces its catalog: it
-                        // lists a folder's agents empty until it has loaded that folder, then sends these events.
-                        if (string.Equals(folder, _choicesFolder, StringComparison.Ordinal))
+                        // A catalog change without a location can affect any loaded folder.
+                        if (_choicesFolder is not null && (location is null || string.Equals(location.Directory, _choicesFolder, StringComparison.Ordinal)))
                         {
                             await LoadChoicesAsync(cancellationToken);
                         }
@@ -269,12 +268,12 @@ internal sealed class SessionConversation(OpenCodeClient client, ILogger<Session
         return true;
     }
 
-    private static string? CatalogFolder(IEvent item) => item switch
+    private static (bool IsCatalog, LocationRef? Location) CatalogLocation(IEvent item) => item switch
     {
-        AgentUpdated agent => agent.Location?.Directory,
-        ModelUpdated model => model.Location?.Directory,
-        ProviderUpdated provider => provider.Location?.Directory,
-        _ => null,
+        AgentUpdated agent => (true, agent.Location),
+        ModelUpdated model => (true, model.Location),
+        ProviderUpdated provider => (true, provider.Location),
+        _ => (false, null),
     };
 
     private bool Apply(IEvent item)

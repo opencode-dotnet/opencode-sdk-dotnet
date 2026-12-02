@@ -42,10 +42,10 @@ internal sealed class ConversationScenario : OpenCodeClient
         return Conversation.FollowAsync(SessionId, CancellationToken.None);
     }
 
-    /// <summary>The server's announcement that a folder's agents, models or providers can be listed again.</summary>
-    public static IEvent Catalog(string type, string directory)
+    /// <summary>The server's catalog announcement, optionally scoped to a folder.</summary>
+    public static IEvent Catalog(string type, string? directory)
     {
-        var location = new LocationRef { Directory = directory };
+        var location = directory is null ? null : new LocationRef { Directory = directory };
         var data = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
         return type switch
         {

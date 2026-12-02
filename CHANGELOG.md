@@ -61,6 +61,15 @@ Nightly builds of `master` are on
   link, and the browser tunnel, which has none.
 - Query parameters keep opencode's descriptions: since opencode 2.4.3 they sit on the parameters
   themselves, which the generator now reads first.
+- HQ reads a session's agents, models and providers again when the server announces a change to them
+  without a location, as opencode's app does from 2.4.3: a plugin that registers late announces its
+  catalog that way.
+- The pagination guide says that sending a prompt, a command, a skill or a shell command to an
+  archived session unarchives it, as opencode does from 2.4.2.
+- `Sessions.GetTotalCostAsync`'s documentation names opencode's app as the client whose total it
+  matches. From opencode 2.4.3, opencode's ACP server also adds a child session's descendants.
+- The requests guide says that a shell tool call inside a Code Mode automation action fails when its
+  timeout runs out, from opencode 2.4.2, while a fixed shell action runs without one.
 
 ## [2.1.0] - 2026-11-24
 
@@ -88,8 +97,9 @@ totals a session's cost with its subagent sessions, and HQ is redesigned.
 
 ### ✨ Added
 
-- `Sessions.GetTotalCostAsync` returns a session's total cost as opencode's own clients show it: a
-  session's cost plus the cost of every descendant subagent session, and a subagent session's own cost.
+- `Sessions.GetTotalCostAsync` returns a session's total cost as opencode's app shows it: a
+  session's cost plus the cost of every descendant subagent session, and a subagent session's own
+  cost.
   An unknown session fails with the server's not-found error, where opencode's client shows 0.
 
 ### 🐛 Fixes

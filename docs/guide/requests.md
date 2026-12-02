@@ -535,6 +535,11 @@ var shell = await client.Shells.CreateShellAsync(new ShellCreateRequest
 });
 ```
 
+Inside a Code Mode automation action, a shell tool call stops at its timeout as well: from opencode
+2.4.2 the server stops the command and the call fails. The same call in an ordinary session turn
+moves to the background when its timeout runs out instead. A fixed shell action
+(`AutomationShellActionInput`) runs its command without a timeout.
+
 ---
 
 Next: [errors and responses](errors-and-responses.md) for what comes back, or

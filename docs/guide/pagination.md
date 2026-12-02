@@ -1,6 +1,6 @@
 # 📑 Pagination
 
-Date: 2026-11-02
+Date: 2026-12-02
 
 Two operations in the API return more than fits in one response, and both use the same opaque
 cursor envelope: **listing a session's messages** and **listing sessions**. Both can be paged by
@@ -68,6 +68,12 @@ An unfiltered session listing spans every session in the profile's session store
 and directories, including children, forks, and archived sessions. Upstream returns 50 by default,
 ordered by most recently **updated** first, not most recently created. `Archived = true` lists only
 archived sessions; `Archived = false` excludes them. Omit it to include both.
+
+From opencode 2.4.2, sending a prompt, a command, a skill or a shell command to an archived session
+unarchives it, and the server announces that with `session.unarchived`. A prompt, a command or a
+skill unarchives the session once the server has admitted the input; a shell command unarchives it
+as the command starts. Synthetic messages, and the input that automations, plugins and subagents
+send, leave the session archived.
 
 Scope a listing with `Directory`, or with `Project` optionally narrowed by `Subpath`. `Subpath`
 applies only with `Project`; both match by equality. `Directory` matches the stored directory
