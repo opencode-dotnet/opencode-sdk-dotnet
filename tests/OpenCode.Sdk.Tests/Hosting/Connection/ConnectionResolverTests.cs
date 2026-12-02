@@ -171,22 +171,9 @@ public sealed class ConnectionResolverTests : IDisposable
     }
 
     [Test]
-    [Arguments("absent")]
-    [Arguments("unreadable")]
-    [Arguments("refused")]
-    public async Task ResolveAsync_Should_Treat_Absent_Unreadable_Or_Refused_Config_As_Empty_Without_Throwing(string shape)
+    public async Task ResolveAsync_Should_Treat_An_Absent_Config_As_Empty()
     {
         var service = new OpenCodeServerEnsureOptions { Channel = "dev" };
-        var config = shape switch
-        {
-            "unreadable" => ServiceConfigData.DisabledAsString,
-            "refused" => await RepeatedDisabledConfigAsync(),
-            _ => null,
-        };
-        if (config is not null)
-        {
-            Seed(Paths(service).ConfigFile!, config);
-        }
 
         var resolving = ResolveAsync(new() { Service = service });
         await Assert.That(resolving).ThrowsNothing();
@@ -196,6 +183,22 @@ public sealed class ConnectionResolverTests : IDisposable
         await Assert.That(connection.ServerVersion).IsEqualTo("2.2.7");
         await Assert.That(connection.ServiceOperations).IsNotNull();
         await AssertCallsAsync("EnsureLocatedAsync");
+    }
+
+    [Test]
+    [Arguments("unreadable")]
+    [Arguments("refused")]
+    public async Task ResolveAsync_Should_Refuse_An_Undecodable_Config_Before_Calling_Any_Door(string shape)
+    {
+        var service = new OpenCodeServerEnsureOptions { Channel = "dev" };
+        var path = Paths(service).ConfigFile!;
+        Seed(path, shape == "unreadable" ? ServiceConfigData.DisabledAsString : await RepeatedDisabledConfigAsync());
+
+        var failure = await Assert.That(async () => await ResolveAsync(new() { Service = service })).Throws<OpenCodeServerException>();
+        await Assert.That(failure!.Message).IsEqualTo(
+            $"Service config '{path}' could not be read or decoded; the SDK refuses to use or rewrite it, " +
+            "as opencode's CLI refuses a config its read rejects.");
+        await Assert.That(_doors.ReceivedCalls()).IsEmpty();
     }
 
     [Test]

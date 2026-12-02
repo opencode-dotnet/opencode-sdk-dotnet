@@ -3,6 +3,7 @@ using System.Text.Json;
 using NSubstitute;
 using OpenCode.Sdk.Internal;
 using OpenCode.Sdk.Tests.Harness;
+using OpenCode.Sdk.Tests.Hosting.BackgroundService.Registration;
 using OpenCode.Sdk.Tests.Hosting.BackgroundService.Support;
 using TUnit.Assertions.Enums;
 
@@ -189,6 +190,26 @@ public sealed class OpenCodeServiceConfigurationTests
     }
 
     [Test]
+    [Arguments("port")]
+    [Arguments("password")]
+    public async Task ServiceConfigEditor_Should_Preserve_An_Undecodable_Config(string operation)
+    {
+        var scenario = new ServiceConfigScenario();
+        var path = scenario.Paths.ConfigFile!;
+        await scenario.SeedAsync(path, ServiceConfigData.DisabledAsString);
+        var inventory = scenario.Inventory();
+        Func<Task> edit = operation == "port"
+            ? () => OpenCodeServiceConfiguration.SetPortWithSeamsAsync(4096, scenario.Options, scenario.Editor, CancellationToken.None)
+            : () => OpenCodeServiceConfiguration.GetOrCreatePasswordWithSeamsAsync(scenario.Options, scenario.Editor, CancellationToken.None);
+
+        var failure = await Assert.That(edit).Throws<OpenCodeServerException>();
+
+        await Assert.That(failure!.Message).Contains(path);
+        await scenario.AssertUnchangedAsync(path, ServiceConfigData.DisabledAsString, inventory);
+        await Assert.That(scenario.Stops).IsEmpty();
+    }
+
+    [Test]
     [Arguments("unknown-member")]
     [Arguments("neither-shape")]
     [Arguments("unreadable")]
@@ -215,10 +236,19 @@ public sealed class OpenCodeServiceConfigurationTests
         scenario.ClearCalls();
         var inventory = scenario.Inventory();
 
-        var config = await OpenCodeServiceConfiguration.ReadWithSeamsAsync(scenario.Options, scenario.Store, CancellationToken.None);
-
-        using var original = JsonDocument.Parse(initial ?? "{}");
-        await AssertViewAsync(config, name == "unknown-member" ? original.RootElement : default);
+        if (name is "unreadable" or "neither-shape")
+        {
+            var failure = await Assert.That(async () =>
+                await OpenCodeServiceConfiguration.ReadWithSeamsAsync(scenario.Options, scenario.Store, CancellationToken.None))
+                .Throws<OpenCodeServerException>();
+            await Assert.That(failure!.Message).Contains(path);
+        }
+        else
+        {
+            var config = await OpenCodeServiceConfiguration.ReadWithSeamsAsync(scenario.Options, scenario.Store, CancellationToken.None);
+            using var original = JsonDocument.Parse(initial ?? "{}");
+            await AssertViewAsync(config, name == "unknown-member" ? original.RootElement : default);
+        }
         await Assert.That(scenario.Inventory()).IsEquivalentTo(inventory, CollectionOrdering.Matching);
         if (initial is not null)
         {
@@ -374,7 +404,7 @@ public sealed class OpenCodeServiceConfigurationTests
         }
         else if (command[0] == "read")
         {
-            _ = await scenario.Store.ReadForWriteAsync(ServiceSelection.Snapshot(scenario.Options), CancellationToken.None);
+            _ = await scenario.Store.ReadOrRefuseAsync(ServiceSelection.Snapshot(scenario.Options), CancellationToken.None);
         }
         else if (command.Length == 2)
         {

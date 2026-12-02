@@ -27,20 +27,20 @@ internal sealed class ServiceConfigStore(
             "CliCommand, Channel and Environment may name different configs.");
     }
 
-    /// <summary>Reads, migrates and repairs, refusing settings the CLI may keep but the strict reader cannot decode.</summary>
+    /// <summary>Reads, migrates and repairs; throws the refusal for a config that cannot be read or materialized.</summary>
     /// <param name="selection">The entry-time validated selection.</param>
     /// <param name="cancellationToken">The caller's token, forwarded unchanged to every read.</param>
-    /// <returns>The decoded or repaired document, or empty when the CLI has no readable config.</returns>
-    public async Task<ServiceConfigDocument> ReadForWriteAsync(ServiceSelection selection, CancellationToken cancellationToken)
+    /// <returns>The decoded or repaired document, or an empty document when the config is absent.</returns>
+    public async Task<ServiceConfigDocument> ReadOrRefuseAsync(ServiceSelection selection, CancellationToken cancellationToken)
     {
         var result = await ReadAsync(selection, cancellationToken).ConfigureAwait(false);
         return result.RefusedPath is { } path ? throw Refusal(path) : result.Document ?? new ServiceConfigDocument();
     }
 
-    /// <summary>Reads, migrates and repairs, distinguishing absence from a strict-reader refusal.</summary>
+    /// <summary>Reads, migrates and repairs, distinguishing a missing config from a read or decode failure.</summary>
     /// <param name="selection">The entry-time validated selection.</param>
     /// <param name="cancellationToken">The caller's token, forwarded unchanged to every read.</param>
-    /// <returns>The document, a refused path, or absence when the CLI has no readable config.</returns>
+    /// <returns>The document, the refused config or donor path, or absence when no config is available after migration.</returns>
     internal async Task<ServiceConfigReadResult> ReadAsync(ServiceSelection selection, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -53,7 +53,12 @@ internal sealed class ServiceConfigStore(
         var bytes = await fileSystem.TryReadAllBytesAsync(configFile, cancellationToken).ConfigureAwait(false);
         if (bytes is null)
         {
-            if (fileSystem.Exists(configFile) || paths.LegacyConfigFile is not { } donor)
+            if (fileSystem.Exists(configFile))
+            {
+                return new ServiceConfigReadResult(Document: null, RefusedPath: configFile);
+            }
+
+            if (paths.LegacyConfigFile is not { } donor)
             {
                 return ServiceConfigReadResult.Absent;
             }
@@ -83,18 +88,17 @@ internal sealed class ServiceConfigStore(
 
             await new ServiceMigration(fileSystem).ApplyConfigAsync(configFile, decodedBytes, cancellationToken).ConfigureAwait(false);
             bytes = await fileSystem.TryReadAllBytesAsync(configFile, cancellationToken).ConfigureAwait(false);
-        }
-
-        if (bytes is null)
-        {
-            return ServiceConfigReadResult.Absent;
+            if (bytes is null)
+            {
+                return fileSystem.Exists(configFile)
+                    ? new ServiceConfigReadResult(Document: null, RefusedPath: configFile) : ServiceConfigReadResult.Absent;
+            }
         }
 
         var document = ServiceConfigReader.TryReadDocument(bytes);
         if (document is null)
         {
-            return ServiceConfigReader.IsProvenUnreadableByCli(bytes)
-                ? ServiceConfigReadResult.Absent : new ServiceConfigReadResult(Document: null, RefusedPath: configFile);
+            return new ServiceConfigReadResult(Document: null, RefusedPath: configFile);
         }
 
         if (document.LegacyRemote is { } enabled)
@@ -153,5 +157,6 @@ internal sealed class ServiceConfigStore(
     }
 
     private static OpenCodeServerException Refusal(string path) => new(
-        $"Service config '{path}' is a document opencode's CLI may read (a repeated member, an undecodable string, or an unfinished SDK parse); the SDK refuses to read or rewrite it.");
+        $"Service config '{path}' could not be read or decoded; the SDK refuses to use or rewrite it, " +
+        "as opencode's CLI refuses a config its read rejects.");
 }

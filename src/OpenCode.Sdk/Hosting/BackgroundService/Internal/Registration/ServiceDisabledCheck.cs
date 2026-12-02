@@ -13,7 +13,7 @@ internal sealed class ServiceDisabledCheck(IServiceEnvironment environment, ISer
     {
         using var random = RandomNumberGenerator.Create();
         var store = new ServiceConfigStore(environment, fileSystem, time, new RandomCredential(random));
-        var result = await store.ReadAsync(selection, cancellationToken).ConfigureAwait(false);
-        return result.Document?.Disabled == true;
+        var document = await store.ReadOrRefuseAsync(selection, cancellationToken).ConfigureAwait(false);
+        return document.Disabled == true;
     }
 }

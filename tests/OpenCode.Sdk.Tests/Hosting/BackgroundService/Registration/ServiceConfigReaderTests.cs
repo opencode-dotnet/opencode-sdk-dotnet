@@ -15,27 +15,9 @@ namespace OpenCode.Sdk.Tests.Hosting.BackgroundService.Registration;
 public sealed class ServiceConfigReaderTests
 {
     [Test]
-    [Arguments("repeated-member")]
-    [Arguments("surrogate-route")]
-    [Arguments("surrogate-cors")]
-    public async Task IsProvenUnreadableByCli_Should_Protect_A_Document_The_Cli_Reads(string name)
+    public async Task IsProvenUnreadableByCliAsCurrent_Should_Reject_A_Legacy_Remote_With_Repeated_Members()
     {
-        var json = new ServiceConfigScenario().Initial(name)!;
-        await Assert.That(ServiceConfigReader.IsProvenUnreadableByCli(Bytes(json))).IsFalse();
-    }
-
-    [Test]
-    public async Task IsProvenUnreadableByCli_Should_Distinguish_Syntax_And_Shape_From_A_Parser_Limit()
-    {
-        await Assert.That(ServiceConfigReader.IsProvenUnreadableByCli(Bytes(ServiceConfigData.Malformed))).IsTrue();
-        await Assert.That(ServiceConfigReader.IsProvenUnreadableByCli(Bytes(ServiceConfigData.DisabledAsString))).IsTrue();
-        await Assert.That(ServiceConfigReader.IsProvenUnreadableByCli(Bytes(ServiceConfigWriteData.Deep(false)))).IsFalse();
-        await Assert.That(ServiceConfigReader.IsProvenUnreadableByCli(Bytes(ServiceConfigWriteData.Deep(true)))).IsFalse();
-        await Assert.That(ServiceConfigReader.IsProvenUnreadableByCli(Bytes(ServiceConfigWriteData.LegacyRepeated))).IsFalse();
-        await Assert.That(ServiceConfigReader.IsProvenUnreadableByCli(Bytes(ServiceConfigWriteData.SurrogateHostname))).IsFalse();
-        await Assert.That(ServiceConfigReader.IsProvenUnreadableByCli(Bytes(ServiceConfigWriteData.RepeatedEnvironment))).IsFalse();
         await Assert.That(ServiceConfigReader.IsProvenUnreadableByCliAsCurrent(Bytes(ServiceConfigWriteData.LegacyRepeated))).IsTrue();
-        await Assert.That(ServiceConfigReader.IsProvenUnreadableByCli(ServiceConfigWriteData.InvalidHostname)).IsFalse();
     }
 
     [Test]

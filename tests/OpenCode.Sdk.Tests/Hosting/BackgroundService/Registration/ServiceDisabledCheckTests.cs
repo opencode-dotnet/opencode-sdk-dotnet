@@ -32,11 +32,8 @@ public sealed class ServiceDisabledCheckTests
 
     [Test]
     [Arguments(ServiceConfigData.DisabledFalse)]
-    [Arguments(ServiceConfigData.DisabledAsString)]
-    [Arguments(ServiceConfigData.DisabledNull)]
-    [Arguments(ServiceConfigData.Malformed)]
     [Arguments(null)]
-    public async Task IsDisabledAsync_Should_Not_Disable_For_False_Absent_Or_Undecodable_Config(string? config)
+    public async Task IsDisabledAsync_Should_Not_Disable_For_False_Or_Absent_Config(string? config)
     {
         var selection = Select();
         var paths = Paths(selection);
@@ -46,6 +43,21 @@ public sealed class ServiceDisabledCheckTests
         }
 
         await Assert.That(await Check().IsDisabledAsync(selection, CancellationToken.None)).IsFalse();
+    }
+
+    [Test]
+    [Arguments(ServiceConfigData.DisabledAsString)]
+    [Arguments(ServiceConfigData.DisabledNull)]
+    [Arguments(ServiceConfigData.Malformed)]
+    public async Task IsDisabledAsync_Should_Refuse_An_Undecodable_Config(string config)
+    {
+        var selection = Select();
+        var path = Paths(selection).ConfigFile!;
+        await SeedAsync(path, config);
+
+        var failure = await Assert.That(async () => await Check().IsDisabledAsync(selection, CancellationToken.None))
+            .Throws<OpenCodeServerException>();
+        await Assert.That(failure!.Message).Contains(path);
     }
 
     [Test]

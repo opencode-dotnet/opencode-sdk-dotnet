@@ -1,6 +1,7 @@
 using System.Text;
 using NSubstitute;
 using OpenCode.Sdk.Internal;
+using OpenCode.Sdk.Tests.Hosting.BackgroundService.Registration;
 using OpenCode.Sdk.Tests.Hosting.BackgroundService.Support;
 using TUnit.Assertions.Enums;
 
@@ -9,7 +10,22 @@ namespace OpenCode.Sdk.Tests.Hosting.BackgroundService.Config;
 public sealed class ServiceConfigStoreTests
 {
     [Test]
-    public async Task ReadForWriteAsync_Should_Leave_A_Double_Bom_Donor_Uncopied_Without_Refusing()
+    public async Task ReadAsync_Should_Refuse_An_Unreadable_File_After_Copying_The_Donor()
+    {
+        var scenario = new ServiceConfigScenario("beta");
+        var initial = await scenario.SeedDonorAsync("all-members");
+        var path = scenario.Paths.ConfigFile!;
+        scenario.FileSystem.TryReadAllBytesAsync(path, Arg.Any<CancellationToken>()).Returns((byte[]?)null);
+        scenario.ClearCalls();
+
+        var result = await scenario.Store.ReadAsync(ServiceSelection.Snapshot(scenario.Options), CancellationToken.None);
+
+        await Assert.That(result.RefusedPath).IsEqualTo(path);
+        await Assert.That(await scenario.ReadTextAsync(path)).IsEqualTo(initial);
+    }
+
+    [Test]
+    public async Task ReadOrRefuseAsync_Should_Leave_A_Double_Bom_Donor_Uncopied_Without_Refusing()
     {
         var scenario = new ServiceConfigScenario("beta");
         var donor = scenario.Paths.LegacyConfigFile!;
@@ -18,7 +34,7 @@ public sealed class ServiceConfigStoreTests
         scenario.ClearCalls();
         var inventory = scenario.Inventory();
 
-        var document = await scenario.Store.ReadForWriteAsync(ServiceSelection.Snapshot(scenario.Options), CancellationToken.None);
+        var document = await scenario.Store.ReadOrRefuseAsync(ServiceSelection.Snapshot(scenario.Options), CancellationToken.None);
 
         await Assert.That(document.MemberNames).IsEmpty();
         await Assert.That(await scenario.Adapter.TryReadAllBytesAsync(scenario.Paths.ConfigFile!, CancellationToken.None)).IsNull();
@@ -28,7 +44,7 @@ public sealed class ServiceConfigStoreTests
     [Test]
     [Arguments(false)]
     [Arguments(true)]
-    public async Task ReadForWriteAsync_Should_Copy_A_Donor_With_Invalid_Utf8_In_A_String_As_Decoded_Text(bool environment)
+    public async Task ReadOrRefuseAsync_Should_Copy_A_Donor_With_Invalid_Utf8_In_A_String_As_Decoded_Text(bool environment)
     {
         var scenario = new ServiceConfigScenario("beta");
         var donor = scenario.Paths.LegacyConfigFile!;
@@ -36,7 +52,7 @@ public sealed class ServiceConfigStoreTests
         await scenario.SeedAsync(donor, bytes);
         scenario.ClearCalls();
 
-        var document = await scenario.Store.ReadForWriteAsync(ServiceSelection.Snapshot(scenario.Options), CancellationToken.None);
+        var document = await scenario.Store.ReadOrRefuseAsync(ServiceSelection.Snapshot(scenario.Options), CancellationToken.None);
 
         await Assert.That(await scenario.Adapter.TryReadAllBytesAsync(scenario.Paths.ConfigFile!, CancellationToken.None))
             .IsEquivalentTo(Encoding.UTF8.GetBytes(environment
@@ -57,7 +73,7 @@ public sealed class ServiceConfigStoreTests
     }
 
     [Test]
-    public async Task ReadForWriteAsync_Should_Refuse_Donor_Names_That_Collide_After_Decoding_Before_Copying()
+    public async Task ReadOrRefuseAsync_Should_Refuse_Donor_Names_That_Collide_After_Decoding_Before_Copying()
     {
         var scenario = new ServiceConfigScenario("beta");
         var donor = scenario.Paths.LegacyConfigFile!;
@@ -67,7 +83,7 @@ public sealed class ServiceConfigStoreTests
         var inventory = scenario.Inventory();
 
         var failure = await Assert.That(async () =>
-            await scenario.Store.ReadForWriteAsync(ServiceSelection.Snapshot(scenario.Options), CancellationToken.None))
+            await scenario.Store.ReadOrRefuseAsync(ServiceSelection.Snapshot(scenario.Options), CancellationToken.None))
             .Throws<OpenCodeServerException>();
 
         await Assert.That(failure).IsNotNull();
@@ -78,7 +94,7 @@ public sealed class ServiceConfigStoreTests
     [Test]
     [Arguments(false)]
     [Arguments(true)]
-    public async Task ReadForWriteAsync_Should_Copy_A_Current_Donor_As_Decoded_Text_And_Return_Its_Password(bool bom)
+    public async Task ReadOrRefuseAsync_Should_Copy_A_Current_Donor_As_Decoded_Text_And_Return_Its_Password(bool bom)
     {
         var scenario = new ServiceConfigScenario("beta");
         var initial = scenario.Initial("all-members")!;
@@ -103,7 +119,7 @@ public sealed class ServiceConfigStoreTests
     [Test]
     [Arguments("repeated-member")]
     [Arguments("surrogate-route")]
-    public async Task ReadForWriteAsync_Should_Refuse_A_Q2a_Donor_Before_Copying(string name)
+    public async Task ReadOrRefuseAsync_Should_Refuse_A_Q2a_Donor_Before_Copying(string name)
     {
         var scenario = new ServiceConfigScenario("beta");
         var initial = await scenario.SeedDonorAsync(name);
@@ -119,46 +135,44 @@ public sealed class ServiceConfigStoreTests
     }
 
     [Test]
-    public async Task ReadForWriteAsync_Should_Not_Copy_A_Donor_Over_An_Unreadable_Current_File_Before_A_Password_Write()
+    public async Task ReadOrRefuseAsync_Should_Not_Copy_A_Donor_Over_An_Unreadable_Current_File_Before_A_Password_Write()
     {
         var scenario = new ServiceConfigScenario("beta");
         await scenario.SeedAsync(scenario.Paths.ConfigFile!, scenario.Initial("unknown-member")!);
         var initial = await scenario.SeedDonorAsync("all-members");
         scenario.FileSystem.TryReadAllBytesAsync(scenario.Paths.ConfigFile!, Arg.Any<CancellationToken>()).Returns((byte[]?)null);
         scenario.ClearCalls();
-        var password = await new ServiceConfigEditor(scenario.Store, scenario.StopAsync).GetOrCreatePasswordAsync(scenario.Options, CancellationToken.None);
-        await Assert.That(password).IsEqualTo("ABEiM0RVZneImaq7zN3u_xAhMkNUZXaHmKm6y9zt_g8");
-        var bytes = await scenario.Adapter.TryReadAllBytesAsync(scenario.Paths.ConfigFile!, CancellationToken.None);
-        var document = ServiceConfigReader.TryReadDocument(bytes!);
-        await Assert.That(document).IsNotNull();
-        await Assert.That(document.Password).IsEqualTo(password);
-        await Assert.That(document.Port).IsNull();
+        var failure = await Assert.That(async () => await scenario.Editor.GetOrCreatePasswordAsync(scenario.Options, CancellationToken.None))
+            .Throws<OpenCodeServerException>();
+        await Assert.That(failure!.Message).Contains(scenario.Paths.ConfigFile!);
+        await Assert.That(await scenario.ReadTextAsync(scenario.Paths.ConfigFile!)).IsEqualTo(scenario.Initial("unknown-member"));
         await Assert.That(await scenario.ReadTextAsync(scenario.Paths.LegacyConfigFile!)).IsEqualTo(initial);
         await Assert.That(scenario.Calls).IsEquivalentTo([
-            "TryReadAllBytesAsync:" + scenario.Paths.ConfigFile, "Exists:" + scenario.Paths.ConfigFile,
-            .. scenario.WriteCalls], CollectionOrdering.Matching);
+            "TryReadAllBytesAsync:" + scenario.Paths.ConfigFile, "Exists:" + scenario.Paths.ConfigFile], CollectionOrdering.Matching);
     }
 
     [Test]
-    [Arguments(false)]
-    [Arguments(true)]
-    public async Task ReadForWriteAsync_Should_Not_Read_The_Donor_When_The_Config_Is_Present(bool unreadable)
+    [Arguments("valid")]
+    [Arguments("unreadable")]
+    [Arguments("undecodable")]
+    public async Task ReadAsync_Should_Not_Read_The_Donor_When_The_Config_Is_Present(string shape)
     {
         var scenario = new ServiceConfigScenario("beta");
-        var current = scenario.Initial("unknown-member")!;
+        var current = shape == "undecodable" ? ServiceConfigData.DisabledAsString : scenario.Initial("unknown-member")!;
         await scenario.SeedAsync(scenario.Paths.ConfigFile!, current);
         await scenario.SeedAsync(scenario.Paths.LegacyConfigFile!, scenario.Initial("all-members")!);
-        if (unreadable)
+        if (shape == "unreadable")
         {
             scenario.FileSystem.TryReadAllBytesAsync(scenario.Paths.ConfigFile!, Arg.Any<CancellationToken>()).Returns((byte[]?)null);
         }
 
         scenario.ClearCalls();
         var inventory = scenario.Inventory();
-        var document = await scenario.Store.ReadForWriteAsync(ServiceSelection.Snapshot(scenario.Options), CancellationToken.None);
+        var result = await scenario.Store.ReadAsync(ServiceSelection.Snapshot(scenario.Options), CancellationToken.None);
 
-        await Assert.That(document.Port).IsEqualTo(unreadable ? null : 4096);
-        string[] calls = unreadable
+        await Assert.That(result.RefusedPath).IsEqualTo(shape == "valid" ? null : scenario.Paths.ConfigFile);
+        await Assert.That(result.Document?.Port).IsEqualTo(shape == "valid" ? 4096 : null);
+        string[] calls = shape == "unreadable"
             ? ["TryReadAllBytesAsync:" + scenario.Paths.ConfigFile, "Exists:" + scenario.Paths.ConfigFile]
             : ["TryReadAllBytesAsync:" + scenario.Paths.ConfigFile];
         await Assert.That(scenario.Calls).IsEquivalentTo(calls, CollectionOrdering.Matching);
@@ -168,13 +182,13 @@ public sealed class ServiceConfigStoreTests
     [Test]
     [Arguments("legacy-on")]
     [Arguments("legacy-off")]
-    public async Task ReadForWriteAsync_Should_Reject_A_Legacy_Shaped_Donor(string name)
+    public async Task ReadOrRefuseAsync_Should_Reject_A_Legacy_Shaped_Donor(string name)
     {
         var scenario = new ServiceConfigScenario("beta");
         var initial = await scenario.SeedDonorAsync(name);
         var inventory = scenario.Inventory();
 
-        var document = await scenario.Store.ReadForWriteAsync(ServiceSelection.Snapshot(scenario.Options), CancellationToken.None);
+        var document = await scenario.Store.ReadOrRefuseAsync(ServiceSelection.Snapshot(scenario.Options), CancellationToken.None);
 
         await Assert.That(document.Hostname).IsNull();
         await Assert.That(document.LegacyRemote).IsNull();
@@ -184,12 +198,12 @@ public sealed class ServiceConfigStoreTests
     }
 
     [Test]
-    public async Task ReadForWriteAsync_Should_Copy_A_Current_Donor_And_Return_Its_Settings()
+    public async Task ReadOrRefuseAsync_Should_Copy_A_Current_Donor_And_Return_Its_Settings()
     {
         var scenario = new ServiceConfigScenario("beta");
         var initial = await scenario.SeedDonorAsync("all-members");
 
-        var document = await scenario.Store.ReadForWriteAsync(ServiceSelection.Snapshot(scenario.Options), CancellationToken.None);
+        var document = await scenario.Store.ReadOrRefuseAsync(ServiceSelection.Snapshot(scenario.Options), CancellationToken.None);
 
         await Assert.That(document.Port).IsEqualTo(5123);
         await Assert.That(document.Environment!["B"]).IsEqualTo("two");
