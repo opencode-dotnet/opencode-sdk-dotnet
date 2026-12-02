@@ -11,7 +11,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record SessionCreateRequest
 {
     /// <summary>
-    /// If a session with this ID already exists, it is returned unchanged, so retries are safe.
+    /// An optional session identifier starting with ses. If a session with this ID already exists, it is returned unchanged, so retries are safe.
     /// </summary>
     [JsonPropertyName("id")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
@@ -67,7 +67,7 @@ public sealed record SessionCreateRequest
     public Optional<IReadOnlyDictionary<string, JsonElement>?> Metadata { get; init; }
 
     /// <summary>
-    /// Applied on top of the agent&apos;s rules. Child sessions inherit the parent&apos;s rules unless you pass your own.
+    /// Applied on top of the agent&apos;s rules: session rules are evaluated after the agent&apos;s, and when at least one rule matches, the last matching rule wins. Child sessions inherit the parent&apos;s rules unless you pass your own.
     /// </summary>
     [JsonPropertyName("permissions")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]

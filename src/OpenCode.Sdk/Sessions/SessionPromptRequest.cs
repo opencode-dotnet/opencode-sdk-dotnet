@@ -11,7 +11,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record SessionPromptRequest
 {
     /// <summary>
-    /// Sending the same ID again returns the original item instead of adding a second one, so retries are safe. Reusing it in another session or for another kind of item fails with 409.
+    /// An optional message identifier starting with msg_. Sending the same ID again returns the original item instead of adding a second one, so retries are safe; reusing it in another session or for another kind of item fails with 409.
     /// </summary>
     [JsonPropertyName("id")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]

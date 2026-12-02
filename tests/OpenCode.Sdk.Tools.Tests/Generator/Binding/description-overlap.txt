@@ -1,3 +1,6 @@
 # Type[.Member] - reason for retaining a row whose target has an upstream projected description.
+SessionPromptRequest.Id - the curated row carries the schema's msg_ prefix beside upstream's retry description
 SessionCreateRequest.ParentId - the curated location rule replaces upstream's linked-child reporting description
+SessionCreateRequest.Permissions - the curated row carries the schema's evaluation order beside upstream's inheritance description
+SessionCreateRequest.Id - the curated row carries the schema's ses prefix beside upstream's retry description
 EventSubscribeRequest.Types - the shared Events door owns local call-time selection rather than a physical Types query

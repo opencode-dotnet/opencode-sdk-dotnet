@@ -43,7 +43,7 @@ public sealed record SessionInfo
     public string? Agent { get; init; }
 
     /// <summary>
-    /// The model chosen for the session, recorded only when it is set explicitly: at creation, through SessionCreateRequest.Model, or by SwitchModelAsync. A model that comes from the agent&apos;s configuration is recorded on each assistant message instead, so a session without a Model is normal.
+    /// The model recorded on the session: the one chosen when it is created, through SessionCreateRequest.Model or, for a subagent session, from the agent or its parent; copied when the session is forked or imported; or set later by SwitchModelAsync. A session created through the API without a model has none, even when its agent configures one, so an empty Model is normal; each assistant message records the model it ran on.
     /// </summary>
     [JsonPropertyName("model")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

@@ -14,5 +14,5 @@
     "parameter": "location",
     "style": "deepObject"
   },
-  "retirement": "Raw upstream openapi.json gives the experimental.skill.file operation's location query parameter style deepObject (the skill file annotations keep locationQueryOpenApi's transform); prepare then refuses this patch and an empty-patch refresh retires it. Reported upstream on #60960: https://github.com/anomalyco/opencode/issues/60960#issuecomment-7341800322"
+  "retirement": "Upstream's own generator output, regenerated without this patch, gives the experimental.skill.file operation's location query parameter style deepObject (the skill file annotations keep locationQueryOpenApi's transform); prepare then refuses this patch, and the refresh that drops it retires it. Reported upstream on #60960: https://github.com/anomalyco/opencode/issues/60960#issuecomment-7341800322"
 }

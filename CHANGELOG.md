@@ -45,16 +45,17 @@ Nightly builds of `master` are on
   `BrowserStreamTunnel` flags, `ModelCompatibility.SupportsSystemUpdates` is new, and `ModelType`
   gains `Embedding`, `Realtime` and `Transcription`.
 - The experimental browser tunnel (`experimental.browser.tunnel`) is a WebSocket the SDK offers no
-  door for: its single-use ticket comes from the desktop app's browser RPC, which the HTTP API does
-  not expose.
+  door for; its single-use ticket comes from the browser plugin's `tunnel.ticket` RPC for a browser
+  attached to a session.
 - Since opencode 2.4.2, sending a message, command, skill or shell command to an archived session
   unarchives it.
 
 ### 📚 Documentation
 
-- `SessionInfo.Model` says the session's model is recorded only when it is chosen explicitly, at
-  creation or by `SwitchModelAsync`; a model that comes from the agent's configuration is recorded
-  on each assistant message, so an empty `Model` is normal.
+- `SessionInfo.Model` says when opencode records a session's model: at creation, through
+  `SessionCreateRequest.Model` or from a subagent's agent or parent, on a fork or import, and
+  through `SwitchModelAsync`. A session created through the API without a model has none even when
+  its agent configures one, and each assistant message records the model it ran on.
 - The README's API coverage counts five WebSocket connections: three with doors, the planned machine
   link, and the browser tunnel, which has none.
 - Query parameters keep opencode's descriptions: since opencode 2.4.3 they sit on the parameters
