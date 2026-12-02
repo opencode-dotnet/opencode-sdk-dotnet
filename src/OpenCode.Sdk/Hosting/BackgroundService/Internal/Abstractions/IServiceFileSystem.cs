@@ -2,8 +2,8 @@ namespace OpenCode.Sdk.Internal;
 
 /// <summary>
 /// The file access the background-service door performs, and nothing more: read, one exclusive
-/// create, existence, directory creation, an overwriting write, rename, and delete. The shipped implementation sits on <c>System.IO</c>; tests
-/// supply an adapter over the repository's filesystem double.
+/// create, directory creation, an overwriting write, rename, and delete. The shipped implementation
+/// sits on <c>System.IO</c>; tests supply an adapter over the repository's filesystem double.
 /// </summary>
 internal interface IServiceFileSystem
 {
@@ -17,11 +17,6 @@ internal interface IServiceFileSystem
     /// <param name="cancellationToken">Checked before starting; a started write completes and leaves partial output on failure.</param>
     /// <returns>The completed write.</returns>
     public Task WriteOwnerOnlyAsync(string path, ReadOnlyMemory<byte> bytes, CancellationToken cancellationToken);
-
-    /// <summary>Whether any directory entry, including a directory or link, occupies the path.</summary>
-    /// <param name="path">The absolute path an exclusive create would find occupied.</param>
-    /// <returns>True when an entry exists or the path cannot be inspected.</returns>
-    public bool Exists(string path);
 
     /// <summary>
     /// A missing or unreadable file is absent state, never a failure; cancellation propagates.

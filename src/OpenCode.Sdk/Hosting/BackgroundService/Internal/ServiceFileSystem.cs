@@ -62,24 +62,6 @@ internal sealed class ServiceFileSystem : IServiceFileSystem
 #endif
     }
 
-    public bool Exists(string path)
-    {
-        try
-        {
-            _ = File.GetAttributes(path);
-            return true;
-        }
-        catch (Exception exception) when (exception is FileNotFoundException or DirectoryNotFoundException)
-        {
-            return false;
-        }
-        catch (UnauthorizedAccessException)
-        {
-            // An entry may exist that cannot be inspected; an exclusive create there fails too.
-            return true;
-        }
-    }
-
     public async Task<byte[]?> TryReadAllBytesAsync(string path, CancellationToken cancellationToken)
     {
         try

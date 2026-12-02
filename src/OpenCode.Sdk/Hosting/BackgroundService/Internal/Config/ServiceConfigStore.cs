@@ -51,7 +51,7 @@ internal sealed class ServiceConfigStore(
         }
 
         var result = await ReadCurrentAsync(configFile, cancellationToken).ConfigureAwait(false);
-        if (result == ServiceConfigReadResult.Absent && paths.LegacyConfigFile is { } donor)
+        if (result is { Document: null, RefusedPath: null } && paths.LegacyConfigFile is { } donor)
         {
             var donorBytes = await fileSystem.TryReadAllBytesAsync(donor, cancellationToken).ConfigureAwait(false);
             var decodedBytes = donorBytes is null ? null : ServiceConfigReader.DecodeCliDonor(donorBytes);

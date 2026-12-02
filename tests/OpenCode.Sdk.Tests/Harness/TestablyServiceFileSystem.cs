@@ -23,19 +23,6 @@ internal sealed class TestablyServiceFileSystem(IFileSystem fileSystem) : IServi
         await stream.WriteAsync(bytes, cancellationToken).ConfigureAwait(false);
     }
 
-    public bool Exists(string path)
-    {
-        try
-        {
-            _ = fileSystem.File.GetAttributes(path);
-            return true;
-        }
-        catch (Exception exception) when (exception is FileNotFoundException or DirectoryNotFoundException)
-        {
-            return false;
-        }
-    }
-
     public async Task<byte[]?> TryReadAllBytesAsync(string path, CancellationToken cancellationToken)
     {
         try

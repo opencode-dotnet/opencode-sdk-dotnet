@@ -31,8 +31,9 @@ internal sealed class ServiceEnsurer(
     /// <returns>The ready service's registration.</returns>
     /// <exception cref="ArgumentException">The options are blank, contradictory, or missing a value their policy needs.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The version policy is not a defined value.</exception>
-    /// <exception cref="OpenCodeServerException">No user home resolves, the service config cannot be read or decoded, the election timed out,
-    /// the service failed, its health protocol is incompatible, a contender failed, or a version mismatch was refused.</exception>
+    /// <exception cref="OpenCodeServerException">No user home resolves, the service config cannot be read or decoded,
+    /// the election timed out, the service failed, its health protocol is incompatible, a contender failed,
+    /// a version mismatch was refused, or the repair of a legacy config could not be written.</exception>
     public async Task<ServiceRegistration> EnsureAsync(OpenCodeServerEnsureOptions? options, CancellationToken cancellationToken)
     {
         var request = EnsureRequest.Snapshot(options);

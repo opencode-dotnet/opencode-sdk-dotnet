@@ -58,7 +58,7 @@ public sealed class ServiceDisabledCheckTests
 
         var failure = await Assert.That(async () => await Check().IsDisabledAsync(selection, CancellationToken.None))
             .Throws<OpenCodeServerException>();
-        await Assert.That(failure!.Message).Contains(path);
+        await ServiceConfigScenario.AssertRefusalAsync(failure, path);
     }
 
     [Test]
@@ -77,8 +77,7 @@ public sealed class ServiceDisabledCheckTests
         var failure = await Assert.That(async () => await check.IsDisabledAsync(selection, CancellationToken.None))
             .Throws<OpenCodeServerException>();
 
-        await Assert.That(failure!.Message).Contains(path);
-        await Assert.That(failure.InnerException).IsSameReferenceAs(cause);
+        await ServiceConfigScenario.AssertRefusalAsync(failure, path, cause);
     }
 
     [Test]

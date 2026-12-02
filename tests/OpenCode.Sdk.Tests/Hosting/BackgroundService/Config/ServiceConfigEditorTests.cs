@@ -55,8 +55,7 @@ public sealed class ServiceConfigEditorTests
 
         var failure = await ChangeHostnameFailureAsync(scenario);
 
-        await Assert.That(failure).IsNotNull();
-        await Assert.That(failure.Message).Contains(path);
+        await ServiceConfigScenario.AssertRefusalAsync(failure, path);
         await Assert.That(scenario.Stops).IsEmpty();
         await scenario.AssertUnchangedAsync(path, initial, inventory);
     }

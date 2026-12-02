@@ -161,8 +161,7 @@ public sealed class OpenCodeServiceConfigurationTests
             await OpenCodeServiceConfiguration.ReadWithSeamsAsync(scenario.Options, scenario.Store, CancellationToken.None))
             .Throws<OpenCodeServerException>();
 
-        await Assert.That(failure).IsNotNull();
-        await Assert.That(failure.Message).Contains(path);
+        await ServiceConfigScenario.AssertRefusalAsync(failure, path);
         await scenario.AssertUnchangedAsync(path, initial, inventory);
         string[] expected = donor
             ? ["ReadAllBytesUnlessMissingAsync:" + scenario.Paths.ConfigFile, "TryReadAllBytesAsync:" + path]
@@ -205,7 +204,7 @@ public sealed class OpenCodeServiceConfigurationTests
 
         var failure = await Assert.That(edit).Throws<OpenCodeServerException>();
 
-        await Assert.That(failure!.Message).Contains(path);
+        await ServiceConfigScenario.AssertRefusalAsync(failure, path);
         await scenario.AssertUnchangedAsync(path, ServiceConfigData.DisabledAsString, inventory);
         await Assert.That(scenario.Stops).IsEmpty();
     }
@@ -226,7 +225,7 @@ public sealed class OpenCodeServiceConfigurationTests
             "legacy-only" => scenario.Initial("legacy-on"),
             _ => scenario.Initial(name),
         };
-        await scenario.SeedForReadAsync(path, initial, unreadable: name == "unreadable");
+        var cause = await scenario.SeedForReadAsync(path, initial, unreadable: name == "unreadable");
         scenario.ClearCalls();
         var inventory = scenario.Inventory();
 
@@ -235,7 +234,7 @@ public sealed class OpenCodeServiceConfigurationTests
             var failure = await Assert.That(async () =>
                 await OpenCodeServiceConfiguration.ReadWithSeamsAsync(scenario.Options, scenario.Store, CancellationToken.None))
                 .Throws<OpenCodeServerException>();
-            await Assert.That(failure!.Message).Contains(path);
+            await ServiceConfigScenario.AssertRefusalAsync(failure, path, cause);
         }
         else
         {
@@ -341,8 +340,7 @@ public sealed class OpenCodeServiceConfigurationTests
         if (row.TryGetProperty("divergence", out _))
         {
             var failure = await Assert.That(async () => await InvokeParityAsync(scenario, command, verdict)).Throws<OpenCodeServerException>();
-            await Assert.That(failure).IsNotNull();
-            await Assert.That(failure.Message).Contains(scenario.Paths.ConfigFile!);
+            await ServiceConfigScenario.AssertRefusalAsync(failure, scenario.Paths.ConfigFile!);
             await Assert.That(scenario.Stops).IsEmpty();
             await scenario.AssertUnchangedAsync(scenario.Paths.ConfigFile!, initial!, inventory);
             await Assert.That(scenario.Calls).IsEquivalentTo(["ReadAllBytesUnlessMissingAsync:" + scenario.Paths.ConfigFile],

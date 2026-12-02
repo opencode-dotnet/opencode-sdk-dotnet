@@ -51,10 +51,7 @@ internal static class ServiceConfigReader
     /// <summary>Proves the CLI's migration rejects the current shape alone.</summary>
     /// <param name="utf8">The original donor bytes.</param>
     /// <returns>True only for a completed current-shape rejection.</returns>
-    public static bool IsProvenUnreadableByCliAsCurrent(ReadOnlySpan<byte> utf8) =>
-        IsProvenUnreadable(utf8, static root => IsCliShape(root, admitLegacy: false));
-
-    private static bool IsProvenUnreadable(ReadOnlySpan<byte> utf8, Func<JsonElement, bool> accepts)
+    public static bool IsProvenUnreadableByCliAsCurrent(ReadOnlySpan<byte> utf8)
     {
         var text = DecodeCliText(utf8);
         try
@@ -65,7 +62,7 @@ internal static class ServiceConfigReader
             }
 
             using var document = JsonDocument.Parse(text);
-            return !accepts(document.RootElement);
+            return !IsCliShape(document.RootElement);
         }
         catch (JsonException)
         {
@@ -93,8 +90,8 @@ internal static class ServiceConfigReader
         return false;
     }
 
-    private static bool IsCliShape(JsonElement root, bool admitLegacy) =>
-        root.ValueKind == JsonValueKind.Object && IsValidDisabled(root) && IsValidRemote(root, admitLegacy)
+    private static bool IsCliShape(JsonElement root) =>
+        root.ValueKind == JsonValueKind.Object && IsValidDisabled(root) && IsValidRemote(root, admitLegacy: false)
         && IsValidRemoteAccepted(root) && IsValidPort(root) && IsValidCors(root)
         && (!root.TryGetProperty("hostname", out var hostname) || hostname.ValueKind == JsonValueKind.String)
         && (!root.TryGetProperty("password", out var password) || password.ValueKind == JsonValueKind.String)

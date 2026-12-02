@@ -25,7 +25,6 @@ internal sealed class ServiceConfigScenario
             .Returns(call => Adapter.TryReadAllBytesAsync(RecordRead(call.Arg<string>()), call.Arg<CancellationToken>()));
         FileSystem.ReadAllBytesUnlessMissingAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
             .Returns(call => Adapter.ReadAllBytesUnlessMissingAsync(RecordRead(call.Arg<string>()), call.Arg<CancellationToken>()));
-        FileSystem.Exists(Arg.Any<string>()).Returns(call => Adapter.Exists(call.Arg<string>()));
         FileSystem.When(files => files.CreateDirectory(Arg.Any<string>()))
             .Do(call => Adapter.CreateDirectory(call.Arg<string>()));
         FileSystem.WriteOwnerOnlyAsync(Arg.Any<string>(), Arg.Any<ReadOnlyMemory<byte>>(), Arg.Any<CancellationToken>())
@@ -99,17 +98,21 @@ internal sealed class ServiceConfigScenario
         await Assert.That(await Adapter.TryCreateExclusiveAsync(path, content, CancellationToken.None)).IsTrue();
     }
 
-    public async Task SeedForReadAsync(string path, string? initial, bool unreadable)
+    public async Task<IOException?> SeedForReadAsync(string path, string? initial, bool unreadable)
     {
         if (initial is not null)
         {
             await SeedAsync(path, initial);
         }
-        if (unreadable)
+        if (!unreadable)
         {
-            FileSystem.ReadAllBytesUnlessMissingAsync(path, Arg.Any<CancellationToken>())
-                .Returns(Task.FromException<byte[]?>(new IOException("Cannot read the current config.")));
+            return null;
         }
+
+        var cause = new IOException("Cannot read the current config.");
+        FileSystem.ReadAllBytesUnlessMissingAsync(path, Arg.Any<CancellationToken>())
+            .Returns(Task.FromException<byte[]?>(cause));
+        return cause;
     }
 
     public async Task<string> ReadTextAsync(string path)
@@ -124,6 +127,16 @@ internal sealed class ServiceConfigScenario
         var initial = Initial(name)!;
         await SeedAsync(Paths.LegacyConfigFile!, initial);
         return initial;
+    }
+
+    public static async Task AssertRefusalAsync(OpenCodeServerException? failure, string path, Exception? cause = null)
+    {
+        await Assert.That(failure).IsNotNull();
+        await Assert.That(failure.Message).IsEqualTo($"Service config '{path}' could not be read or decoded; the SDK refuses to use or rewrite it.");
+        if (cause is not null)
+        {
+            await Assert.That(failure.InnerException).IsSameReferenceAs(cause);
+        }
     }
 
     public async Task AssertUnchangedAsync(string path, string initial, IReadOnlyList<string> inventory)
