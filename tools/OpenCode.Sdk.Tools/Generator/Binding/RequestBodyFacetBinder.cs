@@ -46,18 +46,6 @@ internal sealed class RequestBodyFacetBinder(OperationFacetContext context)
             return _context.Refused<RequestBodyPlan?>();
         }
 
-        // The name resolver claims every selected body root with the operation-derived
-        // request name; a mismatch means the ownership map and this binding disagree.
-        var expected = OperationNamePolicy.RequestTypeName(_context.Operation);
-        if (!string.Equals(typeName, expected, StringComparison.Ordinal))
-        {
-            _context.Errors.Add(
-                BindingErrorCategory.Naming,
-                reference.Target,
-                $"request body resolved to '{typeName}' instead of the operation-derived '{expected}'");
-            return _context.Refused<RequestBodyPlan?>();
-        }
-
         return new FacetResult<RequestBodyPlan?>.Bound(new RequestBodyPlan
         {
             TypeName = typeName,

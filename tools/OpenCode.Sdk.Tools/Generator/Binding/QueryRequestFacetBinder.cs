@@ -144,7 +144,7 @@ internal sealed class QueryRequestFacetBinder(OperationFacetContext context)
             PropertyName = CSharpNamePolicy.ToPascalCase(parameter.Name),
             Kind = kind.Value,
             EnumTypeName = binding.TypeName,
-            Description = parameter.Schema.Description ?? declared.Description ?? _context.Resolve(value).Description,
+            Description = parameter.Description ?? parameter.Schema.Description ?? declared.Description ?? _context.Resolve(value).Description,
             IsRequired = parameter.IsRequired,
             IsInherited = false,
         };
@@ -208,7 +208,7 @@ internal sealed class QueryRequestFacetBinder(OperationFacetContext context)
             WireName = parameter.Name,
             PropertyName = CSharpNamePolicy.ToPascalCase(parameter.Name),
             Kind = QueryValueKind.Location,
-            Description = parameter.Schema.Description,
+            Description = parameter.Description ?? parameter.Schema.Description,
             IsRequired = false,
             IsInherited = false,
         };

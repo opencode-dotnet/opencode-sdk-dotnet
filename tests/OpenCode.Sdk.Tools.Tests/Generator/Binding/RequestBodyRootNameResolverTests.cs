@@ -7,8 +7,9 @@ namespace OpenCode.Sdk.Tools.Tests.Generator.Binding;
 
 /// <summary>
 /// The request-body claim renames a component key, not one reference, so it may take only a root
-/// that the claiming bodies and the root itself alone reference; another reachable referrer carries
-/// the operation's request name onto an unrelated wire role.
+/// that the claiming bodies and the root itself alone reference. A body that is exactly a reference
+/// to a root another reachable referrer shares makes no claim and binds as the component, so the
+/// operation's request name never lands on an unrelated wire role.
 /// </summary>
 public sealed class RequestBodyRootNameResolverTests
 {
@@ -18,21 +19,37 @@ public sealed class RequestBodyRootNameResolverTests
     private const string InfoSize = "Widget.Info#/properties/size";
     private const string Create = "widget.create";
     private const string Get = "widget.get";
+    private const string Update = "widget.update";
+    private const string ComponentName = "WidgetCreateInput";
     private const string RequestName = "WidgetCreateRequest";
 
     [Test]
-    [Arguments("property", "schema 'Widget.Info'")]
-    [Arguments("items", "schema 'Widget.Info'")]
-    [Arguments("branch", "schema 'Widget.Draft'")]
-    [Arguments("response", "operation 'widget.get'")]
-    [Arguments("ordered", "operation 'widget.get', schema 'Widget.Info'")]
-    public async Task Resolve_Should_Refuse_A_Body_Root_Another_Reachable_Schema_References(string referrer, string referrerName)
+    [Arguments("property")]
+    [Arguments("items")]
+    [Arguments("branch")]
+    [Arguments("response")]
+    [Arguments("ordered")]
+    public async Task Resolve_Should_Bind_A_Body_Root_Another_Reachable_Root_References_As_The_Component(string referrer)
     {
         string[] selected = referrer is "response" or "ordered" ? [Create, Get] : [Create];
 
-        var exception = await BindRefusalsAsync(BodyScenario(referrer), Curation(Groups("widget", RootGroup())), selected);
+        var plan = await BindAsync(BodyScenario(referrer), Curation(Groups("widget", RootGroup())), selected);
 
-        await Assert.That(exception.Errors).IsEquivalentTo([SharedBodyRoot(referrerName)], CollectionOrdering.Matching);
+        await Assert.That(BodyTypeName(plan)).IsEqualTo(ComponentName);
+        await Assert.That(plan.Models.Select(static model => model.Name)).Contains(ComponentName);
+        await Assert.That(plan.Models.Select(static model => model.Name)).DoesNotContain(RequestName);
+    }
+
+    [Test]
+    public async Task Resolve_Should_Bind_A_Root_Two_Selected_Bodies_Share_As_The_Component()
+    {
+        var plan = await BindAsync(BodyScenario("twin"), Curation(Groups("widget", RootGroup())), Create, Update);
+
+        await Assert.That(plan.Clients.SelectMany(static client => client.Operations)
+                .Where(static operation => operation.OperationId is Create or Update)
+                .Select(static operation => operation.RequestBody!.TypeName))
+            .IsEquivalentTo([ComponentName, ComponentName], CollectionOrdering.Matching);
+        await Assert.That(plan.Models.Select(static model => model.Name)).DoesNotContain(RequestName);
     }
 
     [Test]
@@ -42,6 +59,16 @@ public sealed class RequestBodyRootNameResolverTests
 
         await Assert.That(BodyTypeName(plan)).IsEqualTo(RequestName);
         await Assert.That(plan.Models.Select(static model => model.Name)).DoesNotContain("WidgetCreateInput");
+    }
+
+    [Test]
+    public async Task Resolve_Should_Refuse_A_Curated_Name_On_A_Claimed_Body_Root()
+    {
+        var exception = await BindRefusalsAsync(BodyScenario("none"),
+            Curation(Groups("widget", RootGroup()), schemaNames: [SchemaName(Root, "WidgetDraft")]), Create);
+
+        await Assert.That(exception.Errors).IsEquivalentTo([new BindingError(BindingErrorCategory.Naming, Root,
+            $"request body resolved to 'WidgetDraft' instead of the operation-derived '{RequestName}'")], CollectionOrdering.Matching);
     }
 
     [Test]
@@ -71,21 +98,23 @@ public sealed class RequestBodyRootNameResolverTests
     }
 
     [Test]
-    public async Task Resolve_Should_Refuse_A_Body_Root_An_Alias_Rewrites_Onto()
+    public async Task Resolve_Should_Bind_A_Body_Root_An_Alias_Rewrites_Onto_As_The_Component()
     {
-        var exception = await BindRefusalsAsync(BodyScenario("alias"),
+        var plan = await BindAsync(BodyScenario("alias"),
             Curation(Groups("widget", RootGroup()), schemaAliases: [Alias(InfoDraft, Root)]), Create);
 
-        await Assert.That(exception.Errors).IsEquivalentTo([SharedBodyRoot("schema 'Widget.Info'")], CollectionOrdering.Matching);
+        await Assert.That(BodyTypeName(plan)).IsEqualTo(ComponentName);
+        await Assert.That(PropertyTypeName(plan, "WidgetInfo", "draft")).IsEqualTo(ComponentName);
     }
 
     [Test]
-    public async Task Resolve_Should_Refuse_A_Body_Root_Whose_Promoted_Child_An_Alias_Shares()
+    public async Task Resolve_Should_Bind_A_Body_Root_Whose_Promoted_Child_An_Alias_Shares_As_The_Component()
     {
-        var exception = await BindRefusalsAsync(BodyScenario("promoted-child"),
+        var plan = await BindAsync(BodyScenario("promoted-child"),
             Curation(Groups("widget", RootGroup()), schemaAliases: [Alias(InfoSize, NestedSize)]), Create);
 
-        await Assert.That(exception.Errors).IsEquivalentTo([SharedBodyRoot($"schema '{NestedSize}'")], CollectionOrdering.Matching);
+        await Assert.That(BodyTypeName(plan)).IsEqualTo(ComponentName);
+        await Assert.That(plan.Models.Select(static model => model.Name)).DoesNotContain(RequestName);
     }
 
     /// <summary>
@@ -110,11 +139,11 @@ public sealed class RequestBodyRootNameResolverTests
         await Assert.That(PropertyTypeName(plan, "WidgetInfo", "size")).IsEqualTo("WidgetSize");
     }
 
-    private static async Task<EmitPlan> BindAsync(SpecScenario scenario, GenerationCuration curation)
+    private static async Task<EmitPlan> BindAsync(SpecScenario scenario, GenerationCuration curation, params string[] selected)
     {
         var document = await BindingTestHost.IngestAsync(scenario);
 
-        return new BindingTestHost().Bind(document, Selection(Create), curation);
+        return new BindingTestHost().Bind(document, Selection(selected.Length == 0 ? [Create] : selected), curation);
     }
 
     private static string BodyTypeName(EmitPlan plan) =>
@@ -154,6 +183,12 @@ public sealed class RequestBodyRootNameResolverTests
                 .Response(200, "application/json", static schema => schema.Ref("Widget.Info")))
             .WithOperation(Get, path: "/api/widget/archive", configure: operation => operation
                 .Response(200, "application/json", schema => schema.Ref(referrer is "response" or "ordered" ? Root : "Widget.Archive")));
+        if (referrer == "twin")
+        {
+            _ = spec.WithOperation(Update, method: "put", path: "/api/widget/update", configure: static operation => operation
+                .RequestBody("application/json", static body => body.Ref(Root), required: true)
+                .Response(200, "application/json", static schema => schema.Ref("Widget.Info")));
+        }
     });
 
     private static void Referrer(SchemaBuilder info, string referrer) => _ = referrer switch
@@ -179,6 +214,4 @@ public sealed class RequestBodyRootNameResolverTests
     private static void RecursiveSize(SchemaBuilder schema) =>
         Titled(schema).Property("child", static property => property.Ref(Root), required: true);
 
-    private static BindingError SharedBodyRoot(string referrer) =>
-        new(BindingErrorCategory.Naming, Root, $"request-body claim cannot rename a key also referenced by {referrer}");
 }

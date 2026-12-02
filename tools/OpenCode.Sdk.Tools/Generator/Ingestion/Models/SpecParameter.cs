@@ -28,6 +28,9 @@ internal sealed record SpecParameter
         }
     }
 
+    /// <summary>Gets the parameter's own description, which upstream may declare beside its schema.</summary>
+    public string? Description { get; init; }
+
     /// <summary>Gets a value indicating whether the parameter is required.</summary>
     public required bool IsRequired { get; init; }
 

@@ -24,9 +24,10 @@ internal sealed class OperationBuilder
         Response(200);
     }
 
-    public OperationBuilder Parameter(string name, string location, Action<SchemaBuilder> configure, bool required = false, bool deepObject = false)
+    public OperationBuilder Parameter(string name, string location, Action<SchemaBuilder> configure, bool required = false, bool deepObject = false,
+        string? description = null)
     {
-        _parameters.Add(name, location, configure, required, deepObject);
+        _parameters.Add(name, location, configure, required, deepObject, description);
         return this;
     }
 

@@ -18,7 +18,7 @@ internal static partial class SchemaNameResolver
 
         var responseRoots = reachable.ResponseRootKeys.ToHashSet(StringComparer.Ordinal);
         var referrers = new ClaimReferrerValidator(document, reachable, selected);
-        var requestRoots = RequestBodyRootNameResolver.Resolve(selected, referrers, errors);
+        var requestRoots = RequestBodyRootNameResolver.Resolve(selected, referrers);
         var queryEnumRoots = QueryEnumRootNameResolver.Resolve(document, selected);
         var payloadRoots = EnvelopePayloadRootNameResolver.Resolve(document, selected, errors);
         var effectStreamTypes = EffectStreamRootNameResolver.Resolve(document, selected, referrers, errors);
@@ -78,17 +78,32 @@ internal static partial class SchemaNameResolver
                 }
             }
 
-            if (owners.TryGetValue(name, out var existing))
-            {
-                errors.Add(BindingErrorCategory.Naming, key, $"C# type name '{name}' collides with schema '{existing}'");
-                continue;
-            }
-
-            owners.Add(name, key);
-            result.Add(key, name);
+            AddName(key, name, requestRoots, owners, result, errors);
         }
 
         return new ReadOnlyDictionary<string, string>(result);
+    }
+
+    /// <summary>
+    /// Records a resolved name. A claimed body root must carry its operation-derived request name; a
+    /// body that shares its root binds as the component and was never claimed. Names never collide.
+    /// </summary>
+    private static void AddName(string key, string name, IReadOnlyDictionary<string, string> requestRoots,
+        Dictionary<string, string> owners, Dictionary<string, string> result, BindingErrorCollector errors)
+    {
+        if (requestRoots.TryGetValue(key, out var claimedName) && !string.Equals(name, claimedName, StringComparison.Ordinal))
+        {
+            errors.Add(BindingErrorCategory.Naming, key, $"request body resolved to '{name}' instead of the operation-derived '{claimedName}'");
+        }
+
+        if (owners.TryGetValue(name, out var existing))
+        {
+            errors.Add(BindingErrorCategory.Naming, key, $"C# type name '{name}' collides with schema '{existing}'");
+            return;
+        }
+
+        owners.Add(name, key);
+        result.Add(key, name);
     }
 
     /// <summary>
