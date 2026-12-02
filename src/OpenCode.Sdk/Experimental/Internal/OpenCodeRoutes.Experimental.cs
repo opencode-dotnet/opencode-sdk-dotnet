@@ -306,7 +306,7 @@ internal static partial class OpenCodeRoutes
         /// </summary>
         /// <param name = "request">The request shaping the query.</param>
         /// <returns>The escaped route.</returns>
-        public static string GetFlag(ExperimentalFlagRequest? request = null)
+        public static string GetFeatureFlags(ExperimentalFlagRequest? request = null)
         {
             var path = "/api/experimental/flag";
             if (request is null)
@@ -342,7 +342,7 @@ internal static partial class OpenCodeRoutes
         /// <summary>
         /// The &apos;GET /api/experimental/push&apos; route.
         /// </summary>
-        public const string GetPush = "/api/experimental/push";
+        public const string GetPushSettings = "/api/experimental/push";
         /// <summary>
         /// Builds the &apos;/api/experimental/session/{sessionID}/export&apos; route.
         /// </summary>

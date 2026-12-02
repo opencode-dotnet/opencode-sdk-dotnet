@@ -413,9 +413,9 @@ public class ExperimentalClient
     /// <remarks>
     /// Operation <c>experimental.flag.get</c>: <c>GET /api/experimental/flag</c>.
     /// </remarks>
-    public virtual Task<ExperimentalFlagResponse> GetFlagAsync(ExperimentalFlagRequest? request = null, OpenCodeRequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+    public virtual Task<ExperimentalFlagResponse> GetFeatureFlagsAsync(ExperimentalFlagRequest? request = null, OpenCodeRequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
     {
-        return Pipeline.ExecuteAsync("experimental.flag.get", HttpMethod.Get, OpenCodeRoutes.Experimental.GetFlag(request), ExperimentalFlagResponseAdapter.Instance, requestOptions, cancellationToken);
+        return Pipeline.ExecuteAsync("experimental.flag.get", HttpMethod.Get, OpenCodeRoutes.Experimental.GetFeatureFlags(request), ExperimentalFlagResponseAdapter.Instance, requestOptions, cancellationToken);
     }
 
     /// <summary>
@@ -463,9 +463,9 @@ public class ExperimentalClient
     /// <remarks>
     /// Operation <c>experimental.push.get</c>: <c>GET /api/experimental/push</c>.
     /// </remarks>
-    public virtual Task<ExperimentalPushResponse> GetPushAsync(OpenCodeRequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+    public virtual Task<ExperimentalPushResponse> GetPushSettingsAsync(OpenCodeRequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
     {
-        return Pipeline.ExecuteAsync("experimental.push.get", HttpMethod.Get, OpenCodeRoutes.Experimental.GetPush, ExperimentalPushResponseAdapter.Instance, requestOptions, cancellationToken);
+        return Pipeline.ExecuteAsync("experimental.push.get", HttpMethod.Get, OpenCodeRoutes.Experimental.GetPushSettings, ExperimentalPushResponseAdapter.Instance, requestOptions, cancellationToken);
     }
 
     /// <summary>

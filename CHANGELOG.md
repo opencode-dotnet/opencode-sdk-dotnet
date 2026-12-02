@@ -22,7 +22,7 @@ Nightly builds of `master` are on
   to `EventServerConnectedData`, whose `Stream` names the live event stream, which
   `ExperimentalClient.SubscribeSpacesAsync` addresses. Before: `connected.Data["…"]`. After:
   `connected.Data.Stream`.
-- `ExperimentalClient` manages push notifications to phones: `GetPushAsync`,
+- `ExperimentalClient` manages push notifications to phones: `GetPushSettingsAsync`,
   `RegisterPushDeviceAsync`, `UpdatePushDeviceAsync`, `RemovePushDeviceAsync`,
   `SetPushDeviceSessionAsync`, `RemovePushDeviceSessionAsync`, `SetPushSessionAsync`,
   `RemovePushSessionAsync` and `SetPushSettingsAsync`, with `ExperimentalPushUpdated` on the event
@@ -32,7 +32,8 @@ Nightly builds of `master` are on
   `SyncSpacesAsync`, `SubscribeSpacesAsync`, `UnsubscribeSpacesAsync` and
   `ResetSpaceRevisionsAsync`, with `ExperimentalSpaceUpdated`, `ExperimentalSpaceDeleted` and
   `ExperimentalSpaceResync` on the event stream.
-- `ExperimentalClient.GetFlagAsync` returns the feature flags a location's clients may act on.
+- `ExperimentalClient.GetFeatureFlagsAsync` returns the feature flags a location's clients may act
+  on.
 - `ExperimentalClient.GetSkillFileAsync` reads one file of a skill.
 - `AgentInfo.Instructions` (`AgentInfoInstructions`) holds an agent's added instructions: text, or
   an `AgentSelectionInstructions` with the text sent while the agent is selected and the text sent

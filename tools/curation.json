@@ -2477,6 +2477,16 @@
   "operationIdentities": [],
   "operationNames": [
     {
+      "operationId": "experimental.flag.get",
+      "methodName": "GetFeatureFlagsAsync",
+      "reason": "Upstream summary 'Get feature flags': the operation returns the resolved feature flags a location's clients may act on, keyed by flag name; the mechanical GetFlagAsync would name one flag."
+    },
+    {
+      "operationId": "experimental.push.get",
+      "methodName": "GetPushSettingsAsync",
+      "reason": "Upstream summary 'Get push settings': the operation returns the registered phones with their choices, bells and pauses, and the server-wide pause; the mechanical GetPushAsync does not say what it reads."
+    },
+    {
       "operationId": "experimental.push.device.session.set",
       "methodName": "SetPushDeviceSessionAsync",
       "reason": "Upstream summary 'Set a phone's session bell': the operation chooses what one phone gets for one session; set is not a grammar verb, and the name pairs with RemovePushDeviceSessionAsync."
