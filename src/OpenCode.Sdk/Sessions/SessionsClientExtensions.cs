@@ -16,8 +16,8 @@ public static class SessionsClientExtensions
     /// and counts each session once. NoThrow is refused at the call. Every failure propagates,
     /// including the server's not-found error for an unknown session.
     /// The total is the one opencode's app and TUI show, from their shared client data store.
-    /// From opencode 2.4.3, opencode's ACP server also adds a child session's descendants, so for
-    /// a child session with subagents of its own the ACP server's total can be larger.
+    /// opencode's ACP server also adds a child session's descendants, so for a child session with
+    /// subagents of its own the ACP server's total can be larger.
     /// </remarks>
     /// <exception cref="ArgumentNullException"><paramref name="client"/> is null.</exception>
     /// <exception cref="ArgumentException">The session identifier is invalid, or <paramref name="requestOptions"/> selects NoThrow.</exception>

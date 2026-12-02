@@ -69,7 +69,7 @@ and directories, including children, forks, and archived sessions. Upstream retu
 ordered by most recently **updated** first, not most recently created. `Archived = true` lists only
 archived sessions; `Archived = false` excludes them. Omit it to include both.
 
-From opencode 2.4.2, sending a prompt (`PromptAsync`), a command (`RunCommandAsync`), a skill
+Sending a prompt (`PromptAsync`), a command (`RunCommandAsync`), a skill
 (`client.Experimental.ActivateSessionSkillAsync`) or a shell command (`RunShellCommandAsync`) to an
 archived session unarchives it, and the server announces that with `session.unarchived`
 (`EventType.SessionUnarchived`). A prompt, a command or a skill unarchives the session once the

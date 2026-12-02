@@ -885,8 +885,8 @@ resolves the message's network window from those carried traits.
   each level through the children traversal with `ParentId`, descending order and pages of 200, as
   upstream's family sync reads a level, and counts each session once. It refuses `NoThrow` at the
   call, and every failure propagates. The data store's total is the one opencode's app and TUI show.
-  From opencode 2.4.3, upstream's ACP server (`packages/cli/src/acp/turn.ts`) also adds a child
-  session's descendants; this method keeps the data store's total.
+  Upstream's ACP server (`packages/cli/src/acp/turn.ts`) also adds a child session's descendants;
+  this method keeps the data store's total.
   - Recorded divergence: upstream's store returns 0 for a session it has not loaded, and the SDK
     fails with the server's not-found error for an unknown session. Upstream reads a local cache,
     where an absent session is one not loaded yet; the SDK asks the server, where an absent session

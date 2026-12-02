@@ -99,9 +99,9 @@ totals a session's cost with its subagent sessions, and HQ is redesigned.
 
 ### ✨ Added
 
-- `Sessions.GetTotalCostAsync` returns a session's total cost as opencode's app and TUI show it:
-  a session's cost plus the cost of every descendant subagent session, and a subagent session's
-  own cost. An unknown session fails with the server's not-found error, where they show 0.
+- `Sessions.GetTotalCostAsync` returns a session's total cost as opencode's own clients show it: a
+  session's cost plus the cost of every descendant subagent session, and a subagent session's own cost.
+  An unknown session fails with the server's not-found error, where opencode's client shows 0.
 
 ### 🐛 Fixes
 

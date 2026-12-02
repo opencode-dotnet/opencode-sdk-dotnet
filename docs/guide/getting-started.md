@@ -271,7 +271,7 @@ if (model is not null)
   a moment to load. A long-lived application can instead refresh a catalog on its matching event,
   such as `EventType.ModelUpdated`, `EventType.ProviderUpdated` or `EventType.PluginUpdated`, as
   opencode's own clients do. An event without a location can concern any location: when one arrives,
-  refresh every location you have loaded, as opencode's app does from 2.4.3.
+  refresh every location you have loaded, as opencode's app does.
 
   ```csharp
   await client.Plugins.WaitForPluginsAsync();

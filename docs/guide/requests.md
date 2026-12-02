@@ -536,10 +536,10 @@ var shell = await client.Shells.CreateShellAsync(new ShellCreateRequest
 ```
 
 Inside an automation's code action (`AutomationCodeActionInput`), a shell tool call stops at its
-timeout: from opencode 2.4.2 the server stops the command and the call fails. There an unset or
-zero timeout takes the server's default, not none. The same call in an ordinary session turn moves
-to the background when its timeout runs out instead. A fixed shell action
-(`AutomationShellActionInput`) runs its command without a timeout.
+timeout: the server stops the command and the call fails. There an unset or zero timeout takes the
+server's default, not none. The same call in an ordinary session turn moves to the background when
+its timeout runs out instead. A fixed shell action (`AutomationShellActionInput`) runs its command
+without a timeout.
 
 ---
 
