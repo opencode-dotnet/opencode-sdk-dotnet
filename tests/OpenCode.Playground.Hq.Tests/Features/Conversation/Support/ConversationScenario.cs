@@ -42,7 +42,7 @@ internal sealed class ConversationScenario : OpenCodeClient
         return Conversation.FollowAsync(SessionId, CancellationToken.None);
     }
 
-    /// <summary>The server's catalog announcement, optionally scoped to a folder.</summary>
+    /// <summary>The server's announcement that agents, models or providers can be listed again, for one folder or, without one, for any.</summary>
     public static IEvent Catalog(string type, string? directory)
     {
         var location = directory is null ? null : new LocationRef { Directory = directory };

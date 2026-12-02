@@ -175,8 +175,11 @@ internal sealed class SessionConversation(OpenCodeClient client, ILogger<Session
                     }
                     else if (CatalogLocation(item) is (true, var location))
                     {
-                        // A catalog change without a location can affect any loaded folder.
-                        if (_choicesFolder is not null && (location is null || string.Equals(location.Directory, _choicesFolder, StringComparison.Ordinal)))
+                        // As upstream's app does, the choices are read again when the server announces its catalog: it
+                        // lists a folder's agents empty until it has loaded that folder, then sends these events. An event
+                        // without a location (a plugin's late registration) can concern any folder, so it reloads loaded choices.
+                        var concerned = location is null || string.Equals(location.Directory, _choicesFolder, StringComparison.Ordinal);
+                        if (_choicesFolder is not null && concerned)
                         {
                             await LoadChoicesAsync(cancellationToken);
                         }

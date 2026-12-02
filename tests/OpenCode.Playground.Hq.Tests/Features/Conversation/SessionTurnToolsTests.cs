@@ -86,7 +86,7 @@ public sealed class SessionTurnToolsTests
     [Arguments("agent.updated", null, true)]
     [Arguments("model.updated", null, true)]
     [Arguments("provider.updated", null, true)]
-    public async Task FollowAsync_Should_Read_The_Choices_Again_When_The_Session_Folder_Announces_Its_Catalog(string type, string? directory, bool reads)
+    public async Task FollowAsync_Should_Read_The_Choices_Again_When_A_Catalog_Event_Can_Concern_The_Session_Folder(string type, string? directory, bool reads)
     {
         using var scenario = new ConversationScenario();
         await scenario.FollowAsync();
