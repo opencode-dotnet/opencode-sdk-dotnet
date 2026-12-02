@@ -1293,8 +1293,9 @@ release registration `service.json` with no legacy migration; a named channel fo
 filename, sanitization, and legacy-migration rules; a direct registration path bypasses all three.
 The channel's service config is read the CLI's way: a document whose members do not decode —
 `disabled` must be a boolean, `remote` an object holding a string `route` (or, in the legacy
-shape, a boolean), and `remoteAccepted` the literal `true` when present — is no config at all, so its `env` overlay and the legacy migration
-it gates do not apply; a legacy-shape document still reads, and only the current shape is migrated.
+shape, a boolean), and `remoteAccepted` the literal `true` when present — is refused, as
+described for the config store below; a legacy-shape document still reads, and only the current
+shape is migrated.
 Legacy config and registration donors are written as the CLI's decoded UTF-8 text: one leading
 byte-order mark is dropped and each invalid sequence is replaced by U+FFFD. A donor whose decoded
 text still begins with U+FEFF is not migrated.
@@ -1310,8 +1311,9 @@ reads the `disabled` key
 before the registration migration, as `resolve` does. The pinned client's `Service.discover`,
 `ensure` and `stop` do not read it; neither do `DiscoverAsync`, `FindIncumbentAsync`, `EnsureAsync`, `StopAsync` or
 `ShutdownPersistentPtyAsync`. A direct registration path has no config file and is never disabled.
-Resolution uses the same migrating and repairing config-store read as configuration administration,
-but treats a strict-reader refusal as absent config rather than throwing the administration refusal.
+Resolution and `EnsureAsync` use the same migrating and repairing config-store read as configuration
+administration and throw its refusal, as opencode v2.4.3's `resolve` and `start` fail on a config its
+read rejects (`packages/cli/src/services/service-config.ts:159-179`).
 The registration and service-config files are read the way libuv opens files, sharing read, write,
 and delete, so a poll never makes the daemon's remove-on-exit fail on Windows, and a UTF-8
 byte-order mark is skipped as the CLI's decoder skips it. A daemon bound to every interface
@@ -1487,14 +1489,13 @@ password. It stops nothing.
 The store has one shared read. When the current config is absent, not merely unreadable, it
 considers the legacy donor: a current-shape donor the strict reader can materialize is migrated
 exclusively through the decoded-text migration above. A donor the CLI may copy but the strict
-reader cannot materialize produces a refusal result instead. A present config the strict reader
-cannot materialize also produces a refusal unless the SDK proves the CLI cannot read it.
+reader cannot materialize produces a refusal result instead. A present config that cannot be read,
+or that the strict reader cannot materialize, also produces a refusal.
 `ReadAsync` and SDK-managed writes turn that result into `OpenCodeServerException` naming the
 refused file. A legacy boolean `remote` is repaired and written in place: true becomes a route
-generated from eight random bytes in lowercase hex, and false drops the member. A document proven
-unreadable by the CLI is empty config. `ReadAsync` otherwise writes nothing: a current-shape
-document, a proven-unreadable document, an unreadable file, or an absent file with no admissible
-donor creates no config or directory. Resolution and remote-on consume the same read result with
+generated from eight random bytes in lowercase hex, and false drops the member. `ReadAsync`
+otherwise writes nothing: a current-shape document or an absent file with no admissible donor
+creates no config or directory. Resolution and remote-on consume the same read result with
 the refusal handling described in their contracts.
 
 SDK-managed writes serialize the whole decoded and merged document as the CLI's `write` does.
@@ -1668,9 +1669,8 @@ reason (ADR-0031):
 - **Stricter readers than upstream's `JSON.parse`.** The registration and service-config readers
   refuse a repeated member. The registration reader also refuses a pid that is not a positive
   32-bit integer and a URL that is not absolute HTTP or HTTPS. For discovery, incumbent lookup,
-  Ensure, Stop and persistent-terminal shutdown, a refused document reads as absent. Resolution also
-  treats the shared config read's refusal as absent; configuration administration handles it as
-  described below.
+  Ensure, Stop and persistent-terminal shutdown, a refused registration reads as absent. Resolution,
+  Ensure and configuration administration throw the shared config read's refusal, as described below.
   Reason: the repository's fail-closed boundary, which treats malformed state as missing rather
   than acting on it. For the pid the mechanism is hard: upstream's promise client reads the
   registration with an unchecked `JSON.parse` (`packages/client/src/promise/service.ts:118` at the
@@ -1712,17 +1712,18 @@ reason (ADR-0031):
   (maintainer's decision, 2026-11-15, #213). The CLI's UTF-8 decoding and JSON parse can retain
   settings the SDK's strict materializer refuses, including repeated members, escaped lone
   surrogates and malformed UTF-8 replaced during decoding. The shared config read returns a refusal
-  when strict materialization fails unless the SDK proves the CLI's read rejects the document; a
-  parse stopped at an SDK limit, such as nesting depth, is not proof.
+  when the file cannot be read or strict materialization fails, whether or not the CLI's read would
+  also reject the document.
   `OpenCodeServiceConfiguration.ReadAsync` and SDK-managed writes, including
   `GetOrCreatePasswordAsync`, turn that result into `OpenCodeServerException` naming the file.
   Donor classification uses the current shape alone, as the CLI's migration does, and refuses an
   unmaterializable donor the CLI may copy before copying it. The first read precedes any requested
   service stop; a stopping edit checks again after the stop, and migration or repair already made
-  by an earlier read remains. A document proven unreadable by the CLI is empty config:
-  `ReadAsync` leaves it unwritten and an SDK-managed edit replaces it. `ReadAsync` refuses even a
-  current-shape document needing no repair, because returning empty config would misrepresent
-  settings the CLI reads. Resolution retains the absent-on-refusal behavior recorded above.
+  by an earlier read remains. A document the CLI cannot read is refused too:
+  opencode v2.4.3's read fails with `InvalidError` on it, so an SDK-managed edit never replaces it from
+  empty config. `ReadAsync` refuses even a current-shape document needing no repair, because returning
+  empty config would misrepresent settings the CLI reads. Resolution and `EnsureAsync` throw the same
+  refusal.
   `EnableRemoteAsync` has no protective config read before delegating to the CLI; its later shared
   read reports a refusal as no readable route. Reason: SDK-managed edits must not erase settings
   the CLI would retain, whether in the config or an admissible legacy donor (maintainer's decision,
