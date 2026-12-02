@@ -4,7 +4,7 @@ using System.Text.Json.Serialization;
 
 namespace OpenCode.Sdk.Models;
 /// <summary>
-/// Represents a prompt agent attachment value.
+/// An agent @-mentioned in the prompt, such as @explore, to suggest the model use it. Only the @name in text reaches the model; this records which agent it names and doesn&apos;t change the session&apos;s own agent.
 /// </summary>
 public sealed record PromptAgentAttachment
 {

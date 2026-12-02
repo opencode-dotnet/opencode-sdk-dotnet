@@ -9,6 +9,59 @@ Nightly builds of `master` are on
 [GitHub Packages](docs/guide/getting-started.md#nightly-builds-github-packages) as nightlies of the next version,
 `{version}-nightly.{yyyyMMdd}.g{shortSha}`.
 
+### 🔌 Protocol changes
+
+- The SDK pins opencode `2.4.3`, where it pinned `2.4.1`.
+- **Breaking:** `MachineInfo.Online`, `Paired`, `Os`, `Arch` and `Connection` are replaced by a
+  required `Status`, an `IMachineStatus` that is `MachineStatusUnpaired`, `MachineStatusOffline`,
+  `MachineStatusOnline` (with its platform and `IMachineTransport`) or `MachineStatusIncompatible`
+  (with its `IMachineRefusal`), because opencode 2.4.3 reports one status per machine.
+  `MachineInfoConnection`, `MachineInfoConnectionKind` and `MachineInfoConnectionPath` are removed.
+  Before: `machine.Online`. After: `machine.Status is MachineStatusOnline`.
+- **Breaking:** `EventServerConnected.Data` changes from `IReadOnlyDictionary<string, JsonElement>`
+  to `EventServerConnectedData`, whose `Stream` names the live event stream, which
+  `ExperimentalClient.SubscribeSpacesAsync` addresses. Before: `connected.Data["…"]`. After:
+  `connected.Data.Stream`.
+- `ExperimentalClient` manages push notifications to phones: `GetPushSettingsAsync`,
+  `RegisterPushDeviceAsync`, `UpdatePushDeviceAsync`, `RemovePushDeviceAsync`,
+  `SetPushDeviceSessionAsync`, `RemovePushDeviceSessionAsync`, `SetPushSessionAsync`,
+  `RemovePushSessionAsync` and `SetPushSettingsAsync`, with `ExperimentalPushUpdated` on the event
+  stream. `ExperimentalPushDeviceRegisterRequest.CallbackUrl` carries the relay's delivery token, so
+  the record's printed form masks it.
+- `ExperimentalClient` reads and writes spaces, a shared key-value store: `WriteSpaceValuesAsync`,
+  `SyncSpacesAsync`, `SubscribeSpacesAsync`, `UnsubscribeSpacesAsync` and
+  `ResetSpaceRevisionsAsync`, with `ExperimentalSpaceUpdated`, `ExperimentalSpaceDeleted` and
+  `ExperimentalSpaceResync` on the event stream.
+- `ExperimentalClient.GetFeatureFlagsAsync` returns the feature flags a location's clients may act
+  on.
+- `ExperimentalClient.GetSkillFileAsync` reads one file of a skill.
+- `AgentInfo.Instructions` (`AgentInfoInstructions`) holds an agent's added instructions: text, or
+  an `AgentSelectionInstructions` with the text sent while the agent is selected and the text sent
+  once when the session switches away.
+- `SessionClient.PromptAsync` and `ExperimentalClient.ActivateSessionSkillAsync` can answer `502`
+  `SkillLoadError`, and `FileSystemClient.ReadFileAsync`, `ListEntriesAsync` and `FindEntriesAsync`,
+  `ExperimentalClient.WriteFileAsync`, `CreatePtyAsync` and `RunShellCommandAsync` can answer `503`
+  `ServiceUnavailableError` where the location cannot serve them.
+- `ConfigInfoExperimental` exposes the `CompactionJobs`, `McpSkills`, `CodemodeAgents` and
+  `BrowserStreamTunnel` flags, `ModelCompatibility.SupportsSystemUpdates` is new, and `ModelType`
+  gains `Embedding`, `Realtime` and `Transcription`.
+- The experimental browser tunnel (`experimental.browser.tunnel`) is a WebSocket the SDK offers no
+  door for; its single-use ticket comes from the browser plugin's `tunnel.ticket` RPC for a browser
+  attached to a session.
+- Since opencode 2.4.2, sending a message, command, skill or shell command to an archived session
+  unarchives it.
+
+### 📚 Documentation
+
+- `SessionInfo.Model` says when opencode records a session's model: at creation, through
+  `SessionCreateRequest.Model` or from a subagent's agent or parent, on a fork or import, and
+  through `SwitchModelAsync`. A session created through the API without a model has none even when
+  its agent configures one, and each assistant message records the model it ran on.
+- The README's API coverage counts five WebSocket connections: three with doors, the planned machine
+  link, and the browser tunnel, which has none.
+- Query parameters keep opencode's descriptions: since opencode 2.4.3 they sit on the parameters
+  themselves, which the generator now reads first.
+
 ## [2.1.0] - 2026-11-24
 
 **`2.1.0` pins opencode `2.4.1`.** It is a minor release that moves the protocol pin, so generated

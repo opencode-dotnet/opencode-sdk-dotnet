@@ -16,7 +16,7 @@ public sealed record SessionCommandRequest
     public required string Name { get; init; }
 
     /// <summary>
-    /// Gets the text value.
+    /// The command&apos;s arguments.
     /// </summary>
     [JsonPropertyName("text")]
     public required string Text { get; init; }

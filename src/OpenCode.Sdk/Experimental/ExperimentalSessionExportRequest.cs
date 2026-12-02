@@ -8,7 +8,7 @@ namespace OpenCode.Sdk;
 public sealed record ExperimentalSessionExportRequest
 {
     /// <summary>
-    /// Gets the &apos;sanitize&apos; query value; the server default applies when unset.
+    /// Set to true to redact titles, message text, file data, paths and metadata from the export.
     /// </summary>
     public bool? Sanitize { get; init; }
 }

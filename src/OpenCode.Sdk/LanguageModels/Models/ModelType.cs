@@ -42,6 +42,18 @@ public readonly struct ModelType : IEquatable<ModelType>
         /// The &apos;video&apos; wire spelling.
         /// </summary>
         public const string Video = "video";
+        /// <summary>
+        /// The &apos;realtime&apos; wire spelling.
+        /// </summary>
+        public const string Realtime = "realtime";
+        /// <summary>
+        /// The &apos;embedding&apos; wire spelling.
+        /// </summary>
+        public const string Embedding = "embedding";
+        /// <summary>
+        /// The &apos;transcription&apos; wire spelling.
+        /// </summary>
+        public const string Transcription = "transcription";
     }
 
     /// <summary>
@@ -61,13 +73,25 @@ public readonly struct ModelType : IEquatable<ModelType>
     /// </summary>
     public static ModelType Video { get; } = new(Values.Video);
     /// <summary>
+    /// Gets the &apos;realtime&apos; wire value.
+    /// </summary>
+    public static ModelType Realtime { get; } = new(Values.Realtime);
+    /// <summary>
+    /// Gets the &apos;embedding&apos; wire value.
+    /// </summary>
+    public static ModelType Embedding { get; } = new(Values.Embedding);
+    /// <summary>
+    /// Gets the &apos;transcription&apos; wire value.
+    /// </summary>
+    public static ModelType Transcription { get; } = new(Values.Transcription);
+    /// <summary>
     /// Gets the wire spelling, or an empty string for a default value, which has none; match it against Values.
     /// </summary>
     public string Value => _value ?? string.Empty;
     /// <summary>
     /// Gets whether the value is one the pinned server defines; a newer SDK can know a value this one does not.
     /// </summary>
-    public bool IsKnown => _value is Values.Chat or Values.Decision or Values.Image or Values.Video;
+    public bool IsKnown => _value is Values.Chat or Values.Decision or Values.Image or Values.Video or Values.Realtime or Values.Embedding or Values.Transcription;
 
     /// <summary>
     /// Compares two values&apos; wire spellings ordinally.

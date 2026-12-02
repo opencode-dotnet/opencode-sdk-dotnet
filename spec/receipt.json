@@ -1,9 +1,9 @@
 {
   "schemaVersion": 3,
-  "releaseTag": "v2.4.1",
-  "upstreamCommit": "6f0514052a3c859894ad01bb14cc14dda1e44b96",
-  "rawDocumentSha256": "e5603c6115d74e3f47b5823187a3395aef013bcec3cf42db42bf30433550f92b",
-  "generatedBaselineSha256": "e5603c6115d74e3f47b5823187a3395aef013bcec3cf42db42bf30433550f92b",
+  "releaseTag": "v2.4.3",
+  "upstreamCommit": "4e517ca4987fd57daffef1b47dd16c31c165b114",
+  "rawDocumentSha256": "bc555d388c3f484b42544a012652fdd915fba1b00309881570ae176f09b1e6da",
+  "generatedBaselineSha256": "bc555d388c3f484b42544a012652fdd915fba1b00309881570ae176f09b1e6da",
   "patches": [
     {
       "manifest": "002-restore-artifact-location-style.json",
@@ -21,33 +21,37 @@
       "preimages": [
         {
           "path": "packages/schema/src/session-inbox.ts",
-          "sha256": "b3de56bc3c5465150ce96138a69016bd04c28348555b7549699f9eb821728d74"
+          "sha256": "9b5cfe5499ba7d88009da2244a5960f699c451c39152bf382c6b617e7bbc3af7"
         },
         {
           "path": "packages/schema/src/session-message.ts",
           "sha256": "1cafab6ff1e94b1c7749056dc26d32166bd81afde71d0524bc713c8714604e52"
         }
       ]
+    },
+    {
+      "manifest": "004-restore-skill-file-location-style.json",
+      "patchSha256": "f2abeef100aab113594fa25d1d529553ea94d9a723e5fdc80ea663401307616b",
+      "preimages": [
+        {
+          "path": "packages/protocol/src/groups/skill.ts",
+          "sha256": "f309796d738e78e851ba38d742d048bb09f058cf2dc00a9b2ecfa80853be661c"
+        }
+      ]
     }
   ],
-  "normalizedDocumentSha256": "399f7c1a548398a1a0b309788343a83841c9ef6eebd699003cdf9230404c186e",
+  "normalizedDocumentSha256": "ecd1a8611122e0f8157fd8191eb0d22a1c1885c7565c0811f52c852d5892b5cf",
   "normalizedDocumentPath": null,
-  "operationSetDigest": "546787a304d71c3965c57122dd5cea85009ab8b3f603faffa78ede3811c90dc3",
-  "operationCount": 178,
-  "addedOperations": [
-    "experimental.job.cancel",
-    "experimental.machine.add",
-    "experimental.machine.link",
-    "experimental.machine.list",
-    "experimental.machine.remove"
-  ],
+  "operationSetDigest": "47c2e0080d325d2405c3a28a89f64f573197ce523a1a2e264a4a63ee0449e190",
+  "operationCount": 195,
+  "addedOperations": [],
   "removedOperations": [],
-  "componentCount": 531,
+  "componentCount": 564,
   "contentSchemaCount": 2,
   "watchedSources": [
     {
       "path": "packages/server/src/handlers/pty.ts",
-      "sha256": "16329166f240a5227b4fd36b5809228ef1ac4327d93f16690d152d88c7d42773",
+      "sha256": "c2db771140e693ed1404033bdcef7b604d3c52d22abe14e99ec2c3af9f29cb55",
       "anchors": [
         {
           "text": "new Socket.CloseEvent(4404",
@@ -67,7 +71,7 @@
     },
     {
       "path": "packages/server/src/middleware/authorization.ts",
-      "sha256": "886aa0554b8f2dacd3012d2438099412168fe9bc7bfb814afc080068c848b3fa",
+      "sha256": "3b473ad52349e70bba607d57e2dee9c796325d3776ef00105c78544b975a9973",
       "anchors": [
         {
           "text": "route.route.path === PTY_CONNECT_PATH ||",
@@ -87,7 +91,7 @@
     },
     {
       "path": "packages/protocol/src/groups/pty.ts",
-      "sha256": "c51fe7c3704b938ddac0da48252368843a7b1004262974ccb4b67b98808bffde",
+      "sha256": "a05d622a7917b618ee7be8d1b93475a4b795fb38fad564dac99c83a9680c9e58",
       "anchors": [
         {
           "text": "x-opencode-ticket",
@@ -121,7 +125,7 @@
     },
     {
       "path": "packages/core/src/pty.ts",
-      "sha256": "f5faecd54c907c73812a5d3cab1a0045a1c70ad56229190f47bdf2b4f5a44205",
+      "sha256": "ad276d8922eb3b3917022793d80d70e7b00cf825819c4138e6711f229156dff9",
       "anchors": [
         {
           "text": "const BUFFER_LIMIT = 1024 * 1024 * 2",
@@ -131,7 +135,7 @@
     },
     {
       "path": "packages/server/src/routes.ts",
-      "sha256": "7064313bff265ea0e42fec7f36d68ed43d1fcfeaae77f9beb59997c86d5d0a5d",
+      "sha256": "1c2f9c0de8969250c747bb12e9520e90627202187fff4592b5f28db71ff771e3",
       "anchors": [
         {
           "text": "PtyTicket.node,",
@@ -141,7 +145,7 @@
     },
     {
       "path": "packages/protocol/src/groups/persistent-pty.ts",
-      "sha256": "3d6b0005f1f9abf2e484c3337076934205e14f8db2eda64ae1e2be6183d1b786",
+      "sha256": "db0c09548f6021476731991c0b39facd57d296621f6629c42ddb900cdbac7db0",
       "anchors": [
         {
           "text": "success: Schema.Struct({ handoff: Schema.NullOr(PersistentPty.Handoff) })",
@@ -151,7 +155,7 @@
     },
     {
       "path": "packages/server/src/handlers/persistent-pty.ts",
-      "sha256": "9090f1fa8bf5013d0f2595289db71ffe424b1a29c53b8c7c4ee9aa924eb991da",
+      "sha256": "6b8f75ab38a44c266bbd19daa7ba05c06121fbfec9552996a3dc5fb28de8e1c7",
       "anchors": [
         {
           "text": "new Socket.CloseEvent(4404",
@@ -161,7 +165,7 @@
     },
     {
       "path": "packages/core/src/persistent-pty/index.ts",
-      "sha256": "c56b06f9b772976d9145c060521cf630884ba1071d5fd2c4fde8da956dea20dc",
+      "sha256": "473201f5b02ec459ff97c926bcd9da261fc9aa61e5f877f328844e447386bac5",
       "anchors": [
         {
           "text": "PersistentPty.handoff",
@@ -221,7 +225,7 @@
     },
     {
       "path": "packages/cli/package.json",
-      "sha256": "7433b43bc3662cd559b70582f968c1b39a0d5d5343f108df61765ce8d43b2e80",
+      "sha256": "78c99eea23384d9a66ba0577f6b0f3202f895dc4735371b3daeda0d4a284e221",
       "anchors": [
         {
           "text": "\u0022opencode\u0022: \u0022./bin/opencode.cjs\u0022",
@@ -231,7 +235,7 @@
     },
     {
       "path": "packages/core/package.json",
-      "sha256": "b9859bb406c2ef5893c8b053237ca8ce70a4845386cffb08b2ff581fc8237ad4",
+      "sha256": "3f2eda765fd1d034f8e546ca5daa0bc067b50e6014e1b7c0e6d20206b7f4f182",
       "anchors": [
         {
           "text": "\u0022@opencode/pty\u0022: \u00220.6.0\u0022",
@@ -241,7 +245,7 @@
     },
     {
       "path": "packages/server/src/process.ts",
-      "sha256": "c0c865b0f994925bb8b7755e918ca32ccb3cea5f419a81be4a62aa930dad0712",
+      "sha256": "237cdb75d56263a37220f7768df379fcda0a9207937ae62fc6d6d6e7f7240d4f",
       "anchors": [
         {
           "text": "!hasPtyConnectTicketURL(url)",
@@ -315,7 +319,7 @@
     },
     {
       "path": "packages/util/src/cross-spawn-spawner.ts",
-      "sha256": "0c0108b4597e1706d2e0770e7c472802e3628182e9f07bfb8ff87e4aabb0566e",
+      "sha256": "9d49a2d6bdc06cbe952bbecafaf797c665bd27af333fad0a11ae9c223ebf00ed",
       "anchors": [
         {
           "text": "taskkill /pid ${proc.pid} /T /F",
@@ -335,7 +339,7 @@
     },
     {
       "path": "packages/cli/src/server-process.ts",
-      "sha256": "9b27eea0927a1a0015bd3634d659518602205f6ebe543b476419a0e1b84a298d",
+      "sha256": "7929d277545b7c92f4652625714f509c62ad29505cd67773159d3847d081cab7",
       "anchors": [
         {
           "text": "JSON.stringify({ url })",
@@ -405,7 +409,7 @@
     },
     {
       "path": "packages/server/src/handlers/event.ts",
-      "sha256": "07d163a142fba915b3b34028f8b3de74679d476f108a0a734b0ac6b863ad1698",
+      "sha256": "f1128a92b46c01937035d90ad5e0b83ff950b2e0b2cf1bf3b3eb58184cec3d33",
       "anchors": [
         {
           "text": "Stream.tick(\u002215 seconds\u0022)",
@@ -415,7 +419,7 @@
     },
     {
       "path": "packages/core/src/session/session.ts",
-      "sha256": "3075bb0517f75f99ff0950e3500b2fa4d8ced08d062d846c3928fcc7ccd46c4e",
+      "sha256": "3fa79f75d9e68e3a0da7144eee6fda5b08b632bf1122611c15fb79efd3428734",
       "anchors": [
         {
           "text": "yield* execution.awaitIdle(sessionID)",
@@ -435,10 +439,10 @@
     },
     {
       "path": "packages/core/src/session/generate.ts",
-      "sha256": "b102dc1dff0321fc9ca65dab2e553ee93f7c19fa26c22d6907d99c97025cb84e",
+      "sha256": "71ca7954a765ae89136865a446a65092b4f48596b0ae6373d1c8aef735453e12",
       "anchors": [
         {
-          "text": "const response = yield* llm.generate(prepared.request, prepared.options)",
+          "text": "const send = llm.generate(prepared.prepared.request, prepared.prepared.options).pipe(ModelRetry.retry)",
           "matched": true
         }
       ]
@@ -455,7 +459,7 @@
     },
     {
       "path": "packages/server/src/event-feed.ts",
-      "sha256": "084572f0669f8484a1c8aca2e27fd8e0ceb8d9b54719f29fdb7428b6417e8987",
+      "sha256": "df2f8d5f8f6bcd0e2983f9a91a2be921e07351fb61c80531e7efb2470ed4cf08",
       "anchors": [
         {
           "text": "export const SubscriberCapacity = 4_096",
@@ -495,7 +499,7 @@
     },
     {
       "path": "packages/core/src/bus.ts",
-      "sha256": "8c68afdcfb7f75456cc6d6d7c4869b0bdd366a065b8fd98a363bd749faacecef",
+      "sha256": "f12b7b5d46b5f9fb8344b156e75eef25d34984f380235ec8e489f96c186a221f",
       "anchors": [
         {
           "text": "const persist = options?.persist ?? false",
@@ -505,7 +509,7 @@
     },
     {
       "path": "packages/protocol/src/groups/session.ts",
-      "sha256": "2bacf9f00f4dbceccca5533652943fdddf5bff7dd71f0e6d56d680fa5b1c94fd",
+      "sha256": "d192f5ed19773f9f85f25161fddf8b738c9fe24dc34e020cb9603df93ad8d757",
       "anchors": [
         {
           "text": "export const SessionsQuery = Schema.Struct({",
@@ -525,7 +529,7 @@
     },
     {
       "path": "packages/protocol/src/errors.ts",
-      "sha256": "ca9c28753a88740040521612521617fad26285fdf8ff412cdf40c59cd3e4b105",
+      "sha256": "99eb4a73c21fdefc6a37141f2083d7c327c341c922fd9c796d8bc9fa918e832b",
       "anchors": [
         {
           "text": "FileNotFoundError",
@@ -545,7 +549,7 @@
     },
     {
       "path": "packages/protocol/src/groups/message.ts",
-      "sha256": "7c61ce6321ab54ff216061445204374d2f9f7d4c72c5f066e924c014f1e8843c",
+      "sha256": "8f4a3130a5741d90778200649e3ee6cc8d41987ca480bebe9c696db5d4a6bad9",
       "anchors": [
         {
           "text": "Message order for the first page",
@@ -615,7 +619,7 @@
     },
     {
       "path": "packages/cli/src/services/service-config.ts",
-      "sha256": "34f57de314b714473e3378c5b431f69783dd14745eaa4af26695cd952a7f0b4e",
+      "sha256": "85375534eef98dcf0b355c590551d0e9c07dafa559e38dfd814692a83b267975",
       "anchors": [
         {
           "text": "export function filename(channel = OPENCODE_CHANNEL)",
@@ -695,7 +699,7 @@
     },
     {
       "path": "packages/client/test/service.test.ts",
-      "sha256": "0a9d55eaae24739200d8b9c6c4cd088d378f36d181fbde429adf4f6f833f4183",
+      "sha256": "aded5172753e94f35bc7ca0ebaba1846a006ca825b21b348f660bdbbfa0d2d9d",
       "anchors": [
         {
           "text": "reuses a compatible registered service",
@@ -735,7 +739,7 @@
     },
     {
       "path": "packages/cli/src/services/server-connection.ts",
-      "sha256": "00ef29453ac8d8b024554c4a5e63e282772e7f1224f7eeba727f579b58f1d6f3",
+      "sha256": "d1105b55ea65328d8e4c9b6fa1b8cdaa6e4aaf31cb6547a0ccb229802e85c7f7",
       "anchors": [
         {
           "text": "ServiceConfig.options({ checkVersion: mismatch !== \u0022ignore\u0022 })",
@@ -755,17 +759,17 @@
     },
     {
       "path": "packages/cli/src/commands/handlers/service/stop.ts",
-      "sha256": "2c2c9339422e9748f6e42de68032f463057390513ad750aec389a9774d2adc62",
+      "sha256": "4dcdd021380adf1747d91079a0fde4a1455f1df789b717b6b42e3c637e734e46",
       "anchors": [
         {
-          "text": "yield* Service.stop(options)",
+          "text": "yield* Service.stop({ file: yield* ServiceConfig.registrationFile() })",
           "matched": true
         }
       ]
     },
     {
       "path": "package.json",
-      "sha256": "90c7902cf77940f55132437a65d0deb60a8f6582e2e101a871039dfe1e5ce2c4",
+      "sha256": "a42b2f29314cf1155775272f401efaabc95f337ce914ac235d6ef6cabc7a265a",
       "anchors": [
         {
           "text": "\u0022effect\u0022: \u00224.1.0\u0022",
@@ -845,7 +849,7 @@
     },
     {
       "path": "packages/server/src/handlers/fs.ts",
-      "sha256": "616e2a3b28009bac818baee716fce4399ca189b715ceb3709316e3a191144d92",
+      "sha256": "a5b9a3d92822ec6e2e07bd12b2f2846a8fb2c8338a93466f3e2f18b4591a867f",
       "anchors": [
         {
           "text": "pathname.slice(13)",
@@ -865,7 +869,7 @@
     },
     {
       "path": "packages/protocol/src/api.ts",
-      "sha256": "da2a8a109e83b8afefe308992fc3036f7c06c5a40ba36276679bec7d0397cc40",
+      "sha256": "083a9893ec89a3f34ed82f03b345b6a5da9b56f9ce5ccc47db653601b9be067d",
       "anchors": [
         {
           "text": ".add(makePtyGroup(locationMiddleware))",
@@ -885,7 +889,7 @@
     },
     {
       "path": "packages/client/src/service-probe.ts",
-      "sha256": "f06a0caf95b4a25b56dbf7ee354aecf36c8e93fe299f54080d3d6e3edf641b5b",
+      "sha256": "290a3dbb461696a5f28ffc6bc351702668a16418426a456d723a7843fc88b7ef",
       "anchors": [
         {
           "text": "export function decide(service: LocalService, options: DiscoverOptions)",
@@ -915,7 +919,7 @@
     },
     {
       "path": "packages/protocol/src/groups/fs.ts",
-      "sha256": "2f2b0d89f7544f6e371980462e9f9ed7861c189a06463a25e1a0216ba9efb405",
+      "sha256": "ac3c33fc74bcb9e2d5439bcc67e429c8675383f7b312c2214475fd1bcd53f645",
       "anchors": [
         {
           "text": "limit: Schema.NumberFromString.pipe(Schema.decodeTo(PositiveInt), Schema.optional)",
@@ -925,7 +929,7 @@
     },
     {
       "path": "packages/protocol/src/groups/vcs.ts",
-      "sha256": "a428fbd933b0bd2a5f18211e53065bee315864e33b3733a35494d224a7f7a15c",
+      "sha256": "08fd5f0e92274723ccb34e3eb94aabceac43a4e405a9941002572d45508c0605",
       "anchors": [
         {
           "text": "limit: Schema.NumberFromString.pipe(Schema.decodeTo(PositiveInt), Schema.optional)",
@@ -935,7 +939,7 @@
     },
     {
       "path": "packages/schema/src/shell.ts",
-      "sha256": "1ed56036245671a9abbac8dd38359c4f4527f72f3ae9fbe2d1c080fee8c24946",
+      "sha256": "28b793ef6fbeb7a223bc4df729b1c37147a889713c85ef52d132f2fa61dca729",
       "anchors": [
         {
           "text": "export const OutputInput = Schema.Struct({",
@@ -991,7 +995,7 @@
     },
     {
       "path": "packages/core/src/tool/plugin/subagent.ts",
-      "sha256": "6c7b6765f2724ccff7b04c5282d15f9e4772fd723e7453faf00c4005503e41ab",
+      "sha256": "611f735e0cedc1708d25e23e2d8af6959d30ec72490a3fd35af130ee20d1b2dc",
       "anchors": [
         {
           "text": "Subagents always run in the background",
@@ -1001,7 +1005,7 @@
     },
     {
       "path": "packages/core/src/permission.ts",
-      "sha256": "243beefe96619ea6d10deab183a5bdf5b27a89558ced1f71bf90e7c9d4b75c5c",
+      "sha256": "37db9961fda58adeeb9d0f386be582728a0f91cce111e09b7931042c473620c5",
       "anchors": [
         {
           "text": "// Feedback applies to the whole batch, so parallel asks don\u0027t end the step.",
@@ -1011,7 +1015,7 @@
     },
     {
       "path": "packages/core/src/session/runner/llm.ts",
-      "sha256": "04be4f888e90189a3e54ef0b85f7e80cd166842bf7c2f1018b971dc2b3bd44fe",
+      "sha256": "279ec6c3c13e4c72af897f7fdd6e651cb745fbf7ba43e9946561b603e3c99582",
       "anchors": [
         {
           "text": "Tool execution interrupted: ${tool.name}",
@@ -1031,7 +1035,7 @@
     },
     {
       "path": "packages/client/src/promise/generated/client.ts",
-      "sha256": "90aa9b6a5acbe567a3b28d303a6f5b0e9ce289476a0888ec1a43e3a1f0c0f93a",
+      "sha256": "9db9e4fba349b264d01f02ea680fc9331ced9c029cee9cbb14fe439f34780e25",
       "anchors": [
         {
           "text": "for (const [key, value] of new Headers(requestOptions?.headers)) headers.set(key, value)",
@@ -1077,7 +1081,7 @@
     },
     {
       "path": "packages/core/src/mcp/index.ts",
-      "sha256": "dc93b07dd0a0323922dde7b6255cfe09de7d9ece69c403143c98b2881dcd86b6",
+      "sha256": "b8d9d72bbe0e9ad9e98f3f8e8bc8e79b7dc623a845101bf0a19dbe4e001b2338",
       "anchors": [
         {
           "text": "const FALLBACK_LIST_TIMEOUT = \u00225 seconds\u0022",
@@ -1101,7 +1105,7 @@
     },
     {
       "path": "packages/core/src/tool/runtime.ts",
-      "sha256": "85bcfde3554941130353d61e7f32fd6d69c0b0de2eaf4ee212b68bc66581f0f1",
+      "sha256": "d244c655360e58de89538576cfbf37ea5c08bf28fa3d01193936a07d4c6e33b9",
       "anchors": [
         {
           "text": "export const normalizedName = (tool: Pick\u003CTool.Info, \u0022name\u0022\u003E) =\u003E tool.name.replace(",
@@ -1111,7 +1115,7 @@
     },
     {
       "path": "packages/client/src/solid/data.ts",
-      "sha256": "46c2ed03559ccc885006301dceb5c26b14cfe19b03f95e2d64724e2121ef147f",
+      "sha256": "3c1a572e865c9f8b2ba44d3abffebe9554fc07a059ec233ffcca3b03aefdb918",
       "anchors": [
         {
           "text": "if (session.parentID) return session.cost",

@@ -1,6 +1,18 @@
 {
   "descriptions": [
     {
+      "type": "SessionInfo",
+      "member": "Model",
+      "summary": "The model recorded on the session: the one chosen when it is created, through SessionCreateRequest.Model or, for a subagent session, from the agent or its parent; copied when the session is forked or imported; or set later by SwitchModelAsync. A session created through the API without a model has none, even when its agent configures one, so an empty Model is normal; each assistant message records the model it ran on.",
+      "reason": "The OpenAPI property has no description, and an empty model reads like a defect: upstream stores a model on the session only on these paths, and every assistant message carries the model it ran on.",
+      "sources": [
+        { "location": "packages/core/src/session.ts:331", "excerpt": "              model: input.model," },
+        { "location": "packages/core/src/tool/plugin/subagent.ts:142", "excerpt": "              const model = override ?? agent.model ?? parent.model" },
+        { "location": "packages/core/src/session/projector.ts:177", "excerpt": "      model: parent.model," },
+        { "location": "packages/core/src/session/session.ts:111", "excerpt": "  const switchModel = Effect.fn(\"Session.switchModel\")(function* (" }
+      ]
+    },
+    {
       "type": "IMcpTimeout",
       "member": "Startup",
       "summary": "Maximum time in milliseconds to establish and initialize the MCP server.",
@@ -34,7 +46,7 @@
       "reason": "The optional annotation is absent from OpenAPI; the union owner supplies the known configurations' documentation.",
       "sources": [
         { "location": "packages/schema/src/mcp.ts:35", "excerpt": "    description: \"Expose this server's tools through Code Mode. Defaults to true.\"," },
-        { "location": "packages/schema/src/mcp.ts:60", "excerpt": "    description: \"Expose this server's tools through Code Mode. Defaults to true.\"," }
+        { "location": "packages/schema/src/mcp.ts:64", "excerpt": "    description: \"Expose this server's tools through Code Mode. Defaults to true.\"," }
       ]
     },
     {
@@ -52,8 +64,8 @@
       "summary": "Enqueue time in milliseconds since the Unix epoch.",
       "reason": "The shared enqueued shape declares the epoch-millisecond codec, but OpenAPI retains only its numeric representation.",
       "sources": [
-        { "location": "packages/schema/src/session-inbox.ts:59", "excerpt": "const Enqueued = {" },
-        { "location": "packages/schema/src/session-inbox.ts:62", "excerpt": "  time: Schema.Struct({ created: DateTimeUtcFromMillis })," }
+        { "location": "packages/schema/src/session-inbox.ts:63", "excerpt": "const Enqueued = {" },
+        { "location": "packages/schema/src/session-inbox.ts:66", "excerpt": "  time: Schema.Struct({ created: DateTimeUtcFromMillis })," }
       ]
     },
     {
@@ -81,9 +93,9 @@
       "summary": "An assistant message with text, reasoning or tool-call output parts.",
       "reason": "Retain the declared output alternatives without the implementation-only per-step and failure lifecycle.",
       "sources": [
-        { "location": "packages/schema/src/session-message.ts:223", "excerpt": "  type: Schema.tag(\"assistant\")," },
-        { "location": "packages/schema/src/session-message.ts:226", "excerpt": "  content: AssistantContent.pipe(Schema.Array)," },
-        { "location": "packages/schema/src/session-message.ts:203", "excerpt": "export const AssistantContent = Schema.Union([AssistantText, AssistantReasoning, AssistantTool]).pipe(" }
+        { "location": "packages/schema/src/session-message.ts:225", "excerpt": "  type: Schema.tag(\"assistant\")," },
+        { "location": "packages/schema/src/session-message.ts:229", "excerpt": "  content: AssistantContent.pipe(Schema.Array)," },
+        { "location": "packages/schema/src/session-message.ts:205", "excerpt": "export const AssistantContent = Schema.Union([AssistantText, AssistantReasoning, AssistantTool]).pipe(" }
       ]
     },
     {
@@ -92,7 +104,7 @@
       "summary": "The finish reason; the pinned values are stop, length, tool-calls, content-filter, error and unknown.",
       "reason": "Retain the declared reason set without running-null or failure-normalization claims.",
       "sources": [
-        { "location": "packages/schema/src/session-message.ts:232", "excerpt": "  finish: FinishReason.pipe(optional)," },
+        { "location": "packages/schema/src/session-message.ts:235", "excerpt": "  finish: FinishReason.pipe(optional)," },
         { "location": "packages/schema/src/llm.ts:5", "excerpt": "export const FinishReason = Schema.Literals([\"stop\", \"length\", \"tool-calls\", \"content-filter\", \"error\", \"unknown\"])" }
       ]
     },
@@ -102,8 +114,8 @@
       "summary": "Assistant output parts: text, reasoning and tool calls.",
       "reason": "Retain the declared output alternatives without inferring streaming order.",
       "sources": [
-        { "location": "packages/schema/src/session-message.ts:226", "excerpt": "  content: AssistantContent.pipe(Schema.Array)," },
-        { "location": "packages/schema/src/session-message.ts:203", "excerpt": "export const AssistantContent = Schema.Union([AssistantText, AssistantReasoning, AssistantTool]).pipe(" }
+        { "location": "packages/schema/src/session-message.ts:229", "excerpt": "  content: AssistantContent.pipe(Schema.Array)," },
+        { "location": "packages/schema/src/session-message.ts:205", "excerpt": "export const AssistantContent = Schema.Union([AssistantText, AssistantReasoning, AssistantTool]).pipe(" }
       ]
     },
     {
@@ -112,7 +124,7 @@
       "summary": "Cost in US dollars recorded on the assistant message.",
       "reason": "Retain the declared currency without inferring computation, per-step scope or absence lifecycle.",
       "sources": [
-        { "location": "packages/schema/src/session-message.ts:236", "excerpt": "  cost: Money.USD.pipe(optional)," },
+        { "location": "packages/schema/src/session-message.ts:239", "excerpt": "  cost: Money.USD.pipe(optional)," },
         { "location": "packages/schema/src/money.ts:7", "excerpt": "  Schema.brand(\"Money.USD\")," }
       ]
     },
@@ -148,20 +160,19 @@
     },
     {
       "type": "SessionPromptRequest",
-      "summary": "A session input durably admitted to the inbox, scheduling agent-loop execution unless Resume is false.",
-      "reason": "Retain the route's admission and scheduling contract without inferring response-before-model timing.",
+      "summary": "A user message to send; the agent starts unless Resume is false. The call returns once the message is queued, not when the agent finishes, and an archived session is unarchived.",
+      "reason": "Carry the route's own description, which upstream projects onto the operation rather than its request body.",
       "sources": [
-        { "location": "packages/protocol/src/groups/session.ts:346", "excerpt": "        success: Schema.Struct({ data: SessionInbox.User })," },
-        { "location": "packages/protocol/src/groups/session.ts:354", "excerpt": "            description: \"Durably admit one session input and schedule agent-loop execution unless resume is false.\"," }
+        { "location": "packages/protocol/src/groups/session.ts:410", "excerpt": "Returns once the message is queued, not when the agent finishes" }
       ]
     },
     {
       "type": "SessionPromptRequest",
       "member": "Id",
-      "summary": "An optional message identifier starting with msg_.",
-      "reason": "Retain the declared identifier prefix without inferring idempotence or conflict behavior.",
+      "summary": "An optional message identifier starting with msg_. Sending the same ID again returns the original item instead of adding a second one, so retries are safe; reusing it in another session or for another kind of item fails with 409.",
+      "reason": "Upstream describes the retry behaviour but not the identifier prefix its schema declares; carry both.",
       "sources": [
-        { "location": "packages/protocol/src/groups/session.ts:340", "excerpt": "          id: SessionMessage.ID.pipe(Schema.optional)," },
+        { "location": "packages/protocol/src/groups/session.ts:387", "excerpt": "Sending the same ID again returns the original item instead of adding a second one, so retries are safe." },
         { "location": "packages/schema/src/session-message.ts:21", "excerpt": "export const ID = Schema.String.check(Schema.isStartingWith(\"msg_\")).pipe(" }
       ]
     },
@@ -171,8 +182,8 @@
       "summary": "File attachments, each referencing a file by its Uri member.",
       "reason": "Retain the declared attachment reference without inventing URI schemes, size limits or file-reading policy.",
       "sources": [
-        { "location": "packages/schema/src/prompt-input.ts:27", "excerpt": "  files: Schema.Array(FileAttachment).pipe(optional)," },
-        { "location": "packages/schema/src/prompt-input.ts:10", "excerpt": "  uri: Schema.String," }
+        { "location": "packages/schema/src/prompt-input.ts:30", "excerpt": "  files: Schema.Array(FileAttachment).pipe(optional)," },
+        { "location": "packages/schema/src/prompt-input.ts:10", "excerpt": "  uri: Schema.String.annotate({" }
       ]
     },
     {
@@ -181,8 +192,8 @@
       "summary": "Skills to attach by identifier.",
       "reason": "Retain the declared attachment role without inferring text placement or unknown-identifier errors.",
       "sources": [
-        { "location": "packages/schema/src/prompt-input.ts:29", "excerpt": "  skills: Schema.Array(SkillAttachment).pipe(optional)," },
-        { "location": "packages/schema/src/prompt-input.ts:21", "excerpt": "  id: Skill.ID," }
+        { "location": "packages/schema/src/prompt-input.ts:32", "excerpt": "  skills: Schema.Array(SkillAttachment).pipe(optional)," },
+        { "location": "packages/schema/src/prompt-input.ts:24", "excerpt": "  id: Skill.ID," }
       ]
     },
     {
@@ -191,17 +202,8 @@
       "summary": "The input delivery mode; the pinned values are steer and queue.",
       "reason": "Retain the declared modes without inferring a default or boundary-ordering policy.",
       "sources": [
-        { "location": "packages/protocol/src/groups/session.ts:343", "excerpt": "          delivery: SessionInbox.Delivery.pipe(Schema.optional)," },
-        { "location": "packages/schema/src/session-inbox.ts:11", "excerpt": "export const Delivery = Schema.Literals([\"steer\", \"queue\"]).annotate({ identifier: \"Session.Inbox.Delivery\" })" }
-      ]
-    },
-    {
-      "type": "SessionPromptRequest",
-      "member": "Resume",
-      "summary": "Controls scheduling of agent-loop execution after durable admission: false omits that scheduling.",
-      "reason": "Retain the route's scheduling qualification without inferring a true default or pending-input lifecycle.",
-      "sources": [
-        { "location": "packages/protocol/src/groups/session.ts:354", "excerpt": "            description: \"Durably admit one session input and schedule agent-loop execution unless resume is false.\"," }
+        { "location": "packages/protocol/src/groups/session.ts:395", "excerpt": "          delivery: SessionInbox.Delivery.pipe(Schema.optional)," },
+        { "location": "packages/schema/src/session-inbox.ts:11", "excerpt": "export const Delivery = Schema.Literals([\"steer\", \"queue\"]).annotate({" }
       ]
     },
     {
@@ -209,7 +211,7 @@
       "summary": "A request to create a session at the requested location; ParentId links a child at its parent's location.",
       "reason": "Retain the route's create and parent-location roles without inferring existing-identifier adoption.",
       "sources": [
-        { "location": "packages/protocol/src/groups/session.ts:183", "excerpt": "            \"Create a session at the requested location. A parentID creates a linked child session at its parent's location.\"," }
+        { "location": "packages/protocol/src/groups/session.ts:224", "excerpt": "            \"Create a session at the requested location. A parentID creates a linked child session at its parent's location.\"," }
       ]
     },
     {
@@ -218,26 +220,17 @@
       "summary": "Links a child session to its parent at the parent's location.",
       "reason": "Retain the declared parent-location relationship without inferring metadata, permission, agent or model inheritance.",
       "sources": [
-        { "location": "packages/protocol/src/groups/session.ts:183", "excerpt": "            \"Create a session at the requested location. A parentID creates a linked child session at its parent's location.\"," }
-      ]
-    },
-    {
-      "type": "SessionCreateRequest",
-      "member": "Location",
-      "summary": "The requested location for a session; ParentId places a child at its parent's location.",
-      "reason": "Retain the declared parent-location qualification without inferring a process-working-directory default.",
-      "sources": [
-        { "location": "packages/protocol/src/groups/session.ts:183", "excerpt": "            \"Create a session at the requested location. A parentID creates a linked child session at its parent's location.\"," }
+        { "location": "packages/protocol/src/groups/session.ts:224", "excerpt": "            \"Create a session at the requested location. A parentID creates a linked child session at its parent's location.\"," }
       ]
     },
     {
       "type": "SessionCreateRequest",
       "member": "Permissions",
-      "summary": "When at least one rule matches, the last matching rule wins; session rules are evaluated after the agent's rules.",
-      "reason": "Retain the declared ordering and precedence without implying what happens when no rule matches.",
+      "summary": "Applied on top of the agent's rules: session rules are evaluated after the agent's, and when at least one rule matches, the last matching rule wins. Child sessions inherit the parent's rules unless you pass your own.",
+      "reason": "Upstream describes inheritance but not the evaluation order its schema documents; carry both.",
       "sources": [
-        { "location": "packages/schema/src/session.ts:60", "excerpt": "  /** Evaluated after the agent's rules; the last matching rule wins. */" },
-        { "location": "packages/protocol/src/groups/session.ts:174", "excerpt": "          permissions: Permission.Ruleset.pipe(Schema.optional)," }
+        { "location": "packages/protocol/src/groups/session.ts:214", "excerpt": "Applied on top of the agent's rules. Child sessions inherit the parent's rules unless you pass your own." },
+        { "location": "packages/schema/src/session.ts:60", "excerpt": "  /** Evaluated after the agent's rules; the last matching rule wins. */" }
       ]
     },
     {
@@ -261,11 +254,11 @@
     {
       "type": "SessionCreateRequest",
       "member": "Id",
-      "summary": "An optional session identifier starting with ses.",
-      "reason": "Retain the declared identifier prefix without inferring existing-session adoption.",
+      "summary": "An optional session identifier starting with ses. If a session with this ID already exists, it is returned unchanged, so retries are safe.",
+      "reason": "Upstream describes the retry behaviour but not the identifier prefix its schema declares; carry both.",
       "sources": [
         { "location": "packages/schema/src/session-id.ts:5", "excerpt": "export const SessionID = Schema.String.check(Schema.isStartingWith(\"ses\")).pipe(" },
-        { "location": "packages/protocol/src/groups/session.ts:167", "excerpt": "          id: Session.ID.pipe(Schema.optional)," }
+        { "location": "packages/protocol/src/groups/session.ts:197", "excerpt": "If a session with this ID already exists, it is returned unchanged, so retries are safe." }
       ]
     },
     {
@@ -274,7 +267,7 @@
       "summary": "Token usage with input, output, reasoning and cache read/write parts.",
       "reason": "Retain the declared usage structure without inferring per-step scope or absence lifecycle.",
       "sources": [
-        { "location": "packages/schema/src/session-message.ts:237", "excerpt": "  tokens: TokenUsage.Info.pipe(optional)," },
+        { "location": "packages/schema/src/session-message.ts:240", "excerpt": "  tokens: TokenUsage.Info.pipe(optional)," },
         { "location": "packages/schema/src/token-usage.ts:6", "excerpt": "export const Info = Schema.Struct({" },
         { "location": "packages/schema/src/token-usage.ts:10", "excerpt": "  cache: Schema.Struct({" }
       ]
@@ -285,10 +278,10 @@
       "summary": "Retry information containing an attempt number, time and error.",
       "reason": "Retain the declared retry structure without inferring attempt numbering or clearing lifecycle.",
       "sources": [
-        { "location": "packages/schema/src/session-message.ts:239", "excerpt": "  retry: AssistantRetry.pipe(optional)," },
-        { "location": "packages/schema/src/session-message.ts:215", "excerpt": "  attempt: PositiveInt," },
-        { "location": "packages/schema/src/session-message.ts:216", "excerpt": "  at: DateTimeUtcFromMillis," },
-        { "location": "packages/schema/src/session-message.ts:217", "excerpt": "  error: SessionError.Error," }
+        { "location": "packages/schema/src/session-message.ts:242", "excerpt": "  retry: AssistantRetry.pipe(optional)," },
+        { "location": "packages/schema/src/session-message.ts:217", "excerpt": "  attempt: PositiveInt," },
+        { "location": "packages/schema/src/session-message.ts:218", "excerpt": "  at: DateTimeUtcFromMillis," },
+        { "location": "packages/schema/src/session-message.ts:219", "excerpt": "  error: SessionError.Error," }
       ]
     },
     {
@@ -308,30 +301,10 @@
       "summary": "A model reference identifying the provider, model and optional variant.",
       "reason": "Retain the declared model-reference structure without inferring defaults or validation timing.",
       "sources": [
-        { "location": "packages/protocol/src/groups/session.ts:171", "excerpt": "          model: Model.Ref.pipe(Schema.optional)," },
-        { "location": "packages/schema/src/model.ts:19", "excerpt": "export const Ref = Schema.Struct({" },
-        { "location": "packages/schema/src/model.ts:21", "excerpt": "  providerID: Provider.ID," },
-        { "location": "packages/schema/src/model.ts:22", "excerpt": "  variant: VariantID.pipe(optional)," }
-      ]
-    },
-    {
-      "type": "ExperimentalSessionStatsRequest",
-      "member": "From",
-      "summary": "The start of the aggregated time range.",
-      "reason": "Retain the declared time-range role without inferring a unit or bound inclusion.",
-      "sources": [
-        { "location": "packages/protocol/src/groups/session.ts:148", "excerpt": "          from: Schema.NumberFromString.pipe(Schema.optional)," },
-        { "location": "packages/protocol/src/groups/session.ts:160", "excerpt": "          description: \"Aggregate local session activity, usage, and tool reliability for a time range.\"," }
-      ]
-    },
-    {
-      "type": "ExperimentalSessionStatsRequest",
-      "member": "To",
-      "summary": "The end of the aggregated time range.",
-      "reason": "Retain the declared time-range role without inferring a unit or bound inclusion.",
-      "sources": [
-        { "location": "packages/protocol/src/groups/session.ts:149", "excerpt": "          to: Schema.NumberFromString.pipe(Schema.optional)," },
-        { "location": "packages/protocol/src/groups/session.ts:160", "excerpt": "          description: \"Aggregate local session activity, usage, and tool reliability for a time range.\"," }
+        { "location": "packages/protocol/src/groups/session.ts:205", "excerpt": "          model: Model.Ref.pipe(Schema.optional)," },
+        { "location": "packages/schema/src/model.ts:20", "excerpt": "export const Ref = Schema.Struct({" },
+        { "location": "packages/schema/src/model.ts:22", "excerpt": "  providerID: Provider.ID," },
+        { "location": "packages/schema/src/model.ts:23", "excerpt": "  variant: VariantID.pipe(optional)," }
       ]
     },
     {
@@ -430,11 +403,11 @@
           "excerpt": "  /** Until response headers arrive. */"
         },
         {
-          "location": "packages/core/src/provider.ts:242",
+          "location": "packages/core/src/provider.ts:243",
           "excerpt": "/** Applied to `headerTimeout` when provider settings leave it unset or invalid. */"
         },
         {
-          "location": "packages/core/src/provider.ts:243",
+          "location": "packages/core/src/provider.ts:244",
           "excerpt": "export const DEFAULT_TIMEOUT_MS = 300_000"
         }
       ]
@@ -455,11 +428,11 @@
           "excerpt": "  /** Until response headers arrive. */"
         },
         {
-          "location": "packages/core/src/provider.ts:242",
+          "location": "packages/core/src/provider.ts:243",
           "excerpt": "/** Applied to `headerTimeout` when provider settings leave it unset or invalid. */"
         },
         {
-          "location": "packages/core/src/provider.ts:243",
+          "location": "packages/core/src/provider.ts:244",
           "excerpt": "export const DEFAULT_TIMEOUT_MS = 300_000"
         }
       ]
@@ -480,11 +453,11 @@
           "excerpt": "  /** Between streamed response chunks once headers have arrived. */"
         },
         {
-          "location": "packages/core/src/provider.ts:246",
+          "location": "packages/core/src/provider.ts:247",
           "excerpt": " * Applied to `chunkTimeout` when provider settings leave it unset or invalid. Some providers, such as DeepSeek, have"
         },
         {
-          "location": "packages/core/src/provider.ts:250",
+          "location": "packages/core/src/provider.ts:251",
           "excerpt": "export const DEFAULT_CHUNK_TIMEOUT_MS = 900_000"
         }
       ]
@@ -505,11 +478,11 @@
           "excerpt": "  /** Between streamed response chunks once headers have arrived. */"
         },
         {
-          "location": "packages/core/src/provider.ts:246",
+          "location": "packages/core/src/provider.ts:247",
           "excerpt": " * Applied to `chunkTimeout` when provider settings leave it unset or invalid. Some providers, such as DeepSeek, have"
         },
         {
-          "location": "packages/core/src/provider.ts:250",
+          "location": "packages/core/src/provider.ts:251",
           "excerpt": "export const DEFAULT_CHUNK_TIMEOUT_MS = 900_000"
         }
       ]
@@ -564,11 +537,11 @@
           "excerpt": "  /** Until response headers arrive. */"
         },
         {
-          "location": "packages/core/src/provider.ts:242",
+          "location": "packages/core/src/provider.ts:243",
           "excerpt": "/** Applied to `headerTimeout` when provider settings leave it unset or invalid. */"
         },
         {
-          "location": "packages/core/src/provider.ts:243",
+          "location": "packages/core/src/provider.ts:244",
           "excerpt": "export const DEFAULT_TIMEOUT_MS = 300_000"
         }
       ]
@@ -589,11 +562,11 @@
           "excerpt": "  /** Until response headers arrive. */"
         },
         {
-          "location": "packages/core/src/provider.ts:242",
+          "location": "packages/core/src/provider.ts:243",
           "excerpt": "/** Applied to `headerTimeout` when provider settings leave it unset or invalid. */"
         },
         {
-          "location": "packages/core/src/provider.ts:243",
+          "location": "packages/core/src/provider.ts:244",
           "excerpt": "export const DEFAULT_TIMEOUT_MS = 300_000"
         }
       ]
@@ -614,11 +587,11 @@
           "excerpt": "  /** Between streamed response chunks once headers have arrived. */"
         },
         {
-          "location": "packages/core/src/provider.ts:246",
+          "location": "packages/core/src/provider.ts:247",
           "excerpt": " * Applied to `chunkTimeout` when provider settings leave it unset or invalid. Some providers, such as DeepSeek, have"
         },
         {
-          "location": "packages/core/src/provider.ts:250",
+          "location": "packages/core/src/provider.ts:251",
           "excerpt": "export const DEFAULT_CHUNK_TIMEOUT_MS = 900_000"
         }
       ]
@@ -639,11 +612,11 @@
           "excerpt": "  /** Between streamed response chunks once headers have arrived. */"
         },
         {
-          "location": "packages/core/src/provider.ts:246",
+          "location": "packages/core/src/provider.ts:247",
           "excerpt": " * Applied to `chunkTimeout` when provider settings leave it unset or invalid. Some providers, such as DeepSeek, have"
         },
         {
-          "location": "packages/core/src/provider.ts:250",
+          "location": "packages/core/src/provider.ts:251",
           "excerpt": "export const DEFAULT_CHUNK_TIMEOUT_MS = 900_000"
         }
       ]
@@ -711,15 +684,6 @@
           "location": "packages/schema/src/websearch.ts:30",
           "excerpt": "      description: \"Publication time in milliseconds since the Unix epoch\","
         }
-      ]
-    },
-    {
-      "type": "SessionListRequest",
-      "member": "Archived",
-      "summary": "Filter by archive state: true returns only archived sessions, false excludes them, and omitting it includes both.",
-      "reason": "The declared archive-filter description does not reach the OpenAPI parameter.",
-      "sources": [
-        { "location": "packages/schema/src/session.ts:99", "excerpt": "Filter by archive state. Use true to return only archived sessions or false to exclude them. Omit to include both." }
       ]
     },
     {
@@ -813,7 +777,7 @@
       "summary": "Idle time in milliseconds since the Unix epoch.",
       "reason": "The named schema codec declares the encoded timestamp unit.",
       "sources": [
-        { "location": "packages/protocol/src/groups/session.ts:819", "excerpt": "payload: Schema.Struct({ idle: DateTimeUtcFromMillis })," },
+        { "location": "packages/protocol/src/groups/session.ts:902", "excerpt": "payload: Schema.Struct({ idle: DateTimeUtcFromMillis })," },
         { "location": "packages/schema/src/schema.ts:36", "excerpt": "export const DateTimeUtcFromMillis = Schema.Finite.pipe(" },
         { "location": "packages/schema/src/schema.ts:39", "excerpt": "encode: SchemaGetter.transform((value) => DateTime.toEpochMillis(value))," }
       ]
@@ -853,7 +817,7 @@
       "reason": "The named schema codec declares the encoded timestamp unit.",
       "sources": [
         {
-          "location": "packages/schema/src/session-message.ts:198",
+          "location": "packages/schema/src/session-message.ts:200",
           "excerpt": "    created: DateTimeUtcFromMillis,"
         },
         {
@@ -870,7 +834,7 @@
       "reason": "The named schema codec declares the encoded timestamp unit.",
       "sources": [
         {
-          "location": "packages/schema/src/session-message.ts:199",
+          "location": "packages/schema/src/session-message.ts:201",
           "excerpt": "    completed: DateTimeUtcFromMillis.pipe(optional),"
         },
         {
@@ -887,7 +851,7 @@
       "reason": "The named schema codec declares the encoded timestamp unit.",
       "sources": [
         {
-          "location": "packages/schema/src/session-message.ts:216",
+          "location": "packages/schema/src/session-message.ts:218",
           "excerpt": "  at: DateTimeUtcFromMillis,"
         },
         {
@@ -904,7 +868,7 @@
       "reason": "The named schema codec declares the encoded timestamp unit.",
       "sources": [
         {
-          "location": "packages/schema/src/session-message.ts:241",
+          "location": "packages/schema/src/session-message.ts:244",
           "excerpt": "    created: DateTimeUtcFromMillis,"
         },
         {
@@ -938,7 +902,7 @@
       "reason": "The named schema codec declares the encoded timestamp unit.",
       "sources": [
         {
-          "location": "packages/schema/src/session-message.ts:179",
+          "location": "packages/schema/src/session-message.ts:180",
           "excerpt": "    created: DateTimeUtcFromMillis,"
         },
         {
@@ -955,7 +919,7 @@
       "reason": "The named schema codec declares the encoded timestamp unit.",
       "sources": [
         {
-          "location": "packages/schema/src/session-message.ts:180",
+          "location": "packages/schema/src/session-message.ts:181",
           "excerpt": "    ran: DateTimeUtcFromMillis.pipe(optional),"
         },
         {
@@ -972,7 +936,7 @@
       "reason": "The named schema codec declares the encoded timestamp unit.",
       "sources": [
         {
-          "location": "packages/schema/src/session-message.ts:181",
+          "location": "packages/schema/src/session-message.ts:182",
           "excerpt": "    completed: DateTimeUtcFromMillis.pipe(optional),"
         },
         {
@@ -1040,7 +1004,7 @@
       "reason": "The named schema codec declares the encoded timestamp unit.",
       "sources": [
         {
-          "location": "packages/schema/src/session-message.ts:130",
+          "location": "packages/schema/src/session-message.ts:131",
           "excerpt": "    created: DateTimeUtcFromMillis,"
         },
         {
@@ -1057,7 +1021,7 @@
       "reason": "The named schema codec declares the encoded timestamp unit.",
       "sources": [
         {
-          "location": "packages/schema/src/session-message.ts:131",
+          "location": "packages/schema/src/session-message.ts:132",
           "excerpt": "    completed: DateTimeUtcFromMillis.pipe(optional),"
         },
         {
@@ -1142,11 +1106,11 @@
       "reason": "The projection omits the declared documentation for this setting.",
       "sources": [
         {
-          "location": "packages/schema/src/session-message.ts:242",
+          "location": "packages/schema/src/session-message.ts:247",
           "excerpt": "    /** When the provider response body ended, before tool settlement. */"
         },
         {
-          "location": "packages/schema/src/session-message.ts:243",
+          "location": "packages/schema/src/session-message.ts:248",
           "excerpt": "    streamed: DateTimeUtcFromMillis.pipe(optional),"
         },
         {
@@ -1269,7 +1233,7 @@
       "reason": "The projection omits the declared documentation for this setting.",
       "sources": [
         {
-          "location": "packages/schema/src/config/experimental.ts:10",
+          "location": "packages/schema/src/config/experimental.ts:11",
           "excerpt": "    description: \"Deprecated: the built-in shell permission scanner is now always enabled.\","
         }
       ]
@@ -1299,11 +1263,11 @@
       "reason": "The projection omits the declared documentation for this setting.",
       "sources": [
         {
-          "location": "packages/schema/src/config/warming.ts:13",
+          "location": "packages/schema/src/config/warming.ts:16",
           "excerpt": "  duration: Schema.DurationFromString.pipe(optional).annotate({"
         },
         {
-          "location": "packages/schema/src/config/warming.ts:14",
+          "location": "packages/schema/src/config/warming.ts:17",
           "excerpt": "    description: 'Time after the last active request to keep a session warm (default: \"30 minutes\")',"
         }
       ]
@@ -1329,7 +1293,7 @@
       "reason": "The projection omits the declared documentation for this setting.",
       "sources": [
         {
-          "location": "packages/core/src/tool/plugin/opencode.ts:75",
+          "location": "packages/core/src/tool/plugin/opencode.ts:78",
           "excerpt": "    description: \"Release date as a Unix timestamp in milliseconds, or 0 when unknown.\","
         }
       ]
@@ -1368,7 +1332,7 @@
       "reason": "Describe the upstream route group exposed by this family.",
       "sources": [
         {
-          "location": "packages/protocol/src/groups/event.ts:73",
+          "location": "packages/protocol/src/groups/event.ts:81",
           "excerpt": "      .annotateMerge(OpenApi.annotations({ title: \"event\", description: \"Experimental event stream routes.\" })),"
         }
       ]
@@ -1446,7 +1410,7 @@
       "reason": "Describe the upstream route group exposed by this family.",
       "sources": [
         {
-          "location": "packages/protocol/src/groups/persistent-pty.ts:140",
+          "location": "packages/protocol/src/groups/persistent-pty.ts:153",
           "excerpt": "  .annotateMerge(OpenApi.annotations({ title: \"persistentPty\", description: \"Prototype persistent PTY routes.\" }))"
         }
       ]
@@ -1485,7 +1449,7 @@
       "reason": "Describe the upstream route group exposed by this family.",
       "sources": [
         {
-          "location": "packages/protocol/src/groups/project.ts:45",
+          "location": "packages/protocol/src/groups/project.ts:49",
           "excerpt": "      description: \"Project routes.\","
         }
       ]
@@ -1498,7 +1462,7 @@
       "reason": "Describe the upstream route group exposed by this family.",
       "sources": [
         {
-          "location": "packages/protocol/src/groups/project.ts:45",
+          "location": "packages/protocol/src/groups/project.ts:49",
           "excerpt": "      description: \"Project routes.\","
         }
       ]
@@ -1537,7 +1501,7 @@
       "reason": "Describe the upstream route group exposed by this family.",
       "sources": [
         {
-          "location": "packages/protocol/src/groups/pty.ts:146",
+          "location": "packages/protocol/src/groups/pty.ts:154",
           "excerpt": "    .annotateMerge(OpenApi.annotations({ title: \"pty\", description: \"Experimental location-scoped PTY routes.\" }))"
         }
       ]
@@ -1628,7 +1592,7 @@
       "reason": "Describe the upstream route group exposed by this family.",
       "sources": [
         {
-          "location": "packages/protocol/src/groups/skill.ts:25",
+          "location": "packages/protocol/src/groups/skill.ts:44",
           "excerpt": "      description: \"Experimental skill routes.\","
         }
       ]
@@ -1641,7 +1605,7 @@
       "reason": "Describe the upstream route group exposed by this family.",
       "sources": [
         {
-          "location": "packages/protocol/src/groups/skill.ts:25",
+          "location": "packages/protocol/src/groups/skill.ts:44",
           "excerpt": "      description: \"Experimental skill routes.\","
         }
       ]
@@ -1736,7 +1700,7 @@
           "excerpt": "    HttpApiEndpoint.get(\"agent.list\", \"/api/agent\", {"
         },
         {
-          "location": "packages/protocol/src/groups/agent.ts:25",
+          "location": "packages/protocol/src/groups/agent.ts:24",
           "excerpt": "    HttpApiEndpoint.get(\"agent.get\", \"/api/agent/:agentID\", {"
         }
       ]
@@ -1753,7 +1717,7 @@
           "excerpt": "    HttpApiEndpoint.get(\"agent.list\", \"/api/agent\", {"
         },
         {
-          "location": "packages/protocol/src/groups/agent.ts:25",
+          "location": "packages/protocol/src/groups/agent.ts:24",
           "excerpt": "    HttpApiEndpoint.get(\"agent.get\", \"/api/agent/:agentID\", {"
         }
       ]
@@ -1860,11 +1824,11 @@
       "reason": "Describe the purpose of the generated family rather than repeat its name.",
       "sources": [
         {
-          "location": "packages/protocol/src/groups/generate.ts:38",
+          "location": "packages/protocol/src/groups/generate.ts:39",
           "excerpt": "    HttpApiEndpoint.post(\"generate.text\", \"/api/experimental/generate/text\", textContract).annotateMerge("
         },
         {
-          "location": "packages/protocol/src/groups/session.ts:146",
+          "location": "packages/protocol/src/groups/session.ts:165",
           "excerpt": "      HttpApiEndpoint.get(\"session.stats\", \"/api/experimental/session/stats\", {"
         },
         {
@@ -1872,7 +1836,7 @@
           "excerpt": "    HttpApiEndpoint.post(\"integration.wellknown.add\", \"/api/experimental/integration/wellknown\", {"
         },
         {
-          "location": "packages/protocol/src/groups/mcp.ts:40",
+          "location": "packages/protocol/src/groups/mcp.ts:42",
           "excerpt": "    HttpApiEndpoint.put(\"mcp.add\", \"/api/experimental/mcp/:server\", {"
         }
       ]
@@ -1885,11 +1849,11 @@
       "reason": "Describe the purpose of the generated family rather than repeat its name.",
       "sources": [
         {
-          "location": "packages/protocol/src/groups/generate.ts:38",
+          "location": "packages/protocol/src/groups/generate.ts:39",
           "excerpt": "    HttpApiEndpoint.post(\"generate.text\", \"/api/experimental/generate/text\", textContract).annotateMerge("
         },
         {
-          "location": "packages/protocol/src/groups/session.ts:146",
+          "location": "packages/protocol/src/groups/session.ts:165",
           "excerpt": "      HttpApiEndpoint.get(\"session.stats\", \"/api/experimental/session/stats\", {"
         },
         {
@@ -1897,7 +1861,7 @@
           "excerpt": "    HttpApiEndpoint.post(\"integration.wellknown.add\", \"/api/experimental/integration/wellknown\", {"
         },
         {
-          "location": "packages/protocol/src/groups/mcp.ts:40",
+          "location": "packages/protocol/src/groups/mcp.ts:42",
           "excerpt": "    HttpApiEndpoint.put(\"mcp.add\", \"/api/experimental/mcp/:server\", {"
         }
       ]
@@ -1978,11 +1942,11 @@
       "reason": "Describe the purpose of the generated family rather than repeat its name.",
       "sources": [
         {
-          "location": "packages/protocol/src/groups/mcp.ts:35",
+          "location": "packages/protocol/src/groups/mcp.ts:37",
           "excerpt": "          description: \"Retrieve configured MCP servers and their connection status.\","
         },
         {
-          "location": "packages/protocol/src/groups/mcp.ts:115",
+          "location": "packages/protocol/src/groups/mcp.ts:117",
           "excerpt": "          description: \"Retrieve resources and resource templates from connected MCP servers.\","
         }
       ]
@@ -1995,11 +1959,11 @@
       "reason": "Describe the purpose of the generated family rather than repeat its name.",
       "sources": [
         {
-          "location": "packages/protocol/src/groups/mcp.ts:35",
+          "location": "packages/protocol/src/groups/mcp.ts:37",
           "excerpt": "          description: \"Retrieve configured MCP servers and their connection status.\","
         },
         {
-          "location": "packages/protocol/src/groups/mcp.ts:115",
+          "location": "packages/protocol/src/groups/mcp.ts:117",
           "excerpt": "          description: \"Retrieve resources and resource templates from connected MCP servers.\","
         }
       ]
@@ -2016,11 +1980,11 @@
           "excerpt": "            description: \"Retrieve pending permission requests for a location.\","
         },
         {
-          "location": "packages/protocol/src/groups/permission.ts:53",
+          "location": "packages/protocol/src/groups/permission.ts:57",
           "excerpt": "          description: \"Retrieve saved permissions, optionally filtered by project.\","
         },
         {
-          "location": "packages/protocol/src/groups/permission.ts:83",
+          "location": "packages/protocol/src/groups/permission.ts:87",
           "excerpt": "          description: \"Remove a saved permission by ID.\","
         }
       ]
@@ -2037,11 +2001,11 @@
           "excerpt": "            description: \"Retrieve pending permission requests for a location.\","
         },
         {
-          "location": "packages/protocol/src/groups/permission.ts:53",
+          "location": "packages/protocol/src/groups/permission.ts:57",
           "excerpt": "          description: \"Retrieve saved permissions, optionally filtered by project.\","
         },
         {
-          "location": "packages/protocol/src/groups/permission.ts:83",
+          "location": "packages/protocol/src/groups/permission.ts:87",
           "excerpt": "          description: \"Remove a saved permission by ID.\","
         }
       ]
@@ -2096,11 +2060,11 @@
       "reason": "Describe the purpose of the generated family rather than repeat its name.",
       "sources": [
         {
-          "location": "packages/protocol/src/groups/session.ts:124",
+          "location": "packages/protocol/src/groups/session.ts:143",
           "excerpt": "  HttpApiGroup.make(\"server.session\")"
         },
         {
-          "location": "packages/protocol/src/groups/session.ts:337",
+          "location": "packages/protocol/src/groups/session.ts:382",
           "excerpt": "      HttpApiEndpoint.post(\"session.prompt\", \"/api/session/:sessionID/prompt\", {"
         },
         {
@@ -2108,7 +2072,7 @@
           "excerpt": "    HttpApiEndpoint.get(\"session.messages\", \"/api/session/:sessionID/message\", {"
         },
         {
-          "location": "packages/protocol/src/groups/permission.ts:88",
+          "location": "packages/protocol/src/groups/permission.ts:92",
           "excerpt": "      HttpApiEndpoint.post(\"session.permission.create\", \"/api/session/:sessionID/permission\", {"
         }
       ]
@@ -2121,11 +2085,11 @@
       "reason": "Describe the purpose of the generated family rather than repeat its name.",
       "sources": [
         {
-          "location": "packages/protocol/src/groups/session.ts:124",
+          "location": "packages/protocol/src/groups/session.ts:143",
           "excerpt": "  HttpApiGroup.make(\"server.session\")"
         },
         {
-          "location": "packages/protocol/src/groups/session.ts:337",
+          "location": "packages/protocol/src/groups/session.ts:382",
           "excerpt": "      HttpApiEndpoint.post(\"session.prompt\", \"/api/session/:sessionID/prompt\", {"
         },
         {
@@ -2133,7 +2097,7 @@
           "excerpt": "    HttpApiEndpoint.get(\"session.messages\", \"/api/session/:sessionID/message\", {"
         },
         {
-          "location": "packages/protocol/src/groups/permission.ts:88",
+          "location": "packages/protocol/src/groups/permission.ts:92",
           "excerpt": "      HttpApiEndpoint.post(\"session.permission.create\", \"/api/session/:sessionID/permission\", {"
         }
       ]
@@ -2512,6 +2476,61 @@
   },
   "operationIdentities": [],
   "operationNames": [
+    {
+      "operationId": "experimental.flag.get",
+      "methodName": "GetFeatureFlagsAsync",
+      "reason": "Upstream summary 'Get feature flags': the operation returns the resolved feature flags a location's clients may act on, keyed by flag name; the mechanical GetFlagAsync would name one flag."
+    },
+    {
+      "operationId": "experimental.push.get",
+      "methodName": "GetPushSettingsAsync",
+      "reason": "Upstream summary 'Get push settings': the operation returns the registered phones with their choices, bells and pauses, and the server-wide pause; the mechanical GetPushAsync does not say what it reads."
+    },
+    {
+      "operationId": "experimental.push.device.session.set",
+      "methodName": "SetPushDeviceSessionAsync",
+      "reason": "Upstream summary 'Set a phone's session bell': the operation chooses what one phone gets for one session; set is not a grammar verb, and the name pairs with RemovePushDeviceSessionAsync."
+    },
+    {
+      "operationId": "experimental.push.session.set",
+      "methodName": "SetPushSessionAsync",
+      "reason": "Upstream summary 'Set a session bell': the operation chooses what every phone gets for one session; set is not a grammar verb, and the name pairs with RemovePushSessionAsync."
+    },
+    {
+      "operationId": "experimental.push.settings.set",
+      "methodName": "SetPushSettingsAsync",
+      "reason": "Upstream summary 'Pause all notifications': the operation pauses or resumes notifications to every phone through the push settings; set is not a grammar verb, and the flat ExperimentalClient needs the object in the name."
+    },
+    {
+      "operationId": "experimental.push.device.register",
+      "methodName": "RegisterPushDeviceAsync",
+      "reason": "Upstream summary 'Register a phone': the operation registers or renews a phone's relay callback and public key; register is not a grammar verb, and the flat ExperimentalClient needs the object in the name, which follows the route's device segment like UpdatePushDeviceAsync."
+    },
+    {
+      "operationId": "experimental.space.write",
+      "methodName": "WriteSpaceValuesAsync",
+      "reason": "Upstream summary 'Write values': the operation commits value changes across spaces in one transaction; the grammar has no write verb, and the flat ExperimentalClient needs the object in the name."
+    },
+    {
+      "operationId": "experimental.space.sync",
+      "methodName": "SyncSpacesAsync",
+      "reason": "Upstream summary 'Sync spaces': the operation reads a snapshot or delta page for each requested space until its key budget is used up; sync is not a grammar verb, and the flat ExperimentalClient needs the object in the name."
+    },
+    {
+      "operationId": "experimental.space.subscribe",
+      "methodName": "SubscribeSpacesAsync",
+      "reason": "Upstream summary 'Subscribe stream': the operation sends the named spaces' changes to an open event stream; subscribe is not a grammar verb, and the object the caller names is the spaces."
+    },
+    {
+      "operationId": "experimental.space.unsubscribe",
+      "methodName": "UnsubscribeSpacesAsync",
+      "reason": "Upstream summary 'Unsubscribe stream': the operation stops sending the named spaces' changes to an open event stream; unsubscribe is not a grammar verb, and it pairs with SubscribeSpacesAsync."
+    },
+    {
+      "operationId": "experimental.space.reset",
+      "methodName": "ResetSpaceRevisionsAsync",
+      "reason": "Upstream summary 'Reset revisions': the operation replaces the space store's epoch so every saved cursor restarts from a snapshot; reset is not a grammar verb, and the flat ExperimentalClient needs the object in the name."
+    },
     {
       "operationId": "experimental.mcp.client.token",
       "methodName": "CreateConnectTokenAsync",
@@ -3008,7 +3027,7 @@
       "reason": "The document projects it as a string, but the server decodes it from the query text as a non-negative integer, and upstream's own client takes a number. It is an absolute byte offset into the captured output, which can pass the 32-bit range.",
       "evidence": {
         "path": "packages/schema/src/shell.ts",
-        "anchor": "cursor: optional(NonNegativeInt),"
+        "anchor": "cursor: optional("
       }
     },
     {
@@ -3018,7 +3037,7 @@
       "reason": "The document projects it as a string, but the server decodes it from the query text as a non-negative integer, and upstream's own client takes a number.",
       "evidence": {
         "path": "packages/schema/src/shell.ts",
-        "anchor": "limit: optional(NonNegativeInt),"
+        "anchor": "limit: optional(NonNegativeInt.annotateKey({"
       }
     },
     {
@@ -3048,7 +3067,7 @@
       "reason": "The document projects it as a string, but the server decodes it from the query text as a number, and upstream's own client takes a number. It is a time in milliseconds since the Unix epoch, which passes the 32-bit range.",
       "evidence": {
         "path": "packages/protocol/src/groups/session.ts",
-        "anchor": "from: Schema.NumberFromString.pipe(Schema.optional),"
+        "anchor": "from: Schema.NumberFromString.pipe(Schema.optional).annotateKey({"
       }
     },
     {
@@ -3058,7 +3077,7 @@
       "reason": "The document projects it as a string, but the server decodes it from the query text as a number, and upstream's own client takes a number. It is a time in milliseconds since the Unix epoch, which passes the 32-bit range.",
       "evidence": {
         "path": "packages/protocol/src/groups/session.ts",
-        "anchor": "to: Schema.NumberFromString.pipe(Schema.optional),"
+        "anchor": "to: Schema.NumberFromString.pipe(Schema.optional).annotateKey({"
       }
     },
     {
@@ -3331,6 +3350,11 @@
       "reason": "The v2 prefix identifies the selected transport line and is not part of the reviewed .NET domain name."
     },
     {
+      "schema": "V2Event.server.connected#/properties/data",
+      "dotnetName": "EventServerConnectedData",
+      "reason": "The v2 prefix identifies the selected transport line and is not part of the reviewed .NET domain name."
+    },
+    {
       "schema": "V2Event.rpc",
       "dotnetName": "EventRpc",
       "reason": "The v2 prefix identifies the selected transport line and is not part of the reviewed .NET domain name."
@@ -3354,6 +3378,11 @@
       "schema": "Config.InfoEncoded#/properties/experimental/properties/video_generate/anyOf/1",
       "dotnetName": "ConfigVideoGenerateOptions",
       "reason": "The object form of the experimental video_generate setting, which names the tool's default model; the anyOf ordinal is a schema pointer detail."
+    },
+    {
+      "schema": "Agent.Info#/properties/instructions/anyOf/1",
+      "dotnetName": "AgentSelectionInstructions",
+      "reason": "The object form of an agent's instructions: the text sent while the agent is selected and the text sent once when the session switches away (packages/schema/src/agent.ts:29-37); the anyOf ordinal is a schema pointer detail."
     },
     {
       "schema": "op:event.subscribe#/parameters/0/schema/anyOf/0",
@@ -3405,6 +3434,11 @@
   ],
   "transportOwned": [
     {
+      "operationId": "experimental.browser.tunnel",
+      "subtreeSha256": "c80ed7e2fcdb38a4c6678eca591d568b04318e0300906285b1c1334aa63c9ca4",
+      "reason": "The browser tunnel is a WebSocket upgrade, not an HTTP call: its document response is a placeholder, and its binary stream, opened with a single-use ticket from the browser plugin's tunnel.ticket RPC for a browser attached to a session, belongs to a hand-written door outside the HTTP pipeline, which this SDK does not offer. Fingerprinting its method, path, parameters, x-websocket marker and declared responses makes protocol drift fail generation for explicit review."
+    },
+    {
       "operationId": "experimental.machine.link",
       "subtreeSha256": "b8eb61b330eb7e94a47fb1046babe155a06dc29fd5d8887243df4ddb647eb036",
       "reason": "The machine link is a WebSocket upgrade, not an HTTP call: its document response is a placeholder, and its binary stream belongs to a hand-written door outside the HTTP pipeline, which this SDK does not offer yet. Fingerprinting its method, path, parameters, x-websocket marker and declared responses makes protocol drift fail generation for explicit review."
@@ -3426,6 +3460,12 @@
     }
   ],
   "redactedMembers": [
+    {
+      "model": "ExperimentalPushDeviceRegisterRequest",
+      "property": "callbackURL",
+      "redact": true,
+      "reason": "The phone's relay callback URL carries the relay's delivery token as its last path segment (packages/core/src/push/list.ts:86-96), so the printed form masks it."
+    },
     {
       "model": "MachineInvite",
       "property": "join",
@@ -3605,6 +3645,10 @@
   ],
   "secretLookingNames": [
     {
+      "property": "publicKey",
+      "reason": "A base64 uncompressed P-256 public key that a phone or the server shares for push encryption (packages/core/src/push/list.ts:192-226), never private key material."
+    },
+    {
       "property": "opencode_api",
       "reason": "A boolean experimental feature flag (packages/schema/src/config/flag.ts:25-26), never a credential."
     },
@@ -3745,6 +3789,16 @@
       "match": "Blob",
       "owner": "Experimental",
       "reason": "Blob records and their not-found error belong to experimental.blob.get, which only the flat Experimental client carries."
+    },
+    {
+      "match": "Push",
+      "owner": "Experimental",
+      "reason": "Push settings, phones, bells, levels, platforms, registrations and the device not-found error belong to the experimental.push operations, which only the flat Experimental client carries."
+    },
+    {
+      "match": "Space",
+      "owner": "Experimental",
+      "reason": "Spaces, their changes, entries, snapshots, deltas and pages belong to the experimental.space operations, which only the flat Experimental client carries."
     },
     {
       "match": "Machine",

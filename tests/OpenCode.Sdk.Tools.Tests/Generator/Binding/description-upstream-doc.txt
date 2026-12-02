@@ -1,8 +1,8 @@
+SessionInfo.Model
 ISessionInboxInfoTime.Created
 SessionTextDeltaData.Delta
 SessionTextEndedData.Text
 SessionPromptRequest.Skills
-SessionPromptRequest.Delivery
 SessionExecutionFailed
 SessionExecutionInterrupted
 SessionTextDeltaData.Ordinal
@@ -19,8 +19,6 @@ SessionMessageShellTime.Created
 SessionMessageShellTime.Completed
 PermissionSavedInfoTime.Created
 PermissionSavedInfoTime.Updated
-OpenCodeClient.Agents
-AgentsClient
 OpenCodeClient.Credentials
 CredentialsClient
 OpenCodeClient.FileSystem

@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record PromptInputFileAttachment
 {
     /// <summary>
-    /// Gets the uri value.
+    /// A file: URL on the server (a file, a directory, or ?start=N&amp;end=M for lines of a text file), a data: URL, or a media: ref from a message. Up to 20 MB.
     /// </summary>
     [JsonPropertyName("uri")]
     public required string Uri { get; init; }

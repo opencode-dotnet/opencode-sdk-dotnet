@@ -11,7 +11,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record SessionCreateRequest
 {
     /// <summary>
-    /// An optional session identifier starting with ses.
+    /// An optional session identifier starting with ses. If a session with this ID already exists, it is returned unchanged, so retries are safe.
     /// </summary>
     [JsonPropertyName("id")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
@@ -51,7 +51,7 @@ public sealed record SessionCreateRequest
     public Optional<ModelRef?> Model { get; init; }
 
     /// <summary>
-    /// The requested location for a session; ParentId places a child at its parent&apos;s location.
+    /// Defaults to the server&apos;s working directory. Ignored when parentID is set.
     /// </summary>
     [JsonPropertyName("location")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
@@ -59,7 +59,7 @@ public sealed record SessionCreateRequest
     public Optional<LocationPublicRef?> Location { get; init; }
 
     /// <summary>
-    /// Gets the metadata value.
+    /// Opaque to OpenCode. Child sessions inherit the parent&apos;s metadata unless you pass your own.
     /// </summary>
     [JsonPropertyName("metadata")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
@@ -67,7 +67,7 @@ public sealed record SessionCreateRequest
     public Optional<IReadOnlyDictionary<string, JsonElement>?> Metadata { get; init; }
 
     /// <summary>
-    /// When at least one rule matches, the last matching rule wins; session rules are evaluated after the agent&apos;s rules.
+    /// Applied on top of the agent&apos;s rules: session rules are evaluated after the agent&apos;s, and when at least one rule matches, the last matching rule wins. Child sessions inherit the parent&apos;s rules unless you pass your own.
     /// </summary>
     [JsonPropertyName("permissions")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]

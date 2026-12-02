@@ -217,7 +217,7 @@ public sealed class EventsClientTests
     private sealed class MockEventsClient : EventsClient
     {
         internal static readonly EventConnectionState KnownState = new(EventConnectionStatus.Reconnecting, 7, new OpenCodeTransportException("mock"));
-        internal static readonly IEvent KnownEvent = new EventServerConnected { Id = "mocked", Data = new Dictionary<string, JsonElement>(StringComparer.Ordinal) };
+        internal static readonly IEvent KnownEvent = new EventServerConnected { Id = "mocked", Data = new EventServerConnectedData() };
 
         public override IAsyncEnumerable<IEvent> SubscribeAsync(EventSubscribeRequest? request = null,
             OpenCodeRequestOptions? requestOptions = null, CancellationToken cancellationToken = default) => Sequence();

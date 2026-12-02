@@ -1,0 +1,24 @@
+diff --git a/packages/protocol/src/groups/skill.ts b/packages/protocol/src/groups/skill.ts
+index a9b3aad..9a2183e 100644
+--- a/packages/protocol/src/groups/skill.ts
++++ b/packages/protocol/src/groups/skill.ts
+@@ -34,7 +34,18 @@ export const SkillGroup = HttpApiGroup.make("server.skill")
+           summary: "Read skill file",
+           description:
+             "Read one file of a skill, loading it when the skill serves it on demand. SKILL.md returns the body without frontmatter. Experimental: may change without compatibility guarantees.",
+-          transform: (operation) => ({ ...operation, tags: ["experimental"] }),
++          // This transform replaces locationQueryOpenApi's, so it also carries that transform's deepObject style.
++          transform: (operation) => ({
++            ...operation,
++            tags: ["experimental"],
++            parameters: Array.isArray(operation.parameters)
++              ? operation.parameters.map((parameter) =>
++                  parameter?.name === "location" && parameter?.in === "query"
++                    ? { ...parameter, style: "deepObject", explode: true }
++                    : parameter,
++                )
++              : operation.parameters,
++          }),
+         }),
+       ),
+   )

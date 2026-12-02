@@ -23,7 +23,7 @@ public sealed record PtyUpdateRequest
     public PtySize? Size { get; init; }
 
     /// <summary>
-    /// Gets the &apos;location&apos; query value; the server default applies when unset.
+    /// Location to run the request in, sent as location[directory]. Omit to use the server&apos;s default location.
     /// </summary>
     [JsonIgnore]
     public LocationSelector? Location { get; init; }

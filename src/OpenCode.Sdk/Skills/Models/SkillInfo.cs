@@ -41,7 +41,7 @@ public sealed record SkillInfo
     public required string Path { get; init; }
 
     /// <summary>
-    /// Gets the content value.
+    /// The SKILL.md body. Empty for a skill whose body loads on demand, such as an MCP skill.
     /// </summary>
     [JsonPropertyName("content")]
     public required string Content { get; init; }

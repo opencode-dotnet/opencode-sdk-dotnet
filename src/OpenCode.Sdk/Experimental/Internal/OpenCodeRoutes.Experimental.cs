@@ -302,6 +302,24 @@ internal static partial class OpenCodeRoutes
         }
 
         /// <summary>
+        /// Builds the &apos;/api/experimental/flag&apos; route.
+        /// </summary>
+        /// <param name = "request">The request shaping the query.</param>
+        /// <returns>The escaped route.</returns>
+        public static string GetFeatureFlags(ExperimentalFlagRequest? request = null)
+        {
+            var path = "/api/experimental/flag";
+            if (request is null)
+            {
+                return path;
+            }
+
+            var query = new QueryStringBuilder();
+            query.AddLocation("location", request.Location);
+            return path + query.Value;
+        }
+
+        /// <summary>
         /// Builds the &apos;/api/experimental/media/{hash}&apos; route.
         /// </summary>
         /// <param name = "hash">The &apos;hash&apos; route value.</param>
@@ -321,6 +339,10 @@ internal static partial class OpenCodeRoutes
         /// The &apos;GET /api/experimental/migration/v1&apos; route.
         /// </summary>
         public const string GetMigrationV1Status = "/api/experimental/migration/v1";
+        /// <summary>
+        /// The &apos;GET /api/experimental/push&apos; route.
+        /// </summary>
+        public const string GetPushSettings = "/api/experimental/push";
         /// <summary>
         /// Builds the &apos;/api/experimental/session/{sessionID}/export&apos; route.
         /// </summary>
@@ -365,6 +387,27 @@ internal static partial class OpenCodeRoutes
             query.AddText("project", request.Project);
             query.AddText("timezone", request.Timezone);
             query.AddText("tools", ToWireValue(request.Tools));
+            return path + query.Value;
+        }
+
+        /// <summary>
+        /// Builds the &apos;/api/experimental/skill/{skillID}/file/*&apos; route.
+        /// </summary>
+        /// <param name = "skillId">The &apos;skillID&apos; route value.</param>
+        /// <param name = "request">The request shaping the query.</param>
+        /// <returns>The escaped route.</returns>
+        public static string GetSkillFile(string skillId, ExperimentalSkillFileRequest request)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(skillId);
+            if (skillId is "." or "..")
+            {
+                throw new ArgumentException("Route values must not be dot segments.", nameof(skillId));
+            }
+
+            ArgumentNullException.ThrowIfNull(request);
+            var path = "/api/experimental/skill/" + RouteValuePolicy.Escape(skillId, nameof(skillId)) + "/file/" + RouteValuePolicy.EscapeTail(request.Path, nameof(request));
+            var query = new QueryStringBuilder();
+            query.AddLocation("location", request.Location);
             return path + query.Value;
         }
 
@@ -551,6 +594,22 @@ internal static partial class OpenCodeRoutes
         }
 
         /// <summary>
+        /// Builds the &apos;/api/experimental/push/device/{deviceID}&apos; route.
+        /// </summary>
+        /// <param name = "deviceId">The &apos;deviceID&apos; route value.</param>
+        /// <returns>The escaped route.</returns>
+        public static string RegisterPushDevice(string deviceId)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(deviceId);
+            if (deviceId is "." or "..")
+            {
+                throw new ArgumentException("Route values must not be dot segments.", nameof(deviceId));
+            }
+
+            return "/api/experimental/push/device/" + RouteValuePolicy.Escape(deviceId, nameof(deviceId));
+        }
+
+        /// <summary>
         /// Builds the &apos;/api/experimental/machine/{name}&apos; route.
         /// </summary>
         /// <param name = "name">The &apos;name&apos; route value.</param>
@@ -592,6 +651,61 @@ internal static partial class OpenCodeRoutes
         }
 
         /// <summary>
+        /// Builds the &apos;/api/experimental/push/device/{deviceID}&apos; route.
+        /// </summary>
+        /// <param name = "deviceId">The &apos;deviceID&apos; route value.</param>
+        /// <returns>The escaped route.</returns>
+        public static string RemovePushDevice(string deviceId)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(deviceId);
+            if (deviceId is "." or "..")
+            {
+                throw new ArgumentException("Route values must not be dot segments.", nameof(deviceId));
+            }
+
+            return "/api/experimental/push/device/" + RouteValuePolicy.Escape(deviceId, nameof(deviceId));
+        }
+
+        /// <summary>
+        /// Builds the &apos;/api/experimental/push/device/{deviceID}/session/{sessionID}&apos; route.
+        /// </summary>
+        /// <param name = "deviceId">The &apos;deviceID&apos; route value.</param>
+        /// <param name = "sessionId">The &apos;sessionID&apos; route value.</param>
+        /// <returns>The escaped route.</returns>
+        public static string RemovePushDeviceSession(string deviceId, string sessionId)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(deviceId);
+            if (deviceId is "." or "..")
+            {
+                throw new ArgumentException("Route values must not be dot segments.", nameof(deviceId));
+            }
+
+            ArgumentException.ThrowIfNullOrWhiteSpace(sessionId);
+            if (sessionId is "." or "..")
+            {
+                throw new ArgumentException("Route values must not be dot segments.", nameof(sessionId));
+            }
+
+            return "/api/experimental/push/device/" + RouteValuePolicy.Escape(deviceId, nameof(deviceId)) + "/session/" + RouteValuePolicy.Escape(sessionId, nameof(sessionId));
+        }
+
+        /// <summary>
+        /// Builds the &apos;/api/experimental/push/session/{sessionID}&apos; route.
+        /// </summary>
+        /// <param name = "sessionId">The &apos;sessionID&apos; route value.</param>
+        /// <returns>The escaped route.</returns>
+        public static string RemovePushSession(string sessionId)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(sessionId);
+            if (sessionId is "." or "..")
+            {
+                throw new ArgumentException("Route values must not be dot segments.", nameof(sessionId));
+            }
+
+            return "/api/experimental/push/session/" + RouteValuePolicy.Escape(sessionId, nameof(sessionId));
+        }
+
+        /// <summary>
         /// Builds the &apos;/api/experimental/session/{sessionID}/instructions/entries/{key}&apos; route.
         /// </summary>
         /// <param name = "sessionId">The &apos;sessionID&apos; route value.</param>
@@ -615,6 +729,10 @@ internal static partial class OpenCodeRoutes
         }
 
         /// <summary>
+        /// The &apos;POST /api/experimental/space/reset&apos; route.
+        /// </summary>
+        public const string ResetSpaceRevisions = "/api/experimental/space/reset";
+        /// <summary>
         /// Builds the &apos;/api/experimental/automation/{automationID}/resume&apos; route.
         /// </summary>
         /// <param name = "automationId">The &apos;automationID&apos; route value.</param>
@@ -630,6 +748,49 @@ internal static partial class OpenCodeRoutes
             return "/api/experimental/automation/" + RouteValuePolicy.Escape(automationId, nameof(automationId)) + "/resume";
         }
 
+        /// <summary>
+        /// Builds the &apos;/api/experimental/push/device/{deviceID}/session/{sessionID}&apos; route.
+        /// </summary>
+        /// <param name = "deviceId">The &apos;deviceID&apos; route value.</param>
+        /// <param name = "sessionId">The &apos;sessionID&apos; route value.</param>
+        /// <returns>The escaped route.</returns>
+        public static string SetPushDeviceSession(string deviceId, string sessionId)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(deviceId);
+            if (deviceId is "." or "..")
+            {
+                throw new ArgumentException("Route values must not be dot segments.", nameof(deviceId));
+            }
+
+            ArgumentException.ThrowIfNullOrWhiteSpace(sessionId);
+            if (sessionId is "." or "..")
+            {
+                throw new ArgumentException("Route values must not be dot segments.", nameof(sessionId));
+            }
+
+            return "/api/experimental/push/device/" + RouteValuePolicy.Escape(deviceId, nameof(deviceId)) + "/session/" + RouteValuePolicy.Escape(sessionId, nameof(sessionId));
+        }
+
+        /// <summary>
+        /// Builds the &apos;/api/experimental/push/session/{sessionID}&apos; route.
+        /// </summary>
+        /// <param name = "sessionId">The &apos;sessionID&apos; route value.</param>
+        /// <returns>The escaped route.</returns>
+        public static string SetPushSession(string sessionId)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(sessionId);
+            if (sessionId is "." or "..")
+            {
+                throw new ArgumentException("Route values must not be dot segments.", nameof(sessionId));
+            }
+
+            return "/api/experimental/push/session/" + RouteValuePolicy.Escape(sessionId, nameof(sessionId));
+        }
+
+        /// <summary>
+        /// The &apos;PUT /api/experimental/push/settings&apos; route.
+        /// </summary>
+        public const string SetPushSettings = "/api/experimental/push/settings";
         /// <summary>
         /// Builds the &apos;/api/experimental/session/{sessionID}/instructions/entries/{key}&apos; route.
         /// </summary>
@@ -653,6 +814,18 @@ internal static partial class OpenCodeRoutes
             return "/api/experimental/session/" + RouteValuePolicy.Escape(sessionId, nameof(sessionId)) + "/instructions/entries/" + RouteValuePolicy.Escape(key, nameof(key));
         }
 
+        /// <summary>
+        /// The &apos;POST /api/experimental/space/subscribe&apos; route.
+        /// </summary>
+        public const string SubscribeSpaces = "/api/experimental/space/subscribe";
+        /// <summary>
+        /// The &apos;POST /api/experimental/space/sync&apos; route.
+        /// </summary>
+        public const string SyncSpaces = "/api/experimental/space/sync";
+        /// <summary>
+        /// The &apos;POST /api/experimental/space/unsubscribe&apos; route.
+        /// </summary>
+        public const string UnsubscribeSpaces = "/api/experimental/space/unsubscribe";
         /// <summary>
         /// Builds the &apos;/api/experimental/fs/watch&apos; route.
         /// </summary>
@@ -701,6 +874,22 @@ internal static partial class OpenCodeRoutes
         /// </summary>
         public const string UpdateConfig = "/api/experimental/config";
         /// <summary>
+        /// Builds the &apos;/api/experimental/push/device/{deviceID}&apos; route.
+        /// </summary>
+        /// <param name = "deviceId">The &apos;deviceID&apos; route value.</param>
+        /// <returns>The escaped route.</returns>
+        public static string UpdatePushDevice(string deviceId)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(deviceId);
+            if (deviceId is "." or "..")
+            {
+                throw new ArgumentException("Route values must not be dot segments.", nameof(deviceId));
+            }
+
+            return "/api/experimental/push/device/" + RouteValuePolicy.Escape(deviceId, nameof(deviceId));
+        }
+
+        /// <summary>
         /// Builds the &apos;/api/experimental/session/{sessionID}/wait&apos; route.
         /// </summary>
         /// <param name = "sessionId">The &apos;sessionID&apos; route value.</param>
@@ -748,6 +937,11 @@ internal static partial class OpenCodeRoutes
             query.AddText("path", request.Path);
             return path + query.Value;
         }
+
+        /// <summary>
+        /// The &apos;POST /api/experimental/space/write&apos; route.
+        /// </summary>
+        public const string WriteSpaceValues = "/api/experimental/space/write";
     }
 
     /// <summary>

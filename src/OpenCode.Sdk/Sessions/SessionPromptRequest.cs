@@ -6,12 +6,12 @@ using OpenCode.Sdk.Internal;
 
 namespace OpenCode.Sdk.Models;
 /// <summary>
-/// A session input durably admitted to the inbox, scheduling agent-loop execution unless Resume is false.
+/// A user message to send; the agent starts unless Resume is false. The call returns once the message is queued, not when the agent finishes, and an archived session is unarchived.
 /// </summary>
 public sealed record SessionPromptRequest
 {
     /// <summary>
-    /// An optional message identifier starting with msg_.
+    /// An optional message identifier starting with msg_. Sending the same ID again returns the original item instead of adding a second one, so retries are safe; reusing it in another session or for another kind of item fails with 409.
     /// </summary>
     [JsonPropertyName("id")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
@@ -46,7 +46,7 @@ public sealed record SessionPromptRequest
     public IReadOnlyList<PromptInputSkillAttachment>? Skills { get; init; }
 
     /// <summary>
-    /// Gets the metadata value.
+    /// Stored on the message. The model doesn&apos;t see it.
     /// </summary>
     [JsonPropertyName("metadata")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -61,7 +61,7 @@ public sealed record SessionPromptRequest
     public Optional<SessionInboxDelivery?> Delivery { get; init; }
 
     /// <summary>
-    /// Controls scheduling of agent-loop execution after durable admission: false omits that scheduling.
+    /// false adds the message to the inbox without starting the agent; it is delivered the next time the session runs.
     /// </summary>
     [JsonPropertyName("resume")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]

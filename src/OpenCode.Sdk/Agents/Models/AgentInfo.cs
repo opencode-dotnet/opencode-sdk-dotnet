@@ -41,6 +41,13 @@ public sealed record AgentInfo
     public string? System { get; init; }
 
     /// <summary>
+    /// Gets the instructions value.
+    /// </summary>
+    [JsonPropertyName("instructions")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public AgentInfoInstructions? Instructions { get; init; }
+
+    /// <summary>
     /// Gets the description value.
     /// </summary>
     [JsonPropertyName("description")]

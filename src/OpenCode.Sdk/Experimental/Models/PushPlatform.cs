@@ -5,18 +5,18 @@ using OpenCode.Sdk.Internal;
 
 namespace OpenCode.Sdk.Models;
 /// <summary>
-/// The machine info connection path. The pinned server&apos;s values are the static properties; a value a newer server sends is kept as it arrived, and IsKnown tells the two apart.
+/// The push platform. The pinned server&apos;s values are the static properties; a value a newer server sends is kept as it arrived, and IsKnown tells the two apart.
 /// </summary>
 [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat = "https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/experimental.md#opencode001")]
-[JsonConverter(typeof(MachineInfoConnectionPathJsonConverter))]
-public readonly struct MachineInfoConnectionPath : IEquatable<MachineInfoConnectionPath>
+[JsonConverter(typeof(PushPlatformJsonConverter))]
+public readonly struct PushPlatform : IEquatable<PushPlatform>
 {
     private readonly string? _value;
     /// <summary>
     /// Creates a value from its wire spelling; any spelling is accepted, pinned or not.
     /// </summary>
     /// <param name = "value">The wire spelling.</param>
-    public MachineInfoConnectionPath(string value)
+    public PushPlatform(string value)
     {
         ArgumentNullException.ThrowIfNull(value);
         _value = value;
@@ -29,23 +29,23 @@ public readonly struct MachineInfoConnectionPath : IEquatable<MachineInfoConnect
     public static class Values
     {
         /// <summary>
-        /// The &apos;direct&apos; wire spelling.
+        /// The &apos;android&apos; wire spelling.
         /// </summary>
-        public const string Direct = "direct";
+        public const string Android = "android";
         /// <summary>
-        /// The &apos;relayed&apos; wire spelling.
+        /// The &apos;ios&apos; wire spelling.
         /// </summary>
-        public const string Relayed = "relayed";
+        public const string Ios = "ios";
     }
 
     /// <summary>
-    /// Gets the &apos;direct&apos; wire value.
+    /// Gets the &apos;android&apos; wire value.
     /// </summary>
-    public static MachineInfoConnectionPath Direct { get; } = new(Values.Direct);
+    public static PushPlatform Android { get; } = new(Values.Android);
     /// <summary>
-    /// Gets the &apos;relayed&apos; wire value.
+    /// Gets the &apos;ios&apos; wire value.
     /// </summary>
-    public static MachineInfoConnectionPath Relayed { get; } = new(Values.Relayed);
+    public static PushPlatform Ios { get; } = new(Values.Ios);
     /// <summary>
     /// Gets the wire spelling, or an empty string for a default value, which has none; match it against Values.
     /// </summary>
@@ -53,40 +53,40 @@ public readonly struct MachineInfoConnectionPath : IEquatable<MachineInfoConnect
     /// <summary>
     /// Gets whether the value is one the pinned server defines; a newer SDK can know a value this one does not.
     /// </summary>
-    public bool IsKnown => _value is Values.Direct or Values.Relayed;
+    public bool IsKnown => _value is Values.Android or Values.Ios;
 
     /// <summary>
     /// Compares two values&apos; wire spellings ordinally.
     /// </summary>
     /// <param name = "left">The first value.</param>
     /// <param name = "right">The second value.</param>
-    public static bool operator ==(MachineInfoConnectionPath left, MachineInfoConnectionPath right) => left.Equals(right);
+    public static bool operator ==(PushPlatform left, PushPlatform right) => left.Equals(right);
     /// <summary>
     /// Compares two values&apos; wire spellings ordinally for inequality.
     /// </summary>
     /// <param name = "left">The first value.</param>
     /// <param name = "right">The second value.</param>
-    public static bool operator !=(MachineInfoConnectionPath left, MachineInfoConnectionPath right) => !left.Equals(right);
+    public static bool operator !=(PushPlatform left, PushPlatform right) => !left.Equals(right);
     /// <summary>
     /// Converts a wire spelling to a value.
     /// </summary>
     /// <param name = "value">The wire spelling.</param>
-    public static implicit operator MachineInfoConnectionPath(string value) => new(value);
+    public static implicit operator PushPlatform(string value) => new(value);
     /// <summary>
     /// Creates a value from its wire spelling, as the implicit conversion does.
     /// </summary>
     /// <param name = "value">The wire spelling.</param>
-    public static MachineInfoConnectionPath FromString(string value) => new(value);
+    public static PushPlatform FromString(string value) => new(value);
     /// <summary>
     /// Compares wire spellings ordinally: upstream compares string literals exactly.
     /// </summary>
     /// <param name = "other">The other value.</param>
-    public bool Equals(MachineInfoConnectionPath other) => string.Equals(_value, other._value, StringComparison.Ordinal);
+    public bool Equals(PushPlatform other) => string.Equals(_value, other._value, StringComparison.Ordinal);
     /// <summary>
     /// Compares with another object: equal only to a value with the same wire spelling.
     /// </summary>
     /// <param name = "obj">The other object.</param>
-    public override bool Equals(object? obj) => obj is MachineInfoConnectionPath other && Equals(other);
+    public override bool Equals(object? obj) => obj is PushPlatform other && Equals(other);
     /// <summary>
     /// Hashes the wire spelling ordinally, as equality compares it.
     /// </summary>

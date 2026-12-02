@@ -10,11 +10,11 @@ namespace OpenCode.Sdk;
 public sealed record ExperimentalSessionStatsRequest
 {
     /// <summary>
-    /// The start of the aggregated time range.
+    /// Start of the range in Unix milliseconds, inclusive. Defaults to the earliest recorded message.
     /// </summary>
     public long? From { get; init; }
     /// <summary>
-    /// The end of the aggregated time range.
+    /// End of the range in Unix milliseconds, exclusive. Defaults to now.
     /// </summary>
     public long? To { get; init; }
     /// <summary>
@@ -22,11 +22,11 @@ public sealed record ExperimentalSessionStatsRequest
     /// </summary>
     public string? Project { get; init; }
     /// <summary>
-    /// Gets the &apos;timezone&apos; query value; the server default applies when unset.
+    /// IANA time zone used to group activity by day. Defaults to UTC.
     /// </summary>
     public string? Timezone { get; init; }
     /// <summary>
-    /// Gets the &apos;tools&apos; query value; the server default applies when unset.
+    /// How much tool usage to report: none, summary totals, or per-tool detail. Defaults to summary.
     /// </summary>
     public ExperimentalSessionStatsRequestTools? Tools { get; init; }
 }

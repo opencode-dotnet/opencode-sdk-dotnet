@@ -11,7 +11,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record SessionSyntheticRequest
 {
     /// <summary>
-    /// Gets the id value.
+    /// Sending the same ID again returns the original item instead of adding a second one, so retries are safe. Reusing it in another session or for another kind of item fails with 409.
     /// </summary>
     [JsonPropertyName("id")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
@@ -25,7 +25,7 @@ public sealed record SessionSyntheticRequest
     public required string Text { get; init; }
 
     /// <summary>
-    /// Gets the description value.
+    /// Short label shown in the transcript instead of the full text.
     /// </summary>
     [JsonPropertyName("description")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
@@ -33,7 +33,7 @@ public sealed record SessionSyntheticRequest
     public Optional<string?> Description { get; init; }
 
     /// <summary>
-    /// Gets the metadata value.
+    /// Stored on the message. The model doesn&apos;t see it.
     /// </summary>
     [JsonPropertyName("metadata")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -48,7 +48,7 @@ public sealed record SessionSyntheticRequest
     public Optional<SessionInboxDelivery?> Delivery { get; init; }
 
     /// <summary>
-    /// Gets the resume value.
+    /// false adds the message to the inbox without starting the agent; it is delivered the next time the session runs.
     /// </summary>
     [JsonPropertyName("resume")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]

@@ -9,6 +9,7 @@ internal sealed class ExperimentalSessionSkillResponseAdapter : ResponseAdapter<
     private static readonly string[] Status400Tags = ["InvalidRequestError"];
     private static readonly string[] Status401Tags = ["UnauthorizedError"];
     private static readonly string[] Status404Tags = ["LocationNotFoundError", "SessionNotFoundError", "SkillNotFoundError"];
+    private static readonly string[] Status502Tags = ["SkillLoadError"];
     private ExperimentalSessionSkillResponseAdapter()
     {
     }
@@ -28,6 +29,7 @@ internal sealed class ExperimentalSessionSkillResponseAdapter : ResponseAdapter<
         400 => StatusVerdict.DeclaredError,
         401 => StatusVerdict.DeclaredError,
         404 => StatusVerdict.DeclaredError,
+        502 => StatusVerdict.DeclaredError,
         _ => StatusVerdict.UndeclaredError
     };
     /// <summary>
@@ -53,6 +55,7 @@ internal sealed class ExperimentalSessionSkillResponseAdapter : ResponseAdapter<
             400 => new ExperimentalSessionSkillResponse(status, ReadTolerantError(rawBody, Status400Tags), rawBody),
             401 => new ExperimentalSessionSkillResponse(status, ReadTolerantError(rawBody, Status401Tags), rawBody),
             404 => new ExperimentalSessionSkillResponse(status, ReadTolerantError(rawBody, Status404Tags), rawBody),
+            502 => new ExperimentalSessionSkillResponse(status, ReadTolerantError(rawBody, Status502Tags), rawBody),
             _ => new ExperimentalSessionSkillResponse(status, ReadTolerantError(rawBody, null), rawBody)
         };
     }

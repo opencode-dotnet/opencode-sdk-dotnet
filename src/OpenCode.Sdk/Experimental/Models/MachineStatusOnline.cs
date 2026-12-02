@@ -4,29 +4,33 @@ using System.Text.Json.Serialization;
 
 namespace OpenCode.Sdk.Models;
 /// <summary>
-/// Represents a machine info connection value.
+/// Represents a machine status online value.
 /// </summary>
 [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat = "https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/experimental.md#opencode001")]
-public sealed record MachineInfoConnection
+public sealed record MachineStatusOnline : IMachineStatus
 {
     /// <summary>
-    /// Gets the kind value.
+    /// Gets the type value.
     /// </summary>
-    [JsonPropertyName("kind")]
-    public required MachineInfoConnectionKind Kind { get; init; }
+    [JsonPropertyName("type")]
+    public string Type => "online";
 
     /// <summary>
-    /// Gets the path value.
+    /// Gets the os value.
     /// </summary>
-    [JsonPropertyName("path")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public MachineInfoConnectionPath? Path { get; init; }
+    [JsonPropertyName("os")]
+    public required string Os { get; init; }
 
     /// <summary>
-    /// Gets the rtt value.
+    /// Gets the arch value.
     /// </summary>
-    [JsonPropertyName("rtt")]
-    [JsonNumberHandling(JsonNumberHandling.AllowNamedFloatingPointLiterals)]
+    [JsonPropertyName("arch")]
+    public required string Arch { get; init; }
+
+    /// <summary>
+    /// Gets the connection value.
+    /// </summary>
+    [JsonPropertyName("connection")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public double? Rtt { get; init; }
+    public IMachineTransport? Connection { get; init; }
 }

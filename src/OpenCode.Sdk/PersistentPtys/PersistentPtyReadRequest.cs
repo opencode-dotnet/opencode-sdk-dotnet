@@ -8,7 +8,7 @@ namespace OpenCode.Sdk;
 public sealed record PersistentPtyReadRequest
 {
     /// <summary>
-    /// Gets the &apos;lines&apos; query value; the server default applies when unset.
+    /// Number of trailing rows to read, up to 65535. Defaults to the live terminal height; larger counts include retained history.
     /// </summary>
     public int? Lines { get; init; }
 }

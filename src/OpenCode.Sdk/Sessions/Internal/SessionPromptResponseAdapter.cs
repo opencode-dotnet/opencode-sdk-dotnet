@@ -10,6 +10,7 @@ internal sealed class SessionPromptResponseAdapter : ResponseAdapter<SessionProm
     private static readonly string[] Status401Tags = ["UnauthorizedError"];
     private static readonly string[] Status404Tags = ["LocationNotFoundError", "SessionNotFoundError"];
     private static readonly string[] Status409Tags = ["ConflictError"];
+    private static readonly string[] Status502Tags = ["SkillLoadError"];
     private SessionPromptResponseAdapter()
     {
     }
@@ -30,6 +31,7 @@ internal sealed class SessionPromptResponseAdapter : ResponseAdapter<SessionProm
         401 => StatusVerdict.DeclaredError,
         404 => StatusVerdict.DeclaredError,
         409 => StatusVerdict.DeclaredError,
+        502 => StatusVerdict.DeclaredError,
         _ => StatusVerdict.UndeclaredError
     };
     /// <summary>
@@ -58,6 +60,7 @@ internal sealed class SessionPromptResponseAdapter : ResponseAdapter<SessionProm
             401 => new SessionPromptResponse(status, ReadTolerantError(rawBody, Status401Tags), rawBody),
             404 => new SessionPromptResponse(status, ReadTolerantError(rawBody, Status404Tags), rawBody),
             409 => new SessionPromptResponse(status, ReadTolerantError(rawBody, Status409Tags), rawBody),
+            502 => new SessionPromptResponse(status, ReadTolerantError(rawBody, Status502Tags), rawBody),
             _ => new SessionPromptResponse(status, ReadTolerantError(rawBody, null), rawBody)
         };
     }

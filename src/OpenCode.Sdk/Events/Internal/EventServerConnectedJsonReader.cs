@@ -12,7 +12,7 @@ internal static class EventServerConnectedJsonReader
         public string? value0;
         public IReadOnlyDictionary<string, JsonElement>? value1;
         public LocationPublicRef? value2;
-        public IReadOnlyDictionary<string, JsonElement>? value3;
+        public EventServerConnectedData? value3;
         public ulong present0;
     }
 
@@ -136,7 +136,7 @@ internal static class EventServerConnectedJsonReader
             throw new JsonException("A non-nullable member was null.");
         }
 
-        state.value3 = UnionMemberReader.Read<IReadOnlyDictionary<string, JsonElement>>(ref reader, options);
+        state.value3 = UnionMemberReader.Read<EventServerConnectedData>(ref reader, options);
         state.present0 |= 2UL;
         return true;
     }

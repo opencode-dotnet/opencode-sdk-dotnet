@@ -7,7 +7,7 @@ namespace OpenCode.Sdk;
 public sealed record PermissionSavedListRequest
 {
     /// <summary>
-    /// Gets the &apos;projectID&apos; query value; the server default applies when unset.
+    /// Project whose saved permissions to list. Defaults to the project of the requested location.
     /// </summary>
     public string? ProjectId { get; init; }
 }

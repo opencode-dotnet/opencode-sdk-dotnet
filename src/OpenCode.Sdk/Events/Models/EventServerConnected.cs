@@ -39,5 +39,5 @@ public sealed record EventServerConnected : IEvent
     /// Gets the data value.
     /// </summary>
     [JsonPropertyName("data")]
-    public required IReadOnlyDictionary<string, JsonElement> Data { get; init; }
+    public required EventServerConnectedData Data { get; init; }
 }
