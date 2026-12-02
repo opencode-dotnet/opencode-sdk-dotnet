@@ -22,11 +22,9 @@ internal sealed class ServiceConfigScenario
         Environment.GetEnvironmentVariable("XDG_STATE_HOME").Returns(Files.Path.Combine(Root, "state"));
         Adapter = new TestablyServiceFileSystem(Files);
         FileSystem.TryReadAllBytesAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
-            .Returns(call =>
-            {
-                Events.Add("read");
-                return Adapter.TryReadAllBytesAsync(call.ArgAt<string>(0), call.ArgAt<CancellationToken>(1));
-            });
+            .Returns(call => Adapter.TryReadAllBytesAsync(RecordRead(call.Arg<string>()), call.Arg<CancellationToken>()));
+        FileSystem.ReadAllBytesUnlessMissingAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(call => Adapter.ReadAllBytesUnlessMissingAsync(RecordRead(call.Arg<string>()), call.Arg<CancellationToken>()));
         FileSystem.Exists(Arg.Any<string>()).Returns(call => Adapter.Exists(call.Arg<string>()));
         FileSystem.When(files => files.CreateDirectory(Arg.Any<string>()))
             .Do(call => Adapter.CreateDirectory(call.Arg<string>()));
@@ -76,8 +74,14 @@ internal sealed class ServiceConfigScenario
             "WriteOwnerOnlyAsync:" + Paths.ConfigFile + ".12345.tmp", "Rename:" + Paths.ConfigFile + ".12345.tmp"];
 
     public IReadOnlyList<string> MigrationCalls =>
-        ["TryReadAllBytesAsync:" + Paths.ConfigFile, "Exists:" + Paths.ConfigFile, "TryReadAllBytesAsync:" + Paths.LegacyConfigFile,
-            "TryCreateExclusiveAsync:" + Paths.ConfigFile, "TryReadAllBytesAsync:" + Paths.ConfigFile];
+        ["ReadAllBytesUnlessMissingAsync:" + Paths.ConfigFile, "TryReadAllBytesAsync:" + Paths.LegacyConfigFile,
+            "TryCreateExclusiveAsync:" + Paths.ConfigFile, "ReadAllBytesUnlessMissingAsync:" + Paths.ConfigFile];
+
+    private string RecordRead(string path)
+    {
+        Events.Add("read");
+        return path;
+    }
 
     public string? Initial(string name)
     {
@@ -93,6 +97,19 @@ internal sealed class ServiceConfigScenario
     {
         _ = Files.Directory.CreateDirectory(Files.Path.GetDirectoryName(path)!);
         await Assert.That(await Adapter.TryCreateExclusiveAsync(path, content, CancellationToken.None)).IsTrue();
+    }
+
+    public async Task SeedForReadAsync(string path, string? initial, bool unreadable)
+    {
+        if (initial is not null)
+        {
+            await SeedAsync(path, initial);
+        }
+        if (unreadable)
+        {
+            FileSystem.ReadAllBytesUnlessMissingAsync(path, Arg.Any<CancellationToken>())
+                .Returns(Task.FromException<byte[]?>(new IOException("Cannot read the current config.")));
+        }
     }
 
     public async Task<string> ReadTextAsync(string path)

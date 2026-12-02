@@ -148,13 +148,19 @@ public sealed class ServiceFileSystemTests
     }
 
     [Test]
-    public async Task TryReadAllBytesAsync_Should_Read_Exact_Bytes()
+    public async Task TryReadAllBytesAsync_Should_Read_Exact_Bytes() =>
+        await AssertExactBytesAsync(new ServiceFileSystem().TryReadAllBytesAsync);
+
+    [Test]
+    public async Task ReadAllBytesUnlessMissingAsync_Should_Read_Exact_Bytes() =>
+        await AssertExactBytesAsync(new ServiceFileSystem().ReadAllBytesUnlessMissingAsync);
+
+    private static async Task AssertExactBytesAsync(Func<string, CancellationToken, Task<byte[]?>> read)
     {
         using var directory = new OwnedTemporaryDirectory();
         var path = directory.File("read.json");
         directory.FileSystem.File.WriteAllBytes(path, Content);
-
-        var bytes = await new ServiceFileSystem().TryReadAllBytesAsync(path, CancellationToken.None);
+        var bytes = await read(path, CancellationToken.None);
 
         await Assert.That(bytes).IsEquivalentTo(Content, CollectionOrdering.Matching);
     }
@@ -167,6 +173,29 @@ public sealed class ServiceFileSystemTests
 
         await Assert.That(await fileSystem.TryReadAllBytesAsync(directory.File("absent.json"), CancellationToken.None)).IsNull();
         await Assert.That(await fileSystem.TryReadAllBytesAsync(directory.File("missing", "nested.json"), CancellationToken.None)).IsNull();
+    }
+
+    [Test]
+    public async Task ReadAllBytesUnlessMissingAsync_Should_Return_Null_For_A_Missing_File_Or_Directory()
+    {
+        using var directory = new OwnedTemporaryDirectory();
+        var fileSystem = new ServiceFileSystem();
+
+        await Assert.That(await fileSystem.ReadAllBytesUnlessMissingAsync(directory.File("absent.json"), CancellationToken.None)).IsNull();
+        await Assert.That(await fileSystem.ReadAllBytesUnlessMissingAsync(directory.File("missing", "nested.json"), CancellationToken.None))
+            .IsNull();
+    }
+
+    [Test]
+    public async Task ReadAllBytesUnlessMissingAsync_Should_Throw_When_The_Path_Is_A_Directory()
+    {
+        using var directory = new OwnedTemporaryDirectory();
+        var path = directory.File("existing");
+        _ = directory.FileSystem.Directory.CreateDirectory(path);
+
+        var error = await Assert.That(async () => await new ServiceFileSystem().ReadAllBytesUnlessMissingAsync(path, CancellationToken.None))
+            .Throws<Exception>();
+        await Assert.That(error).Satisfies(exception => exception is IOException or UnauthorizedAccessException);
     }
 
     /// <summary>

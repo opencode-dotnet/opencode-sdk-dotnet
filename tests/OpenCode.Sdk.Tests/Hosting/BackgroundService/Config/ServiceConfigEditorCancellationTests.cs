@@ -23,7 +23,7 @@ public sealed class ServiceConfigEditorCancellationTests
         }
         else
         {
-            scenario.FileSystem.TryReadAllBytesAsync(scenario.Paths.ConfigFile!, Arg.Any<CancellationToken>())
+            scenario.FileSystem.ReadAllBytesUnlessMissingAsync(scenario.Paths.ConfigFile!, Arg.Any<CancellationToken>())
                 .Returns(Task.FromResult<byte[]?>(Encoding.UTF8.GetBytes(initial)), Task.FromException<byte[]?>(cause));
         }
         scenario.ClearCalls();
@@ -33,8 +33,8 @@ public sealed class ServiceConfigEditorCancellationTests
 
         await Assert.That(failure).IsSameReferenceAs(cause);
         await Assert.That(scenario.StopTokens).IsEquivalentTo([caller.Token], CollectionOrdering.Matching);
-        string[] calls = stage == "stop" ? ["TryReadAllBytesAsync:" + scenario.Paths.ConfigFile]
-            : ["TryReadAllBytesAsync:" + scenario.Paths.ConfigFile, "TryReadAllBytesAsync:" + scenario.Paths.ConfigFile];
+        var read = "ReadAllBytesUnlessMissingAsync:" + scenario.Paths.ConfigFile;
+        string[] calls = stage == "stop" ? [read] : [read, read];
         await Assert.That(scenario.Calls).IsEquivalentTo(calls, CollectionOrdering.Matching);
         foreach (var call in scenario.FileSystem.ReceivedCalls())
         {

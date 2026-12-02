@@ -84,6 +84,25 @@ internal sealed class ServiceFileSystem : IServiceFileSystem
     {
         try
         {
+            return await ReadAllBytesAsync(path, cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            // An unreadable file is absent state, never a failure. The store reads the current
+            // config through ReadAllBytesUnlessMissingAsync instead.
+            return null;
+        }
+    }
+
+    public Task<byte[]?> ReadAllBytesUnlessMissingAsync(string path, CancellationToken cancellationToken) =>
+        ReadAllBytesAsync(path, cancellationToken);
+
+    private static async Task<byte[]?> ReadAllBytesAsync(string path, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var opened = false;
+        try
+        {
             var stream = OpenRead(path);
 #if NET
             await using (stream.ConfigureAwait(false))
@@ -91,15 +110,14 @@ internal sealed class ServiceFileSystem : IServiceFileSystem
             using (stream)
 #endif
             {
+                opened = true;
                 using var buffer = new MemoryStream();
                 await stream.CopyToAsync(buffer, CopyBufferSize, cancellationToken).ConfigureAwait(false);
                 return buffer.ToArray();
             }
         }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        catch (Exception exception) when (!opened && exception is FileNotFoundException or DirectoryNotFoundException)
         {
-            // Missing, under a missing directory, or unreadable: absent state, as the pinned
-            // client's read folds every failure but cancellation.
             return null;
         }
     }

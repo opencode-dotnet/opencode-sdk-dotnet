@@ -24,14 +24,22 @@ internal interface IServiceFileSystem
     public bool Exists(string path);
 
     /// <summary>
-    /// Reads a whole file the way the pinned client's <c>read</c> treats one: a file that is
-    /// missing, sits under a missing directory, or cannot be read is absent state, never a
-    /// failure. Cancellation is the one failure that propagates.
+    /// A missing or unreadable file is absent state, never a failure; cancellation propagates.
+    /// The config store reads the current config through <see cref="ReadAllBytesUnlessMissingAsync"/> instead.
     /// </summary>
     /// <param name="path">The absolute path.</param>
     /// <param name="cancellationToken">The caller's token.</param>
     /// <returns>The file's bytes, or null when there is no readable file.</returns>
     public Task<byte[]?> TryReadAllBytesAsync(string path, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Returns null only when opening the file throws <see cref="FileNotFoundException"/> or <see cref="DirectoryNotFoundException"/>.
+    /// Other I/O errors, access denial and cancellation propagate unchanged. Opencode's CLI <c>read</c> answers empty only for NotFound.
+    /// </summary>
+    /// <param name="path">The absolute path.</param>
+    /// <param name="cancellationToken">The caller's token.</param>
+    /// <returns>The file's bytes, or null when the open reports it missing.</returns>
+    public Task<byte[]?> ReadAllBytesUnlessMissingAsync(string path, CancellationToken cancellationToken);
 
     /// <summary>
     /// Creates a file that must not exist yet, with owner-only access where the platform can

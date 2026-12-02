@@ -10,7 +10,7 @@ using TUnit.Assertions.Enums;
 namespace OpenCode.Sdk.Tests.Hosting.BackgroundService.Registration;
 
 /// <summary>
-/// The pinned CLI's legacy copy (<c>migrateRegistration</c> / <c>migrateConfig</c>) over the
+/// The CLI's legacy registration copy (<c>migrateRegistration</c>) over the
 /// repository's filesystem double: the version gate, the donor order, exclusive creation, and the
 /// rule that no write failure and no missing directory ever reaches the caller.
 /// </summary>
@@ -22,47 +22,35 @@ public sealed class ServiceMigrationTests
     private readonly MockFileSystem _fileSystem = new();
 
     [Test]
-    [Arguments(false)]
-    [Arguments(true)]
-    public async Task ApplyAsync_Should_Copy_Invalid_Utf8_In_A_Known_String_As_Decoded_Text(bool registration)
+    public async Task ApplyAsync_Should_Copy_Invalid_Utf8_In_A_Known_String_As_Decoded_Text()
     {
-        await AssertDecodedDonorAsync(registration,
-            registration ? ServiceConfigWriteData.InvalidRegistrationId : ServiceConfigWriteData.InvalidHostname,
-            Encoding.UTF8.GetBytes(registration ? ServiceConfigWriteData.DecodedRegistrationId : ServiceConfigWriteData.DecodedHostname));
+        await AssertDecodedDonorAsync(ServiceConfigWriteData.InvalidRegistrationId,
+            Encoding.UTF8.GetBytes(ServiceConfigWriteData.DecodedRegistrationId));
     }
 
     [Test]
-    [Arguments(false)]
-    [Arguments(true)]
-    public async Task ApplyAsync_Should_Not_Copy_A_Double_Bom_Donor(bool registration)
+    public async Task ApplyAsync_Should_Not_Copy_A_Double_Bom_Donor()
     {
-        var bytes = registration
-            ? ServiceConfigWriteData.DoubleBomRegistration : ServiceConfigWriteData.DoubleBomDonor;
-        await AssertDecodedDonorAsync(registration, bytes, expected: null);
+        await AssertDecodedDonorAsync(ServiceConfigWriteData.DoubleBomRegistration, expected: null);
     }
 
     [Test]
-    [Arguments(false)]
-    [Arguments(true)]
-    public async Task ApplyAsync_Should_Not_Copy_Donor_Names_That_Collide_After_Decoding(bool registration)
+    public async Task ApplyAsync_Should_Not_Copy_Donor_Names_That_Collide_After_Decoding()
     {
-        var bytes = registration
-            ? ServiceConfigWriteData.CollidingRegistrationNames : ServiceConfigWriteData.CollidingDonorNames;
-        await AssertDecodedDonorAsync(registration, bytes, expected: null);
+        await AssertDecodedDonorAsync(ServiceConfigWriteData.CollidingRegistrationNames, expected: null);
     }
 
-    private async Task AssertDecodedDonorAsync(bool registration, byte[] bytes, byte[]? expected)
+    private async Task AssertDecodedDonorAsync(byte[] bytes, byte[]? expected)
     {
         var paths = ChannelPaths("beta");
-        var donor = registration ? paths.LegacyRegistrationFiles[0] : paths.LegacyConfigFile!;
-        var target = registration ? paths.RegistrationFile : paths.ConfigFile!;
+        var donor = paths.LegacyRegistrationFiles[0];
         _ = _fileSystem.Directory.CreateDirectory(_fileSystem.Path.GetDirectoryName(donor)!);
         var files = new TestablyServiceFileSystem(_fileSystem);
         _ = await files.TryCreateExclusiveAsync(donor, bytes, CancellationToken.None);
 
         await Migration().ApplyAsync(Select("beta"), paths, CancellationToken.None);
 
-        var copied = await files.TryReadAllBytesAsync(target, CancellationToken.None);
+        var copied = await files.TryReadAllBytesAsync(paths.RegistrationFile, CancellationToken.None);
         if (expected is null)
         {
             await Assert.That(copied).IsNull();
@@ -74,23 +62,6 @@ public sealed class ServiceMigrationTests
 
         await Assert.That(await files.TryReadAllBytesAsync(donor, CancellationToken.None))
             .IsEquivalentTo(bytes, CollectionOrdering.Matching);
-    }
-
-    [Test]
-    [Arguments(true)]
-    [Arguments(false)]
-    public async Task ApplyAsync_Should_Write_A_Legacy_Config_As_The_Text_The_Cli_Decodes(bool bom)
-    {
-        var paths = ChannelPaths("beta");
-        _ = _fileSystem.Directory.CreateDirectory(_fileSystem.Path.GetDirectoryName(paths.LegacyConfigFile!)!);
-        var files = new TestablyServiceFileSystem(_fileSystem);
-        _ = await files.TryCreateExclusiveAsync(paths.LegacyConfigFile!,
-            ServiceConfigWriteData.Donor(ServiceConfigWriteData.Config, bom), CancellationToken.None);
-
-        await Migration().ApplyAsync(Select("beta"), paths, CancellationToken.None);
-
-        await Assert.That(await files.TryReadAllBytesAsync(paths.ConfigFile!, CancellationToken.None))
-            .IsEquivalentTo(ServiceConfigWriteData.ConfigDecoded(bom), CollectionOrdering.Matching);
     }
 
     [Test]
@@ -260,57 +231,6 @@ public sealed class ServiceMigrationTests
     }
 
     [Test]
-    public async Task ApplyAsync_Should_Copy_A_Valid_Legacy_Config_Without_A_Version_Gate()
-    {
-        var paths = ChannelPaths(Channel);
-        var config = new FixtureLoader().LoadJson("BackgroundService.service-config-env.json");
-        Seed(paths.LegacyConfigFile!, config);
-
-        await Migration().ApplyAsync(Select(Channel), paths, CancellationToken.None);
-
-        await Assert.That(_fileSystem.File.ReadAllText(paths.ConfigFile!)).IsEqualTo(config);
-        await Assert.That(paths.LegacyConfigFile!).Satisfies(_fileSystem.File.Exists);
-    }
-
-    [Test]
-    public async Task ApplyAsync_Should_Not_Copy_An_Invalid_Legacy_Config()
-    {
-        var paths = ChannelPaths(Channel);
-        Seed(paths.LegacyConfigFile!, ServiceConfigData.PortAboveRange);
-
-        await Migration().ApplyAsync(Select(Channel), paths, CancellationToken.None);
-
-        await AssertFileAbsentAsync(paths.ConfigFile!);
-    }
-
-    [Test]
-    [Arguments(ServiceConfigData.RemoteRoute)]
-    [Arguments(ServiceConfigData.RemoteRouteWithExtraMembers)]
-    public async Task ApplyAsync_Should_Copy_A_Legacy_Config_With_A_Current_Remote(string config)
-    {
-        var paths = ChannelPaths(Channel);
-        Seed(paths.LegacyConfigFile!, config);
-
-        await Migration().ApplyAsync(Select(Channel), paths, CancellationToken.None);
-
-        await Assert.That(_fileSystem.File.ReadAllText(paths.ConfigFile!)).IsEqualTo(config);
-    }
-
-    /// <summary>The CLI's <c>migrateConfig</c> gates on the current decode alone, so a boolean <c>remote</c> stays behind.</summary>
-    [Test]
-    [Arguments(ServiceConfigData.LegacyRemoteTrue)]
-    [Arguments(ServiceConfigData.LegacyRemoteFalse)]
-    public async Task ApplyAsync_Should_Not_Copy_A_Legacy_Config_With_A_Boolean_Remote(string config)
-    {
-        var paths = ChannelPaths(Channel);
-        Seed(paths.LegacyConfigFile!, config);
-
-        await Migration().ApplyAsync(Select(Channel), paths, CancellationToken.None);
-
-        await AssertFileAbsentAsync(paths.ConfigFile!);
-    }
-
-    [Test]
     public async Task ApplyAsync_Should_Rethrow_Caller_Cancellation()
     {
         var paths = ChannelPaths(Channel);
@@ -323,19 +243,20 @@ public sealed class ServiceMigrationTests
     }
 
     [Test]
-    public async Task ApplyConfigAsync_Should_Copy_Only_The_Config_Donor()
+    public async Task ApplyAsync_Should_Copy_Only_The_Registration_Donor()
     {
         var paths = ChannelPaths(Channel);
         Seed(paths.LegacyConfigFile!, ServiceConfigData.DisabledTrue);
         Seed(paths.LegacyRegistrationFiles[0], ServiceRegistrationData.DevPrereleaseDotted);
 
-        await Migration().ApplyConfigAsync(paths, CancellationToken.None);
+        await Migration().ApplyAsync(Select(Channel), paths, CancellationToken.None);
 
         await Assert.That(_fileSystem.Directory.GetFiles(_fileSystem.Path.GetDirectoryName(paths.ConfigFile!)!))
-            .IsEquivalentTo([paths.LegacyConfigFile!, paths.ConfigFile!], CollectionOrdering.Any);
+            .IsEquivalentTo([paths.LegacyConfigFile!], CollectionOrdering.Matching);
         await Assert.That(_fileSystem.Directory.GetFiles(_fileSystem.Path.GetDirectoryName(paths.RegistrationFile)!))
-            .IsEquivalentTo([paths.LegacyRegistrationFiles[0]], CollectionOrdering.Matching);
-        await Assert.That(_fileSystem.File.ReadAllText(paths.ConfigFile!)).IsEqualTo(ServiceConfigData.DisabledTrue);
+            .IsEquivalentTo([paths.LegacyRegistrationFiles[0], paths.RegistrationFile], CollectionOrdering.Any);
+        await Assert.That(_fileSystem.File.ReadAllText(paths.RegistrationFile)).IsEqualTo(ServiceRegistrationData.DevPrereleaseDotted);
+        await Assert.That(_fileSystem.File.ReadAllText(paths.LegacyConfigFile!)).IsEqualTo(ServiceConfigData.DisabledTrue);
     }
 
     private ServiceMigration Migration() =>

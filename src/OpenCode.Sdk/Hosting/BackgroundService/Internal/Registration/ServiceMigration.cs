@@ -11,7 +11,7 @@ namespace OpenCode.Sdk.Internal;
 /// </summary>
 internal sealed class ServiceMigration(IServiceFileSystem fileSystem)
 {
-    /// <summary>Applies the registration and config migrations a selection calls for.</summary>
+    /// <summary>Migrates only the legacy registrations a selection calls for.</summary>
     /// <param name="selection">The validated selection; direct-file mode and the null channel migrate nothing.</param>
     /// <param name="paths">The resolved paths.</param>
     /// <param name="cancellationToken">The caller's token; cancellation is the one failure that propagates.</param>
@@ -43,25 +43,6 @@ internal sealed class ServiceMigration(IServiceFileSystem fileSystem)
             }
 
             await CopyAsync(paths.RegistrationFile, bytes, cancellationToken).ConfigureAwait(false);
-        }
-
-        await ApplyConfigAsync(paths, cancellationToken).ConfigureAwait(false);
-    }
-
-    /// <summary>Considers only the legacy config donor, independently of registration migration.</summary>
-    /// <param name="paths">The resolved config paths.</param>
-    /// <param name="cancellationToken">The caller's token.</param>
-    /// <returns>A task that completes after the config donor has been considered.</returns>
-    public async Task ApplyConfigAsync(ServicePaths paths, CancellationToken cancellationToken)
-    {
-        if (paths.LegacyConfigFile is { } legacyConfig && paths.ConfigFile is { } configFile)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            var bytes = await ReadDonorAsync(legacyConfig, cancellationToken).ConfigureAwait(false);
-            if (bytes is not null)
-            {
-                await ApplyConfigAsync(configFile, bytes, cancellationToken).ConfigureAwait(false);
-            }
         }
     }
 

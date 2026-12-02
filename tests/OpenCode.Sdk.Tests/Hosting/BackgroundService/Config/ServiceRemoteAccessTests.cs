@@ -111,7 +111,7 @@ public sealed class ServiceRemoteAccessTests
         await Assert.That(result).IsEqualTo("kept-route");
         await Assert.That(scenario.Events).IsEquivalentTo(["cli", "read"], CollectionOrdering.Matching);
         await Assert.That(scenario.Calls).IsEquivalentTo(
-            ["TryReadAllBytesAsync:" + scenario.Paths.ConfigFile], CollectionOrdering.Matching);
+            ["ReadAllBytesUnlessMissingAsync:" + scenario.Paths.ConfigFile], CollectionOrdering.Matching);
         await runner.Received(1).RunAsync(Arg.Is<ResolvedExecutable>(value => value.Path == Command),
             Arg.Is<IReadOnlyList<string>>(value => value.SequenceEqual(ExpectedArguments)),
             Arg.Is<IReadOnlyDictionary<string, string>>(value => value.Count == 1 && value["ENTRY"] == "checked"), caller.Token);
@@ -136,14 +136,7 @@ public sealed class ServiceRemoteAccessTests
         var scenario = new ServiceConfigScenario(donor ? "beta" : "local");
         var initial = scenario.Initial(name == "unreadable" ? "stored-route-and-env-route" : name);
         var path = donor ? scenario.Paths.LegacyConfigFile! : scenario.Paths.ConfigFile!;
-        if (initial is not null)
-        {
-            await scenario.SeedAsync(path, initial);
-        }
-        if (name == "unreadable")
-        {
-            scenario.FileSystem.TryReadAllBytesAsync(path, Arg.Any<CancellationToken>()).Returns(Task.FromResult<byte[]?>(null));
-        }
+        await scenario.SeedForReadAsync(path, initial, unreadable: name == "unreadable");
         var inventory = scenario.Inventory();
         using var caller = new CancellationTokenSource();
         var runner = Substitute.For<IServiceCliRunner>();
@@ -160,10 +153,10 @@ public sealed class ServiceRemoteAccessTests
         {
             await Assert.That((await Task.WhenAll(tasks))[0]).IsEqualTo(route);
         }
-        IReadOnlyList<string> expected = ["TryReadAllBytesAsync:" + scenario.Paths.ConfigFile];
+        IReadOnlyList<string> expected = ["ReadAllBytesUnlessMissingAsync:" + scenario.Paths.ConfigFile];
         if (donor)
         {
-            expected = name == "stored-route-and-env-route" ? scenario.MigrationCalls : [.. scenario.MigrationCalls.Take(3)];
+            expected = name == "stored-route-and-env-route" ? scenario.MigrationCalls : [.. scenario.MigrationCalls.Take(2)];
             if (route is not null)
             {
                 await Assert.That(await scenario.ReadTextAsync(scenario.Paths.ConfigFile!)).IsEqualTo(initial);
@@ -174,19 +167,13 @@ public sealed class ServiceRemoteAccessTests
             expected = [.. expected, .. scenario.WriteCalls];
             await Assert.That(await scenario.ReadTextAsync(path)).Contains(name == "legacy-on" ? "\"route\": \"0011223344556677\"" : "\"hostname\": \"legacy-off\"");
         }
-        else
+        else if (initial is not null)
         {
-            if (name is "absent" or "unreadable")
-            {
-                expected = [.. expected, "Exists:" + path];
-            }
-            if (initial is not null)
-            {
-                await scenario.AssertUnchangedAsync(path, initial, inventory);
-            }
+            await scenario.AssertUnchangedAsync(path, initial, inventory);
         }
         await Assert.That(scenario.Calls).IsEquivalentTo(expected, CollectionOrdering.Matching);
-        foreach (var call in scenario.FileSystem.ReceivedCalls().Where(static call => call.GetMethodInfo().Name == "TryReadAllBytesAsync"))
+        foreach (var call in scenario.FileSystem.ReceivedCalls().Where(static call => call.GetMethodInfo().Name is
+            nameof(IServiceFileSystem.TryReadAllBytesAsync) or nameof(IServiceFileSystem.ReadAllBytesUnlessMissingAsync)))
         {
             await Assert.That(call.GetArguments()[1]).IsEqualTo(caller.Token);
         }
@@ -240,7 +227,7 @@ public sealed class ServiceRemoteAccessTests
         var scenario = new ServiceConfigScenario();
         using var caller = new CancellationTokenSource();
         var failure = new OperationCanceledException(caller.Token);
-        scenario.FileSystem.TryReadAllBytesAsync(Arg.Any<string>(), caller.Token).Returns(Task.FromException<byte[]?>(failure));
+        scenario.FileSystem.ReadAllBytesUnlessMissingAsync(Arg.Any<string>(), caller.Token).Returns(Task.FromException<byte[]?>(failure));
         var runner = Substitute.For<IServiceCliRunner>();
         OnRun(runner, async () =>
         {

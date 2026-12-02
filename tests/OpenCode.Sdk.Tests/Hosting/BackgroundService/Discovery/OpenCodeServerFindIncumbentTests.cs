@@ -291,7 +291,7 @@ public sealed class OpenCodeServerFindIncumbentTests
 
         await using var handle = result?.Server;
         string[] expectedPaths = channel
-            ? [.. paths.LegacyRegistrationFiles, .. new[] { paths.LegacyConfigFile }.OfType<string>(), paths.RegistrationFile]
+            ? [.. paths.LegacyRegistrationFiles, paths.RegistrationFile]
             : [paths.RegistrationFile];
         await Assert.That(files.ReceivedCalls().Select(static call => (string)call.GetArguments()[0]!).ToArray())
             .IsEquivalentTo(expectedPaths, CollectionOrdering.Matching);

@@ -10,18 +10,65 @@ namespace OpenCode.Sdk.Tests.Hosting.BackgroundService.Config;
 public sealed class ServiceConfigStoreTests
 {
     [Test]
+    public async Task ReadAsync_Should_Refuse_A_Current_Config_With_The_Original_Read_Error()
+    {
+        var scenario = new ServiceConfigScenario();
+        var path = scenario.Paths.ConfigFile!;
+        await scenario.SeedAsync(path, ServiceConfigData.DisabledTrue);
+        var cause = new UnauthorizedAccessException("Cannot open the current config.");
+        scenario.FileSystem.ReadAllBytesUnlessMissingAsync(path, Arg.Any<CancellationToken>())
+            .Returns(Task.FromException<byte[]?>(cause));
+
+        var result = await scenario.Store.ReadAsync(ServiceSelection.Snapshot(scenario.Options), CancellationToken.None);
+
+        await Assert.That(result.RefusedPath).IsEqualTo(path);
+        await Assert.That(result.Cause).IsSameReferenceAs(cause);
+        await Assert.That(result.Document).IsNull();
+    }
+
+    [Test]
+    public async Task ReadAsync_Should_Return_Absent_When_An_Occupied_Path_Reads_As_Missing()
+    {
+        var scenario = new ServiceConfigScenario();
+        var path = scenario.Paths.ConfigFile!;
+        await scenario.SeedAsync(path, ServiceConfigData.DisabledTrue);
+        // Model a dangling link: the entry exists, but opening its target reports NotFound.
+        scenario.FileSystem.ReadAllBytesUnlessMissingAsync(path, Arg.Any<CancellationToken>()).Returns((byte[]?)null);
+
+        var result = await scenario.Store.ReadAsync(ServiceSelection.Snapshot(scenario.Options), CancellationToken.None);
+
+        await Assert.That(result).IsEqualTo(ServiceConfigReadResult.Absent);
+    }
+
+    [Test]
     public async Task ReadAsync_Should_Refuse_An_Unreadable_File_After_Copying_The_Donor()
     {
         var scenario = new ServiceConfigScenario("beta");
         var initial = await scenario.SeedDonorAsync("all-members");
         var path = scenario.Paths.ConfigFile!;
-        scenario.FileSystem.TryReadAllBytesAsync(path, Arg.Any<CancellationToken>()).Returns((byte[]?)null);
+        var cause = new IOException("Cannot read the copied config.");
+        scenario.FileSystem.ReadAllBytesUnlessMissingAsync(path, Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult<byte[]?>(null), Task.FromException<byte[]?>(cause));
         scenario.ClearCalls();
 
         var result = await scenario.Store.ReadAsync(ServiceSelection.Snapshot(scenario.Options), CancellationToken.None);
 
         await Assert.That(result.RefusedPath).IsEqualTo(path);
         await Assert.That(await scenario.ReadTextAsync(path)).IsEqualTo(initial);
+    }
+
+    [Test]
+    public async Task ReadAsync_Should_Return_Absent_When_A_Failed_Donor_Copy_Leaves_No_Current_File()
+    {
+        var scenario = new ServiceConfigScenario("beta");
+        var initial = await scenario.SeedDonorAsync("all-members");
+        var path = scenario.Paths.ConfigFile!;
+        scenario.FileSystem.TryCreateExclusiveAsync(path, Arg.Any<ReadOnlyMemory<byte>>(), Arg.Any<CancellationToken>())
+            .Returns(Task.FromException<bool>(new IOException("Cannot create the current config.")));
+        scenario.ClearCalls();
+
+        await AssertAbsentWithDonorUnchangedAsync(scenario, initial);
+        await Assert.That(scenario.Calls).IsEquivalentTo(scenario.MigrationCalls, CollectionOrdering.Matching);
     }
 
     [Test]
@@ -140,7 +187,8 @@ public sealed class ServiceConfigStoreTests
         var scenario = new ServiceConfigScenario("beta");
         await scenario.SeedAsync(scenario.Paths.ConfigFile!, scenario.Initial("unknown-member")!);
         var initial = await scenario.SeedDonorAsync("all-members");
-        scenario.FileSystem.TryReadAllBytesAsync(scenario.Paths.ConfigFile!, Arg.Any<CancellationToken>()).Returns((byte[]?)null);
+        scenario.FileSystem.ReadAllBytesUnlessMissingAsync(scenario.Paths.ConfigFile!, Arg.Any<CancellationToken>())
+            .Returns(Task.FromException<byte[]?>(new IOException("Cannot read the current config.")));
         scenario.ClearCalls();
         var failure = await Assert.That(async () => await scenario.Editor.GetOrCreatePasswordAsync(scenario.Options, CancellationToken.None))
             .Throws<OpenCodeServerException>();
@@ -148,7 +196,7 @@ public sealed class ServiceConfigStoreTests
         await Assert.That(await scenario.ReadTextAsync(scenario.Paths.ConfigFile!)).IsEqualTo(scenario.Initial("unknown-member"));
         await Assert.That(await scenario.ReadTextAsync(scenario.Paths.LegacyConfigFile!)).IsEqualTo(initial);
         await Assert.That(scenario.Calls).IsEquivalentTo([
-            "TryReadAllBytesAsync:" + scenario.Paths.ConfigFile, "Exists:" + scenario.Paths.ConfigFile], CollectionOrdering.Matching);
+            "ReadAllBytesUnlessMissingAsync:" + scenario.Paths.ConfigFile], CollectionOrdering.Matching);
     }
 
     [Test]
@@ -163,7 +211,8 @@ public sealed class ServiceConfigStoreTests
         await scenario.SeedAsync(scenario.Paths.LegacyConfigFile!, scenario.Initial("all-members")!);
         if (shape == "unreadable")
         {
-            scenario.FileSystem.TryReadAllBytesAsync(scenario.Paths.ConfigFile!, Arg.Any<CancellationToken>()).Returns((byte[]?)null);
+            scenario.FileSystem.ReadAllBytesUnlessMissingAsync(scenario.Paths.ConfigFile!, Arg.Any<CancellationToken>())
+                .Returns(Task.FromException<byte[]?>(new IOException("Cannot read the current config.")));
         }
 
         scenario.ClearCalls();
@@ -172,10 +221,8 @@ public sealed class ServiceConfigStoreTests
 
         await Assert.That(result.RefusedPath).IsEqualTo(shape == "valid" ? null : scenario.Paths.ConfigFile);
         await Assert.That(result.Document?.Port).IsEqualTo(shape == "valid" ? 4096 : null);
-        string[] calls = shape == "unreadable"
-            ? ["TryReadAllBytesAsync:" + scenario.Paths.ConfigFile, "Exists:" + scenario.Paths.ConfigFile]
-            : ["TryReadAllBytesAsync:" + scenario.Paths.ConfigFile];
-        await Assert.That(scenario.Calls).IsEquivalentTo(calls, CollectionOrdering.Matching);
+        await Assert.That(scenario.Calls)
+            .IsEquivalentTo(["ReadAllBytesUnlessMissingAsync:" + scenario.Paths.ConfigFile], CollectionOrdering.Matching);
         await scenario.AssertUnchangedAsync(scenario.Paths.ConfigFile!, current, inventory);
     }
 
@@ -212,6 +259,59 @@ public sealed class ServiceConfigStoreTests
         await Assert.That(await scenario.ReadTextAsync(scenario.Paths.LegacyConfigFile!)).IsEqualTo(initial);
     }
 
+    [Test]
+    [Arguments(true)]
+    [Arguments(false)]
+    public async Task ReadAsync_Should_Copy_A_Donor_As_Decoded_Text_Including_Unknown_Members(bool bom)
+    {
+        var scenario = new ServiceConfigScenario("beta");
+        var bytes = ServiceConfigWriteData.Donor(ServiceConfigWriteData.Config, bom);
+        await scenario.SeedAsync(scenario.Paths.LegacyConfigFile!, bytes);
+
+        var result = await scenario.Store.ReadAsync(ServiceSelection.Snapshot(scenario.Options), CancellationToken.None);
+
+        await Assert.That(result.Document?.Port).IsEqualTo(4096);
+        await Assert.That(await scenario.Adapter.TryReadAllBytesAsync(scenario.Paths.ConfigFile!, CancellationToken.None))
+            .IsEquivalentTo(ServiceConfigWriteData.ConfigDecoded(bom), CollectionOrdering.Matching);
+        await Assert.That(await scenario.Adapter.TryReadAllBytesAsync(scenario.Paths.LegacyConfigFile!, CancellationToken.None))
+            .IsEquivalentTo(bytes, CollectionOrdering.Matching);
+    }
+
+    [Test]
+    public async Task ReadAsync_Should_Leave_A_Donor_With_An_Invalid_Port_Uncopied()
+    {
+        var scenario = new ServiceConfigScenario("beta");
+        await scenario.SeedAsync(scenario.Paths.LegacyConfigFile!, ServiceConfigData.PortAboveRange);
+
+        await AssertAbsentWithDonorUnchangedAsync(scenario, ServiceConfigData.PortAboveRange);
+    }
+
+    private static async Task AssertAbsentWithDonorUnchangedAsync(ServiceConfigScenario scenario, string initial)
+    {
+        var inventory = scenario.Inventory();
+
+        var result = await scenario.Store.ReadAsync(ServiceSelection.Snapshot(scenario.Options), CancellationToken.None);
+
+        await Assert.That(result).IsEqualTo(ServiceConfigReadResult.Absent);
+        await scenario.AssertUnchangedAsync(scenario.Paths.LegacyConfigFile!, initial, inventory);
+    }
+
+    [Test]
+    [Arguments(ServiceConfigData.RemoteRoute)]
+    [Arguments(ServiceConfigData.RemoteRouteWithExtraMembers)]
+    public async Task ReadAsync_Should_Copy_A_Donor_With_A_Current_Remote(string config)
+    {
+        var scenario = new ServiceConfigScenario("beta");
+        var donor = scenario.Paths.LegacyConfigFile!;
+        await scenario.SeedAsync(donor, config);
+
+        var result = await scenario.Store.ReadAsync(ServiceSelection.Snapshot(scenario.Options), CancellationToken.None);
+
+        await Assert.That(result.Document?.RemoteRoute).IsEqualTo("0123456789abcdef");
+        await Assert.That(await scenario.ReadTextAsync(scenario.Paths.ConfigFile!)).IsEqualTo(config);
+        await Assert.That(await scenario.ReadTextAsync(donor)).IsEqualTo(config);
+    }
+
     private static async Task AssertDonorUnchangedAsync(ServiceConfigScenario scenario, byte[] bytes, IReadOnlyList<string> inventory)
     {
         await Assert.That(scenario.Inventory()).IsEquivalentTo(inventory, CollectionOrdering.Matching);
@@ -222,6 +322,6 @@ public sealed class ServiceConfigStoreTests
 
     private static async Task AssertDonorCallsAsync(IReadOnlyList<string> calls, ServicePaths paths) =>
         await Assert.That(calls).IsEquivalentTo([
-            "TryReadAllBytesAsync:" + paths.ConfigFile, "Exists:" + paths.ConfigFile,
+            "ReadAllBytesUnlessMissingAsync:" + paths.ConfigFile,
             "TryReadAllBytesAsync:" + paths.LegacyConfigFile], CollectionOrdering.Matching);
 }

@@ -9,6 +9,7 @@ internal sealed class ServiceDisabledCheck(IServiceEnvironment environment, ISer
     /// <param name="selection">The validated service selection.</param>
     /// <param name="cancellationToken">The caller's token.</param>
     /// <returns>True only for a valid config whose disabled flag is true.</returns>
+    /// <exception cref="OpenCodeServerException">The service config cannot be read or decoded.</exception>
     public async Task<bool> IsDisabledAsync(ServiceSelection selection, CancellationToken cancellationToken)
     {
         using var random = RandomNumberGenerator.Create();

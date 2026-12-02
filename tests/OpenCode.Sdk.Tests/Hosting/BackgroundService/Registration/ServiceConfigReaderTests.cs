@@ -21,6 +21,33 @@ public sealed class ServiceConfigReaderTests
     }
 
     [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task IsProvenUnreadableByCliAsCurrent_Should_Distinguish_Syntax_From_A_Parser_Limit(bool malformedPastLimit)
+    {
+        await Assert.That(ServiceConfigReader.IsProvenUnreadableByCliAsCurrent(Bytes(ServiceConfigData.Malformed))).IsTrue();
+        await Assert.That(ServiceConfigReader.IsProvenUnreadableByCliAsCurrent(Bytes(ServiceConfigWriteData.Deep(malformedPastLimit)))).IsFalse();
+    }
+
+    [Test]
+    [Arguments("repeated-member")]
+    [Arguments("surrogate-route")]
+    [Arguments("surrogate-cors")]
+    public async Task IsProvenUnreadableByCliAsCurrent_Should_Protect_A_Current_Document_The_Cli_Reads(string name)
+    {
+        var json = new ServiceConfigScenario().Initial(name)!;
+        await Assert.That(ServiceConfigReader.IsProvenUnreadableByCliAsCurrent(Bytes(json))).IsFalse();
+    }
+
+    [Test]
+    [Arguments(ServiceConfigWriteData.SurrogateHostname)]
+    [Arguments(ServiceConfigWriteData.RepeatedEnvironment)]
+    public async Task IsProvenUnreadableByCliAsCurrent_Should_Not_Reject_A_Loose_String_Decode(string json)
+    {
+        await Assert.That(ServiceConfigReader.IsProvenUnreadableByCliAsCurrent(Bytes(json))).IsFalse();
+    }
+
+    [Test]
     [Arguments(new byte[] { 0xc3, 0x28 }, "\ufffd(")]
     [Arguments(new byte[] { 0xed, 0xa0, 0x80 }, "\ufffd\ufffd\ufffd")]
     [Arguments(new byte[] { 0xe2, 0x82 }, "\ufffd")]

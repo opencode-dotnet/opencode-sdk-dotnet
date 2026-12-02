@@ -34,7 +34,7 @@ internal sealed class ServiceConfigStore(
     public async Task<ServiceConfigDocument> ReadOrRefuseAsync(ServiceSelection selection, CancellationToken cancellationToken)
     {
         var result = await ReadAsync(selection, cancellationToken).ConfigureAwait(false);
-        return result.RefusedPath is { } path ? throw Refusal(path) : result.Document ?? new ServiceConfigDocument();
+        return result.RefusedPath is { } path ? throw Refusal(path, result.Cause) : result.Document ?? new ServiceConfigDocument();
     }
 
     /// <summary>Reads, migrates and repairs, distinguishing a missing config from a read or decode failure.</summary>
@@ -50,26 +50,11 @@ internal sealed class ServiceConfigStore(
             return ServiceConfigReadResult.Absent;
         }
 
-        var bytes = await fileSystem.TryReadAllBytesAsync(configFile, cancellationToken).ConfigureAwait(false);
-        if (bytes is null)
+        var result = await ReadCurrentAsync(configFile, cancellationToken).ConfigureAwait(false);
+        if (result == ServiceConfigReadResult.Absent && paths.LegacyConfigFile is { } donor)
         {
-            if (fileSystem.Exists(configFile))
-            {
-                return new ServiceConfigReadResult(Document: null, RefusedPath: configFile);
-            }
-
-            if (paths.LegacyConfigFile is not { } donor)
-            {
-                return ServiceConfigReadResult.Absent;
-            }
-
             var donorBytes = await fileSystem.TryReadAllBytesAsync(donor, cancellationToken).ConfigureAwait(false);
-            if (donorBytes is null)
-            {
-                return ServiceConfigReadResult.Absent;
-            }
-
-            var decodedBytes = ServiceConfigReader.DecodeCliDonor(donorBytes);
+            var decodedBytes = donorBytes is null ? null : ServiceConfigReader.DecodeCliDonor(donorBytes);
             if (decodedBytes is null)
             {
                 return ServiceConfigReadResult.Absent;
@@ -78,36 +63,42 @@ internal sealed class ServiceConfigStore(
             var donorDocument = ServiceConfigReader.TryReadDocument(decodedBytes);
             if (donorDocument is not { LegacyRemote: null })
             {
-                if (!ServiceConfigReader.IsProvenUnreadableByCliAsCurrent(decodedBytes))
-                {
-                    return new ServiceConfigReadResult(Document: null, RefusedPath: donor);
-                }
-
-                return ServiceConfigReadResult.Absent;
+                return ServiceConfigReader.IsProvenUnreadableByCliAsCurrent(decodedBytes)
+                    ? ServiceConfigReadResult.Absent : new ServiceConfigReadResult(Document: null, RefusedPath: donor);
             }
 
             await new ServiceMigration(fileSystem).ApplyConfigAsync(configFile, decodedBytes, cancellationToken).ConfigureAwait(false);
-            bytes = await fileSystem.TryReadAllBytesAsync(configFile, cancellationToken).ConfigureAwait(false);
-            if (bytes is null)
-            {
-                return fileSystem.Exists(configFile)
-                    ? new ServiceConfigReadResult(Document: null, RefusedPath: configFile) : ServiceConfigReadResult.Absent;
-            }
+            result = await ReadCurrentAsync(configFile, cancellationToken).ConfigureAwait(false);
         }
 
-        var document = ServiceConfigReader.TryReadDocument(bytes);
-        if (document is null)
-        {
-            return new ServiceConfigReadResult(Document: null, RefusedPath: configFile);
-        }
-
-        if (document.LegacyRemote is { } enabled)
+        if (result.Document is { LegacyRemote: { } enabled } document)
         {
             document.RepairRemote(enabled ? credentials.Route() : null);
             await WriteAsync(paths, document, cancellationToken).ConfigureAwait(false);
         }
 
-        return new ServiceConfigReadResult(document, RefusedPath: null);
+        return result;
+    }
+
+    private async Task<ServiceConfigReadResult> ReadCurrentAsync(string configFile, CancellationToken cancellationToken)
+    {
+        byte[]? bytes;
+        try
+        {
+            bytes = await fileSystem.ReadAllBytesUnlessMissingAsync(configFile, cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            return new ServiceConfigReadResult(Document: null, RefusedPath: configFile, Cause: exception);
+        }
+
+        if (bytes is null)
+        {
+            return ServiceConfigReadResult.Absent;
+        }
+
+        var document = ServiceConfigReader.TryReadDocument(bytes);
+        return new ServiceConfigReadResult(document, RefusedPath: document is null ? configFile : null);
     }
 
     /// <summary>Publishes the CLI's written bytes through its overwriting PID temporary file and bounded rename retry.</summary>
@@ -156,7 +147,9 @@ internal sealed class ServiceConfigStore(
         }
     }
 
-    private static OpenCodeServerException Refusal(string path) => new(
-        $"Service config '{path}' could not be read or decoded; the SDK refuses to use or rewrite it, " +
-        "as opencode's CLI refuses a config its read rejects.");
+    private static OpenCodeServerException Refusal(string path, Exception? cause)
+    {
+        var message = $"Service config '{path}' could not be read or decoded; the SDK refuses to use or rewrite it.";
+        return cause is null ? new OpenCodeServerException(message) : new OpenCodeServerException(message, cause);
+    }
 }

@@ -28,12 +28,10 @@ public sealed class ConnectionResolverTests : IDisposable
         _environment.GetEnvironmentVariable("XDG_STATE_HOME").Returns(_mock.Path.Combine(_mock.Path.GetTempPath(), "resolve-state"));
         _environment.GetEnvironmentVariable("XDG_CONFIG_HOME").Returns(_mock.Path.Combine(_mock.Path.GetTempPath(), "resolve-config"));
         var adapter = new TestablyServiceFileSystem(_mock);
-        _files.TryReadAllBytesAsync(Arg.Any<string>(), Arg.Any<CancellationToken>()).Returns(call =>
-        {
-            var path = call.Arg<string>();
-            _reads.Add(path);
-            return adapter.TryReadAllBytesAsync(path, call.Arg<CancellationToken>());
-        });
+        _files.TryReadAllBytesAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(call => adapter.TryReadAllBytesAsync(RecordRead(call.Arg<string>()), call.Arg<CancellationToken>()));
+        _files.ReadAllBytesUnlessMissingAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(call => adapter.ReadAllBytesUnlessMissingAsync(RecordRead(call.Arg<string>()), call.Arg<CancellationToken>()));
         _files.TryCreateExclusiveAsync(Arg.Any<string>(), Arg.Any<ReadOnlyMemory<byte>>(), Arg.Any<CancellationToken>())
             .Returns(call => adapter.TryCreateExclusiveAsync(call.Arg<string>(), call.Arg<ReadOnlyMemory<byte>>(), call.Arg<CancellationToken>()));
         _doors.StartAsync(Arg.Any<OpenCodeServerOptions?>(), Arg.Any<CancellationToken>()).Returns(_ => Shared(null));
@@ -45,6 +43,12 @@ public sealed class ConnectionResolverTests : IDisposable
         _transport = new HttpClient(_handler, disposeHandler: false);
         _seams = new ConnectionSeams(_doors, _environment, _files, _transport, new ManualTimeProvider());
         _environment.ClearReceivedCalls();
+    }
+
+    private string RecordRead(string path)
+    {
+        _reads.Add(path);
+        return path;
     }
 
     public void Dispose()
@@ -196,8 +200,7 @@ public sealed class ConnectionResolverTests : IDisposable
 
         var failure = await Assert.That(async () => await ResolveAsync(new() { Service = service })).Throws<OpenCodeServerException>();
         await Assert.That(failure!.Message).IsEqualTo(
-            $"Service config '{path}' could not be read or decoded; the SDK refuses to use or rewrite it, " +
-            "as opencode's CLI refuses a config its read rejects.");
+            $"Service config '{path}' could not be read or decoded; the SDK refuses to use or rewrite it.");
         await Assert.That(_doors.ReceivedCalls()).IsEmpty();
     }
 
@@ -324,8 +327,7 @@ public sealed class ConnectionResolverTests : IDisposable
         var paths = Paths(service);
         await using var connection = await ResolveAsync(new() { Service = service });
 
-        string[] expected = direct ? [] : [paths.ConfigFile!, paths.LegacyConfigFile!, .. paths.LegacyRegistrationFiles,
-            paths.LegacyConfigFile!, paths.ConfigFile!];
+        string[] expected = direct ? [] : [paths.ConfigFile!, paths.LegacyConfigFile!, .. paths.LegacyRegistrationFiles, paths.ConfigFile!];
         await Assert.That(_reads).IsEquivalentTo(expected, CollectionOrdering.Matching);
         _reads.Clear();
         await using var reconnected = await connection.ServiceOperations!.ReconnectAsync();
@@ -396,11 +398,11 @@ public sealed class ConnectionResolverTests : IDisposable
             };
             await AssertCallsAsync(expectedDoors);
             await Assert.That(_reads).IsEquivalentTo(
-                [paths.ConfigFile!, .. paths.LegacyRegistrationFiles, paths.LegacyConfigFile!, paths.ConfigFile!],
+                [paths.ConfigFile!, .. paths.LegacyRegistrationFiles, paths.ConfigFile!],
                 CollectionOrdering.Matching);
         }
-        foreach (var read in _files.ReceivedCalls().Where(call =>
-            call.GetMethodInfo().Name == nameof(IServiceFileSystem.TryReadAllBytesAsync)))
+        foreach (var read in _files.ReceivedCalls().Where(static call => call.GetMethodInfo().Name is
+            nameof(IServiceFileSystem.TryReadAllBytesAsync) or nameof(IServiceFileSystem.ReadAllBytesUnlessMissingAsync)))
         {
             await Assert.That(read.GetArguments()[1]).IsEqualTo(caller.Token);
         }

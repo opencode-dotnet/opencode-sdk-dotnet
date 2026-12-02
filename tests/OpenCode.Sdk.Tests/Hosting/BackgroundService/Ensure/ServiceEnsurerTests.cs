@@ -1031,31 +1031,29 @@ public sealed class ServiceEnsurerTests
     [Test]
     public async Task EnsureLocatedAsync_Should_Spawn_With_The_Snapshot_Overlay_Without_Reading_The_Config()
     {
-        Seed(ConfigPath(), ServiceConfigData.DisabledWithEnvironment);
-        var fileSystem = RecordingFiles();
-        var paths = new ServicePathResolver(_environment).Resolve(ServiceSelection.Snapshot((OpenCodeServerEnsureOptions?)null));
-        var overlay = new ServiceConfigEnvironment(new Dictionary<string, string>(StringComparer.Ordinal) { ["A"] = "snapshot" });
-        ElectOnSpawn(Version);
-
-        _ = await Ensurer(fileSystem: fileSystem).EnsureLocatedAsync(EnsureRequest.Snapshot(null), paths, overlay, CancellationToken.None);
-
+        await EnsureLocatedWithOverlayAsync(
+            new ServiceConfigEnvironment(new Dictionary<string, string>(StringComparer.Ordinal) { ["A"] = "snapshot" }));
         await Assert.That(_starts.Single().Environment["A"]).IsEqualTo("snapshot");
-        _ = fileSystem.DidNotReceive().TryReadAllBytesAsync(ConfigPath(), Arg.Any<CancellationToken>());
     }
 
     [Test]
     public async Task EnsureLocatedAsync_Should_Keep_An_Absent_Captured_Overlay()
+    {
+        await EnsureLocatedWithOverlayAsync(new ServiceConfigEnvironment(Entries: null));
+        await Assert.That(_starts.Single().Environment).IsEmpty();
+    }
+
+    private async Task EnsureLocatedWithOverlayAsync(ServiceConfigEnvironment overlay)
     {
         Seed(ConfigPath(), ServiceConfigData.DisabledWithEnvironment);
         var fileSystem = RecordingFiles();
         var paths = new ServicePathResolver(_environment).Resolve(ServiceSelection.Snapshot((OpenCodeServerEnsureOptions?)null));
         ElectOnSpawn(Version);
 
-        _ = await Ensurer(fileSystem: fileSystem).EnsureLocatedAsync(
-            EnsureRequest.Snapshot(null), paths, new ServiceConfigEnvironment(Entries: null), CancellationToken.None);
+        _ = await Ensurer(fileSystem: fileSystem).EnsureLocatedAsync(EnsureRequest.Snapshot(null), paths, overlay, CancellationToken.None);
 
-        await Assert.That(_starts.Single().Environment).IsEmpty();
         _ = fileSystem.DidNotReceive().TryReadAllBytesAsync(ConfigPath(), Arg.Any<CancellationToken>());
+        _ = fileSystem.DidNotReceive().ReadAllBytesUnlessMissingAsync(ConfigPath(), Arg.Any<CancellationToken>());
     }
 
     private IServiceFileSystem RecordingFiles()
@@ -1064,6 +1062,8 @@ public sealed class ServiceEnsurerTests
         var fileSystem = Substitute.For<IServiceFileSystem>();
         fileSystem.TryReadAllBytesAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
             .Returns(call => adapter.TryReadAllBytesAsync(call.Arg<string>(), call.Arg<CancellationToken>()));
+        fileSystem.ReadAllBytesUnlessMissingAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(call => adapter.ReadAllBytesUnlessMissingAsync(call.Arg<string>(), call.Arg<CancellationToken>()));
         return fileSystem;
     }
 
