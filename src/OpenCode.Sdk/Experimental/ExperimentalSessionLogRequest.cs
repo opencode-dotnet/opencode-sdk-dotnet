@@ -8,11 +8,11 @@ namespace OpenCode.Sdk;
 public sealed record ExperimentalSessionLogRequest
 {
     /// <summary>
-    /// Gets the &apos;after&apos; query value; the server default applies when unset.
+    /// Only return events after this sequence number.
     /// </summary>
     public long? After { get; init; }
     /// <summary>
-    /// Gets the &apos;follow&apos; query value; the server default applies when unset.
+    /// Set to true to keep the stream open and send live events after the stored ones.
     /// </summary>
     public bool? Follow { get; init; }
 }

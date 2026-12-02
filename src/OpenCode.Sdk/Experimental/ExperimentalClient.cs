@@ -10,6 +10,7 @@ namespace OpenCode.Sdk;
 [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat = "https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/experimental.md#opencode001")]
 public class ExperimentalClient
 {
+    private static readonly ExperimentalPushDeviceUpdateRequest EmptyExperimentalPushDeviceUpdateRequest = new();
     private readonly Pipeline? _pipeline;
     internal ExperimentalClient(Pipeline pipeline)
     {
@@ -31,14 +32,14 @@ public class ExperimentalClient
     internal Pipeline? PipelineOrNull => _pipeline;
 
     /// <summary>
-    /// Activate skill. Activate a skill for a session by appending a skill message and resuming execution.
+    /// Activate skill. Activate a skill for a session by appending a skill message and resuming execution. An archived session is unarchived.
     /// </summary>
     /// <param name = "sessionId">The &apos;sessionID&apos; route value.</param>
     /// <param name = "request">The request body.</param>
     /// <param name = "requestOptions">The per-call options.</param>
     /// <param name = "cancellationToken">The cancellation token.</param>
     /// <returns>The &apos;ExperimentalSessionSkillResponse&apos; envelope.</returns>
-    /// <exception cref = "OpenCodeApiException">The API returned an error status (declared: 400, 401, 404) and NoThrow was not selected.</exception>
+    /// <exception cref = "OpenCodeApiException">The API returned an error status (declared: 400, 401, 404, 502) and NoThrow was not selected.</exception>
     /// <exception cref = "OpenCodeTransportException">The server could not be reached or returned a malformed success body.</exception>
     /// <remarks>
     /// Operation <c>experimental.session.skill</c>: <c>POST /api/experimental/session/{sessionID}/skill</c>.
@@ -401,6 +402,23 @@ public class ExperimentalClient
     }
 
     /// <summary>
+    /// Get feature flags. Experimental. Return the resolved feature flags the location&apos;s clients may act on, keyed by flag name. Flags not listed are off.
+    /// </summary>
+    /// <param name = "request">The request shaping the query.</param>
+    /// <param name = "requestOptions">The per-call options.</param>
+    /// <param name = "cancellationToken">The cancellation token.</param>
+    /// <returns>The &apos;ExperimentalFlagResponse&apos; envelope.</returns>
+    /// <exception cref = "OpenCodeApiException">The API returned an error status (declared: 400, 401, 404) and NoThrow was not selected.</exception>
+    /// <exception cref = "OpenCodeTransportException">The server could not be reached or returned a malformed success body.</exception>
+    /// <remarks>
+    /// Operation <c>experimental.flag.get</c>: <c>GET /api/experimental/flag</c>.
+    /// </remarks>
+    public virtual Task<ExperimentalFlagResponse> GetFlagAsync(ExperimentalFlagRequest? request = null, OpenCodeRequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+    {
+        return Pipeline.ExecuteAsync("experimental.flag.get", HttpMethod.Get, OpenCodeRoutes.Experimental.GetFlag(request), ExperimentalFlagResponseAdapter.Instance, requestOptions, cancellationToken);
+    }
+
+    /// <summary>
     /// Read media blob. Read a content-addressed media blob by SHA-256 hash with immutable Cache-Control, ETag, and 304 Not Modified support. Only blobs a stored message or inbox item still references are served. Experimental: may change without compatibility guarantees.
     /// </summary>
     /// <param name = "hash">The &apos;hash&apos; route value.</param>
@@ -432,6 +450,22 @@ public class ExperimentalClient
     public virtual Task<ExperimentalMigrationV1StatusResponse> GetMigrationV1StatusAsync(OpenCodeRequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
     {
         return Pipeline.ExecuteAsync("experimental.migration.v1.status", HttpMethod.Get, OpenCodeRoutes.Experimental.GetMigrationV1Status, ExperimentalMigrationV1StatusResponseAdapter.Instance, requestOptions, cancellationToken);
+    }
+
+    /// <summary>
+    /// Get push settings. List the registered phones with their choices, bells and pauses, the server-wide pause and the shared session bells. Never returns callback URLs or keys. Experimental: may change without compatibility guarantees.
+    /// </summary>
+    /// <param name = "requestOptions">The per-call options.</param>
+    /// <param name = "cancellationToken">The cancellation token.</param>
+    /// <returns>The &apos;ExperimentalPushResponse&apos; envelope.</returns>
+    /// <exception cref = "OpenCodeApiException">The API returned an error status (declared: 400, 401) and NoThrow was not selected.</exception>
+    /// <exception cref = "OpenCodeTransportException">The server could not be reached or returned a malformed success body.</exception>
+    /// <remarks>
+    /// Operation <c>experimental.push.get</c>: <c>GET /api/experimental/push</c>.
+    /// </remarks>
+    public virtual Task<ExperimentalPushResponse> GetPushAsync(OpenCodeRequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+    {
+        return Pipeline.ExecuteAsync("experimental.push.get", HttpMethod.Get, OpenCodeRoutes.Experimental.GetPush, ExperimentalPushResponseAdapter.Instance, requestOptions, cancellationToken);
     }
 
     /// <summary>
@@ -468,6 +502,26 @@ public class ExperimentalClient
     public virtual Task<ExperimentalSessionStatsResponse> GetSessionStatsAsync(ExperimentalSessionStatsRequest? request = null, OpenCodeRequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
     {
         return Pipeline.ExecuteAsync("experimental.session.stats", HttpMethod.Get, OpenCodeRoutes.Experimental.GetSessionStats(request), ExperimentalSessionStatsResponseAdapter.Instance, requestOptions, cancellationToken);
+    }
+
+    /// <summary>
+    /// Read skill file. Read one file of a skill, loading it when the skill serves it on demand. SKILL.md returns the body without frontmatter. Experimental: may change without compatibility guarantees.
+    /// </summary>
+    /// <param name = "skillId">The &apos;skillID&apos; route value.</param>
+    /// <param name = "request">The request shaping the query; its required members have no server default.</param>
+    /// <param name = "requestOptions">The per-call options.</param>
+    /// <param name = "cancellationToken">The cancellation token.</param>
+    /// <returns>The &apos;ExperimentalSkillFileResponse&apos; envelope.</returns>
+    /// <exception cref = "OpenCodeApiException">The API returned an error status (declared: 400, 401, 404, 502) and NoThrow was not selected.</exception>
+    /// <exception cref = "OpenCodeTransportException">The server could not be reached or returned a malformed success body.</exception>
+    /// <remarks>
+    /// Operation <c>experimental.skill.file</c>: <c>GET /api/experimental/skill/{skillID}/file/*</c>.
+    /// </remarks>
+    public virtual Task<ExperimentalSkillFileResponse> GetSkillFileAsync(string skillId, ExperimentalSkillFileRequest request, OpenCodeRequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(skillId);
+        ArgumentNullException.ThrowIfNull(request);
+        return Pipeline.ExecuteAsync("experimental.skill.file", HttpMethod.Get, OpenCodeRoutes.Experimental.GetSkillFile(skillId, request), ExperimentalSkillFileResponseAdapter.Instance, requestOptions, cancellationToken);
     }
 
     /// <summary>
@@ -592,7 +646,7 @@ public class ExperimentalClient
     }
 
     /// <summary>
-    /// List machines. List known machines and whether each is paired and online. Behind the machines flag. Experimental: may change without compatibility guarantees.
+    /// List machines. List known machines and the status of each. Behind the machines flag. Experimental: may change without compatibility guarantees.
     /// </summary>
     /// <param name = "requestOptions">The per-call options.</param>
     /// <param name = "cancellationToken">The cancellation token.</param>
@@ -680,6 +734,26 @@ public class ExperimentalClient
     }
 
     /// <summary>
+    /// Register a phone. Register or renew a phone&apos;s relay callback URL and public key, and answer with the server&apos;s public key for it. Keeps the phone&apos;s pause, session bells and, unless given, its level. Experimental: may change without compatibility guarantees.
+    /// </summary>
+    /// <param name = "deviceId">The &apos;deviceID&apos; route value.</param>
+    /// <param name = "request">The request body.</param>
+    /// <param name = "requestOptions">The per-call options.</param>
+    /// <param name = "cancellationToken">The cancellation token.</param>
+    /// <returns>The &apos;ExperimentalPushDeviceRegisterResponse&apos; envelope.</returns>
+    /// <exception cref = "OpenCodeApiException">The API returned an error status (declared: 400, 401) and NoThrow was not selected.</exception>
+    /// <exception cref = "OpenCodeTransportException">The server could not be reached or returned a malformed success body.</exception>
+    /// <remarks>
+    /// Operation <c>experimental.push.device.register</c>: <c>PUT /api/experimental/push/device/{deviceID}</c>.
+    /// </remarks>
+    public virtual Task<ExperimentalPushDeviceRegisterResponse> RegisterPushDeviceAsync(string deviceId, ExperimentalPushDeviceRegisterRequest request, OpenCodeRequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(deviceId);
+        ArgumentNullException.ThrowIfNull(request);
+        return Pipeline.ExecuteAsync("experimental.push.device.register", HttpMethod.Put, OpenCodeRoutes.Experimental.RegisterPushDevice(deviceId), request, OpenCodeJsonContext.Default.ExperimentalPushDeviceRegisterRequest, ExperimentalPushDeviceRegisterResponseAdapter.Instance, requestOptions, cancellationToken);
+    }
+
+    /// <summary>
     /// Remove a machine. Forget a machine by name, closing any live link and revoking its key. Behind the machines flag. Experimental: may change without compatibility guarantees.
     /// </summary>
     /// <param name = "name">The &apos;name&apos; route value.</param>
@@ -717,6 +791,62 @@ public class ExperimentalClient
     }
 
     /// <summary>
+    /// Remove a phone. Stop sending notifications to a phone. Experimental: may change without compatibility guarantees.
+    /// </summary>
+    /// <param name = "deviceId">The &apos;deviceID&apos; route value.</param>
+    /// <param name = "requestOptions">The per-call options.</param>
+    /// <param name = "cancellationToken">The cancellation token.</param>
+    /// <returns>The &apos;ExperimentalPushDeviceRemoveResponse&apos; envelope.</returns>
+    /// <exception cref = "OpenCodeApiException">The API returned an error status (declared: 400, 401) and NoThrow was not selected.</exception>
+    /// <exception cref = "OpenCodeTransportException">The server could not be reached or returned a malformed success body.</exception>
+    /// <remarks>
+    /// Operation <c>experimental.push.device.remove</c>: <c>DELETE /api/experimental/push/device/{deviceID}</c>.
+    /// </remarks>
+    public virtual Task<ExperimentalPushDeviceRemoveResponse> RemovePushDeviceAsync(string deviceId, OpenCodeRequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(deviceId);
+        return Pipeline.ExecuteAsync("experimental.push.device.remove", HttpMethod.Delete, OpenCodeRoutes.Experimental.RemovePushDevice(deviceId), ExperimentalPushDeviceRemoveResponseAdapter.Instance, requestOptions, cancellationToken);
+    }
+
+    /// <summary>
+    /// Clear a phone&apos;s session bell. Let one phone follow the shared bell or its default for one session again. Experimental: may change without compatibility guarantees.
+    /// </summary>
+    /// <param name = "deviceId">The &apos;deviceID&apos; route value.</param>
+    /// <param name = "sessionId">The &apos;sessionID&apos; route value.</param>
+    /// <param name = "requestOptions">The per-call options.</param>
+    /// <param name = "cancellationToken">The cancellation token.</param>
+    /// <returns>The &apos;ExperimentalPushDeviceSessionRemoveResponse&apos; envelope.</returns>
+    /// <exception cref = "OpenCodeApiException">The API returned an error status (declared: 400, 401, 404) and NoThrow was not selected.</exception>
+    /// <exception cref = "OpenCodeTransportException">The server could not be reached or returned a malformed success body.</exception>
+    /// <remarks>
+    /// Operation <c>experimental.push.device.session.remove</c>: <c>DELETE /api/experimental/push/device/{deviceID}/session/{sessionID}</c>.
+    /// </remarks>
+    public virtual Task<ExperimentalPushDeviceSessionRemoveResponse> RemovePushDeviceSessionAsync(string deviceId, string sessionId, OpenCodeRequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(deviceId);
+        ArgumentException.ThrowIfNullOrEmpty(sessionId);
+        return Pipeline.ExecuteAsync("experimental.push.device.session.remove", HttpMethod.Delete, OpenCodeRoutes.Experimental.RemovePushDeviceSession(deviceId, sessionId), ExperimentalPushDeviceSessionRemoveResponseAdapter.Instance, requestOptions, cancellationToken);
+    }
+
+    /// <summary>
+    /// Clear a session bell. Let every phone follow its default for one session again. Experimental: may change without compatibility guarantees.
+    /// </summary>
+    /// <param name = "sessionId">The &apos;sessionID&apos; route value.</param>
+    /// <param name = "requestOptions">The per-call options.</param>
+    /// <param name = "cancellationToken">The cancellation token.</param>
+    /// <returns>The &apos;ExperimentalPushSessionRemoveResponse&apos; envelope.</returns>
+    /// <exception cref = "OpenCodeApiException">The API returned an error status (declared: 400, 401) and NoThrow was not selected.</exception>
+    /// <exception cref = "OpenCodeTransportException">The server could not be reached or returned a malformed success body.</exception>
+    /// <remarks>
+    /// Operation <c>experimental.push.session.remove</c>: <c>DELETE /api/experimental/push/session/{sessionID}</c>.
+    /// </remarks>
+    public virtual Task<ExperimentalPushSessionRemoveResponse> RemovePushSessionAsync(string sessionId, OpenCodeRequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(sessionId);
+        return Pipeline.ExecuteAsync("experimental.push.session.remove", HttpMethod.Delete, OpenCodeRoutes.Experimental.RemovePushSession(sessionId), ExperimentalPushSessionRemoveResponseAdapter.Instance, requestOptions, cancellationToken);
+    }
+
+    /// <summary>
     /// Remove instruction entry. Remove one instruction entry; the removal is announced to the model at the next step boundary.
     /// </summary>
     /// <param name = "sessionId">The &apos;sessionID&apos; route value.</param>
@@ -737,6 +867,22 @@ public class ExperimentalClient
     }
 
     /// <summary>
+    /// Reset revisions. Replace the epoch, so every client&apos;s saved cursor becomes unusable and its next sync starts from a snapshot. A restored backup brings back its old epoch, and cursors issued after the backup would then get wrong deltas: after restoring one, call this before clients reconnect, and do not serve writes or subscribers until it has run. To follow a space, a client opens /api/event and reads its stream ID from server.connected, syncs with experimental.space.sync until no space has a `next` or is left without a page, then subscribes the stream with the saved cursor through experimental.space.subscribe and applies the stream&apos;s events in order. On experimental.space.resync it syncs and subscribes that space again; after a reconnect it subscribes again with its latest cursor. Experimental: may change without compatibility guarantees.
+    /// </summary>
+    /// <param name = "requestOptions">The per-call options.</param>
+    /// <param name = "cancellationToken">The cancellation token.</param>
+    /// <returns>The &apos;ExperimentalSpaceResetResponse&apos; envelope.</returns>
+    /// <exception cref = "OpenCodeApiException">The API returned an error status (declared: 400, 401) and NoThrow was not selected.</exception>
+    /// <exception cref = "OpenCodeTransportException">The server could not be reached or returned a malformed success body.</exception>
+    /// <remarks>
+    /// Operation <c>experimental.space.reset</c>: <c>POST /api/experimental/space/reset</c>.
+    /// </remarks>
+    public virtual Task<ExperimentalSpaceResetResponse> ResetSpaceRevisionsAsync(OpenCodeRequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+    {
+        return Pipeline.ExecuteAsync("experimental.space.reset", HttpMethod.Post, OpenCodeRoutes.Experimental.ResetSpaceRevisions, ExperimentalSpaceResetResponseAdapter.Instance, requestOptions, cancellationToken);
+    }
+
+    /// <summary>
     /// Resume automation. Resume a paused automation. A missed `at` runs once; repeating timers resume at their next slot. Event watches request replay from their saved cursor. Experimental: may change without compatibility guarantees. Set automations to false in the directory&apos;s config to disable access.
     /// </summary>
     /// <param name = "automationId">The &apos;automationID&apos; route value.</param>
@@ -752,6 +898,66 @@ public class ExperimentalClient
     {
         ArgumentException.ThrowIfNullOrEmpty(automationId);
         return Pipeline.ExecuteAsync("experimental.automation.resume", HttpMethod.Post, OpenCodeRoutes.Experimental.ResumeAutomation(automationId), ExperimentalAutomationResumeResponseAdapter.Instance, requestOptions, cancellationToken);
+    }
+
+    /// <summary>
+    /// Set a phone&apos;s session bell. Choose what one phone gets for one session. Experimental: may change without compatibility guarantees.
+    /// </summary>
+    /// <param name = "deviceId">The &apos;deviceID&apos; route value.</param>
+    /// <param name = "sessionId">The &apos;sessionID&apos; route value.</param>
+    /// <param name = "request">The request body.</param>
+    /// <param name = "requestOptions">The per-call options.</param>
+    /// <param name = "cancellationToken">The cancellation token.</param>
+    /// <returns>The &apos;ExperimentalPushDeviceSessionSetResponse&apos; envelope.</returns>
+    /// <exception cref = "OpenCodeApiException">The API returned an error status (declared: 400, 401, 404) and NoThrow was not selected.</exception>
+    /// <exception cref = "OpenCodeTransportException">The server could not be reached or returned a malformed success body.</exception>
+    /// <remarks>
+    /// Operation <c>experimental.push.device.session.set</c>: <c>PUT /api/experimental/push/device/{deviceID}/session/{sessionID}</c>.
+    /// </remarks>
+    public virtual Task<ExperimentalPushDeviceSessionSetResponse> SetPushDeviceSessionAsync(string deviceId, string sessionId, PushBell request, OpenCodeRequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(deviceId);
+        ArgumentException.ThrowIfNullOrEmpty(sessionId);
+        ArgumentNullException.ThrowIfNull(request);
+        return Pipeline.ExecuteAsync("experimental.push.device.session.set", HttpMethod.Put, OpenCodeRoutes.Experimental.SetPushDeviceSession(deviceId, sessionId), request, OpenCodeJsonContext.Default.PushBell, ExperimentalPushDeviceSessionSetResponseAdapter.Instance, requestOptions, cancellationToken);
+    }
+
+    /// <summary>
+    /// Set a session bell. Choose what every phone gets for one session. Experimental: may change without compatibility guarantees.
+    /// </summary>
+    /// <param name = "sessionId">The &apos;sessionID&apos; route value.</param>
+    /// <param name = "request">The request body.</param>
+    /// <param name = "requestOptions">The per-call options.</param>
+    /// <param name = "cancellationToken">The cancellation token.</param>
+    /// <returns>The &apos;ExperimentalPushSessionSetResponse&apos; envelope.</returns>
+    /// <exception cref = "OpenCodeApiException">The API returned an error status (declared: 400, 401) and NoThrow was not selected.</exception>
+    /// <exception cref = "OpenCodeTransportException">The server could not be reached or returned a malformed success body.</exception>
+    /// <remarks>
+    /// Operation <c>experimental.push.session.set</c>: <c>PUT /api/experimental/push/session/{sessionID}</c>.
+    /// </remarks>
+    public virtual Task<ExperimentalPushSessionSetResponse> SetPushSessionAsync(string sessionId, PushBell request, OpenCodeRequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(sessionId);
+        ArgumentNullException.ThrowIfNull(request);
+        return Pipeline.ExecuteAsync("experimental.push.session.set", HttpMethod.Put, OpenCodeRoutes.Experimental.SetPushSession(sessionId), request, OpenCodeJsonContext.Default.PushBell, ExperimentalPushSessionSetResponseAdapter.Instance, requestOptions, cancellationToken);
+    }
+
+    /// <summary>
+    /// Pause all notifications. Pause or resume notifications to every phone. Experimental: may change without compatibility guarantees.
+    /// </summary>
+    /// <param name = "request">The request body.</param>
+    /// <param name = "requestOptions">The per-call options.</param>
+    /// <param name = "cancellationToken">The cancellation token.</param>
+    /// <returns>The &apos;ExperimentalPushSettingsSetResponse&apos; envelope.</returns>
+    /// <exception cref = "OpenCodeApiException">The API returned an error status (declared: 400, 401) and NoThrow was not selected.</exception>
+    /// <exception cref = "OpenCodeTransportException">The server could not be reached or returned a malformed success body.</exception>
+    /// <remarks>
+    /// Operation <c>experimental.push.settings.set</c>: <c>PUT /api/experimental/push/settings</c>.
+    /// </remarks>
+    public virtual Task<ExperimentalPushSettingsSetResponse> SetPushSettingsAsync(PushSettings request, OpenCodeRequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return Pipeline.ExecuteAsync("experimental.push.settings.set", HttpMethod.Put, OpenCodeRoutes.Experimental.SetPushSettings, request, OpenCodeJsonContext.Default.PushSettings, ExperimentalPushSettingsSetResponseAdapter.Instance, requestOptions, cancellationToken);
     }
 
     /// <summary>
@@ -774,6 +980,60 @@ public class ExperimentalClient
         ArgumentException.ThrowIfNullOrEmpty(key);
         ArgumentNullException.ThrowIfNull(request);
         return Pipeline.ExecuteAsync("experimental.session.instructions.entry.put", HttpMethod.Put, OpenCodeRoutes.Experimental.SetSessionInstructionsEntry(sessionId, key), request, OpenCodeJsonContext.Default.ExperimentalSessionInstructionsEntryPutRequest, ExperimentalSessionInstructionsEntryPutResponseAdapter.Instance, requestOptions, cancellationToken);
+    }
+
+    /// <summary>
+    /// Subscribe stream. Send 1 to 100 distinct spaces&apos; changes to an open event stream, replacing any earlier subscription of those spaces on it: first the changes since each cursor as experimental.space.updated and experimental.space.deleted events in revision order, then every later change the same way, none missed or repeated. The catch-ups read at most 500 changes together, in request order: a space whose changes do not fit what is left, every space after they are used up, and one whose cursor is unusable get experimental.space.resync instead. To follow a space, a client opens /api/event and reads its stream ID from server.connected, syncs with experimental.space.sync until no space has a `next` or is left without a page, then subscribes the stream with the saved cursor through experimental.space.subscribe and applies the stream&apos;s events in order. On experimental.space.resync it syncs and subscribes that space again; after a reconnect it subscribes again with its latest cursor. Experimental: may change without compatibility guarantees.
+    /// </summary>
+    /// <param name = "request">The request body.</param>
+    /// <param name = "requestOptions">The per-call options.</param>
+    /// <param name = "cancellationToken">The cancellation token.</param>
+    /// <returns>The &apos;ExperimentalSpaceSubscribeResponse&apos; envelope.</returns>
+    /// <exception cref = "OpenCodeApiException">The API returned an error status (declared: 400, 401) and NoThrow was not selected.</exception>
+    /// <exception cref = "OpenCodeTransportException">The server could not be reached or returned a malformed success body.</exception>
+    /// <remarks>
+    /// Operation <c>experimental.space.subscribe</c>: <c>POST /api/experimental/space/subscribe</c>.
+    /// </remarks>
+    public virtual Task<ExperimentalSpaceSubscribeResponse> SubscribeSpacesAsync(ExperimentalSpaceSubscribeRequest request, OpenCodeRequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return Pipeline.ExecuteAsync("experimental.space.subscribe", HttpMethod.Post, OpenCodeRoutes.Experimental.SubscribeSpaces, request, OpenCodeJsonContext.Default.ExperimentalSpaceSubscribeRequest, ExperimentalSpaceSubscribeResponseAdapter.Instance, requestOptions, cancellationToken);
+    }
+
+    /// <summary>
+    /// Sync spaces. Read one page for each of 1 to 100 distinct spaces, in request order, with at most 500 keys across all pages: a snapshot page, or a delta of the keys changed and deleted since the cursor. A delta whose deletions were purged comes back as a snapshot. Apply a delta page at once; apply a snapshot page&apos;s entries at once, and remove the keys none of the snapshot&apos;s pages held after its last one, the page without `next` or the one before a delta. Once the 500 keys are used up, the remaining spaces get no page: sync them again with the same cursor, together with the `next` of the pages that have one. To follow a space, a client opens /api/event and reads its stream ID from server.connected, syncs with experimental.space.sync until no space has a `next` or is left without a page, then subscribes the stream with the saved cursor through experimental.space.subscribe and applies the stream&apos;s events in order. On experimental.space.resync it syncs and subscribes that space again; after a reconnect it subscribes again with its latest cursor. Experimental: may change without compatibility guarantees.
+    /// </summary>
+    /// <param name = "request">The request body.</param>
+    /// <param name = "requestOptions">The per-call options.</param>
+    /// <param name = "cancellationToken">The cancellation token.</param>
+    /// <returns>The &apos;ExperimentalSpaceSyncResponse&apos; envelope.</returns>
+    /// <exception cref = "OpenCodeApiException">The API returned an error status (declared: 400, 401) and NoThrow was not selected.</exception>
+    /// <exception cref = "OpenCodeTransportException">The server could not be reached or returned a malformed success body.</exception>
+    /// <remarks>
+    /// Operation <c>experimental.space.sync</c>: <c>POST /api/experimental/space/sync</c>.
+    /// </remarks>
+    public virtual Task<ExperimentalSpaceSyncResponse> SyncSpacesAsync(ExperimentalSpaceSyncRequest request, OpenCodeRequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return Pipeline.ExecuteAsync("experimental.space.sync", HttpMethod.Post, OpenCodeRoutes.Experimental.SyncSpaces, request, OpenCodeJsonContext.Default.ExperimentalSpaceSyncRequest, ExperimentalSpaceSyncResponseAdapter.Instance, requestOptions, cancellationToken);
+    }
+
+    /// <summary>
+    /// Unsubscribe stream. Stop sending these 1 to 100 distinct spaces&apos; changes to an open event stream, including a catch-up still going out. Spaces it does not follow are ignored. To follow a space, a client opens /api/event and reads its stream ID from server.connected, syncs with experimental.space.sync until no space has a `next` or is left without a page, then subscribes the stream with the saved cursor through experimental.space.subscribe and applies the stream&apos;s events in order. On experimental.space.resync it syncs and subscribes that space again; after a reconnect it subscribes again with its latest cursor. Experimental: may change without compatibility guarantees.
+    /// </summary>
+    /// <param name = "request">The request body.</param>
+    /// <param name = "requestOptions">The per-call options.</param>
+    /// <param name = "cancellationToken">The cancellation token.</param>
+    /// <returns>The &apos;ExperimentalSpaceUnsubscribeResponse&apos; envelope.</returns>
+    /// <exception cref = "OpenCodeApiException">The API returned an error status (declared: 400, 401) and NoThrow was not selected.</exception>
+    /// <exception cref = "OpenCodeTransportException">The server could not be reached or returned a malformed success body.</exception>
+    /// <remarks>
+    /// Operation <c>experimental.space.unsubscribe</c>: <c>POST /api/experimental/space/unsubscribe</c>.
+    /// </remarks>
+    public virtual Task<ExperimentalSpaceUnsubscribeResponse> UnsubscribeSpacesAsync(ExperimentalSpaceUnsubscribeRequest request, OpenCodeRequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return Pipeline.ExecuteAsync("experimental.space.unsubscribe", HttpMethod.Post, OpenCodeRoutes.Experimental.UnsubscribeSpaces, request, OpenCodeJsonContext.Default.ExperimentalSpaceUnsubscribeRequest, ExperimentalSpaceUnsubscribeResponseAdapter.Instance, requestOptions, cancellationToken);
     }
 
     /// <summary>
@@ -833,7 +1093,26 @@ public class ExperimentalClient
     }
 
     /// <summary>
-    /// Wait for session. Wait for a session agent loop to become idle.
+    /// Update a phone. Pause or resume notifications to one phone, or change the level it gets by default. Experimental: may change without compatibility guarantees.
+    /// </summary>
+    /// <param name = "deviceId">The &apos;deviceID&apos; route value.</param>
+    /// <param name = "request">The request body; an empty body is sent when omitted.</param>
+    /// <param name = "requestOptions">The per-call options.</param>
+    /// <param name = "cancellationToken">The cancellation token.</param>
+    /// <returns>The &apos;ExperimentalPushDeviceUpdateResponse&apos; envelope.</returns>
+    /// <exception cref = "OpenCodeApiException">The API returned an error status (declared: 400, 401, 404) and NoThrow was not selected.</exception>
+    /// <exception cref = "OpenCodeTransportException">The server could not be reached or returned a malformed success body.</exception>
+    /// <remarks>
+    /// Operation <c>experimental.push.device.update</c>: <c>PATCH /api/experimental/push/device/{deviceID}</c>.
+    /// </remarks>
+    public virtual Task<ExperimentalPushDeviceUpdateResponse> UpdatePushDeviceAsync(string deviceId, ExperimentalPushDeviceUpdateRequest? request = null, OpenCodeRequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(deviceId);
+        return Pipeline.ExecuteAsync("experimental.push.device.update", OpenCodeHttpMethod.Patch, OpenCodeRoutes.Experimental.UpdatePushDevice(deviceId), request ?? EmptyExperimentalPushDeviceUpdateRequest, OpenCodeJsonContext.Default.ExperimentalPushDeviceUpdateRequest, ExperimentalPushDeviceUpdateResponseAdapter.Instance, requestOptions, cancellationToken);
+    }
+
+    /// <summary>
+    /// Wait for session. Wait until the session&apos;s agent stops running in this server process. Returns at once when idle. Experimental: may change without compatibility guarantees.
     /// </summary>
     /// <param name = "sessionId">The &apos;sessionID&apos; route value.</param>
     /// <param name = "requestOptions">The per-call options.</param>
@@ -876,7 +1155,7 @@ public class ExperimentalClient
     /// <param name = "requestOptions">The per-call options.</param>
     /// <param name = "cancellationToken">The cancellation token.</param>
     /// <returns>The &apos;ExperimentalFsWriteResponse&apos; envelope.</returns>
-    /// <exception cref = "OpenCodeApiException">The API returned an error status (declared: 400, 401, 404) and NoThrow was not selected.</exception>
+    /// <exception cref = "OpenCodeApiException">The API returned an error status (declared: 400, 401, 404, 503) and NoThrow was not selected.</exception>
     /// <exception cref = "OpenCodeTransportException">The server could not be reached or returned a malformed success body.</exception>
     /// <remarks>
     /// Operation <c>experimental.fs.write</c>: <c>POST /api/experimental/fs/write</c>.
@@ -886,5 +1165,23 @@ public class ExperimentalClient
         ArgumentNullException.ThrowIfNull(request);
         ArgumentNullException.ThrowIfNull(content);
         return Pipeline.ExecuteAsync("experimental.fs.write", HttpMethod.Post, OpenCodeRoutes.Experimental.WriteFile(request), content, ExperimentalFsWriteResponseAdapter.Instance, requestOptions, cancellationToken);
+    }
+
+    /// <summary>
+    /// Write values. Commit 1 to 1024 changes, across any spaces, in one transaction, their values at most 1 MiB of UTF-8 in total. A string value sets the space&apos;s key, replacing any previous value; null deletes it, and deleting an unset key changes nothing. In request order, each change that changes a key takes its space&apos;s next revision and goes to that space&apos;s subscribers as its own experimental.space.updated or experimental.space.deleted event, so a key that appears twice keeps its last value. Values are client-defined, such as JSON text, and sent back unchanged. Returns each space&apos;s revision after the write, in the order the spaces first appear. To follow a space, a client opens /api/event and reads its stream ID from server.connected, syncs with experimental.space.sync until no space has a `next` or is left without a page, then subscribes the stream with the saved cursor through experimental.space.subscribe and applies the stream&apos;s events in order. On experimental.space.resync it syncs and subscribes that space again; after a reconnect it subscribes again with its latest cursor. Experimental: may change without compatibility guarantees.
+    /// </summary>
+    /// <param name = "request">The request body.</param>
+    /// <param name = "requestOptions">The per-call options.</param>
+    /// <param name = "cancellationToken">The cancellation token.</param>
+    /// <returns>The &apos;ExperimentalSpaceWriteResponse&apos; envelope.</returns>
+    /// <exception cref = "OpenCodeApiException">The API returned an error status (declared: 400, 401) and NoThrow was not selected.</exception>
+    /// <exception cref = "OpenCodeTransportException">The server could not be reached or returned a malformed success body.</exception>
+    /// <remarks>
+    /// Operation <c>experimental.space.write</c>: <c>POST /api/experimental/space/write</c>.
+    /// </remarks>
+    public virtual Task<ExperimentalSpaceWriteResponse> WriteSpaceValuesAsync(ExperimentalSpaceWriteRequest request, OpenCodeRequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return Pipeline.ExecuteAsync("experimental.space.write", HttpMethod.Post, OpenCodeRoutes.Experimental.WriteSpaceValues, request, OpenCodeJsonContext.Default.ExperimentalSpaceWriteRequest, ExperimentalSpaceWriteResponseAdapter.Instance, requestOptions, cancellationToken);
     }
 }

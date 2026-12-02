@@ -342,26 +342,26 @@ public sealed class PipelineStreamTests
         var first = (EventServerConnected)events.Current;
 
         await Assert.That(await events.MoveNextAsync()).IsTrue();
-        await Assert.That(((EventServerConnected)events.Current).Data["value"].GetString()).IsEqualTo("bbb");
+        await Assert.That(((EventServerConnected)events.Current).Data.Stream).IsEqualTo("bbb");
         await Assert.That(await events.MoveNextAsync()).IsTrue();
-        await Assert.That(((EventServerConnected)events.Current).Data["value"].GetString()).IsEqualTo("ccc");
+        await Assert.That(((EventServerConnected)events.Current).Data.Stream).IsEqualTo("ccc");
 
         await Assert.That(first.Id).IsEqualTo("aaa");
-        await Assert.That(first.Data["value"].GetString()).IsEqualTo("aaa");
-        await Assert.That(first.Data["nested"].GetProperty("value").GetString()).IsEqualTo("aaa");
+        await Assert.That(first.Data.Stream).IsEqualTo("aaa");
         await Assert.That(first.Metadata?["value"].GetString()).IsEqualTo("aaa");
+        await Assert.That(first.Metadata?["nested"].GetProperty("value").GetString()).IsEqualTo("aaa");
     }
 
     private static string ConnectedPayload(string value) => new JsonObject
     {
         ["id"] = value,
         ["type"] = StreamReconnect.ConnectedEventType,
-        ["data"] = new JsonObject
+        ["data"] = new JsonObject { ["stream"] = value },
+        ["metadata"] = new JsonObject
         {
             ["value"] = value,
             ["nested"] = new JsonObject { ["value"] = value },
         },
-        ["metadata"] = new JsonObject { ["value"] = value },
     }.ToJsonString();
 
     [Test]

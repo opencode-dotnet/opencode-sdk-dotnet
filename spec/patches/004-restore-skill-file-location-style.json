@@ -1,0 +1,18 @@
+{
+  "patch": "004-restore-skill-file-location-style.patch",
+  "sha256": "f2abeef100aab113594fa25d1d529553ea94d9a723e5fdc80ea663401307616b",
+  "upstreamReport": "https://github.com/anomalyco/opencode/issues/60960",
+  "order": 4,
+  "touches": [
+    "packages/protocol/src/groups/skill.ts"
+  ],
+  "repairPredicate": {
+    "type": "parameterLacksStyle",
+    "operations": [
+      "experimental.skill.file"
+    ],
+    "parameter": "location",
+    "style": "deepObject"
+  },
+  "retirement": "Raw upstream openapi.json gives the experimental.skill.file operation's location query parameter style deepObject (the skill file annotations keep locationQueryOpenApi's transform); prepare then refuses this patch and an empty-patch refresh retires it. Reported upstream on #60960: https://github.com/anomalyco/opencode/issues/60960#issuecomment-7341800322"
+}

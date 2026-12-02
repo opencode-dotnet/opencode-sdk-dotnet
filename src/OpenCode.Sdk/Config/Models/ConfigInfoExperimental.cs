@@ -79,6 +79,13 @@ public sealed record ConfigInfoExperimental
     public bool? FullCodemode { get; init; }
 
     /// <summary>
+    /// Gets the codemode agents value.
+    /// </summary>
+    [JsonPropertyName("codemode_agents")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? CodemodeAgents { get; init; }
+
+    /// <summary>
     /// Gets the machines value.
     /// </summary>
     [JsonPropertyName("machines")]
@@ -107,11 +114,32 @@ public sealed record ConfigInfoExperimental
     public bool? OpencodeApi { get; init; }
 
     /// <summary>
+    /// Gets the MCP skills value.
+    /// </summary>
+    [JsonPropertyName("mcp_skills")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? McpSkills { get; init; }
+
+    /// <summary>
+    /// Gets the compaction jobs value.
+    /// </summary>
+    [JsonPropertyName("compaction_jobs")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? CompactionJobs { get; init; }
+
+    /// <summary>
     /// Gets the sqlite fts value.
     /// </summary>
     [JsonPropertyName("sqlite_fts")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? SqliteFts { get; init; }
+
+    /// <summary>
+    /// Gets the browser stream tunnel value.
+    /// </summary>
+    [JsonPropertyName("browser_stream_tunnel")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? BrowserStreamTunnel { get; init; }
 
     /// <summary>
     /// Gets the video generate value.

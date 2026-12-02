@@ -64,7 +64,7 @@ public class SessionsClient
     }
 
     /// <summary>
-    /// List active sessions. Retrieve foreground Session drains currently owned by this OpenCode process. Sessions absent from the result are inactive.
+    /// List active sessions. List the sessions whose agent is running right now in this server process. Sessions missing from the result are idle.
     /// </summary>
     /// <param name = "requestOptions">The per-call options.</param>
     /// <param name = "cancellationToken">The cancellation token.</param>

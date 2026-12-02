@@ -9,6 +9,7 @@ internal sealed class PtyCreateResponseAdapter : ResponseAdapter<PtyCreateRespon
     private static readonly string[] Status400Tags = ["InvalidRequestError"];
     private static readonly string[] Status401Tags = ["UnauthorizedError"];
     private static readonly string[] Status404Tags = ["LocationNotFoundError"];
+    private static readonly string[] Status503Tags = ["ServiceUnavailableError"];
     private PtyCreateResponseAdapter()
     {
     }
@@ -28,6 +29,7 @@ internal sealed class PtyCreateResponseAdapter : ResponseAdapter<PtyCreateRespon
         400 => StatusVerdict.DeclaredError,
         401 => StatusVerdict.DeclaredError,
         404 => StatusVerdict.DeclaredError,
+        503 => StatusVerdict.DeclaredError,
         _ => StatusVerdict.UndeclaredError
     };
     /// <summary>
@@ -47,6 +49,7 @@ internal sealed class PtyCreateResponseAdapter : ResponseAdapter<PtyCreateRespon
             400 => new PtyCreateResponse(status, ReadTolerantError(rawBody, Status400Tags), rawBody),
             401 => new PtyCreateResponse(status, ReadTolerantError(rawBody, Status401Tags), rawBody),
             404 => new PtyCreateResponse(status, ReadTolerantError(rawBody, Status404Tags), rawBody),
+            503 => new PtyCreateResponse(status, ReadTolerantError(rawBody, Status503Tags), rawBody),
             _ => new PtyCreateResponse(status, ReadTolerantError(rawBody, null), rawBody)
         };
     }

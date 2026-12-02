@@ -14,7 +14,7 @@ agent's permission requests, and see what a turn changed. The SDK speaks the Ope
 ```bash
 dotnet add package OpenCodeDotNet.Sdk
 dotnet add package OpenCodeDotNet.Sdk.Extensions   # dependency injection, optional
-npm install -g @opencode/cli@2.4.1                 # the opencode CLI, for the quick start
+npm install -g @opencode/cli@2.4.3                 # the opencode CLI, for the quick start
 ```
 
 - **The package id is not the namespace.** You install `OpenCodeDotNet.Sdk` and you write
@@ -141,9 +141,9 @@ server loads that folder's configuration, and a session's prompts go to the mode
 
 ## 🧭 API Coverage
 
-The SDK covers the whole opencode HTTP API at the pinned version, and three of its WebSocket
-connections: terminals, persistent terminals and client-hosted MCP. A door for the fourth, the
-experimental machine link, is planned. `OpenCodeClient` exposes one
+The SDK covers the whole opencode HTTP API at the pinned version, and three of its five WebSocket
+connections: terminals, persistent terminals and client-hosted MCP. A door for the experimental
+machine link is planned; the experimental browser tunnel has no door. `OpenCodeClient` exposes one
 sub-client per area of the API, and each sub-client is also injectable on its own.
 [How the client is organised](https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/getting-started.md#-how-the-client-is-organised) lists each area
 with its entry point and guide.

@@ -7,7 +7,7 @@ namespace OpenCode.Sdk;
 public sealed record SessionInterruptRequest
 {
     /// <summary>
-    /// Gets the &apos;resume&apos; query value; the server default applies when unset.
+    /// Set to true to resume pending steering input and next-in-line control items after interrupting.
     /// </summary>
     public bool? Resume { get; init; }
 }

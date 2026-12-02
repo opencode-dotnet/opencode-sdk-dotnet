@@ -7,7 +7,7 @@ namespace OpenCode.Sdk;
 public sealed record SessionFormCancelRequest
 {
     /// <summary>
-    /// Gets the &apos;message&apos; query value; the server default applies when unset.
+    /// Why the form was not answered, passed on to the asker.
     /// </summary>
     public string? Message { get; init; }
 }

@@ -8,11 +8,11 @@ namespace OpenCode.Sdk;
 public sealed record ExperimentalMcpClientTokenRequest
 {
     /// <summary>
-    /// Gets the &apos;location&apos; query value; the server default applies when unset.
+    /// Location to run the request in, sent as location[directory]. Omit to use the server&apos;s default location.
     /// </summary>
     public LocationSelector? Location { get; init; }
     /// <summary>
-    /// Gets the required &apos;name&apos; query value.
+    /// Name of the MCP server the client hosts.
     /// </summary>
     public required string Name { get; init; }
 }

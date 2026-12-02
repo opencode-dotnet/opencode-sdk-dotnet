@@ -5,12 +5,12 @@ namespace OpenCode.Sdk;
 /// The query of &apos;session.list&apos; (GET /api/session).
 /// </summary>
 /// <remarks>
-/// &apos;limit&apos;: Maximum number of sessions to return. Defaults to the newest 50 sessions. &apos;order&apos;: Session order for the first page. Use desc for newest first or asc for oldest first. &apos;cursor&apos;: Opaque pagination cursor returned as cursor.previous or cursor.next in the previous response.
+/// &apos;limit&apos;: Maximum number of sessions to return. Defaults to the newest 50 sessions. &apos;order&apos;: Session order for the first page. Use desc for newest first or asc for oldest first. &apos;cursor&apos;: Opaque cursor from a previous page&apos;s cursor.next or cursor.previous. It carries that page&apos;s filters and order, so other filters are ignored.
 /// </remarks>
 public sealed record SessionListRequest : ListRequest
 {
     /// <summary>
-    /// Gets the &apos;search&apos; query value; the server default applies when unset.
+    /// Only sessions whose title contains this text, ignoring case. % and _ act as wildcards.
     /// </summary>
     public string? Search { get; init; }
     /// <summary>
@@ -18,11 +18,11 @@ public sealed record SessionListRequest : ListRequest
     /// </summary>
     public SessionParentFilter? ParentId { get; init; }
     /// <summary>
-    /// Filter by archive state: true returns only archived sessions, false excludes them, and omitting it includes both.
+    /// Filter by archive state. Use true to return only archived sessions or false to exclude them. Omit to include both.
     /// </summary>
     public bool? Archived { get; init; }
     /// <summary>
-    /// Gets the &apos;directory&apos; query value; the server default applies when unset.
+    /// Only sessions whose directory is exactly this absolute path.
     /// </summary>
     public string? Directory { get; init; }
     /// <summary>
@@ -30,7 +30,7 @@ public sealed record SessionListRequest : ListRequest
     /// </summary>
     public string? Project { get; init; }
     /// <summary>
-    /// Gets the &apos;subpath&apos; query value; the server default applies when unset.
+    /// With project, only sessions at this path relative to the project directory.
     /// </summary>
     public string? Subpath { get; init; }
 }

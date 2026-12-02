@@ -79,6 +79,13 @@ public sealed record ModelCompatibility
     public bool? SupportsEffortUpdates { get; init; }
 
     /// <summary>
+    /// Gets the supports system updates value.
+    /// </summary>
+    [JsonPropertyName("supportsSystemUpdates")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? SupportsSystemUpdates { get; init; }
+
+    /// <summary>
     /// Gets the media input value.
     /// </summary>
     [JsonPropertyName("mediaInput")]

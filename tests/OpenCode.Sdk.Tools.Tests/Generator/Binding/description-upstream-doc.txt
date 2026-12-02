@@ -1,8 +1,6 @@
 ISessionInboxInfoTime.Created
 SessionTextDeltaData.Delta
 SessionTextEndedData.Text
-SessionPromptRequest.Skills
-SessionPromptRequest.Delivery
 SessionExecutionFailed
 SessionExecutionInterrupted
 SessionTextDeltaData.Ordinal

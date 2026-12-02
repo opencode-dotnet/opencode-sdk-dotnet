@@ -7,7 +7,7 @@ namespace OpenCode.Sdk;
 public sealed record ProjectListRequest
 {
     /// <summary>
-    /// Gets the &apos;archived&apos; query value; the server default applies when unset.
+    /// Set to true to include archived projects.
     /// </summary>
     public bool? Archived { get; init; }
 }

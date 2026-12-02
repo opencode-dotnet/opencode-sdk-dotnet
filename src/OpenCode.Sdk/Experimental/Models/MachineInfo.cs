@@ -16,35 +16,8 @@ public sealed record MachineInfo
     public required string Id { get; init; }
 
     /// <summary>
-    /// Gets the online value.
+    /// Gets the status value.
     /// </summary>
-    [JsonPropertyName("online")]
-    public required bool Online { get; init; }
-
-    /// <summary>
-    /// Gets the paired value.
-    /// </summary>
-    [JsonPropertyName("paired")]
-    public required bool Paired { get; init; }
-
-    /// <summary>
-    /// Gets the os value.
-    /// </summary>
-    [JsonPropertyName("os")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public string? Os { get; init; }
-
-    /// <summary>
-    /// Gets the arch value.
-    /// </summary>
-    [JsonPropertyName("arch")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public string? Arch { get; init; }
-
-    /// <summary>
-    /// Gets the connection value.
-    /// </summary>
-    [JsonPropertyName("connection")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public MachineInfoConnection? Connection { get; init; }
+    [JsonPropertyName("status")]
+    public required IMachineStatus Status { get; init; }
 }

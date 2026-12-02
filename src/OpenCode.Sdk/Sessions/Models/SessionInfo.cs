@@ -43,7 +43,7 @@ public sealed record SessionInfo
     public string? Agent { get; init; }
 
     /// <summary>
-    /// Gets the model value.
+    /// The model chosen for the session, recorded only when it is set explicitly: at creation, through SessionCreateRequest.Model, or by SwitchModelAsync. A model that comes from the agent&apos;s configuration is recorded on each assistant message instead, so a session without a Model is normal.
     /// </summary>
     [JsonPropertyName("model")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

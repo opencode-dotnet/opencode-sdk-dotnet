@@ -7,15 +7,15 @@ namespace OpenCode.Sdk;
 public sealed record ShellOutputRequest
 {
     /// <summary>
-    /// Gets the &apos;location&apos; query value; the server default applies when unset.
+    /// Location to run the request in, sent as location[directory]. Omit to use the server&apos;s default location.
     /// </summary>
     public LocationSelector? Location { get; init; }
     /// <summary>
-    /// Gets the &apos;cursor&apos; query value; the server default applies when unset.
+    /// Byte offset to read from, such as the cursor of the previous page. Defaults to 0.
     /// </summary>
     public long? Cursor { get; init; }
     /// <summary>
-    /// Gets the &apos;limit&apos; query value; the server default applies when unset.
+    /// Maximum number of bytes to return. Defaults to 65536.
     /// </summary>
     public int? Limit { get; init; }
 }

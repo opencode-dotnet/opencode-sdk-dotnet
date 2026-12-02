@@ -925,17 +925,17 @@ public sealed class OperationPlanBinderTests
     }
 
     /// <summary>
-    /// All four WebSocket operations (the three hand-written session doors, and the machine link,
-    /// which has no door yet) are pinned by fingerprint rather than selected, ordinal-sorted; a spec refresh or a curation edit that
+    /// All five WebSocket operations (the three hand-written session doors, the machine link, which
+    /// has no door yet, and the browser tunnel, which has none) are pinned by fingerprint rather than selected, ordinal-sorted; a spec refresh or a curation edit that
     /// drops a row, or reorders them, must fail this test rather than drift silently.
     /// </summary>
     [Test]
-    public async Task Bind_Should_Report_The_Four_WebSocket_Operations_As_Transport_Owned()
+    public async Task Bind_Should_Report_The_Five_WebSocket_Operations_As_Transport_Owned()
     {
         var plan = await new BindingTestHost().BindPinnedAsync();
 
         await Assert.That(plan.TransportOwnedOperationIds)
-            .IsEquivalentTo(["experimental.machine.link", "experimental.mcp.client", "experimental.persistentPty.connect", "pty.connect"], StringComparer.Ordinal, CollectionOrdering.Matching);
+            .IsEquivalentTo(["experimental.browser.tunnel", "experimental.machine.link", "experimental.mcp.client", "experimental.persistentPty.connect", "pty.connect"], StringComparer.Ordinal, CollectionOrdering.Matching);
     }
 
     /// <summary>

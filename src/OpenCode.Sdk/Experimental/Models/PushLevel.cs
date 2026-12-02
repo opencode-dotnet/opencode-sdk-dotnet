@@ -5,18 +5,18 @@ using OpenCode.Sdk.Internal;
 
 namespace OpenCode.Sdk.Models;
 /// <summary>
-/// The machine info connection kind. The pinned server&apos;s values are the static properties; a value a newer server sends is kept as it arrived, and IsKnown tells the two apart.
+/// The push level. The pinned server&apos;s values are the static properties; a value a newer server sends is kept as it arrived, and IsKnown tells the two apart.
 /// </summary>
 [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat = "https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/experimental.md#opencode001")]
-[JsonConverter(typeof(MachineInfoConnectionKindJsonConverter))]
-public readonly struct MachineInfoConnectionKind : IEquatable<MachineInfoConnectionKind>
+[JsonConverter(typeof(PushLevelJsonConverter))]
+public readonly struct PushLevel : IEquatable<PushLevel>
 {
     private readonly string? _value;
     /// <summary>
     /// Creates a value from its wire spelling; any spelling is accepted, pinned or not.
     /// </summary>
     /// <param name = "value">The wire spelling.</param>
-    public MachineInfoConnectionKind(string value)
+    public PushLevel(string value)
     {
         ArgumentNullException.ThrowIfNull(value);
         _value = value;
@@ -29,23 +29,31 @@ public readonly struct MachineInfoConnectionKind : IEquatable<MachineInfoConnect
     public static class Values
     {
         /// <summary>
-        /// The &apos;websocket&apos; wire spelling.
+        /// The &apos;all&apos; wire spelling.
         /// </summary>
-        public const string Websocket = "websocket";
+        public const string All = "all";
         /// <summary>
-        /// The &apos;iroh&apos; wire spelling.
+        /// The &apos;attention&apos; wire spelling.
         /// </summary>
-        public const string Iroh = "iroh";
+        public const string Attention = "attention";
+        /// <summary>
+        /// The &apos;none&apos; wire spelling.
+        /// </summary>
+        public const string None = "none";
     }
 
     /// <summary>
-    /// Gets the &apos;websocket&apos; wire value.
+    /// Gets the &apos;all&apos; wire value.
     /// </summary>
-    public static MachineInfoConnectionKind Websocket { get; } = new(Values.Websocket);
+    public static PushLevel All { get; } = new(Values.All);
     /// <summary>
-    /// Gets the &apos;iroh&apos; wire value.
+    /// Gets the &apos;attention&apos; wire value.
     /// </summary>
-    public static MachineInfoConnectionKind Iroh { get; } = new(Values.Iroh);
+    public static PushLevel Attention { get; } = new(Values.Attention);
+    /// <summary>
+    /// Gets the &apos;none&apos; wire value.
+    /// </summary>
+    public static PushLevel None { get; } = new(Values.None);
     /// <summary>
     /// Gets the wire spelling, or an empty string for a default value, which has none; match it against Values.
     /// </summary>
@@ -53,40 +61,40 @@ public readonly struct MachineInfoConnectionKind : IEquatable<MachineInfoConnect
     /// <summary>
     /// Gets whether the value is one the pinned server defines; a newer SDK can know a value this one does not.
     /// </summary>
-    public bool IsKnown => _value is Values.Websocket or Values.Iroh;
+    public bool IsKnown => _value is Values.All or Values.Attention or Values.None;
 
     /// <summary>
     /// Compares two values&apos; wire spellings ordinally.
     /// </summary>
     /// <param name = "left">The first value.</param>
     /// <param name = "right">The second value.</param>
-    public static bool operator ==(MachineInfoConnectionKind left, MachineInfoConnectionKind right) => left.Equals(right);
+    public static bool operator ==(PushLevel left, PushLevel right) => left.Equals(right);
     /// <summary>
     /// Compares two values&apos; wire spellings ordinally for inequality.
     /// </summary>
     /// <param name = "left">The first value.</param>
     /// <param name = "right">The second value.</param>
-    public static bool operator !=(MachineInfoConnectionKind left, MachineInfoConnectionKind right) => !left.Equals(right);
+    public static bool operator !=(PushLevel left, PushLevel right) => !left.Equals(right);
     /// <summary>
     /// Converts a wire spelling to a value.
     /// </summary>
     /// <param name = "value">The wire spelling.</param>
-    public static implicit operator MachineInfoConnectionKind(string value) => new(value);
+    public static implicit operator PushLevel(string value) => new(value);
     /// <summary>
     /// Creates a value from its wire spelling, as the implicit conversion does.
     /// </summary>
     /// <param name = "value">The wire spelling.</param>
-    public static MachineInfoConnectionKind FromString(string value) => new(value);
+    public static PushLevel FromString(string value) => new(value);
     /// <summary>
     /// Compares wire spellings ordinally: upstream compares string literals exactly.
     /// </summary>
     /// <param name = "other">The other value.</param>
-    public bool Equals(MachineInfoConnectionKind other) => string.Equals(_value, other._value, StringComparison.Ordinal);
+    public bool Equals(PushLevel other) => string.Equals(_value, other._value, StringComparison.Ordinal);
     /// <summary>
     /// Compares with another object: equal only to a value with the same wire spelling.
     /// </summary>
     /// <param name = "obj">The other object.</param>
-    public override bool Equals(object? obj) => obj is MachineInfoConnectionKind other && Equals(other);
+    public override bool Equals(object? obj) => obj is PushLevel other && Equals(other);
     /// <summary>
     /// Hashes the wire spelling ordinally, as equality compares it.
     /// </summary>

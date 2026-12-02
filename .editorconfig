@@ -824,7 +824,7 @@ dotnet_diagnostic.CA1034.severity = none
 # The pinned OpenAPI schemas declare these wire members as plain strings without
 # format: uri. Winner: the sole protocol input's declared type; CA1056's name
 # inference remains enabled for every other property.
-[src/OpenCode.Sdk/**/{ArtifactInfo,ConfigInfoEnterprise,ConnectionStatus,ExperimentalIntegrationWellknownAddRequest,FormExternalField,IntegrationAttempt,MachineReach,McpOAuthConfig,McpRemoteConfig,McpResource,McpResourceTemplate,ProjectIcon,PromptFileSourceUri,PromptInputFileAttachment,PromptMediaFileAttachment,ToolFileContent,UsageLimitsInfoWorkspace,VoiceWebSocketTransport,WebSearchResult}.cs]
+[src/OpenCode.Sdk/**/{ArtifactInfo,ConfigInfoEnterprise,ConnectionStatus,ExperimentalIntegrationWellknownAddRequest,ExperimentalPushDeviceRegisterRequest,FormExternalField,IntegrationAttempt,MachineReach,McpOAuthConfig,McpRemoteConfig,McpResource,McpResourceTemplate,ProjectIcon,PromptFileSourceUri,PromptInputFileAttachment,PromptMediaFileAttachment,ToolFileContent,UsageLimitsInfoWorkspace,VoiceWebSocketTransport,WebSearchResult}.cs]
 dotnet_diagnostic.CA1056.severity = none
 
 # MediaReference.HashFromUri mirrors upstream's first-party mediaHashFromUri: its parameter
@@ -1162,6 +1162,13 @@ dotnet_diagnostic.MA0045.severity = none
 [src/OpenCode.Sdk/Common/Optional.cs]
 dotnet_diagnostic.CA1000.severity = none
 dotnet_diagnostic.CA2225.severity = none
+dotnet_diagnostic.CA1716.severity = none
+
+# CA1716 flags ISpacePage.Next as a Visual Basic keyword: the generated union interface hoists the
+# next-page cursor that every Space.Page arm carries as upstream's next. Visual Basic callers write
+# [Next]; C# and F# callers are unaffected. Winner: upstream's member name; CA1716 stays enabled
+# outside this file and tests.
+[src/OpenCode.Sdk/Experimental/Models/ISpacePage.cs]
 dotnet_diagnostic.CA1716.severity = none
 
 # The standalone launcher awaits the tasks of its own child: the exit watch's completion, which a

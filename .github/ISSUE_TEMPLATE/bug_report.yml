@@ -57,7 +57,7 @@ body:
     attributes:
       label: opencode server version
       description: The `version` field `Server.GetInfoAsync` returns.
-      placeholder: 2.4.1
+      placeholder: 2.4.3
     validations:
       required: true
 

@@ -27,6 +27,7 @@ experimental.automation.pause
 experimental.automation.resume
 experimental.blob.get
 experimental.config.update
+experimental.flag.get
 experimental.fs.unwatch
 experimental.fs.watch
 experimental.fs.write
@@ -58,6 +59,15 @@ experimental.persistentPty.remove
 experimental.persistentPty.shutdown
 experimental.persistentPty.snapshot
 experimental.persistentPty.update
+experimental.push.device.register
+experimental.push.device.remove
+experimental.push.device.session.remove
+experimental.push.device.session.set
+experimental.push.device.update
+experimental.push.get
+experimental.push.session.remove
+experimental.push.session.set
+experimental.push.settings.set
 experimental.session.export
 experimental.session.import
 experimental.session.instructions.entry.list
@@ -67,6 +77,12 @@ experimental.session.log
 experimental.session.skill
 experimental.session.stats
 experimental.session.wait
+experimental.skill.file
+experimental.space.reset
+experimental.space.subscribe
+experimental.space.sync
+experimental.space.unsubscribe
+experimental.space.write
 experimental.usage.limits
 experimental.voice.models
 experimental.voice.session

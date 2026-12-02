@@ -7,11 +7,11 @@ namespace OpenCode.Sdk;
 public sealed record VcsInitRequest
 {
     /// <summary>
-    /// Gets the &apos;location&apos; query value; the server default applies when unset.
+    /// Location to run the request in, sent as location[directory]. Omit to use the server&apos;s default location.
     /// </summary>
     public LocationSelector? Location { get; init; }
     /// <summary>
-    /// Gets the &apos;provider&apos; query value; the server default applies when unset.
+    /// VCS provider to initialize. Defaults to git.
     /// </summary>
     public string? Provider { get; init; }
 }

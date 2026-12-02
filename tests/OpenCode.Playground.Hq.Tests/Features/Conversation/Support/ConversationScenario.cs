@@ -55,7 +55,7 @@ internal sealed class ConversationScenario : OpenCodeClient
         };
     }
 
-    public static EventServerConnected Connected() => new() { Id = "connected", Data = new Dictionary<string, JsonElement>(StringComparer.Ordinal) };
+    public static EventServerConnected Connected() => new() { Id = "connected", Data = new EventServerConnectedData() };
     public static SessionMessageAssistantText Text(string text) => new() { Text = text };
     public static SessionMessageAssistantReasoning Reasoning() => new() { Text = "private reasoning" };
     public static SessionMessageAssistantTool Tool() => new()

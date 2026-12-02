@@ -77,7 +77,7 @@ internal sealed class SharedEventFeedScenario : IAsyncDisposable
     public static EventServerConnected Marker(string id) => new()
     {
         Id = id,
-        Data = new Dictionary<string, JsonElement>(StringComparer.Ordinal),
+        Data = new EventServerConnectedData(),
     };
 
     public static EventRpc Event(string id) => new()

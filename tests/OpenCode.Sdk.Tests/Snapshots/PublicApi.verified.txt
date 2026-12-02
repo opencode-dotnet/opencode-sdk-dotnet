@@ -424,10 +424,13 @@ namespace OpenCode.Sdk
         public virtual System.Threading.Tasks.Task<OpenCode.Sdk.ExperimentalArtifactsViewResponse> GetArtifactFileAsync(string artifactId, OpenCode.Sdk.ExperimentalArtifactsViewRequest request, OpenCode.Sdk.OpenCodeRequestOptions? requestOptions = null, System.Threading.CancellationToken cancellationToken = default) { }
         public virtual System.Threading.Tasks.Task<OpenCode.Sdk.ExperimentalAutomationResponse> GetAutomationAsync(string automationId, OpenCode.Sdk.OpenCodeRequestOptions? requestOptions = null, System.Threading.CancellationToken cancellationToken = default) { }
         public virtual System.Threading.Tasks.Task<OpenCode.Sdk.ExperimentalBlobResponse> GetBlobAsync(string id, OpenCode.Sdk.OpenCodeRequestOptions? requestOptions = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<OpenCode.Sdk.ExperimentalFlagResponse> GetFlagAsync(OpenCode.Sdk.ExperimentalFlagRequest? request = null, OpenCode.Sdk.OpenCodeRequestOptions? requestOptions = null, System.Threading.CancellationToken cancellationToken = default) { }
         public virtual System.Threading.Tasks.Task<OpenCode.Sdk.ExperimentalMediaResponse> GetMediaAsync(string hash, OpenCode.Sdk.OpenCodeRequestOptions? requestOptions = null, System.Threading.CancellationToken cancellationToken = default) { }
         public virtual System.Threading.Tasks.Task<OpenCode.Sdk.ExperimentalMigrationV1StatusResponse> GetMigrationV1StatusAsync(OpenCode.Sdk.OpenCodeRequestOptions? requestOptions = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<OpenCode.Sdk.ExperimentalPushResponse> GetPushAsync(OpenCode.Sdk.OpenCodeRequestOptions? requestOptions = null, System.Threading.CancellationToken cancellationToken = default) { }
         public virtual System.Threading.Tasks.Task<OpenCode.Sdk.ExperimentalSessionExportResponse> GetSessionExportAsync(string sessionId, OpenCode.Sdk.ExperimentalSessionExportRequest? request = null, OpenCode.Sdk.OpenCodeRequestOptions? requestOptions = null, System.Threading.CancellationToken cancellationToken = default) { }
         public virtual System.Threading.Tasks.Task<OpenCode.Sdk.ExperimentalSessionStatsResponse> GetSessionStatsAsync(OpenCode.Sdk.ExperimentalSessionStatsRequest? request = null, OpenCode.Sdk.OpenCodeRequestOptions? requestOptions = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<OpenCode.Sdk.ExperimentalSkillFileResponse> GetSkillFileAsync(string skillId, OpenCode.Sdk.ExperimentalSkillFileRequest request, OpenCode.Sdk.OpenCodeRequestOptions? requestOptions = null, System.Threading.CancellationToken cancellationToken = default) { }
         public virtual System.Threading.Tasks.Task<OpenCode.Sdk.ExperimentalUsageLimitsResponse> GetUsageLimitsAsync(OpenCode.Sdk.ExperimentalUsageLimitsRequest? request = null, OpenCode.Sdk.OpenCodeRequestOptions? requestOptions = null, System.Threading.CancellationToken cancellationToken = default) { }
         public virtual System.Threading.Tasks.Task<OpenCode.Sdk.ExperimentalGenerateVideoResponse> GetVideoGenerationAsync(string id, OpenCode.Sdk.OpenCodeRequestOptions? requestOptions = null, System.Threading.CancellationToken cancellationToken = default) { }
         public virtual System.Threading.Tasks.Task<OpenCode.Sdk.ExperimentalSessionImportResponse> ImportSessionAsync(OpenCode.Sdk.Models.ExperimentalSessionImportRequest request, OpenCode.Sdk.OpenCodeRequestOptions? requestOptions = null, System.Threading.CancellationToken cancellationToken = default) { }
@@ -440,17 +443,30 @@ namespace OpenCode.Sdk
         public virtual System.Threading.Tasks.Task<OpenCode.Sdk.ExperimentalVoiceModelsResponse> ListVoiceModelsAsync(OpenCode.Sdk.OpenCodeRequestOptions? requestOptions = null, System.Threading.CancellationToken cancellationToken = default) { }
         public virtual System.Threading.Tasks.Task<OpenCode.Sdk.ExperimentalAutomationPauseResponse> PauseAutomationAsync(string automationId, OpenCode.Sdk.OpenCodeRequestOptions? requestOptions = null, System.Threading.CancellationToken cancellationToken = default) { }
         public virtual System.Collections.Generic.IAsyncEnumerable<OpenCode.Sdk.Models.ISessionLogItem> ReadSessionLogAsync(string sessionId, OpenCode.Sdk.ExperimentalSessionLogRequest? request = null, OpenCode.Sdk.OpenCodeRequestOptions? requestOptions = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<OpenCode.Sdk.ExperimentalPushDeviceRegisterResponse> RegisterPushDeviceAsync(string deviceId, OpenCode.Sdk.Models.ExperimentalPushDeviceRegisterRequest request, OpenCode.Sdk.OpenCodeRequestOptions? requestOptions = null, System.Threading.CancellationToken cancellationToken = default) { }
         public virtual System.Threading.Tasks.Task<OpenCode.Sdk.ExperimentalMachineRemoveResponse> RemoveMachineAsync(string name, OpenCode.Sdk.OpenCodeRequestOptions? requestOptions = null, System.Threading.CancellationToken cancellationToken = default) { }
         public virtual System.Threading.Tasks.Task<OpenCode.Sdk.ExperimentalMcpRemoveResponse> RemoveMcpServerAsync(string server, OpenCode.Sdk.ExperimentalMcpRemoveRequest? request = null, OpenCode.Sdk.OpenCodeRequestOptions? requestOptions = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<OpenCode.Sdk.ExperimentalPushDeviceRemoveResponse> RemovePushDeviceAsync(string deviceId, OpenCode.Sdk.OpenCodeRequestOptions? requestOptions = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<OpenCode.Sdk.ExperimentalPushDeviceSessionRemoveResponse> RemovePushDeviceSessionAsync(string deviceId, string sessionId, OpenCode.Sdk.OpenCodeRequestOptions? requestOptions = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<OpenCode.Sdk.ExperimentalPushSessionRemoveResponse> RemovePushSessionAsync(string sessionId, OpenCode.Sdk.OpenCodeRequestOptions? requestOptions = null, System.Threading.CancellationToken cancellationToken = default) { }
         public virtual System.Threading.Tasks.Task<OpenCode.Sdk.ExperimentalSessionInstructionsEntryRemoveResponse> RemoveSessionInstructionsEntryAsync(string sessionId, string key, OpenCode.Sdk.OpenCodeRequestOptions? requestOptions = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<OpenCode.Sdk.ExperimentalSpaceResetResponse> ResetSpaceRevisionsAsync(OpenCode.Sdk.OpenCodeRequestOptions? requestOptions = null, System.Threading.CancellationToken cancellationToken = default) { }
         public virtual System.Threading.Tasks.Task<OpenCode.Sdk.ExperimentalAutomationResumeResponse> ResumeAutomationAsync(string automationId, OpenCode.Sdk.OpenCodeRequestOptions? requestOptions = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<OpenCode.Sdk.ExperimentalPushDeviceSessionSetResponse> SetPushDeviceSessionAsync(string deviceId, string sessionId, OpenCode.Sdk.Models.PushBell request, OpenCode.Sdk.OpenCodeRequestOptions? requestOptions = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<OpenCode.Sdk.ExperimentalPushSessionSetResponse> SetPushSessionAsync(string sessionId, OpenCode.Sdk.Models.PushBell request, OpenCode.Sdk.OpenCodeRequestOptions? requestOptions = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<OpenCode.Sdk.ExperimentalPushSettingsSetResponse> SetPushSettingsAsync(OpenCode.Sdk.Models.PushSettings request, OpenCode.Sdk.OpenCodeRequestOptions? requestOptions = null, System.Threading.CancellationToken cancellationToken = default) { }
         public virtual System.Threading.Tasks.Task<OpenCode.Sdk.ExperimentalSessionInstructionsEntryPutResponse> SetSessionInstructionsEntryAsync(string sessionId, string key, OpenCode.Sdk.Models.ExperimentalSessionInstructionsEntryPutRequest request, OpenCode.Sdk.OpenCodeRequestOptions? requestOptions = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<OpenCode.Sdk.ExperimentalSpaceSubscribeResponse> SubscribeSpacesAsync(OpenCode.Sdk.Models.ExperimentalSpaceSubscribeRequest request, OpenCode.Sdk.OpenCodeRequestOptions? requestOptions = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<OpenCode.Sdk.ExperimentalSpaceSyncResponse> SyncSpacesAsync(OpenCode.Sdk.Models.ExperimentalSpaceSyncRequest request, OpenCode.Sdk.OpenCodeRequestOptions? requestOptions = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<OpenCode.Sdk.ExperimentalSpaceUnsubscribeResponse> UnsubscribeSpacesAsync(OpenCode.Sdk.Models.ExperimentalSpaceUnsubscribeRequest request, OpenCode.Sdk.OpenCodeRequestOptions? requestOptions = null, System.Threading.CancellationToken cancellationToken = default) { }
         public virtual System.Threading.Tasks.Task<OpenCode.Sdk.ExperimentalFsUnwatchResponse> UnwatchFileAsync(OpenCode.Sdk.Models.ExperimentalFsUnwatchRequest request, OpenCode.Sdk.OpenCodeRequestOptions? requestOptions = null, System.Threading.CancellationToken cancellationToken = default) { }
         public virtual System.Threading.Tasks.Task<OpenCode.Sdk.ExperimentalArtifactsUpdateResponse> UpdateArtifactAsync(string artifactId, OpenCode.Sdk.Models.ExperimentalArtifactsUpdateRequest request, OpenCode.Sdk.OpenCodeRequestOptions? requestOptions = null, System.Threading.CancellationToken cancellationToken = default) { }
         public virtual System.Threading.Tasks.Task<OpenCode.Sdk.ExperimentalConfigUpdateResponse> UpdateConfigAsync(OpenCode.Sdk.Models.ExperimentalConfigUpdateRequest request, OpenCode.Sdk.OpenCodeRequestOptions? requestOptions = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<OpenCode.Sdk.ExperimentalPushDeviceUpdateResponse> UpdatePushDeviceAsync(string deviceId, OpenCode.Sdk.Models.ExperimentalPushDeviceUpdateRequest? request = null, OpenCode.Sdk.OpenCodeRequestOptions? requestOptions = null, System.Threading.CancellationToken cancellationToken = default) { }
         public virtual System.Threading.Tasks.Task<OpenCode.Sdk.ExperimentalSessionWaitResponse> WaitForSessionAsync(string sessionId, OpenCode.Sdk.OpenCodeRequestOptions? requestOptions = null, System.Threading.CancellationToken cancellationToken = default) { }
         public virtual System.Threading.Tasks.Task<OpenCode.Sdk.ExperimentalFsWatchResponse> WatchFileAsync(OpenCode.Sdk.Models.ExperimentalFsWatchRequest request, OpenCode.Sdk.OpenCodeRequestOptions? requestOptions = null, System.Threading.CancellationToken cancellationToken = default) { }
         public virtual System.Threading.Tasks.Task<OpenCode.Sdk.ExperimentalFsWriteResponse> WriteFileAsync(OpenCode.Sdk.ExperimentalFsWriteRequest request, System.IO.Stream content, OpenCode.Sdk.OpenCodeRequestOptions? requestOptions = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<OpenCode.Sdk.ExperimentalSpaceWriteResponse> WriteSpaceValuesAsync(OpenCode.Sdk.Models.ExperimentalSpaceWriteRequest request, OpenCode.Sdk.OpenCodeRequestOptions? requestOptions = null, System.Threading.CancellationToken cancellationToken = default) { }
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
@@ -464,6 +480,22 @@ namespace OpenCode.Sdk
     public sealed class ExperimentalConfigUpdateResponse : OpenCode.Sdk.OpenCodeResponse, System.IEquatable<OpenCode.Sdk.ExperimentalConfigUpdateResponse>
     {
         public ExperimentalConfigUpdateResponse() { }
+    }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
+    public sealed class ExperimentalFlagRequest : System.IEquatable<OpenCode.Sdk.ExperimentalFlagRequest>
+    {
+        public ExperimentalFlagRequest() { }
+        public OpenCode.Sdk.LocationSelector? Location { get; init; }
+    }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
+    public sealed class ExperimentalFlagResponse : OpenCode.Sdk.OpenCodeResponse, System.IEquatable<OpenCode.Sdk.ExperimentalFlagResponse>
+    {
+        public ExperimentalFlagResponse() { }
+        public required System.Collections.Generic.IReadOnlyDictionary<string, bool> Flag { get; init; }
+        public required OpenCode.Sdk.Models.LocationPublicRef Location { get; init; }
+        protected override bool PrintMembers(System.Text.StringBuilder builder) { }
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
@@ -667,6 +699,72 @@ namespace OpenCode.Sdk
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
+    public sealed class ExperimentalPushDeviceRegisterResponse : OpenCode.Sdk.OpenCodeResponse, System.IEquatable<OpenCode.Sdk.ExperimentalPushDeviceRegisterResponse>
+    {
+        public ExperimentalPushDeviceRegisterResponse() { }
+        public required OpenCode.Sdk.Models.PushRegistered PushDeviceRegister { get; init; }
+        protected override bool PrintMembers(System.Text.StringBuilder builder) { }
+    }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
+    public sealed class ExperimentalPushDeviceRemoveResponse : OpenCode.Sdk.OpenCodeResponse, System.IEquatable<OpenCode.Sdk.ExperimentalPushDeviceRemoveResponse>
+    {
+        public ExperimentalPushDeviceRemoveResponse() { }
+    }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
+    public sealed class ExperimentalPushDeviceSessionRemoveResponse : OpenCode.Sdk.OpenCodeResponse, System.IEquatable<OpenCode.Sdk.ExperimentalPushDeviceSessionRemoveResponse>
+    {
+        public ExperimentalPushDeviceSessionRemoveResponse() { }
+    }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
+    public sealed class ExperimentalPushDeviceSessionSetResponse : OpenCode.Sdk.OpenCodeResponse, System.IEquatable<OpenCode.Sdk.ExperimentalPushDeviceSessionSetResponse>
+    {
+        public ExperimentalPushDeviceSessionSetResponse() { }
+        public required OpenCode.Sdk.Models.PushBell PushDeviceSessionSet { get; init; }
+        protected override bool PrintMembers(System.Text.StringBuilder builder) { }
+    }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
+    public sealed class ExperimentalPushDeviceUpdateResponse : OpenCode.Sdk.OpenCodeResponse, System.IEquatable<OpenCode.Sdk.ExperimentalPushDeviceUpdateResponse>
+    {
+        public ExperimentalPushDeviceUpdateResponse() { }
+        public required OpenCode.Sdk.Models.PushDevice PushDevice { get; init; }
+        protected override bool PrintMembers(System.Text.StringBuilder builder) { }
+    }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
+    public sealed class ExperimentalPushResponse : OpenCode.Sdk.OpenCodeResponse, System.IEquatable<OpenCode.Sdk.ExperimentalPushResponse>
+    {
+        public ExperimentalPushResponse() { }
+        public required OpenCode.Sdk.Models.PushInfo Push { get; init; }
+        protected override bool PrintMembers(System.Text.StringBuilder builder) { }
+    }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
+    public sealed class ExperimentalPushSessionRemoveResponse : OpenCode.Sdk.OpenCodeResponse, System.IEquatable<OpenCode.Sdk.ExperimentalPushSessionRemoveResponse>
+    {
+        public ExperimentalPushSessionRemoveResponse() { }
+    }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
+    public sealed class ExperimentalPushSessionSetResponse : OpenCode.Sdk.OpenCodeResponse, System.IEquatable<OpenCode.Sdk.ExperimentalPushSessionSetResponse>
+    {
+        public ExperimentalPushSessionSetResponse() { }
+        public required OpenCode.Sdk.Models.PushBell PushSessionSet { get; init; }
+        protected override bool PrintMembers(System.Text.StringBuilder builder) { }
+    }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
+    public sealed class ExperimentalPushSettingsSetResponse : OpenCode.Sdk.OpenCodeResponse, System.IEquatable<OpenCode.Sdk.ExperimentalPushSettingsSetResponse>
+    {
+        public ExperimentalPushSettingsSetResponse() { }
+        public required OpenCode.Sdk.Models.PushSettings PushSettingsSet { get; init; }
+        protected override bool PrintMembers(System.Text.StringBuilder builder) { }
+    }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
     public sealed class ExperimentalSessionExportRequest : System.IEquatable<OpenCode.Sdk.ExperimentalSessionExportRequest>
     {
         public ExperimentalSessionExportRequest() { }
@@ -746,6 +844,57 @@ namespace OpenCode.Sdk
     public sealed class ExperimentalSessionWaitResponse : OpenCode.Sdk.OpenCodeResponse, System.IEquatable<OpenCode.Sdk.ExperimentalSessionWaitResponse>
     {
         public ExperimentalSessionWaitResponse() { }
+    }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
+    public sealed class ExperimentalSkillFileRequest : System.IEquatable<OpenCode.Sdk.ExperimentalSkillFileRequest>
+    {
+        public ExperimentalSkillFileRequest() { }
+        public OpenCode.Sdk.LocationSelector? Location { get; init; }
+        public required string Path { get; init; }
+    }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
+    public sealed class ExperimentalSkillFileResponse : OpenCode.Sdk.OpenCodeResponse, System.IEquatable<OpenCode.Sdk.ExperimentalSkillFileResponse>
+    {
+        public ExperimentalSkillFileResponse() { }
+        public required System.ReadOnlyMemory<byte> Content { get; init; }
+        public string? ContentType { get; init; }
+        protected override bool PrintMembers(System.Text.StringBuilder builder) { }
+    }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
+    public sealed class ExperimentalSpaceResetResponse : OpenCode.Sdk.OpenCodeResponse, System.IEquatable<OpenCode.Sdk.ExperimentalSpaceResetResponse>
+    {
+        public ExperimentalSpaceResetResponse() { }
+    }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
+    public sealed class ExperimentalSpaceSubscribeResponse : OpenCode.Sdk.OpenCodeResponse, System.IEquatable<OpenCode.Sdk.ExperimentalSpaceSubscribeResponse>
+    {
+        public ExperimentalSpaceSubscribeResponse() { }
+    }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
+    public sealed class ExperimentalSpaceSyncResponse : OpenCode.Sdk.OpenCodeResponse, System.IEquatable<OpenCode.Sdk.ExperimentalSpaceSyncResponse>
+    {
+        public ExperimentalSpaceSyncResponse() { }
+        public required System.Collections.Generic.IReadOnlyList<OpenCode.Sdk.Models.ISpacePage> Pages { get; init; }
+        protected override bool PrintMembers(System.Text.StringBuilder builder) { }
+    }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
+    public sealed class ExperimentalSpaceUnsubscribeResponse : OpenCode.Sdk.OpenCodeResponse, System.IEquatable<OpenCode.Sdk.ExperimentalSpaceUnsubscribeResponse>
+    {
+        public ExperimentalSpaceUnsubscribeResponse() { }
+    }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
+    public sealed class ExperimentalSpaceWriteResponse : OpenCode.Sdk.OpenCodeResponse, System.IEquatable<OpenCode.Sdk.ExperimentalSpaceWriteResponse>
+    {
+        public ExperimentalSpaceWriteResponse() { }
+        public required System.Collections.Generic.IReadOnlyList<OpenCode.Sdk.Models.ExperimentalSpaceWriteSpaces> Spaces { get; init; }
+        protected override bool PrintMembers(System.Text.StringBuilder builder) { }
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
@@ -2512,6 +2661,9 @@ namespace OpenCode.Sdk.Models
         public required bool Hidden { get; init; }
         [System.Text.Json.Serialization.JsonPropertyName("id")]
         public required string Id { get; init; }
+        [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        [System.Text.Json.Serialization.JsonPropertyName("instructions")]
+        public OpenCode.Sdk.Models.AgentInfoInstructions? Instructions { get; init; }
         [System.Text.Json.Serialization.JsonPropertyName("mode")]
         public required OpenCode.Sdk.Models.AgentInfoMode Mode { get; init; }
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
@@ -2529,6 +2681,24 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.Text.Json.Serialization.JsonPropertyName("system")]
         public string? System { get; init; }
+    }
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.AgentInfoInstructionsJsonConverter))]
+    public sealed class AgentInfoInstructions : System.IEquatable<OpenCode.Sdk.Models.AgentInfoInstructions>
+    {
+        public OpenCode.Sdk.Models.AgentSelectionInstructions AgentSelectionInstructions { get; }
+        public OpenCode.Sdk.Models.AgentInfoInstructionsKind Kind { get; }
+        public string Text { get; }
+        public System.Text.Json.JsonElement Unknown { get; }
+        public override string ToString() { }
+        public static OpenCode.Sdk.Models.AgentInfoInstructions FromAgentSelectionInstructions(OpenCode.Sdk.Models.AgentSelectionInstructions value) { }
+        public static OpenCode.Sdk.Models.AgentInfoInstructions FromText(string value) { }
+        public static OpenCode.Sdk.Models.AgentInfoInstructions FromUnknown(System.Text.Json.JsonElement value) { }
+    }
+    public enum AgentInfoInstructionsKind
+    {
+        Text = 0,
+        AgentSelectionInstructions = 1,
+        Unknown = 2,
     }
     [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.AgentInfoModeJsonConverter))]
     public readonly struct AgentInfoMode : System.IEquatable<OpenCode.Sdk.Models.AgentInfoMode>
@@ -2563,6 +2733,14 @@ namespace OpenCode.Sdk.Models
         public required string Message { get; init; }
         [System.Text.Json.Serialization.JsonPropertyName("_tag")]
         public string Tag { get; }
+    }
+    public sealed class AgentSelectionInstructions : System.IEquatable<OpenCode.Sdk.Models.AgentSelectionInstructions>
+    {
+        public AgentSelectionInstructions() { }
+        [System.Text.Json.Serialization.JsonPropertyName("selected")]
+        public required string Selected { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("unselected")]
+        public required string Unselected { get; init; }
     }
     public sealed class AgentUpdated : OpenCode.Sdk.Models.IEvent, System.IEquatable<OpenCode.Sdk.Models.AgentUpdated>
     {
@@ -3350,8 +3528,17 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("artifacts")]
         public bool? Artifacts { get; init; }
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        [System.Text.Json.Serialization.JsonPropertyName("browser_stream_tunnel")]
+        public bool? BrowserStreamTunnel { get; init; }
+        [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        [System.Text.Json.Serialization.JsonPropertyName("codemode_agents")]
+        public bool? CodemodeAgents { get; init; }
+        [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.Text.Json.Serialization.JsonPropertyName("codemode_vm")]
         public bool? CodemodeVm { get; init; }
+        [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        [System.Text.Json.Serialization.JsonPropertyName("compaction_jobs")]
+        public bool? CompactionJobs { get; init; }
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.Text.Json.Serialization.JsonPropertyName("console_watches")]
         public bool? ConsoleWatches { get; init; }
@@ -3370,6 +3557,9 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.Text.Json.Serialization.JsonPropertyName("machines")]
         public bool? Machines { get; init; }
+        [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        [System.Text.Json.Serialization.JsonPropertyName("mcp_skills")]
+        public bool? McpSkills { get; init; }
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.Text.Json.Serialization.JsonPropertyName("media_blob")]
         public bool? MediaBlob { get; init; }
@@ -4596,7 +4786,7 @@ namespace OpenCode.Sdk.Models
     {
         public EventServerConnected() { }
         [System.Text.Json.Serialization.JsonPropertyName("data")]
-        public required System.Collections.Generic.IReadOnlyDictionary<string, System.Text.Json.JsonElement> Data { get; init; }
+        public required OpenCode.Sdk.Models.EventServerConnectedData Data { get; init; }
         [System.Text.Json.Serialization.JsonPropertyName("id")]
         public required string Id { get; init; }
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
@@ -4607,6 +4797,13 @@ namespace OpenCode.Sdk.Models
         public System.Collections.Generic.IReadOnlyDictionary<string, System.Text.Json.JsonElement>? Metadata { get; init; }
         [System.Text.Json.Serialization.JsonPropertyName("type")]
         public string Type { get; }
+    }
+    public sealed class EventServerConnectedData : System.IEquatable<OpenCode.Sdk.Models.EventServerConnectedData>
+    {
+        public EventServerConnectedData() { }
+        [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        [System.Text.Json.Serialization.JsonPropertyName("stream")]
+        public string? Stream { get; init; }
     }
     [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.EventTypeJsonConverter))]
     public readonly struct EventType : System.IEquatable<OpenCode.Sdk.Models.EventType>
@@ -4622,6 +4819,7 @@ namespace OpenCode.Sdk.Models
         public static OpenCode.Sdk.Models.EventType CredentialUpdated { get; }
         public static OpenCode.Sdk.Models.EventType ExperimentalJobUpdated { get; }
         public static OpenCode.Sdk.Models.EventType ExperimentalMcpEvent { get; }
+        public static OpenCode.Sdk.Models.EventType ExperimentalPushUpdated { get; }
         public static OpenCode.Sdk.Models.EventType FilesystemChanged { get; }
         public static OpenCode.Sdk.Models.EventType FormCancelled { get; }
         public static OpenCode.Sdk.Models.EventType FormCreated { get; }
@@ -4731,6 +4929,7 @@ namespace OpenCode.Sdk.Models
             public const string CredentialUpdated = "credential.updated";
             public const string ExperimentalJobUpdated = "experimental.job.updated";
             public const string ExperimentalMcpEvent = "experimental.mcp.event";
+            public const string ExperimentalPushUpdated = "experimental.push.updated";
             public const string FilesystemChanged = "filesystem.changed";
             public const string FormCancelled = "form.cancelled";
             public const string FormCreated = "form.created";
@@ -5190,6 +5389,56 @@ namespace OpenCode.Sdk.Models
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
+    public sealed class ExperimentalPushDeviceRegisterRequest : System.IEquatable<OpenCode.Sdk.Models.ExperimentalPushDeviceRegisterRequest>
+    {
+        public ExperimentalPushDeviceRegisterRequest() { }
+        [System.Text.Json.Serialization.JsonPropertyName("callbackURL")]
+        public required string CallbackUrl { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("expiresAt")]
+        public required long ExpiresAt { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("name")]
+        public required string Name { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("platform")]
+        public required OpenCode.Sdk.Models.PushPlatform Platform { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("publicKey")]
+        public required string PublicKey { get; init; }
+        [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        [System.Text.Json.Serialization.JsonPropertyName("settings")]
+        public OpenCode.Sdk.Models.PushDeviceSettings? Settings { get; init; }
+        public override string ToString() { }
+    }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
+    public sealed class ExperimentalPushDeviceUpdateRequest : System.IEquatable<OpenCode.Sdk.Models.ExperimentalPushDeviceUpdateRequest>
+    {
+        public ExperimentalPushDeviceUpdateRequest() { }
+        [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        [System.Text.Json.Serialization.JsonPropertyName("paused")]
+        public bool? Paused { get; init; }
+        [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        [System.Text.Json.Serialization.JsonPropertyName("settings")]
+        public OpenCode.Sdk.Models.PushDeviceSettings? Settings { get; init; }
+    }
+    public sealed class ExperimentalPushUpdated : OpenCode.Sdk.Models.IEvent, System.IEquatable<OpenCode.Sdk.Models.ExperimentalPushUpdated>
+    {
+        public ExperimentalPushUpdated() { }
+        [System.Text.Json.Serialization.JsonPropertyName("created")]
+        public required double Created { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("data")]
+        public required System.Collections.Generic.IReadOnlyDictionary<string, System.Text.Json.JsonElement> Data { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("id")]
+        public required string Id { get; init; }
+        [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        [System.Text.Json.Serialization.JsonPropertyName("location")]
+        public OpenCode.Sdk.Models.LocationRef? Location { get; init; }
+        [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        [System.Text.Json.Serialization.JsonPropertyName("metadata")]
+        public System.Collections.Generic.IReadOnlyDictionary<string, System.Text.Json.JsonElement>? Metadata { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("type")]
+        public string Type { get; }
+    }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
     public sealed class ExperimentalSessionImportRequest : System.IEquatable<OpenCode.Sdk.Models.ExperimentalSessionImportRequest>
     {
         public ExperimentalSessionImportRequest() { }
@@ -5249,6 +5498,157 @@ namespace OpenCode.Sdk.Models
             public const string None = "none";
             public const string Summary = "summary";
         }
+    }
+    public sealed class ExperimentalSpaceDeleted : OpenCode.Sdk.Models.IEvent, System.IEquatable<OpenCode.Sdk.Models.ExperimentalSpaceDeleted>
+    {
+        public ExperimentalSpaceDeleted() { }
+        [System.Text.Json.Serialization.JsonPropertyName("created")]
+        public required double Created { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("data")]
+        public required OpenCode.Sdk.Models.ExperimentalSpaceDeletedData Data { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("id")]
+        public required string Id { get; init; }
+        [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        [System.Text.Json.Serialization.JsonPropertyName("location")]
+        public OpenCode.Sdk.Models.LocationRef? Location { get; init; }
+        [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        [System.Text.Json.Serialization.JsonPropertyName("metadata")]
+        public System.Collections.Generic.IReadOnlyDictionary<string, System.Text.Json.JsonElement>? Metadata { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("type")]
+        public string Type { get; }
+    }
+    public sealed class ExperimentalSpaceDeletedData : System.IEquatable<OpenCode.Sdk.Models.ExperimentalSpaceDeletedData>
+    {
+        public ExperimentalSpaceDeletedData() { }
+        [System.Text.Json.Serialization.JsonPropertyName("key")]
+        public required string Key { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("revision")]
+        public required long Revision { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("space")]
+        public required string Space { get; init; }
+    }
+    public sealed class ExperimentalSpaceResync : OpenCode.Sdk.Models.IEvent, System.IEquatable<OpenCode.Sdk.Models.ExperimentalSpaceResync>
+    {
+        public ExperimentalSpaceResync() { }
+        [System.Text.Json.Serialization.JsonPropertyName("created")]
+        public required double Created { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("data")]
+        public required OpenCode.Sdk.Models.ExperimentalSpaceResyncData Data { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("id")]
+        public required string Id { get; init; }
+        [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        [System.Text.Json.Serialization.JsonPropertyName("location")]
+        public OpenCode.Sdk.Models.LocationRef? Location { get; init; }
+        [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        [System.Text.Json.Serialization.JsonPropertyName("metadata")]
+        public System.Collections.Generic.IReadOnlyDictionary<string, System.Text.Json.JsonElement>? Metadata { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("type")]
+        public string Type { get; }
+    }
+    public sealed class ExperimentalSpaceResyncData : System.IEquatable<OpenCode.Sdk.Models.ExperimentalSpaceResyncData>
+    {
+        public ExperimentalSpaceResyncData() { }
+        [System.Text.Json.Serialization.JsonPropertyName("space")]
+        public required string Space { get; init; }
+    }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
+    public sealed class ExperimentalSpaceSubscribeRequest : System.IEquatable<OpenCode.Sdk.Models.ExperimentalSpaceSubscribeRequest>
+    {
+        public ExperimentalSpaceSubscribeRequest() { }
+        [System.Text.Json.Serialization.JsonPropertyName("spaces")]
+        public required System.Collections.Generic.IReadOnlyList<OpenCode.Sdk.Models.ExperimentalSpaceSubscribeSpaces> Spaces { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("stream")]
+        public required string Stream { get; init; }
+    }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
+    public sealed class ExperimentalSpaceSubscribeSpaces : System.IEquatable<OpenCode.Sdk.Models.ExperimentalSpaceSubscribeSpaces>
+    {
+        public ExperimentalSpaceSubscribeSpaces() { }
+        [System.Text.Json.Serialization.JsonPropertyName("cursor")]
+        public required string Cursor { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("space")]
+        public required string Space { get; init; }
+    }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
+    public sealed class ExperimentalSpaceSyncRequest : System.IEquatable<OpenCode.Sdk.Models.ExperimentalSpaceSyncRequest>
+    {
+        public ExperimentalSpaceSyncRequest() { }
+        [System.Text.Json.Serialization.JsonPropertyName("spaces")]
+        public required System.Collections.Generic.IReadOnlyList<OpenCode.Sdk.Models.ExperimentalSpaceSyncSpaces> Spaces { get; init; }
+    }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
+    public sealed class ExperimentalSpaceSyncSpaces : System.IEquatable<OpenCode.Sdk.Models.ExperimentalSpaceSyncSpaces>
+    {
+        public ExperimentalSpaceSyncSpaces() { }
+        [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        [System.Text.Json.Serialization.JsonPropertyName("cursor")]
+        public string? Cursor { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("space")]
+        public required string Space { get; init; }
+    }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
+    public sealed class ExperimentalSpaceUnsubscribeRequest : System.IEquatable<OpenCode.Sdk.Models.ExperimentalSpaceUnsubscribeRequest>
+    {
+        public ExperimentalSpaceUnsubscribeRequest() { }
+        [System.Text.Json.Serialization.JsonPropertyName("spaces")]
+        public required System.Collections.Generic.IReadOnlyList<string> Spaces { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("stream")]
+        public required string Stream { get; init; }
+    }
+    public sealed class ExperimentalSpaceUpdated : OpenCode.Sdk.Models.IEvent, System.IEquatable<OpenCode.Sdk.Models.ExperimentalSpaceUpdated>
+    {
+        public ExperimentalSpaceUpdated() { }
+        [System.Text.Json.Serialization.JsonPropertyName("created")]
+        public required double Created { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("data")]
+        public required OpenCode.Sdk.Models.ExperimentalSpaceUpdatedData Data { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("id")]
+        public required string Id { get; init; }
+        [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        [System.Text.Json.Serialization.JsonPropertyName("location")]
+        public OpenCode.Sdk.Models.LocationRef? Location { get; init; }
+        [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        [System.Text.Json.Serialization.JsonPropertyName("metadata")]
+        public System.Collections.Generic.IReadOnlyDictionary<string, System.Text.Json.JsonElement>? Metadata { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("type")]
+        public string Type { get; }
+    }
+    public sealed class ExperimentalSpaceUpdatedData : System.IEquatable<OpenCode.Sdk.Models.ExperimentalSpaceUpdatedData>
+    {
+        public ExperimentalSpaceUpdatedData() { }
+        [System.Text.Json.Serialization.JsonPropertyName("key")]
+        public required string Key { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("revision")]
+        public required long Revision { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("space")]
+        public required string Space { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("value")]
+        public required string Value { get; init; }
+    }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
+    public sealed class ExperimentalSpaceWriteRequest : System.IEquatable<OpenCode.Sdk.Models.ExperimentalSpaceWriteRequest>
+    {
+        public ExperimentalSpaceWriteRequest() { }
+        [System.Text.Json.Serialization.JsonPropertyName("changes")]
+        public required System.Collections.Generic.IReadOnlyList<OpenCode.Sdk.Models.SpaceChange> Changes { get; init; }
+    }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
+    public sealed class ExperimentalSpaceWriteSpaces : System.IEquatable<OpenCode.Sdk.Models.ExperimentalSpaceWriteSpaces>
+    {
+        public ExperimentalSpaceWriteSpaces() { }
+        [System.Text.Json.Serialization.JsonPropertyName("cursor")]
+        public required string Cursor { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("revision")]
+        public required long Revision { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("space")]
+        public required string Space { get; init; }
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
@@ -6564,6 +6964,30 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("type")]
         string Type { get; }
     }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.MachineRefusalJsonConverter))]
+    public interface IMachineRefusal
+    {
+        [System.Text.Json.Serialization.JsonPropertyName("type")]
+        string Type { get; }
+    }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.MachineStatusJsonConverter))]
+    public interface IMachineStatus
+    {
+        [System.Text.Json.Serialization.JsonPropertyName("type")]
+        string Type { get; }
+    }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.MachineTransportJsonConverter))]
+    public interface IMachineTransport
+    {
+        [System.Text.Json.Serialization.JsonPropertyName("type")]
+        string Type { get; }
+    }
     [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.McpServerConfigJsonConverter))]
     public interface IMcpServerConfig
     {
@@ -6743,6 +7167,26 @@ namespace OpenCode.Sdk.Models
     [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.SessionStatusJsonConverter))]
     public interface ISessionStatus
     {
+        [System.Text.Json.Serialization.JsonPropertyName("type")]
+        string Type { get; }
+    }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.SpacePageJsonConverter?))]
+    public interface ISpacePage
+    {
+        [System.Text.Json.Serialization.JsonPropertyName("cursor")]
+        string? Cursor { get; }
+        [System.Text.Json.Serialization.JsonPropertyName("entries")]
+        System.Collections.Generic.IReadOnlyList<OpenCode.Sdk.Models.SpaceEntry>? Entries { get; }
+        [System.Text.Json.Serialization.JsonPropertyName("epoch")]
+        string? Epoch { get; }
+        [System.Text.Json.Serialization.JsonPropertyName("next")]
+        string? Next { get; }
+        [System.Text.Json.Serialization.JsonPropertyName("revision")]
+        long? Revision { get; }
+        [System.Text.Json.Serialization.JsonPropertyName("space")]
+        string? Space { get; }
         [System.Text.Json.Serialization.JsonPropertyName("type")]
         string Type { get; }
     }
@@ -7522,88 +7966,10 @@ namespace OpenCode.Sdk.Models
     public sealed class MachineInfo : System.IEquatable<OpenCode.Sdk.Models.MachineInfo>
     {
         public MachineInfo() { }
-        [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-        [System.Text.Json.Serialization.JsonPropertyName("arch")]
-        public string? Arch { get; init; }
-        [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-        [System.Text.Json.Serialization.JsonPropertyName("connection")]
-        public OpenCode.Sdk.Models.MachineInfoConnection? Connection { get; init; }
         [System.Text.Json.Serialization.JsonPropertyName("id")]
         public required string Id { get; init; }
-        [System.Text.Json.Serialization.JsonPropertyName("online")]
-        public required bool Online { get; init; }
-        [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-        [System.Text.Json.Serialization.JsonPropertyName("os")]
-        public string? Os { get; init; }
-        [System.Text.Json.Serialization.JsonPropertyName("paired")]
-        public required bool Paired { get; init; }
-    }
-    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
-        "erimental.md#opencode001")]
-    public sealed class MachineInfoConnection : System.IEquatable<OpenCode.Sdk.Models.MachineInfoConnection>
-    {
-        public MachineInfoConnection() { }
-        [System.Text.Json.Serialization.JsonPropertyName("kind")]
-        public required OpenCode.Sdk.Models.MachineInfoConnectionKind Kind { get; init; }
-        [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-        [System.Text.Json.Serialization.JsonPropertyName("path")]
-        public OpenCode.Sdk.Models.MachineInfoConnectionPath? Path { get; init; }
-        [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-        [System.Text.Json.Serialization.JsonNumberHandling(System.Text.Json.Serialization.JsonNumberHandling.AllowNamedFloatingPointLiterals)]
-        [System.Text.Json.Serialization.JsonPropertyName("rtt")]
-        public double? Rtt { get; init; }
-    }
-    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
-        "erimental.md#opencode001")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.MachineInfoConnectionKindJsonConverter))]
-    public readonly struct MachineInfoConnectionKind : System.IEquatable<OpenCode.Sdk.Models.MachineInfoConnectionKind>
-    {
-        public MachineInfoConnectionKind(string value) { }
-        public bool IsKnown { get; }
-        public string Value { get; }
-        public static OpenCode.Sdk.Models.MachineInfoConnectionKind Iroh { get; }
-        public static OpenCode.Sdk.Models.MachineInfoConnectionKind Websocket { get; }
-        public bool Equals(OpenCode.Sdk.Models.MachineInfoConnectionKind other) { }
-        public override bool Equals(object? obj) { }
-        public override int GetHashCode() { }
-        public override string ToString() { }
-        public static OpenCode.Sdk.Models.MachineInfoConnectionKind FromString(string value) { }
-        public static OpenCode.Sdk.Models.MachineInfoConnectionKind op_Implicit(string value) { }
-        public static bool operator !=(OpenCode.Sdk.Models.MachineInfoConnectionKind left, OpenCode.Sdk.Models.MachineInfoConnectionKind right) { }
-        public static bool operator ==(OpenCode.Sdk.Models.MachineInfoConnectionKind left, OpenCode.Sdk.Models.MachineInfoConnectionKind right) { }
-        [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
-            "erimental.md#opencode001")]
-        public static class Values
-        {
-            public const string Iroh = "iroh";
-            public const string Websocket = "websocket";
-        }
-    }
-    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
-        "erimental.md#opencode001")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.MachineInfoConnectionPathJsonConverter))]
-    public readonly struct MachineInfoConnectionPath : System.IEquatable<OpenCode.Sdk.Models.MachineInfoConnectionPath>
-    {
-        public MachineInfoConnectionPath(string value) { }
-        public bool IsKnown { get; }
-        public string Value { get; }
-        public static OpenCode.Sdk.Models.MachineInfoConnectionPath Direct { get; }
-        public static OpenCode.Sdk.Models.MachineInfoConnectionPath Relayed { get; }
-        public bool Equals(OpenCode.Sdk.Models.MachineInfoConnectionPath other) { }
-        public override bool Equals(object? obj) { }
-        public override int GetHashCode() { }
-        public override string ToString() { }
-        public static OpenCode.Sdk.Models.MachineInfoConnectionPath FromString(string value) { }
-        public static OpenCode.Sdk.Models.MachineInfoConnectionPath op_Implicit(string value) { }
-        public static bool operator !=(OpenCode.Sdk.Models.MachineInfoConnectionPath left, OpenCode.Sdk.Models.MachineInfoConnectionPath right) { }
-        public static bool operator ==(OpenCode.Sdk.Models.MachineInfoConnectionPath left, OpenCode.Sdk.Models.MachineInfoConnectionPath right) { }
-        [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
-            "erimental.md#opencode001")]
-        public static class Values
-        {
-            public const string Direct = "direct";
-            public const string Relayed = "relayed";
-        }
+        [System.Text.Json.Serialization.JsonPropertyName("status")]
+        public required OpenCode.Sdk.Models.IMachineStatus Status { get; init; }
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
@@ -7649,6 +8015,123 @@ namespace OpenCode.Sdk.Models
         public string Type { get; }
         [System.Text.Json.Serialization.JsonPropertyName("url")]
         public required string Url { get; init; }
+    }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
+    public sealed class MachineRefusalProtocolError : OpenCode.Sdk.Models.IMachineRefusal, System.IEquatable<OpenCode.Sdk.Models.MachineRefusalProtocolError>
+    {
+        public MachineRefusalProtocolError() { }
+        [System.Text.Json.Serialization.JsonPropertyName("type")]
+        public string Type { get; }
+    }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
+    public sealed class MachineRefusalProtocolMismatch : OpenCode.Sdk.Models.IMachineRefusal, System.IEquatable<OpenCode.Sdk.Models.MachineRefusalProtocolMismatch>
+    {
+        public MachineRefusalProtocolMismatch() { }
+        [System.Text.Json.Serialization.JsonPropertyName("server")]
+        public required long Server { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("type")]
+        public string Type { get; }
+        [System.Text.Json.Serialization.JsonPropertyName("worker")]
+        public required long Worker { get; init; }
+    }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
+    public sealed class MachineStatusIncompatible : OpenCode.Sdk.Models.IMachineStatus, System.IEquatable<OpenCode.Sdk.Models.MachineStatusIncompatible>
+    {
+        public MachineStatusIncompatible() { }
+        [System.Text.Json.Serialization.JsonPropertyName("reason")]
+        public required OpenCode.Sdk.Models.IMachineRefusal Reason { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("type")]
+        public string Type { get; }
+    }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
+    public sealed class MachineStatusOffline : OpenCode.Sdk.Models.IMachineStatus, System.IEquatable<OpenCode.Sdk.Models.MachineStatusOffline>
+    {
+        public MachineStatusOffline() { }
+        [System.Text.Json.Serialization.JsonPropertyName("type")]
+        public string Type { get; }
+    }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
+    public sealed class MachineStatusOnline : OpenCode.Sdk.Models.IMachineStatus, System.IEquatable<OpenCode.Sdk.Models.MachineStatusOnline>
+    {
+        public MachineStatusOnline() { }
+        [System.Text.Json.Serialization.JsonPropertyName("arch")]
+        public required string Arch { get; init; }
+        [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        [System.Text.Json.Serialization.JsonPropertyName("connection")]
+        public OpenCode.Sdk.Models.IMachineTransport? Connection { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("os")]
+        public required string Os { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("type")]
+        public string Type { get; }
+    }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
+    public sealed class MachineStatusUnpaired : OpenCode.Sdk.Models.IMachineStatus, System.IEquatable<OpenCode.Sdk.Models.MachineStatusUnpaired>
+    {
+        public MachineStatusUnpaired() { }
+        [System.Text.Json.Serialization.JsonPropertyName("type")]
+        public string Type { get; }
+    }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
+    public sealed class MachineTransportIroh : OpenCode.Sdk.Models.IMachineTransport, System.IEquatable<OpenCode.Sdk.Models.MachineTransportIroh>
+    {
+        public MachineTransportIroh() { }
+        [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        [System.Text.Json.Serialization.JsonPropertyName("route")]
+        public OpenCode.Sdk.Models.MachineTransportIrohRoute? Route { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("type")]
+        public string Type { get; }
+    }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
+    public sealed class MachineTransportIrohRoute : System.IEquatable<OpenCode.Sdk.Models.MachineTransportIrohRoute>
+    {
+        public MachineTransportIrohRoute() { }
+        [System.Text.Json.Serialization.JsonPropertyName("path")]
+        public required OpenCode.Sdk.Models.MachineTransportIrohRoutePath Path { get; init; }
+        [System.Text.Json.Serialization.JsonNumberHandling(System.Text.Json.Serialization.JsonNumberHandling.AllowNamedFloatingPointLiterals)]
+        [System.Text.Json.Serialization.JsonPropertyName("rtt")]
+        public required double Rtt { get; init; }
+    }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.MachineTransportIrohRoutePathJsonConverter))]
+    public readonly struct MachineTransportIrohRoutePath : System.IEquatable<OpenCode.Sdk.Models.MachineTransportIrohRoutePath>
+    {
+        public MachineTransportIrohRoutePath(string value) { }
+        public bool IsKnown { get; }
+        public string Value { get; }
+        public static OpenCode.Sdk.Models.MachineTransportIrohRoutePath Direct { get; }
+        public static OpenCode.Sdk.Models.MachineTransportIrohRoutePath Relayed { get; }
+        public bool Equals(OpenCode.Sdk.Models.MachineTransportIrohRoutePath other) { }
+        public override bool Equals(object? obj) { }
+        public override int GetHashCode() { }
+        public override string ToString() { }
+        public static OpenCode.Sdk.Models.MachineTransportIrohRoutePath FromString(string value) { }
+        public static OpenCode.Sdk.Models.MachineTransportIrohRoutePath op_Implicit(string value) { }
+        public static bool operator !=(OpenCode.Sdk.Models.MachineTransportIrohRoutePath left, OpenCode.Sdk.Models.MachineTransportIrohRoutePath right) { }
+        public static bool operator ==(OpenCode.Sdk.Models.MachineTransportIrohRoutePath left, OpenCode.Sdk.Models.MachineTransportIrohRoutePath right) { }
+        [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+            "erimental.md#opencode001")]
+        public static class Values
+        {
+            public const string Direct = "direct";
+            public const string Relayed = "relayed";
+        }
+    }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
+    public sealed class MachineTransportWebsocket : OpenCode.Sdk.Models.IMachineTransport, System.IEquatable<OpenCode.Sdk.Models.MachineTransportWebsocket>
+    {
+        public MachineTransportWebsocket() { }
+        [System.Text.Json.Serialization.JsonPropertyName("type")]
+        public string Type { get; }
     }
     public sealed class McpLocalConfig : OpenCode.Sdk.Models.IMcpServerConfig, System.IEquatable<OpenCode.Sdk.Models.McpLocalConfig>
     {
@@ -8033,6 +8516,9 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("supportsPromptCacheKey")]
         public bool? SupportsPromptCacheKey { get; init; }
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        [System.Text.Json.Serialization.JsonPropertyName("supportsSystemUpdates")]
+        public bool? SupportsSystemUpdates { get; init; }
+        [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.Text.Json.Serialization.JsonPropertyName("supportsThinkingBlockBinding")]
         public bool? SupportsThinkingBlockBinding { get; init; }
     }
@@ -8298,7 +8784,10 @@ namespace OpenCode.Sdk.Models
         public string Value { get; }
         public static OpenCode.Sdk.Models.ModelType Chat { get; }
         public static OpenCode.Sdk.Models.ModelType Decision { get; }
+        public static OpenCode.Sdk.Models.ModelType Embedding { get; }
         public static OpenCode.Sdk.Models.ModelType Image { get; }
+        public static OpenCode.Sdk.Models.ModelType Realtime { get; }
+        public static OpenCode.Sdk.Models.ModelType Transcription { get; }
         public static OpenCode.Sdk.Models.ModelType Video { get; }
         public bool Equals(OpenCode.Sdk.Models.ModelType other) { }
         public override bool Equals(object? obj) { }
@@ -8312,7 +8801,10 @@ namespace OpenCode.Sdk.Models
         {
             public const string Chat = "chat";
             public const string Decision = "decision";
+            public const string Embedding = "embedding";
             public const string Image = "image";
+            public const string Realtime = "realtime";
+            public const string Transcription = "transcription";
             public const string Video = "video";
         }
     }
@@ -9864,6 +10356,154 @@ namespace OpenCode.Sdk.Models
         public PtyUpdatedData() { }
         [System.Text.Json.Serialization.JsonPropertyName("info")]
         public required OpenCode.Sdk.Models.Pty Info { get; init; }
+    }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
+    public sealed class PushBell : System.IEquatable<OpenCode.Sdk.Models.PushBell>
+    {
+        public PushBell() { }
+        [System.Text.Json.Serialization.JsonPropertyName("level")]
+        public required OpenCode.Sdk.Models.PushLevel Level { get; init; }
+        [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        [System.Text.Json.Serialization.JsonPropertyName("until")]
+        public long? Until { get; init; }
+    }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
+    public sealed class PushDevice : System.IEquatable<OpenCode.Sdk.Models.PushDevice>
+    {
+        public PushDevice() { }
+        [System.Text.Json.Serialization.JsonPropertyName("expiresAt")]
+        public required long ExpiresAt { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("id")]
+        public required string Id { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("name")]
+        public required string Name { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("paused")]
+        public required bool Paused { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("platform")]
+        public required OpenCode.Sdk.Models.PushPlatform Platform { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("sessions")]
+        public required System.Collections.Generic.IReadOnlyDictionary<string, OpenCode.Sdk.Models.PushBell> Sessions { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("settings")]
+        public required OpenCode.Sdk.Models.PushDeviceSettings Settings { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("time")]
+        public required OpenCode.Sdk.Models.PushDeviceTime Time { get; init; }
+    }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
+    public sealed class PushDeviceNotFoundError : OpenCode.Sdk.Models.IOpenCodeError, System.IEquatable<OpenCode.Sdk.Models.PushDeviceNotFoundError>
+    {
+        public PushDeviceNotFoundError() { }
+        [System.Text.Json.Serialization.JsonPropertyName("deviceID")]
+        public required string DeviceId { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("message")]
+        public required string Message { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("_tag")]
+        public string Tag { get; }
+    }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
+    public sealed class PushDeviceSettings : System.IEquatable<OpenCode.Sdk.Models.PushDeviceSettings>
+    {
+        public PushDeviceSettings() { }
+        [System.Text.Json.Serialization.JsonPropertyName("default")]
+        public required OpenCode.Sdk.Models.PushLevel Default { get; init; }
+    }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
+    public sealed class PushDeviceTime : System.IEquatable<OpenCode.Sdk.Models.PushDeviceTime>
+    {
+        public PushDeviceTime() { }
+        [System.Text.Json.Serialization.JsonPropertyName("created")]
+        public required long Created { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("updated")]
+        public required long Updated { get; init; }
+    }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
+    public sealed class PushInfo : System.IEquatable<OpenCode.Sdk.Models.PushInfo>
+    {
+        public PushInfo() { }
+        [System.Text.Json.Serialization.JsonPropertyName("devices")]
+        public required System.Collections.Generic.IReadOnlyList<OpenCode.Sdk.Models.PushDevice> Devices { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("sessions")]
+        public required System.Collections.Generic.IReadOnlyDictionary<string, OpenCode.Sdk.Models.PushBell> Sessions { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("settings")]
+        public required OpenCode.Sdk.Models.PushSettings Settings { get; init; }
+    }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.PushLevelJsonConverter))]
+    public readonly struct PushLevel : System.IEquatable<OpenCode.Sdk.Models.PushLevel>
+    {
+        public PushLevel(string value) { }
+        public bool IsKnown { get; }
+        public string Value { get; }
+        public static OpenCode.Sdk.Models.PushLevel All { get; }
+        public static OpenCode.Sdk.Models.PushLevel Attention { get; }
+        public static OpenCode.Sdk.Models.PushLevel None { get; }
+        public bool Equals(OpenCode.Sdk.Models.PushLevel other) { }
+        public override bool Equals(object? obj) { }
+        public override int GetHashCode() { }
+        public override string ToString() { }
+        public static OpenCode.Sdk.Models.PushLevel FromString(string value) { }
+        public static OpenCode.Sdk.Models.PushLevel op_Implicit(string value) { }
+        public static bool operator !=(OpenCode.Sdk.Models.PushLevel left, OpenCode.Sdk.Models.PushLevel right) { }
+        public static bool operator ==(OpenCode.Sdk.Models.PushLevel left, OpenCode.Sdk.Models.PushLevel right) { }
+        [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+            "erimental.md#opencode001")]
+        public static class Values
+        {
+            public const string All = "all";
+            public const string Attention = "attention";
+            public const string None = "none";
+        }
+    }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.PushPlatformJsonConverter))]
+    public readonly struct PushPlatform : System.IEquatable<OpenCode.Sdk.Models.PushPlatform>
+    {
+        public PushPlatform(string value) { }
+        public bool IsKnown { get; }
+        public string Value { get; }
+        public static OpenCode.Sdk.Models.PushPlatform Android { get; }
+        public static OpenCode.Sdk.Models.PushPlatform Ios { get; }
+        public bool Equals(OpenCode.Sdk.Models.PushPlatform other) { }
+        public override bool Equals(object? obj) { }
+        public override int GetHashCode() { }
+        public override string ToString() { }
+        public static OpenCode.Sdk.Models.PushPlatform FromString(string value) { }
+        public static OpenCode.Sdk.Models.PushPlatform op_Implicit(string value) { }
+        public static bool operator !=(OpenCode.Sdk.Models.PushPlatform left, OpenCode.Sdk.Models.PushPlatform right) { }
+        public static bool operator ==(OpenCode.Sdk.Models.PushPlatform left, OpenCode.Sdk.Models.PushPlatform right) { }
+        [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+            "erimental.md#opencode001")]
+        public static class Values
+        {
+            public const string Android = "android";
+            public const string Ios = "ios";
+        }
+    }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
+    public sealed class PushRegistered : System.IEquatable<OpenCode.Sdk.Models.PushRegistered>
+    {
+        public PushRegistered() { }
+        [System.Text.Json.Serialization.JsonPropertyName("publicKey")]
+        public required string PublicKey { get; init; }
+    }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
+    public sealed class PushSettings : System.IEquatable<OpenCode.Sdk.Models.PushSettings>
+    {
+        public PushSettings() { }
+        [System.Text.Json.Serialization.JsonPropertyName("paused")]
+        public required bool Paused { get; init; }
+        [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        [System.Text.Json.Serialization.JsonPropertyName("until")]
+        public long? Until { get; init; }
     }
     public sealed class ReferenceGitSource : OpenCode.Sdk.Models.IReferenceSource, System.IEquatable<OpenCode.Sdk.Models.ReferenceGitSource>
     {
@@ -14295,6 +14935,16 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("path")]
         public required string Path { get; init; }
     }
+    public sealed class SkillLoadError : OpenCode.Sdk.Models.IOpenCodeError, System.IEquatable<OpenCode.Sdk.Models.SkillLoadError>
+    {
+        public SkillLoadError() { }
+        [System.Text.Json.Serialization.JsonPropertyName("message")]
+        public required string Message { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("skill")]
+        public required string Skill { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("_tag")]
+        public string Tag { get; }
+    }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
     public sealed class SkillNotFoundError : OpenCode.Sdk.Models.IOpenCodeError, System.IEquatable<OpenCode.Sdk.Models.SkillNotFoundError>
@@ -14322,6 +14972,72 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.Text.Json.Serialization.JsonPropertyName("metadata")]
         public System.Collections.Generic.IReadOnlyDictionary<string, System.Text.Json.JsonElement>? Metadata { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("type")]
+        public string Type { get; }
+    }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
+    public sealed class SpaceChange : System.IEquatable<OpenCode.Sdk.Models.SpaceChange>
+    {
+        public SpaceChange() { }
+        [System.Text.Json.Serialization.JsonPropertyName("key")]
+        public required string Key { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("space")]
+        public required string Space { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("value")]
+        public required string? Value { get; init; }
+    }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
+    public sealed class SpaceDelta : OpenCode.Sdk.Models.ISpacePage, System.IEquatable<OpenCode.Sdk.Models.SpaceDelta>
+    {
+        public SpaceDelta() { }
+        [System.Text.Json.Serialization.JsonPropertyName("cursor")]
+        public required string Cursor { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("deleted")]
+        public required System.Collections.Generic.IReadOnlyList<string> Deleted { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("entries")]
+        public required System.Collections.Generic.IReadOnlyList<OpenCode.Sdk.Models.SpaceEntry> Entries { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("epoch")]
+        public required string Epoch { get; init; }
+        [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        [System.Text.Json.Serialization.JsonPropertyName("next")]
+        public string? Next { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("revision")]
+        public required long Revision { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("space")]
+        public required string Space { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("type")]
+        public string Type { get; }
+    }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
+    public sealed class SpaceEntry : System.IEquatable<OpenCode.Sdk.Models.SpaceEntry>
+    {
+        public SpaceEntry() { }
+        [System.Text.Json.Serialization.JsonPropertyName("key")]
+        public required string Key { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("value")]
+        public required string Value { get; init; }
+    }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
+    public sealed class SpaceSnapshot : OpenCode.Sdk.Models.ISpacePage, System.IEquatable<OpenCode.Sdk.Models.SpaceSnapshot>
+    {
+        public SpaceSnapshot() { }
+        [System.Text.Json.Serialization.JsonPropertyName("cursor")]
+        public required string Cursor { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("entries")]
+        public required System.Collections.Generic.IReadOnlyList<OpenCode.Sdk.Models.SpaceEntry> Entries { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("epoch")]
+        public required string Epoch { get; init; }
+        [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        [System.Text.Json.Serialization.JsonPropertyName("next")]
+        public string? Next { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("revision")]
+        public required long Revision { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("space")]
+        public required string Space { get; init; }
         [System.Text.Json.Serialization.JsonPropertyName("type")]
         public string Type { get; }
     }
@@ -14794,6 +15510,39 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("type")]
         public string Type { get; }
     }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.UnknownMachineRefusalJsonConverter))]
+    public sealed class UnknownMachineRefusal : OpenCode.Sdk.Models.IMachineRefusal, System.IEquatable<OpenCode.Sdk.Models.UnknownMachineRefusal>
+    {
+        [System.Text.Json.Serialization.JsonConstructor]
+        public UnknownMachineRefusal(string type, System.Text.Json.JsonElement payload) { }
+        public System.Text.Json.JsonElement Payload { get; }
+        [System.Text.Json.Serialization.JsonPropertyName("type")]
+        public string Type { get; }
+    }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.UnknownMachineStatusJsonConverter))]
+    public sealed class UnknownMachineStatus : OpenCode.Sdk.Models.IMachineStatus, System.IEquatable<OpenCode.Sdk.Models.UnknownMachineStatus>
+    {
+        [System.Text.Json.Serialization.JsonConstructor]
+        public UnknownMachineStatus(string type, System.Text.Json.JsonElement payload) { }
+        public System.Text.Json.JsonElement Payload { get; }
+        [System.Text.Json.Serialization.JsonPropertyName("type")]
+        public string Type { get; }
+    }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.UnknownMachineTransportJsonConverter))]
+    public sealed class UnknownMachineTransport : OpenCode.Sdk.Models.IMachineTransport, System.IEquatable<OpenCode.Sdk.Models.UnknownMachineTransport>
+    {
+        [System.Text.Json.Serialization.JsonConstructor]
+        public UnknownMachineTransport(string type, System.Text.Json.JsonElement payload) { }
+        public System.Text.Json.JsonElement Payload { get; }
+        [System.Text.Json.Serialization.JsonPropertyName("type")]
+        public string Type { get; }
+    }
     [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.UnknownMcpServerConfigJsonConverter))]
     public sealed class UnknownMcpServerConfig : OpenCode.Sdk.Models.IMcpServerConfig, System.IEquatable<OpenCode.Sdk.Models.UnknownMcpServerConfig>
     {
@@ -14966,6 +15715,17 @@ namespace OpenCode.Sdk.Models
     {
         [System.Text.Json.Serialization.JsonConstructor]
         public UnknownSessionStatus(string type, System.Text.Json.JsonElement payload) { }
+        public System.Text.Json.JsonElement Payload { get; }
+        [System.Text.Json.Serialization.JsonPropertyName("type")]
+        public string Type { get; }
+    }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.UnknownSpacePageJsonConverter?))]
+    public sealed class UnknownSpacePage : OpenCode.Sdk.Models.ISpacePage, System.IEquatable<OpenCode.Sdk.Models.UnknownSpacePage>
+    {
+        [System.Text.Json.Serialization.JsonConstructor]
+        public UnknownSpacePage(string type, System.Text.Json.JsonElement payload) { }
         public System.Text.Json.JsonElement Payload { get; }
         [System.Text.Json.Serialization.JsonPropertyName("type")]
         public string Type { get; }

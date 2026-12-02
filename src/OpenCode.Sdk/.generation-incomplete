@@ -1,8 +1,8 @@
 Generation is complete at the declared coverage; packages may be published.
-Selected operations: 173
+Selected operations: 189
 Pending operations: 0
 Declined operations: 1
-Transport-owned operations: 4
+Transport-owned operations: 5
 Selected:
 - agent.get
 - agent.list
@@ -33,6 +33,7 @@ Selected:
 - experimental.automation.resume
 - experimental.blob.get
 - experimental.config.update
+- experimental.flag.get
 - experimental.fs.unwatch
 - experimental.fs.watch
 - experimental.fs.write
@@ -64,6 +65,15 @@ Selected:
 - experimental.persistentPty.shutdown
 - experimental.persistentPty.snapshot
 - experimental.persistentPty.update
+- experimental.push.device.register
+- experimental.push.device.remove
+- experimental.push.device.session.remove
+- experimental.push.device.session.set
+- experimental.push.device.update
+- experimental.push.get
+- experimental.push.session.remove
+- experimental.push.session.set
+- experimental.push.settings.set
 - experimental.session.export
 - experimental.session.import
 - experimental.session.instructions.entry.list
@@ -73,6 +83,12 @@ Selected:
 - experimental.session.skill
 - experimental.session.stats
 - experimental.session.wait
+- experimental.skill.file
+- experimental.space.reset
+- experimental.space.subscribe
+- experimental.space.sync
+- experimental.space.unsubscribe
+- experimental.space.write
 - experimental.usage.limits
 - experimental.voice.models
 - experimental.voice.session
@@ -181,6 +197,7 @@ Pending:
 Declined:
 - experimental.generate.textLegacy [declined: Both of upstream's first-party clients omit the legacy text generation endpoint; the SDK follows them.] [omitted upstream as generate.textLegacy] [bindable]
 Transport-owned:
+- experimental.browser.tunnel [fingerprint-pinned]
 - experimental.machine.link [fingerprint-pinned]
 - experimental.mcp.client [fingerprint-pinned]
 - experimental.persistentPty.connect [fingerprint-pinned]

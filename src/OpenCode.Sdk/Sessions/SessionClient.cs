@@ -42,7 +42,7 @@ public class SessionClient
     private string SessionId => _sessionId ?? throw MockSeam.CreateError("SessionClient", "SessionId");
 
     /// <summary>
-    /// Add synthetic message. Durably admit synthetic session input and schedule execution unless resume is false.
+    /// Add synthetic message. Add a message the model reads as user input but the user didn&apos;t type, such as a notification. Starts the agent unless resume is false or the session has a staged revert.
     /// </summary>
     /// <param name = "request">The request body.</param>
     /// <param name = "requestOptions">The per-call options.</param>
@@ -129,7 +129,7 @@ public class SessionClient
     }
 
     /// <summary>
-    /// Compact session. Durably admit a session compaction request. Steers by default: it runs at the next step boundary instead of waiting behind queued prompts.
+    /// Compact session. Queue a summary of the session&apos;s history. Steers by default: it runs before the next model call, ahead of queued messages.
     /// </summary>
     /// <param name = "request">The request body; an empty body is sent when omitted.</param>
     /// <param name = "requestOptions">The per-call options.</param>
@@ -182,7 +182,7 @@ public class SessionClient
     }
 
     /// <summary>
-    /// Fork session. Create a child session by copying projected history before a message. Omit before to copy the full history.
+    /// Fork session. Create a child session with this session&apos;s history before a message. Omit before to copy the full history.
     /// </summary>
     /// <param name = "request">The request body; an empty body is sent when omitted.</param>
     /// <param name = "requestOptions">The per-call options.</param>
@@ -284,7 +284,7 @@ public class SessionClient
     }
 
     /// <summary>
-    /// Get session message. Retrieve one projected message owned by the Session.
+    /// Get session message. Retrieve one message of the session by ID.
     /// </summary>
     /// <param name = "messageId">The &apos;messageID&apos; route value.</param>
     /// <param name = "requestOptions">The per-call options.</param>
@@ -320,7 +320,7 @@ public class SessionClient
     }
 
     /// <summary>
-    /// Interrupt session execution. Interrupt active execution owned by this OpenCode process. Returns interrupted=true when an active execution was interrupted and false for the idle no-op. When resume=true, execution resumes pending steering input and next-in-line control items (manual compaction, moves) while queued prompts remain parked.
+    /// Interrupt session execution. Stop the session&apos;s agent if it is running in this server process; interrupted=false means nothing was running. With resume=true it continues with pending steer items, compaction and moves, while queued messages keep waiting.
     /// </summary>
     /// <param name = "request">The request shaping the query.</param>
     /// <param name = "requestOptions">The per-call options.</param>
@@ -353,7 +353,7 @@ public class SessionClient
     }
 
     /// <summary>
-    /// List session inbox. List durable enqueued session work not yet delivered, ordered by enqueue sequence. Includes user, synthetic, compaction, and move items.
+    /// List session inbox. List user, synthetic, compaction and move items not yet delivered to the agent, oldest first. Delivered user and synthetic items move to session.message.list.
     /// </summary>
     /// <param name = "requestOptions">The per-call options.</param>
     /// <param name = "cancellationToken">The cancellation token.</param>
@@ -369,7 +369,7 @@ public class SessionClient
     }
 
     /// <summary>
-    /// Get session messages. Retrieve projected messages for a session, optionally filtered by type. Items keep the requested order across pages; use cursor.next or cursor.previous to move through the ordered timeline, passing the same type filter on each page.
+    /// Get session messages. List a session&apos;s messages, optionally filtered by type. Follow cursor.next or cursor.previous with the same type filter. Items still in the inbox aren&apos;t included.
     /// </summary>
     /// <param name = "request">The request shaping the query.</param>
     /// <param name = "requestOptions">The per-call options.</param>
@@ -395,7 +395,7 @@ public class SessionClient
     /// <exception cref = "OpenCodeApiException">The API returned a declared error status (declared: 400, 401, 404, 500); pagination API errors always throw.</exception>
     /// <exception cref = "OpenCodeTransportException">The server could not be reached or returned a malformed success body.</exception>
     /// <remarks>
-    /// Operation <c>session.message.list</c>: <c>GET /api/session/{sessionID}/message</c>. See <see cref = "ListMessagesAsync(SessionMessageListRequest, OpenCodeRequestOptions, CancellationToken)"/>. Get session messages. Retrieve projected messages for a session, optionally filtered by type. Items keep the requested order across pages; use cursor.next or cursor.previous to move through the ordered timeline, passing the same type filter on each page.
+    /// Operation <c>session.message.list</c>: <c>GET /api/session/{sessionID}/message</c>. See <see cref = "ListMessagesAsync(SessionMessageListRequest, OpenCodeRequestOptions, CancellationToken)"/>. Get session messages. List a session&apos;s messages, optionally filtered by type. Follow cursor.next or cursor.previous with the same type filter. Items still in the inbox aren&apos;t included.
     /// </remarks>
     public virtual CursorSequence<SessionMessageListResponse, ISessionMessageInfo> EnumerateMessagesAsync(SessionMessageListRequest? request = null, OpenCodeRequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
     {
@@ -471,13 +471,13 @@ public class SessionClient
     }
 
     /// <summary>
-    /// Send message. Durably admit one session input and schedule agent-loop execution unless resume is false.
+    /// Send message. Send a user message and start the agent unless resume is false. Returns once the message is queued, not when the agent finishes: wait with POST /api/experimental/session/:sessionID/wait or the session.execution.* events, then read the reply with GET /api/session/:sessionID/message. An archived session is unarchived.
     /// </summary>
     /// <param name = "request">The request body.</param>
     /// <param name = "requestOptions">The per-call options.</param>
     /// <param name = "cancellationToken">The cancellation token.</param>
     /// <returns>The &apos;SessionPromptResponse&apos; envelope.</returns>
-    /// <exception cref = "OpenCodeApiException">The API returned an error status (declared: 400, 401, 404, 409) and NoThrow was not selected.</exception>
+    /// <exception cref = "OpenCodeApiException">The API returned an error status (declared: 400, 401, 404, 409, 502) and NoThrow was not selected.</exception>
     /// <exception cref = "OpenCodeTransportException">The server could not be reached or returned a malformed success body.</exception>
     /// <remarks>
     /// Operation <c>session.prompt</c>: <c>POST /api/session/{sessionID}/prompt</c>.
@@ -545,7 +545,7 @@ public class SessionClient
     }
 
     /// <summary>
-    /// Run command. Execute a slash command callback immediately.
+    /// Run command. Run a named command in the session. Most commands send a prompt, so like session.prompt this returns before the agent finishes. An archived session is unarchived.
     /// </summary>
     /// <param name = "request">The request body.</param>
     /// <param name = "requestOptions">The per-call options.</param>
@@ -563,13 +563,13 @@ public class SessionClient
     }
 
     /// <summary>
-    /// Run shell command. Execute one shell command in the session&apos;s working directory. Emits a shell.started event before execution and a shell.ended event with the merged output after.
+    /// Run shell command. Execute one shell command in the session&apos;s working directory. Emits a shell.started event before execution and a shell.ended event with the merged output after. An archived session is unarchived.
     /// </summary>
     /// <param name = "request">The request body.</param>
     /// <param name = "requestOptions">The per-call options.</param>
     /// <param name = "cancellationToken">The cancellation token.</param>
     /// <returns>The &apos;SessionShellResponse&apos; envelope.</returns>
-    /// <exception cref = "OpenCodeApiException">The API returned an error status (declared: 400, 401, 404) and NoThrow was not selected.</exception>
+    /// <exception cref = "OpenCodeApiException">The API returned an error status (declared: 400, 401, 404, 503) and NoThrow was not selected.</exception>
     /// <exception cref = "OpenCodeTransportException">The server could not be reached or returned a malformed success body.</exception>
     /// <remarks>
     /// Operation <c>session.shell</c>: <c>POST /api/session/{sessionID}/shell</c>.
@@ -617,7 +617,7 @@ public class SessionClient
     }
 
     /// <summary>
-    /// Switch session agent. Switch the agent used by subsequent provider turns.
+    /// Switch session agent. Change the agent the session uses from its next model call on.
     /// </summary>
     /// <param name = "request">The request body.</param>
     /// <param name = "requestOptions">The per-call options.</param>
@@ -635,7 +635,7 @@ public class SessionClient
     }
 
     /// <summary>
-    /// Switch session model. Switch the model used by subsequent provider turns.
+    /// Switch session model. Change the model the session uses from its next model call on.
     /// </summary>
     /// <param name = "request">The request body.</param>
     /// <param name = "requestOptions">The per-call options.</param>

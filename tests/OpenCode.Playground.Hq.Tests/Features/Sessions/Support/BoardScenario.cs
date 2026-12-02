@@ -97,7 +97,7 @@ internal sealed class BoardScenario : OpenCodeClient, IAsyncDisposable
         internal static FormInfo Form() => new() { Id = "form_first", SessionId = "ses_0", Title = "question", Fields = [Pick] };
         internal static SessionFormReplyRequest Reply() => new() { Answer = new Dictionary<string, FormValue>(StringComparer.Ordinal) };
         internal static OpenCodeApiException Unauthorized() => new("unauthorized", 401, new UnauthorizedError { Message = "unauthorized" }, null);
-        internal static EventServerConnected Connected() => new() { Id = "connected", Data = new Dictionary<string, System.Text.Json.JsonElement>(StringComparer.Ordinal) };
+        internal static EventServerConnected Connected() => new() { Id = "connected", Data = new EventServerConnectedData() };
         internal static SessionInfo Session(int index, string directory) => new()
         {
             Id = "ses_" + index.ToString(CultureInfo.InvariantCulture),

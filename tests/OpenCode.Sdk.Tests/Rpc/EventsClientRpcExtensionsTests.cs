@@ -43,7 +43,7 @@ public sealed class EventsClientRpcExtensionsTests
         var first = RpcFacadeData.ObservedEvent(RpcFacadeData.ObservedType, FirstNonce);
         var second = RpcFacadeData.ObservedEvent(RpcFacadeData.ObservedType, SecondNonce);
         var stream = new DoorStream([
-            new EventServerConnected { Id = "marker", Data = new Dictionary<string, JsonElement>(StringComparer.Ordinal) },
+            new EventServerConnected { Id = "marker", Data = new EventServerConnectedData() },
             RpcFacadeData.ObservedEvent(OtherType, FirstNonce), first,
             RpcFacadeData.ObservedEvent("rpc.opencode.sdk.test.other.observed", FirstNonce),
             RpcFacadeData.ObservedEvent("rpc.OPENCODE.SDK.TEST.RPC.observed", FirstNonce),
