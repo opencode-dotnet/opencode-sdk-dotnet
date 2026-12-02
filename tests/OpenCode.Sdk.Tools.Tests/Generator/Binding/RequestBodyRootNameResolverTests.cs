@@ -98,6 +98,25 @@ public sealed class RequestBodyRootNameResolverTests
     }
 
     [Test]
+    public async Task Resolve_Should_Refuse_An_Inline_Body_Root_Two_Selected_Bodies_Share_Through_An_Alias()
+    {
+        var exception = await BindRefusalsAsync(BodyScenario("inline-twin"),
+            Curation(Groups("widget", RootGroup()), schemaAliases: [Alias(InlineBody(Update), InlineBody(Create))]), Create, Update);
+
+        await Assert.That(exception.Errors).IsEquivalentTo([new BindingError(BindingErrorCategory.Naming, InlineBody(Create),
+            $"request body root is claimed as both '{RequestName}' and 'WidgetUpdateRequest' by selected operations")], CollectionOrdering.Matching);
+    }
+
+    [Test]
+    public async Task Bind_Should_Refuse_A_Location_Selector_On_A_Body_That_Binds_As_A_Shared_Component()
+    {
+        var exception = await BindRefusalsAsync(BodyScenario("response-location"), Curation(Groups("widget", RootGroup())), Create, Get);
+
+        await Assert.That(exception.Errors.Select(static error => error.Problem))
+            .Contains($"the location selector cannot ride the request body, which binds as the shared component '{ComponentName}'");
+    }
+
+    [Test]
     public async Task Resolve_Should_Bind_A_Body_Root_An_Alias_Rewrites_Onto_As_The_Component()
     {
         var plan = await BindAsync(BodyScenario("alias"),
@@ -146,6 +165,8 @@ public sealed class RequestBodyRootNameResolverTests
         return new BindingTestHost().Bind(document, Selection(selected.Length == 0 ? [Create] : selected), curation);
     }
 
+    private static string InlineBody(string operationId) => $"op:{operationId}#/requestBody/content/application~1json/schema";
+
     private static string BodyTypeName(EmitPlan plan) =>
         plan.Clients.SelectMany(static client => client.Operations).Single(static operation => operation.OperationId == Create).RequestBody!.TypeName;
 
@@ -178,18 +199,27 @@ public sealed class RequestBodyRootNameResolverTests
                 .Property("draft", static property => property.Ref(Root), required: true))
             .WithSchema("Widget.Info", schema => Referrer(
                 schema.Type("object").Property("id", static property => property.Type("string"), required: true), referrer))
-            .WithOperation(Create, method: "post", path: "/api/widget", configure: static operation => operation
-                .RequestBody("application/json", static body => body.Ref(Root), required: true)
+            .WithOperation(Create, method: "post", path: "/api/widget", configure: operation => CreateBody(operation, referrer)
                 .Response(200, "application/json", static schema => schema.Ref("Widget.Info")))
             .WithOperation(Get, path: "/api/widget/archive", configure: operation => operation
-                .Response(200, "application/json", schema => schema.Ref(referrer is "response" or "ordered" ? Root : "Widget.Archive")));
-        if (referrer == "twin")
+                .Response(200, "application/json", schema => schema.Ref(referrer is "response" or "ordered" or "response-location" ? Root : "Widget.Archive")));
+        if (referrer is "twin" or "inline-twin")
         {
-            _ = spec.WithOperation(Update, method: "put", path: "/api/widget/update", configure: static operation => operation
-                .RequestBody("application/json", static body => body.Ref(Root), required: true)
+            _ = spec.WithOperation(Update, method: "put", path: "/api/widget/update", configure: operation => operation
+                .RequestBody("application/json", body => _ = referrer == "twin" ? body.Ref(Root) : Titled(body), required: true)
                 .Response(200, "application/json", static schema => schema.Ref("Widget.Info")));
         }
     });
+
+    private static OperationBuilder CreateBody(OperationBuilder operation, string referrer) => referrer switch
+    {
+        "inline-twin" => operation.RequestBody("application/json", static body => Titled(body), required: true),
+        "response-location" => operation.RequestBody("application/json", static body => body.Ref(Root), required: true)
+            .Parameter("location", "query", static schema => schema.Type("object").AdditionalPropertiesFalse()
+                .Property("directory", static property => property.AnyOf(static branch => branch.Type("string"), static branch => branch.Type("null"))),
+                deepObject: true),
+        _ => operation.RequestBody("application/json", static body => body.Ref(Root), required: true),
+    };
 
     private static void Referrer(SchemaBuilder info, string referrer) => _ = referrer switch
     {

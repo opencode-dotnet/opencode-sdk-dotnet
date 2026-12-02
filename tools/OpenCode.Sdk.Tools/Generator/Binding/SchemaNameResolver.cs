@@ -18,7 +18,7 @@ internal static partial class SchemaNameResolver
 
         var responseRoots = reachable.ResponseRootKeys.ToHashSet(StringComparer.Ordinal);
         var referrers = new ClaimReferrerValidator(document, reachable, selected);
-        var requestRoots = RequestBodyRootNameResolver.Resolve(selected, referrers);
+        var requestRoots = RequestBodyRootNameResolver.Resolve(selected, referrers, errors);
         var queryEnumRoots = QueryEnumRootNameResolver.Resolve(document, selected);
         var payloadRoots = EnvelopePayloadRootNameResolver.Resolve(document, selected, errors);
         var effectStreamTypes = EffectStreamRootNameResolver.Resolve(document, selected, referrers, errors);

@@ -125,6 +125,15 @@ internal sealed class SingleOperationBinder(OperationFacetContext context, Error
             return _context.Publish(local.RefuseFacet<QueryRequestPlan?>("operations mixing a request body and query parameters are supported only for the location selector"));
         }
 
+        // The selector rides the operation's own request model; a body bound as a shared component has none.
+        if (body is FacetResult<RequestBodyPlan?>.Bound { Value: { } bound }
+            && !string.Equals(bound.TypeName, OperationNamePolicy.RequestTypeName(_context.Operation), StringComparison.Ordinal))
+        {
+            var local = _context.CreateLocal();
+            return _context.Publish(local.RefuseFacet<QueryRequestPlan?>(
+                $"the location selector cannot ride the request body, which binds as the shared component '{bound.TypeName}'"));
+        }
+
         // Diagnostic facts never admit a refused query, even when the surviving properties can merge.
         return query is FacetResult<QueryRequestPlan?>.Bound
             ? new FacetResult<QueryRequestPlan?>.Bound(request with { RidesRequestBody = true }) : query;
