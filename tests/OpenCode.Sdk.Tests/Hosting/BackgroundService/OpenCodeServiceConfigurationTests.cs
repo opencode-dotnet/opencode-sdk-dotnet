@@ -327,7 +327,9 @@ public sealed class OpenCodeServiceConfigurationTests
         scenario.ClearCalls();
         var inventory = scenario.Inventory();
         var command = row.GetProperty("command").EnumerateArray().Select(static item => item.GetString()!).ToArray();
-        if (verdict.GetProperty("outcome").GetString() == "error")
+        // opencode's InvalidError for a config its read rejects is the SDK's refusal; its other errors are argument errors.
+        var invalid = verdict.GetProperty("message").GetString()?.StartsWith("Invalid service config at ", StringComparison.Ordinal) == true;
+        if (verdict.GetProperty("outcome").GetString() == "error" && !invalid)
         {
             await Assert.That(async () => await InvokeParityAsync(scenario, command, verdict)).Throws<ArgumentException>();
             await Assert.That(scenario.Stops).IsEmpty();
@@ -337,7 +339,7 @@ public sealed class OpenCodeServiceConfigurationTests
                 .IsEquivalentTo(Encoding.UTF8.GetBytes(initial!), CollectionOrdering.Matching);
             return;
         }
-        if (row.TryGetProperty("divergence", out _))
+        if (invalid || row.TryGetProperty("divergence", out _))
         {
             var failure = await Assert.That(async () => await InvokeParityAsync(scenario, command, verdict)).Throws<OpenCodeServerException>();
             await ServiceConfigScenario.AssertRefusalAsync(failure, scenario.Paths.ConfigFile!);

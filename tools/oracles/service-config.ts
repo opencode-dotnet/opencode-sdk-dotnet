@@ -84,7 +84,8 @@ async function run(scenario: Scenario) {
     return {
       name: scenario.name,
       outcome: Exit.isSuccess(exit) ? "ok" : "error",
-      message: failure === null ? null : failure instanceof Error ? failure.message : String(failure),
+      // The scenario root is random and machine-specific, so a message names the config file by a placeholder.
+      message: failure === null ? null : (failure instanceof Error ? failure.message : String(failure)).replaceAll(path, "<service config>"),
       output,
       file,
     }
