@@ -1,6 +1,6 @@
 # 🚀 Getting started
 
-Date: 2026-11-24
+Date: 2026-12-02
 
 Install the package, point a client at a server, and make three calls. Ten minutes, and the last
 one talks to a model.
@@ -270,7 +270,8 @@ if (model is not null)
   Call `client.Plugins.WaitForPluginsAsync()` before listing agents or integrations to give plugins
   a moment to load. A long-lived application can instead refresh a catalog on its matching event,
   such as `EventType.ModelUpdated`, `EventType.ProviderUpdated` or `EventType.PluginUpdated`, as
-  opencode's own clients do.
+  opencode's own clients do. An event without a location can concern any location: when one arrives,
+  refresh every location you have loaded, as opencode's app does.
 
   ```csharp
   await client.Plugins.WaitForPluginsAsync();

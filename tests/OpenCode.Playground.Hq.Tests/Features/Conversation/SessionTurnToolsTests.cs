@@ -83,7 +83,10 @@ public sealed class SessionTurnToolsTests
     [Arguments("model.updated", "workspace", true)]
     [Arguments("provider.updated", "workspace", true)]
     [Arguments("agent.updated", "elsewhere", false)]
-    public async Task FollowAsync_Should_Read_The_Choices_Again_When_The_Session_Folder_Announces_Its_Catalog(string type, string directory, bool reads)
+    [Arguments("agent.updated", null, true)]
+    [Arguments("model.updated", null, true)]
+    [Arguments("provider.updated", null, true)]
+    public async Task FollowAsync_Should_Read_The_Choices_Again_When_A_Catalog_Event_Can_Concern_The_Session_Folder(string type, string? directory, bool reads)
     {
         using var scenario = new ConversationScenario();
         await scenario.FollowAsync();
@@ -99,6 +102,16 @@ public sealed class SessionTurnToolsTests
         string[] expected = reads ? ["plan"] : [];
         await Assert.That(scenario.Conversation.Agents.Select(static agent => agent.Id)).IsEquivalentTo(expected, CollectionOrdering.Matching);
         await Assert.That(scenario.Conversation.Agent).IsEqualTo(reads ? "plan" : null);
+    }
+
+    [Test]
+    public async Task FollowAsync_Should_Not_Read_The_Choices_For_A_Location_Less_Catalog_Before_They_Are_Loaded()
+    {
+        using var scenario = new ConversationScenario();
+
+        await scenario.FollowAsync(Catalog("agent.updated", null));
+
+        await Assert.That(scenario.AgentCalls.Request).IsNull();
     }
 
     [Test]
