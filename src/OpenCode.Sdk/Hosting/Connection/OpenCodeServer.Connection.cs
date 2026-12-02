@@ -9,7 +9,8 @@ public partial class OpenCodeServer
     /// <param name="cancellationToken">The caller's token; its cancellation is never wrapped.</param>
     /// <returns>A connection whose mode describes ownership and available service operations.</returns>
     /// <exception cref="ArgumentException">Options contradict one another, the endpoint is refused, or managed options are invalid.</exception>
-    /// <exception cref="OpenCodeServerException">An explicit probe failed or a launcher or service door failed.</exception>
+    /// <exception cref="OpenCodeServerException">An explicit probe failed, the service config cannot be read or decoded,
+    /// or a launcher or service door failed.</exception>
     public static async Task<OpenCodeServerConnection> ResolveAsync(
         OpenCodeServerResolveOptions? options = null, CancellationToken cancellationToken = default) =>
         await ResolveWithSeamsAsync(options, new ConnectionSeams(new ServerDoors(), new ServiceEnvironment(), new ServiceFileSystem()), cancellationToken)

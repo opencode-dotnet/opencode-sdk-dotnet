@@ -50,17 +50,17 @@
   },
   {
     "name": "neither-read",
-    "outcome": "ok",
-    "message": null,
+    "outcome": "error",
+    "message": "Invalid service config at <service config>: Expected boolean | undefined\n  at [\"disabled\"]",
     "output": null,
     "file": "{\"disabled\":\"true\"}"
   },
   {
     "name": "neither-password",
-    "outcome": "ok",
-    "message": null,
-    "output": "@password",
-    "file": "{\n  \"password\": \"@password\"\n}\n"
+    "outcome": "error",
+    "message": "Invalid service config at <service config>: Expected boolean | undefined\n  at [\"disabled\"]",
+    "output": null,
+    "file": "{\"disabled\":\"true\"}"
   },
   {
     "name": "unknown-password",
@@ -176,9 +176,9 @@
   },
   {
     "name": "neither-shape",
-    "outcome": "ok",
-    "message": null,
-    "output": "{}",
+    "outcome": "error",
+    "message": "Invalid service config at <service config>: Expected boolean | undefined\n  at [\"disabled\"]",
+    "output": null,
     "file": "{\"disabled\":\"true\"}"
   },
   {

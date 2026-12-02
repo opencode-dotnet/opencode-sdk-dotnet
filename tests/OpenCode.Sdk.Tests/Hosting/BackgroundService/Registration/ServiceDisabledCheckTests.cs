@@ -2,6 +2,7 @@ using System.Text.Json.Nodes;
 using NSubstitute;
 using OpenCode.Sdk.Internal;
 using OpenCode.Sdk.Tests.Harness;
+using OpenCode.Sdk.Tests.Hosting.BackgroundService.Support;
 using OpenCode.Sdk.Tests.Support;
 using Testably.Abstractions.Testing;
 
@@ -32,11 +33,8 @@ public sealed class ServiceDisabledCheckTests
 
     [Test]
     [Arguments(ServiceConfigData.DisabledFalse)]
-    [Arguments(ServiceConfigData.DisabledAsString)]
-    [Arguments(ServiceConfigData.DisabledNull)]
-    [Arguments(ServiceConfigData.Malformed)]
     [Arguments(null)]
-    public async Task IsDisabledAsync_Should_Not_Disable_For_False_Absent_Or_Undecodable_Config(string? config)
+    public async Task IsDisabledAsync_Should_Not_Disable_For_False_Or_Absent_Config(string? config)
     {
         var selection = Select();
         var paths = Paths(selection);
@@ -46,6 +44,40 @@ public sealed class ServiceDisabledCheckTests
         }
 
         await Assert.That(await Check().IsDisabledAsync(selection, CancellationToken.None)).IsFalse();
+    }
+
+    [Test]
+    [Arguments(ServiceConfigData.DisabledAsString)]
+    [Arguments(ServiceConfigData.DisabledNull)]
+    [Arguments(ServiceConfigData.Malformed)]
+    public async Task IsDisabledAsync_Should_Refuse_An_Undecodable_Config(string config)
+    {
+        var selection = Select();
+        var path = Paths(selection).ConfigFile!;
+        await SeedAsync(path, config);
+
+        var failure = await Assert.That(async () => await Check().IsDisabledAsync(selection, CancellationToken.None))
+            .Throws<OpenCodeServerException>();
+        await ServiceConfigScenario.AssertRefusalAsync(failure, path);
+    }
+
+    [Test]
+    public async Task IsDisabledAsync_Should_Refuse_A_Failed_Config_Read_With_Its_Inner_Exception()
+    {
+        var scenario = new ServiceConfigScenario();
+        var path = scenario.Paths.ConfigFile!;
+        await scenario.SeedAsync(path, ServiceConfigData.DisabledTrue);
+        var cause = new IOException("The config read failed.");
+        scenario.FileSystem.TryReadAllBytesAsync(path, Arg.Any<CancellationToken>()).Returns((byte[]?)null);
+        scenario.FileSystem.ReadAllBytesUnlessMissingAsync(path, Arg.Any<CancellationToken>())
+            .Returns(Task.FromException<byte[]?>(cause));
+        var check = new ServiceDisabledCheck(scenario.Environment, scenario.FileSystem, scenario.Time);
+        var selection = ServiceSelection.Snapshot(scenario.Options);
+
+        var failure = await Assert.That(async () => await check.IsDisabledAsync(selection, CancellationToken.None))
+            .Throws<OpenCodeServerException>();
+
+        await ServiceConfigScenario.AssertRefusalAsync(failure, path, cause);
     }
 
     [Test]

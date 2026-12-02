@@ -23,32 +23,33 @@ internal sealed class TestablyServiceFileSystem(IFileSystem fileSystem) : IServi
         await stream.WriteAsync(bytes, cancellationToken).ConfigureAwait(false);
     }
 
-    public bool Exists(string path)
-    {
-        try
-        {
-            _ = fileSystem.File.GetAttributes(path);
-            return true;
-        }
-        catch (Exception exception) when (exception is FileNotFoundException or DirectoryNotFoundException)
-        {
-            return false;
-        }
-    }
-
     public async Task<byte[]?> TryReadAllBytesAsync(string path, CancellationToken cancellationToken)
     {
-        cancellationToken.ThrowIfCancellationRequested();
         try
         {
-            using var stream = fileSystem.FileStream.New(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-            using var buffer = new MemoryStream();
-            await stream.CopyToAsync(buffer, CopyBufferSize, cancellationToken).ConfigureAwait(false);
-            return buffer.ToArray();
+            return await ReadAllBytesUnlessMissingAsync(path, cancellationToken).ConfigureAwait(false);
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
             // The seam's contract: a missing or unreadable file is absent state.
+            return null;
+        }
+    }
+
+    public async Task<byte[]?> ReadAllBytesUnlessMissingAsync(string path, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var opened = false;
+        try
+        {
+            using var stream = fileSystem.FileStream.New(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            opened = true;
+            using var buffer = new MemoryStream();
+            await stream.CopyToAsync(buffer, CopyBufferSize, cancellationToken).ConfigureAwait(false);
+            return buffer.ToArray();
+        }
+        catch (Exception exception) when (!opened && exception is FileNotFoundException or DirectoryNotFoundException)
+        {
             return null;
         }
     }

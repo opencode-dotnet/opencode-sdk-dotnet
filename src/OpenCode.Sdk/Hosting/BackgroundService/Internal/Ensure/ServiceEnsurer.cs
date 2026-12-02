@@ -1,9 +1,11 @@
+using System.Security.Cryptography;
+
 namespace OpenCode.Sdk.Internal;
 
 /// <summary>
 /// The Ensure door behind <c>OpenCodeServer.EnsureAsync</c>, the CLI's managed-service resolution
 /// (<c>resolveManaged</c> in <c>server-connection.ts</c>) over the pinned client's <c>ensure</c>: the options are
-/// validated and copied before any I/O, the registration is located once, the <c>Error</c> policy
+/// validated and copied before any I/O, the registration is located once, the config is read, the <c>Error</c> policy
 /// runs its two Discover calls, and a <see cref="ServiceElection"/> does the rest.
 /// </summary>
 internal sealed class ServiceEnsurer(
@@ -29,7 +31,9 @@ internal sealed class ServiceEnsurer(
     /// <returns>The ready service's registration.</returns>
     /// <exception cref="ArgumentException">The options are blank, contradictory, or missing a value their policy needs.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The version policy is not a defined value.</exception>
-    /// <exception cref="OpenCodeServerException">No user home resolves, the election timed out, the service failed, its health protocol is incompatible, a contender failed, or a version mismatch was refused.</exception>
+    /// <exception cref="OpenCodeServerException">No user home resolves, the service config cannot be read or decoded,
+    /// the election timed out, the service failed, its health protocol is incompatible, a contender failed,
+    /// a version mismatch was refused, or the repair of a legacy config could not be written.</exception>
     public async Task<ServiceRegistration> EnsureAsync(OpenCodeServerEnsureOptions? options, CancellationToken cancellationToken)
     {
         var request = EnsureRequest.Snapshot(options);
@@ -39,6 +43,9 @@ internal sealed class ServiceEnsurer(
             .LocateAsync(request.Selection, cancellationToken)
             .ConfigureAwait(false);
 
+        using var random = RandomNumberGenerator.Create();
+        var store = new ServiceConfigStore(environment, fileSystem, time, new RandomCredential(random));
+        _ = await store.ReadOrRefuseAsync(request.Selection, cancellationToken).ConfigureAwait(false);
         return await EnsureLocatedAsync(request, paths, snapshot: null, cancellationToken).ConfigureAwait(false);
     }
 

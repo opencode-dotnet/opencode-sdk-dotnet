@@ -3,6 +3,7 @@ using System.Text.Json;
 using NSubstitute;
 using OpenCode.Sdk.Internal;
 using OpenCode.Sdk.Tests.Harness;
+using OpenCode.Sdk.Tests.Hosting.BackgroundService.Registration;
 using OpenCode.Sdk.Tests.Hosting.BackgroundService.Support;
 using TUnit.Assertions.Enums;
 
@@ -121,7 +122,8 @@ public sealed class OpenCodeServiceConfigurationTests
         var config = await OpenCodeServiceConfiguration.ReadWithSeamsAsync(scenario.Options, scenario.Store, caller.Token);
 
         await Assert.That(config.Port).IsEqualTo(5123);
-        var calls = scenario.FileSystem.ReceivedCalls().Where(static call => call.GetMethodInfo().Name == "TryReadAllBytesAsync").ToArray();
+        var calls = scenario.FileSystem.ReceivedCalls().Where(static call => call.GetMethodInfo().Name is
+            nameof(IServiceFileSystem.TryReadAllBytesAsync) or nameof(IServiceFileSystem.ReadAllBytesUnlessMissingAsync)).ToArray();
         await Assert.That(calls.Select(static call => (string)call.GetArguments()[0]!)).IsEquivalentTo(
             [scenario.Paths.ConfigFile, scenario.Paths.LegacyConfigFile, scenario.Paths.ConfigFile], CollectionOrdering.Matching);
         foreach (var call in calls)
@@ -159,12 +161,11 @@ public sealed class OpenCodeServiceConfigurationTests
             await OpenCodeServiceConfiguration.ReadWithSeamsAsync(scenario.Options, scenario.Store, CancellationToken.None))
             .Throws<OpenCodeServerException>();
 
-        await Assert.That(failure).IsNotNull();
-        await Assert.That(failure.Message).Contains(path);
+        await ServiceConfigScenario.AssertRefusalAsync(failure, path);
         await scenario.AssertUnchangedAsync(path, initial, inventory);
         string[] expected = donor
-            ? ["TryReadAllBytesAsync:" + scenario.Paths.ConfigFile, "Exists:" + scenario.Paths.ConfigFile, "TryReadAllBytesAsync:" + path]
-            : ["TryReadAllBytesAsync:" + path];
+            ? ["ReadAllBytesUnlessMissingAsync:" + scenario.Paths.ConfigFile, "TryReadAllBytesAsync:" + path]
+            : ["ReadAllBytesUnlessMissingAsync:" + path];
         await Assert.That(scenario.Calls).IsEquivalentTo(expected, CollectionOrdering.Matching);
     }
 
@@ -185,7 +186,27 @@ public sealed class OpenCodeServiceConfigurationTests
             ? "{\n  \"hostname\": \"legacy-on\",\n  \"env\": {\n    \"A\": \"1\"\n  },\n  \"remote\": {\n    \"route\": \"0011223344556677\"\n  }\n}\n"
             : "{\n  \"hostname\": \"legacy-off\",\n  \"env\": {\n    \"A\": \"1\"\n  }\n}\n");
         await Assert.That(scenario.Calls).IsEquivalentTo(
-            ["TryReadAllBytesAsync:" + scenario.Paths.ConfigFile, .. scenario.WriteCalls], CollectionOrdering.Matching);
+            ["ReadAllBytesUnlessMissingAsync:" + scenario.Paths.ConfigFile, .. scenario.WriteCalls], CollectionOrdering.Matching);
+    }
+
+    [Test]
+    [Arguments("port")]
+    [Arguments("password")]
+    public async Task ServiceConfigEditor_Should_Preserve_An_Undecodable_Config(string operation)
+    {
+        var scenario = new ServiceConfigScenario();
+        var path = scenario.Paths.ConfigFile!;
+        await scenario.SeedAsync(path, ServiceConfigData.DisabledAsString);
+        var inventory = scenario.Inventory();
+        Func<Task> edit = operation == "port"
+            ? () => OpenCodeServiceConfiguration.SetPortWithSeamsAsync(4096, scenario.Options, scenario.Editor, CancellationToken.None)
+            : () => OpenCodeServiceConfiguration.GetOrCreatePasswordWithSeamsAsync(scenario.Options, scenario.Editor, CancellationToken.None);
+
+        var failure = await Assert.That(edit).Throws<OpenCodeServerException>();
+
+        await ServiceConfigScenario.AssertRefusalAsync(failure, path);
+        await scenario.AssertUnchangedAsync(path, ServiceConfigData.DisabledAsString, inventory);
+        await Assert.That(scenario.Stops).IsEmpty();
     }
 
     [Test]
@@ -204,33 +225,31 @@ public sealed class OpenCodeServiceConfigurationTests
             "legacy-only" => scenario.Initial("legacy-on"),
             _ => scenario.Initial(name),
         };
-        if (initial is not null)
-        {
-            await scenario.SeedAsync(path, initial);
-        }
-        if (name == "unreadable")
-        {
-            scenario.FileSystem.TryReadAllBytesAsync(path, Arg.Any<CancellationToken>()).Returns((byte[]?)null);
-        }
+        var cause = await scenario.SeedForReadAsync(path, initial, unreadable: name == "unreadable");
         scenario.ClearCalls();
         var inventory = scenario.Inventory();
 
-        var config = await OpenCodeServiceConfiguration.ReadWithSeamsAsync(scenario.Options, scenario.Store, CancellationToken.None);
-
-        using var original = JsonDocument.Parse(initial ?? "{}");
-        await AssertViewAsync(config, name == "unknown-member" ? original.RootElement : default);
+        if (name is "unreadable" or "neither-shape")
+        {
+            var failure = await Assert.That(async () =>
+                await OpenCodeServiceConfiguration.ReadWithSeamsAsync(scenario.Options, scenario.Store, CancellationToken.None))
+                .Throws<OpenCodeServerException>();
+            await ServiceConfigScenario.AssertRefusalAsync(failure, path, cause);
+        }
+        else
+        {
+            var config = await OpenCodeServiceConfiguration.ReadWithSeamsAsync(scenario.Options, scenario.Store, CancellationToken.None);
+            using var original = JsonDocument.Parse(initial ?? "{}");
+            await AssertViewAsync(config, name == "unknown-member" ? original.RootElement : default);
+        }
         await Assert.That(scenario.Inventory()).IsEquivalentTo(inventory, CollectionOrdering.Matching);
         if (initial is not null)
         {
             await scenario.AssertUnchangedAsync(path, initial, inventory);
         }
-        string[] expected = name switch
-        {
-            "legacy-only" => ["TryReadAllBytesAsync:" + scenario.Paths.ConfigFile, "Exists:" + scenario.Paths.ConfigFile,
-                "TryReadAllBytesAsync:" + path],
-            "unreadable" or "absent" => ["TryReadAllBytesAsync:" + path, "Exists:" + path],
-            _ => ["TryReadAllBytesAsync:" + path],
-        };
+        string[] expected = name == "legacy-only"
+            ? ["ReadAllBytesUnlessMissingAsync:" + scenario.Paths.ConfigFile, "TryReadAllBytesAsync:" + path]
+            : ["ReadAllBytesUnlessMissingAsync:" + path];
         await Assert.That(scenario.Calls).IsEquivalentTo(expected, CollectionOrdering.Matching);
     }
 
@@ -243,8 +262,15 @@ public sealed class OpenCodeServiceConfigurationTests
         using var caller = new CancellationTokenSource();
         var failure = new OperationCanceledException(caller.Token);
         var path = donor ? scenario.Paths.LegacyConfigFile! : scenario.Paths.ConfigFile!;
-        scenario.FileSystem.TryReadAllBytesAsync(path, Arg.Any<CancellationToken>())
-            .Returns(_ => Task.FromException<byte[]?>(failure));
+        var faultedRead = Task.FromException<byte[]?>(failure);
+        if (donor)
+        {
+            scenario.FileSystem.TryReadAllBytesAsync(path, Arg.Any<CancellationToken>()).Returns(faultedRead);
+        }
+        else
+        {
+            scenario.FileSystem.ReadAllBytesUnlessMissingAsync(path, Arg.Any<CancellationToken>()).Returns(faultedRead);
+        }
         scenario.ClearCalls();
 
         var observed = await Assert.That(async () =>
@@ -254,8 +280,8 @@ public sealed class OpenCodeServiceConfigurationTests
 
         await Assert.That(observed).IsSameReferenceAs(failure);
         string[] calls = donor
-            ? ["TryReadAllBytesAsync:" + scenario.Paths.ConfigFile, "Exists:" + scenario.Paths.ConfigFile, "TryReadAllBytesAsync:" + path]
-            : ["TryReadAllBytesAsync:" + path];
+            ? ["ReadAllBytesUnlessMissingAsync:" + scenario.Paths.ConfigFile, "TryReadAllBytesAsync:" + path]
+            : ["ReadAllBytesUnlessMissingAsync:" + path];
         await Assert.That(scenario.Calls).IsEquivalentTo(calls, CollectionOrdering.Matching);
     }
 
@@ -301,7 +327,9 @@ public sealed class OpenCodeServiceConfigurationTests
         scenario.ClearCalls();
         var inventory = scenario.Inventory();
         var command = row.GetProperty("command").EnumerateArray().Select(static item => item.GetString()!).ToArray();
-        if (verdict.GetProperty("outcome").GetString() == "error")
+        // opencode's InvalidError for a config its read rejects is the SDK's refusal; its other errors are argument errors.
+        var invalid = verdict.GetProperty("message").GetString()?.StartsWith("Invalid service config at ", StringComparison.Ordinal) == true;
+        if (verdict.GetProperty("outcome").GetString() == "error" && !invalid)
         {
             await Assert.That(async () => await InvokeParityAsync(scenario, command, verdict)).Throws<ArgumentException>();
             await Assert.That(scenario.Stops).IsEmpty();
@@ -311,14 +339,14 @@ public sealed class OpenCodeServiceConfigurationTests
                 .IsEquivalentTo(Encoding.UTF8.GetBytes(initial!), CollectionOrdering.Matching);
             return;
         }
-        if (row.TryGetProperty("divergence", out _))
+        if (invalid || row.TryGetProperty("divergence", out _))
         {
             var failure = await Assert.That(async () => await InvokeParityAsync(scenario, command, verdict)).Throws<OpenCodeServerException>();
-            await Assert.That(failure).IsNotNull();
-            await Assert.That(failure.Message).Contains(scenario.Paths.ConfigFile!);
+            await ServiceConfigScenario.AssertRefusalAsync(failure, scenario.Paths.ConfigFile!);
             await Assert.That(scenario.Stops).IsEmpty();
             await scenario.AssertUnchangedAsync(scenario.Paths.ConfigFile!, initial!, inventory);
-            await Assert.That(scenario.Calls).IsEquivalentTo(["TryReadAllBytesAsync:" + scenario.Paths.ConfigFile], CollectionOrdering.Matching);
+            await Assert.That(scenario.Calls).IsEquivalentTo(["ReadAllBytesUnlessMissingAsync:" + scenario.Paths.ConfigFile],
+                CollectionOrdering.Matching);
             return;
         }
 
@@ -351,10 +379,8 @@ public sealed class OpenCodeServiceConfigurationTests
         else if (expected == initial)
         {
             await Assert.That(scenario.Inventory()).IsEquivalentTo(inventory, CollectionOrdering.Matching);
-            string[] calls = initial is null
-                ? ["TryReadAllBytesAsync:" + scenario.Paths.ConfigFile, "Exists:" + scenario.Paths.ConfigFile]
-                : ["TryReadAllBytesAsync:" + scenario.Paths.ConfigFile];
-            await Assert.That(scenario.Calls).IsEquivalentTo(calls, CollectionOrdering.Matching);
+            await Assert.That(scenario.Calls).IsEquivalentTo(["ReadAllBytesUnlessMissingAsync:" + scenario.Paths.ConfigFile],
+                CollectionOrdering.Matching);
         }
     }
 
@@ -374,7 +400,7 @@ public sealed class OpenCodeServiceConfigurationTests
         }
         else if (command[0] == "read")
         {
-            _ = await scenario.Store.ReadForWriteAsync(ServiceSelection.Snapshot(scenario.Options), CancellationToken.None);
+            _ = await scenario.Store.ReadOrRefuseAsync(ServiceSelection.Snapshot(scenario.Options), CancellationToken.None);
         }
         else if (command.Length == 2)
         {
@@ -427,7 +453,7 @@ public sealed class OpenCodeServiceConfigurationTests
             scenario.Store, CancellationToken.None);
 
         await Assert.That(config.Port).IsEqualTo(port);
-        await Assert.That(scenario.Calls).IsEquivalentTo(["TryReadAllBytesAsync:" + path], CollectionOrdering.Matching);
+        await Assert.That(scenario.Calls).IsEquivalentTo(["ReadAllBytesUnlessMissingAsync:" + path], CollectionOrdering.Matching);
     }
 
     private static async Task AssertViewAsync(OpenCodeServiceConfig config, JsonElement expected)

@@ -4,9 +4,6 @@ using System.Runtime.InteropServices;
 using System.Text;
 using NSubstitute;
 using OpenCode.Sdk.Internal;
-#if NET
-using OpenCode.Sdk.Tests.Support;
-#endif
 using Testably.Abstractions;
 using TUnit.Assertions.Enums;
 
@@ -60,49 +57,6 @@ public sealed class ServiceFileSystemTests
 #endif
     }
 
-    [Test]
-    public async Task Exists_Should_Report_Files_And_Directories_And_Reject_Missing_Entries()
-    {
-        using var directory = new OwnedTemporaryDirectory();
-        var file = directory.File("exists.json");
-        _ = await new ServiceFileSystem().TryCreateExclusiveAsync(file, Content, CancellationToken.None);
-        var fileSystem = new ServiceFileSystem();
-
-        await Assert.That(file).Satisfies(path => path is not null && fileSystem.Exists(path));
-        await Assert.That(directory.Path).Satisfies(path => path is not null && fileSystem.Exists(path));
-        await Assert.That(directory.File("absent.json")).Satisfies(path => path is not null && !fileSystem.Exists(path));
-        await Assert.That(directory.File("missing", "absent.json")).Satisfies(path => path is not null && !fileSystem.Exists(path));
-    }
-
-#if NET
-    [Test]
-    public async Task Exists_Should_Report_A_File_Inside_A_Directory_That_Cannot_Be_Searched()
-    {
-        if (OperatingSystem.IsWindows())
-        {
-            BranchReport.Print("Windows — Unix directory modes do not apply");
-            return;
-        }
-
-        using var directory = new OwnedTemporaryDirectory();
-        var file = directory.File("inaccessible.json");
-        directory.FileSystem.File.WriteAllBytes(file, Content);
-        var mode = directory.FileSystem.File.GetUnixFileMode(directory.Path);
-        try
-        {
-            directory.FileSystem.File.SetUnixFileMode(directory.Path, UnixFileMode.None);
-            await Assert.That(() => directory.FileSystem.File.GetAttributes(file)).Throws<UnauthorizedAccessException>();
-
-            await Assert.That(file).Satisfies(path => path is not null && new ServiceFileSystem().Exists(path));
-            BranchReport.Print("POSIX — an entry under an unsearchable directory reads as present");
-        }
-        finally
-        {
-            directory.FileSystem.File.SetUnixFileMode(directory.Path, mode);
-        }
-    }
-#endif
-
     private static class ServiceFileSystemData
     {
         public const int SharingViolation = 32;
@@ -148,13 +102,19 @@ public sealed class ServiceFileSystemTests
     }
 
     [Test]
-    public async Task TryReadAllBytesAsync_Should_Read_Exact_Bytes()
+    public async Task TryReadAllBytesAsync_Should_Read_Exact_Bytes() =>
+        await AssertExactBytesAsync(new ServiceFileSystem().TryReadAllBytesAsync);
+
+    [Test]
+    public async Task ReadAllBytesUnlessMissingAsync_Should_Read_Exact_Bytes() =>
+        await AssertExactBytesAsync(new ServiceFileSystem().ReadAllBytesUnlessMissingAsync);
+
+    private static async Task AssertExactBytesAsync(Func<string, CancellationToken, Task<byte[]?>> read)
     {
         using var directory = new OwnedTemporaryDirectory();
         var path = directory.File("read.json");
         directory.FileSystem.File.WriteAllBytes(path, Content);
-
-        var bytes = await new ServiceFileSystem().TryReadAllBytesAsync(path, CancellationToken.None);
+        var bytes = await read(path, CancellationToken.None);
 
         await Assert.That(bytes).IsEquivalentTo(Content, CollectionOrdering.Matching);
     }
@@ -167,6 +127,29 @@ public sealed class ServiceFileSystemTests
 
         await Assert.That(await fileSystem.TryReadAllBytesAsync(directory.File("absent.json"), CancellationToken.None)).IsNull();
         await Assert.That(await fileSystem.TryReadAllBytesAsync(directory.File("missing", "nested.json"), CancellationToken.None)).IsNull();
+    }
+
+    [Test]
+    public async Task ReadAllBytesUnlessMissingAsync_Should_Return_Null_For_A_Missing_File_Or_Directory()
+    {
+        using var directory = new OwnedTemporaryDirectory();
+        var fileSystem = new ServiceFileSystem();
+
+        await Assert.That(await fileSystem.ReadAllBytesUnlessMissingAsync(directory.File("absent.json"), CancellationToken.None)).IsNull();
+        await Assert.That(await fileSystem.ReadAllBytesUnlessMissingAsync(directory.File("missing", "nested.json"), CancellationToken.None))
+            .IsNull();
+    }
+
+    [Test]
+    public async Task ReadAllBytesUnlessMissingAsync_Should_Throw_When_The_Path_Is_A_Directory()
+    {
+        using var directory = new OwnedTemporaryDirectory();
+        var path = directory.File("existing");
+        _ = directory.FileSystem.Directory.CreateDirectory(path);
+
+        var error = await Assert.That(async () => await new ServiceFileSystem().ReadAllBytesUnlessMissingAsync(path, CancellationToken.None))
+            .Throws<Exception>();
+        await Assert.That(error).Satisfies(exception => exception is IOException or UnauthorizedAccessException);
     }
 
     /// <summary>

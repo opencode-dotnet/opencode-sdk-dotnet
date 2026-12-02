@@ -55,8 +55,7 @@ public sealed class ServiceConfigEditorTests
 
         var failure = await ChangeHostnameFailureAsync(scenario);
 
-        await Assert.That(failure).IsNotNull();
-        await Assert.That(failure.Message).Contains(path);
+        await ServiceConfigScenario.AssertRefusalAsync(failure, path);
         await Assert.That(scenario.Stops).IsEmpty();
         await scenario.AssertUnchangedAsync(path, initial, inventory);
     }
@@ -108,8 +107,8 @@ public sealed class ServiceConfigEditorTests
         }
         string[] events = row.Stops == 0 ? ["read", "rename"] : ["read", "stop", "read", "rename"];
         await Assert.That(scenario.Events).IsEquivalentTo(events, CollectionOrdering.Matching);
-        string[] calls = row.Stops == 0 ? ["TryReadAllBytesAsync:" + scenario.Paths.ConfigFile, .. scenario.WriteCalls]
-            : ["TryReadAllBytesAsync:" + scenario.Paths.ConfigFile, "TryReadAllBytesAsync:" + scenario.Paths.ConfigFile, .. scenario.WriteCalls];
+        var read = "ReadAllBytesUnlessMissingAsync:" + scenario.Paths.ConfigFile;
+        string[] calls = row.Stops == 0 ? [read, .. scenario.WriteCalls] : [read, read, .. scenario.WriteCalls];
         await Assert.That(scenario.Calls).IsEquivalentTo(calls, CollectionOrdering.Matching);
     }
 
@@ -138,7 +137,8 @@ public sealed class ServiceConfigEditorTests
             .IsEqualTo(name == "stored-password" ? 0 : 1);
         scenario.ClearCalls();
         await Assert.That(await editor.GetOrCreatePasswordAsync(scenario.Options, CancellationToken.None)).IsEqualTo(password);
-        await Assert.That(scenario.Calls).IsEquivalentTo(["TryReadAllBytesAsync:" + scenario.Paths.ConfigFile], CollectionOrdering.Matching);
+        await Assert.That(scenario.Calls).IsEquivalentTo(["ReadAllBytesUnlessMissingAsync:" + scenario.Paths.ConfigFile],
+            CollectionOrdering.Matching);
     }
 
     [Test]

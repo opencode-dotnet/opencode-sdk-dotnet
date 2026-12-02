@@ -22,12 +22,9 @@ internal sealed class ServiceConfigScenario
         Environment.GetEnvironmentVariable("XDG_STATE_HOME").Returns(Files.Path.Combine(Root, "state"));
         Adapter = new TestablyServiceFileSystem(Files);
         FileSystem.TryReadAllBytesAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
-            .Returns(call =>
-            {
-                Events.Add("read");
-                return Adapter.TryReadAllBytesAsync(call.ArgAt<string>(0), call.ArgAt<CancellationToken>(1));
-            });
-        FileSystem.Exists(Arg.Any<string>()).Returns(call => Adapter.Exists(call.Arg<string>()));
+            .Returns(call => Adapter.TryReadAllBytesAsync(RecordRead(call.Arg<string>()), call.Arg<CancellationToken>()));
+        FileSystem.ReadAllBytesUnlessMissingAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(call => Adapter.ReadAllBytesUnlessMissingAsync(RecordRead(call.Arg<string>()), call.Arg<CancellationToken>()));
         FileSystem.When(files => files.CreateDirectory(Arg.Any<string>()))
             .Do(call => Adapter.CreateDirectory(call.Arg<string>()));
         FileSystem.WriteOwnerOnlyAsync(Arg.Any<string>(), Arg.Any<ReadOnlyMemory<byte>>(), Arg.Any<CancellationToken>())
@@ -76,8 +73,14 @@ internal sealed class ServiceConfigScenario
             "WriteOwnerOnlyAsync:" + Paths.ConfigFile + ".12345.tmp", "Rename:" + Paths.ConfigFile + ".12345.tmp"];
 
     public IReadOnlyList<string> MigrationCalls =>
-        ["TryReadAllBytesAsync:" + Paths.ConfigFile, "Exists:" + Paths.ConfigFile, "TryReadAllBytesAsync:" + Paths.LegacyConfigFile,
-            "TryCreateExclusiveAsync:" + Paths.ConfigFile, "TryReadAllBytesAsync:" + Paths.ConfigFile];
+        ["ReadAllBytesUnlessMissingAsync:" + Paths.ConfigFile, "TryReadAllBytesAsync:" + Paths.LegacyConfigFile,
+            "TryCreateExclusiveAsync:" + Paths.ConfigFile, "ReadAllBytesUnlessMissingAsync:" + Paths.ConfigFile];
+
+    private string RecordRead(string path)
+    {
+        Events.Add("read");
+        return path;
+    }
 
     public string? Initial(string name)
     {
@@ -95,6 +98,23 @@ internal sealed class ServiceConfigScenario
         await Assert.That(await Adapter.TryCreateExclusiveAsync(path, content, CancellationToken.None)).IsTrue();
     }
 
+    public async Task<IOException?> SeedForReadAsync(string path, string? initial, bool unreadable)
+    {
+        if (initial is not null)
+        {
+            await SeedAsync(path, initial);
+        }
+        if (!unreadable)
+        {
+            return null;
+        }
+
+        var cause = new IOException("Cannot read the current config.");
+        FileSystem.ReadAllBytesUnlessMissingAsync(path, Arg.Any<CancellationToken>())
+            .Returns(Task.FromException<byte[]?>(cause));
+        return cause;
+    }
+
     public async Task<string> ReadTextAsync(string path)
     {
         var bytes = await Adapter.TryReadAllBytesAsync(path, CancellationToken.None);
@@ -107,6 +127,16 @@ internal sealed class ServiceConfigScenario
         var initial = Initial(name)!;
         await SeedAsync(Paths.LegacyConfigFile!, initial);
         return initial;
+    }
+
+    public static async Task AssertRefusalAsync(OpenCodeServerException? failure, string path, Exception? cause = null)
+    {
+        await Assert.That(failure).IsNotNull();
+        await Assert.That(failure.Message).IsEqualTo($"Service config '{path}' could not be read or decoded; the SDK refuses to use or rewrite it.");
+        if (cause is not null)
+        {
+            await Assert.That(failure.InnerException).IsSameReferenceAs(cause);
+        }
     }
 
     public async Task AssertUnchangedAsync(string path, string initial, IReadOnlyList<string> inventory)

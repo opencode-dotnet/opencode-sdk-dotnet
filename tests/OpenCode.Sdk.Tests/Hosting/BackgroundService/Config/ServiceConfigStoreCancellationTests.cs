@@ -13,16 +13,21 @@ public sealed class ServiceConfigStoreCancellationTests
     [Arguments("copy", false)]
     [Arguments("copy", true)]
     [Arguments("write", false)]
-    public async Task ReadForWriteAsync_Should_Propagate_The_Cancellation_Instance_With_No_Later_Call(string stage, bool readDoor)
+    public async Task ReadOrRefuseAsync_Should_Propagate_The_Cancellation_Instance_With_No_Later_Call(string stage, bool readDoor)
     {
         var scenario = new ServiceConfigScenario("beta");
         await scenario.SeedDonorAsync("unknown-member");
         using var caller = new CancellationTokenSource();
         var cause = new OperationCanceledException(caller.Token);
-        if (stage is "config" or "donor")
+        if (stage == "config")
         {
-            var path = stage == "config" ? scenario.Paths.ConfigFile! : scenario.Paths.LegacyConfigFile!;
-            scenario.FileSystem.TryReadAllBytesAsync(path, Arg.Any<CancellationToken>()).Returns(Task.FromException<byte[]?>(cause));
+            scenario.FileSystem.ReadAllBytesUnlessMissingAsync(scenario.Paths.ConfigFile!, Arg.Any<CancellationToken>())
+                .Returns(Task.FromException<byte[]?>(cause));
+        }
+        else if (stage == "donor")
+        {
+            scenario.FileSystem.TryReadAllBytesAsync(scenario.Paths.LegacyConfigFile!, Arg.Any<CancellationToken>())
+                .Returns(Task.FromException<byte[]?>(cause));
         }
         else if (stage == "copy")
         {
@@ -49,10 +54,10 @@ public sealed class ServiceConfigStoreCancellationTests
         }).Throws<OperationCanceledException>();
 
         await Assert.That(failure).IsSameReferenceAs(cause);
-        var expected = new List<string> { "TryReadAllBytesAsync:" + scenario.Paths.ConfigFile };
+        var expected = new List<string> { "ReadAllBytesUnlessMissingAsync:" + scenario.Paths.ConfigFile };
         if (stage != "config")
         {
-            expected.AddRange(["Exists:" + scenario.Paths.ConfigFile, "TryReadAllBytesAsync:" + scenario.Paths.LegacyConfigFile]);
+            expected.Add("TryReadAllBytesAsync:" + scenario.Paths.LegacyConfigFile);
         }
         if (stage is "copy" or "write")
         {
@@ -60,7 +65,7 @@ public sealed class ServiceConfigStoreCancellationTests
         }
         if (stage == "write")
         {
-            expected.AddRange(["TryReadAllBytesAsync:" + scenario.Paths.ConfigFile,
+            expected.AddRange(["ReadAllBytesUnlessMissingAsync:" + scenario.Paths.ConfigFile,
                 "CreateDirectory:" + scenario.Files.Path.GetDirectoryName(scenario.Paths.ConfigFile),
                 "WriteOwnerOnlyAsync:" + scenario.Paths.ConfigFile + ".12345.tmp"]);
         }

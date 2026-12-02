@@ -18,8 +18,8 @@ public static class OpenCodeServiceConfiguration
     /// <remarks>
     /// The CLI's own OpenTunnel client creates or resumes the device's tunnel, which can take up to
     /// five minutes, then stops its channel's registered service and stores the route. Nothing restarts it.
-    /// The SDK reads no config before the run and performs no stop or write for the CLI. Its refusal
-    /// protects only SDK-managed writes: the CLI reads and rewrites what upstream accepts, including
+    /// The SDK reads no config before the run and performs no stop or write for the CLI.
+    /// The CLI reads and rewrites what upstream accepts, including
     /// documents the SDK's writes refuse, without losing settings it can read.
     /// CliCommand, Channel and Environment must describe the same config. The read-back uses the
     /// SDK process's roots and the shared read, which may migrate a donor or repair a legacy remote value.
@@ -50,13 +50,12 @@ public static class OpenCodeServiceConfiguration
     /// <param name="cancellationToken">The caller's token; its cancellation propagates.</param>
     /// <returns>The configuration without the password or remote route.</returns>
     /// <exception cref="ArgumentException">An option is blank.</exception>
-    /// <exception cref="OpenCodeServerException">No user home resolves for an XDG fallback; the config or legacy donor
-    /// is a document opencode's CLI may read but the SDK refuses to read; or the repair could not be written.</exception>
+    /// <exception cref="OpenCodeServerException">No user home resolves for an XDG fallback; the service config cannot be read or decoded;
+    /// a legacy donor the CLI may copy cannot be decoded; or the repair could not be written.</exception>
     /// <remarks>
     /// Copies a current-shape legacy donor only when the current file is absent. A legacy boolean
     /// <c>remote</c> is repaired in place: true becomes a new route, false drops the member.
-    /// Otherwise writes nothing. A document proven unreadable by the CLI reads as empty; a document
-    /// the strict reader cannot decode but the CLI may read is refused, even when no repair is needed.
+    /// Otherwise writes nothing. A config that cannot be read or decoded is refused, even when no repair is needed.
     /// </remarks>
     public static async Task<OpenCodeServiceConfig> ReadAsync(
         OpenCodeServiceConfigOptions? options = null, CancellationToken cancellationToken = default)
@@ -70,8 +69,8 @@ public static class OpenCodeServiceConfiguration
     /// <param name="cancellationToken">The caller's token; its cancellation propagates.</param>
     /// <returns>The password used when the service next starts; this is the one result that exposes the password.</returns>
     /// <exception cref="ArgumentException">An option is blank.</exception>
-    /// <exception cref="OpenCodeServerException">No user home resolves; the config or legacy donor is a document
-    /// opencode's CLI may read but the SDK refuses to rewrite; or the file could not be written.</exception>
+    /// <exception cref="OpenCodeServerException">No user home resolves; the service config cannot be read or decoded;
+    /// a legacy donor the CLI may copy cannot be decoded; or the file could not be written.</exception>
     /// <remarks>Reads and repairs as every SDK-managed write does, stops nothing, and stores 32 random bytes in unpadded base64url.</remarks>
     public static async Task<string> GetOrCreatePasswordAsync(
         OpenCodeServiceConfigOptions? options = null, CancellationToken cancellationToken = default)
@@ -88,7 +87,8 @@ public static class OpenCodeServiceConfiguration
     /// <returns>The completed configuration change.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="hostname"/> is null.</exception>
     /// <exception cref="ArgumentException">An option is blank.</exception>
-    /// <exception cref="OpenCodeServerException">No home resolves; the CLI-readable config or donor is refused; stopping or writing fails.</exception>
+    /// <exception cref="OpenCodeServerException">No home resolves; the config cannot be read or decoded;
+    /// a migration donor is refused; stopping or writing fails.</exception>
     /// <remarks>Stops as <see cref="OpenCodeServer.StopAsync"/> does for this channel, then rewrites the whole file the CLI's way.
     /// Nothing restarts the service. A failed stop leaves the requested change unmade.</remarks>
     public static async Task SetHostnameAsync(
@@ -112,7 +112,8 @@ public static class OpenCodeServiceConfiguration
     /// <param name="cancellationToken">The caller's token.</param>
     /// <returns>The completed configuration change.</returns>
     /// <exception cref="ArgumentException">An option is blank.</exception>
-    /// <exception cref="OpenCodeServerException">No home resolves; the CLI-readable config or donor is refused; stopping or writing fails.</exception>
+    /// <exception cref="OpenCodeServerException">No home resolves; the config cannot be read or decoded;
+    /// a migration donor is refused; stopping or writing fails.</exception>
     /// <remarks>When true, stops as <see cref="OpenCodeServer.StopAsync"/> does for this channel. False stops nothing.
     /// Rewrites the whole file the CLI's way, restarts nothing, and leaves the requested change unmade if stopping fails.</remarks>
     public static async Task SetDisabledAsync(
@@ -134,7 +135,8 @@ public static class OpenCodeServiceConfiguration
     /// <returns>The completed configuration change.</returns>
     /// <exception cref="ArgumentOutOfRangeException">The port is outside 1 to 65535.</exception>
     /// <exception cref="ArgumentException">An option is blank.</exception>
-    /// <exception cref="OpenCodeServerException">No home resolves; the CLI-readable config or donor is refused; stopping or writing fails.</exception>
+    /// <exception cref="OpenCodeServerException">No home resolves; the config cannot be read or decoded;
+    /// a migration donor is refused; stopping or writing fails.</exception>
     /// <remarks>Stops as <see cref="OpenCodeServer.StopAsync"/> does for this channel, then rewrites the whole file the CLI's way.
     /// Nothing restarts the service. A failed stop leaves the requested change unmade.</remarks>
     public static async Task SetPortAsync(int port, OpenCodeServiceConfigOptions? options = null, CancellationToken cancellationToken = default)
@@ -159,7 +161,8 @@ public static class OpenCodeServiceConfiguration
     /// <returns>The completed configuration change.</returns>
     /// <exception cref="ArgumentNullException">The password is null.</exception>
     /// <exception cref="ArgumentException">An option is blank.</exception>
-    /// <exception cref="OpenCodeServerException">No home resolves; the CLI-readable config or donor is refused; stopping or writing fails.</exception>
+    /// <exception cref="OpenCodeServerException">No home resolves; the config cannot be read or decoded;
+    /// a migration donor is refused; stopping or writing fails.</exception>
     /// <remarks>Stops as <see cref="OpenCodeServer.StopAsync"/> does for this channel, then rewrites the whole file the CLI's way.
     /// Nothing restarts the service. A failed stop leaves the requested change unmade.</remarks>
     public static async Task SetPasswordAsync(
@@ -184,7 +187,8 @@ public static class OpenCodeServiceConfiguration
     /// <returns>The completed configuration change.</returns>
     /// <exception cref="ArgumentNullException">The list or one item is null.</exception>
     /// <exception cref="ArgumentException">The list is empty, an item is invalid, or an option is blank.</exception>
-    /// <exception cref="OpenCodeServerException">No home resolves; the CLI-readable config or donor is refused; stopping or writing fails.</exception>
+    /// <exception cref="OpenCodeServerException">No home resolves; the config cannot be read or decoded;
+    /// a migration donor is refused; stopping or writing fails.</exception>
     /// <remarks>Stops as <see cref="OpenCodeServer.StopAsync"/> does for this channel, then rewrites the whole file the CLI's way.
     /// Nothing restarts the service. A failed stop leaves the requested change unmade.</remarks>
     public static async Task SetCorsOriginsAsync(
@@ -228,7 +232,8 @@ public static class OpenCodeServiceConfiguration
     /// <returns>The completed configuration change.</returns>
     /// <exception cref="ArgumentNullException">The name or value is null.</exception>
     /// <exception cref="ArgumentException">An option is blank.</exception>
-    /// <exception cref="OpenCodeServerException">No home resolves; the CLI-readable config or donor is refused; stopping or writing fails.</exception>
+    /// <exception cref="OpenCodeServerException">No home resolves; the config cannot be read or decoded;
+    /// a migration donor is refused; stopping or writing fails.</exception>
     /// <remarks>Stops as <see cref="OpenCodeServer.StopAsync"/> does for this channel, then rewrites the whole file the CLI's way.
     /// Nothing restarts the service. A failed stop leaves the requested change unmade.</remarks>
     public static async Task SetEnvironmentVariableAsync(
@@ -252,7 +257,8 @@ public static class OpenCodeServiceConfiguration
     /// <param name="cancellationToken">The caller's token.</param>
     /// <returns>The completed configuration change.</returns>
     /// <exception cref="ArgumentException">An option is blank.</exception>
-    /// <exception cref="OpenCodeServerException">No home resolves; the CLI-readable config or donor is refused; stopping or writing fails.</exception>
+    /// <exception cref="OpenCodeServerException">No home resolves; the config cannot be read or decoded;
+    /// a migration donor is refused; stopping or writing fails.</exception>
     /// <remarks>Stops as <see cref="OpenCodeServer.StopAsync"/> does for this channel and rewrites the whole file the CLI's way.
     /// Forgets the route: enabling again issues a new address. Records acceptance when remote was enabled, leaving it unchanged otherwise.
     /// Nothing restarts the service. A failed stop leaves the requested change unmade.</remarks>
@@ -274,7 +280,8 @@ public static class OpenCodeServiceConfiguration
     /// <returns>The completed configuration change.</returns>
     /// <exception cref="ArgumentOutOfRangeException">The setting is undefined.</exception>
     /// <exception cref="ArgumentException">An option is blank.</exception>
-    /// <exception cref="OpenCodeServerException">No home resolves; the CLI-readable config or donor is refused; stopping or writing fails.</exception>
+    /// <exception cref="OpenCodeServerException">No home resolves; the config cannot be read or decoded;
+    /// a migration donor is refused; stopping or writing fails.</exception>
     /// <remarks>Except for Disabled, stops as <see cref="OpenCodeServer.StopAsync"/> does for this channel.
     /// Rewrites the whole file the CLI's way, restarts nothing, and leaves the requested change unmade if stopping fails.</remarks>
     public static async Task UnsetAsync(
@@ -302,7 +309,8 @@ public static class OpenCodeServiceConfiguration
     /// <returns>The completed configuration change.</returns>
     /// <exception cref="ArgumentNullException">The name is null.</exception>
     /// <exception cref="ArgumentException">An option is blank.</exception>
-    /// <exception cref="OpenCodeServerException">No home resolves; the CLI-readable config or donor is refused; stopping or writing fails.</exception>
+    /// <exception cref="OpenCodeServerException">No home resolves; the config cannot be read or decoded;
+    /// a migration donor is refused; stopping or writing fails.</exception>
     /// <remarks>Stops as <see cref="OpenCodeServer.StopAsync"/> does for this channel, then rewrites the whole file the CLI's way.
     /// Nothing restarts the service. A failed stop leaves the requested change unmade.</remarks>
     public static async Task UnsetEnvironmentVariableAsync(
@@ -363,7 +371,7 @@ public static class OpenCodeServiceConfiguration
     private static async Task<OpenCodeServiceConfig> ReadSelectedAsync(
         ServiceSelection selection, ServiceConfigStore store, CancellationToken cancellationToken)
     {
-        var document = await store.ReadForWriteAsync(selection, cancellationToken).ConfigureAwait(false);
+        var document = await store.ReadOrRefuseAsync(selection, cancellationToken).ConfigureAwait(false);
         return OpenCodeServiceConfig.From(document);
     }
 }

@@ -14,11 +14,10 @@ namespace OpenCode.Sdk.Internal;
 /// <see cref="TryReadEnvironment"/> and <see cref="IsCurrent"/> keep their narrower projection for
 /// Ensure and migration. Earlier builds stored
 /// <c>remote</c> as a boolean: the CLI's <c>read()</c> still accepts that legacy shape and rewrites it
-/// in place; the SDK's config store does the same for every service-configuration operation that
-/// reads through it, ReadAsync included, and Discovery, Ensure and Stop read the document as it is.
-/// The CLI's <c>migrateConfig</c> copies only the current shape. Discovery, Ensure and Stop treat
-/// any other document as absent config. The config store refuses a document the strict reader
-/// cannot decode but the CLI may read; a document proven unreadable by the CLI is empty config.
+/// in place; the SDK's config store does the same for administration, resolution and Ensure.
+/// The store refuses any current file it cannot read or materialize. The CLI's <c>migrateConfig</c>
+/// copies only the current shape: the store skips a rejected donor but refuses one the CLI may copy
+/// that the SDK cannot materialize.
 /// </summary>
 internal static class ServiceConfigReader
 {
@@ -49,19 +48,10 @@ internal static class ServiceConfigReader
         return text.Length > 0 && text[0] == '\uFEFF' ? null : System.Text.Encoding.UTF8.GetBytes(text);
     }
 
-    /// <summary>Proves the CLI rejects both shapes; a parser limit is never proof.</summary>
-    /// <param name="utf8">The original file bytes.</param>
-    /// <returns>True only for a completed syntax or shape rejection.</returns>
-    public static bool IsProvenUnreadableByCli(ReadOnlySpan<byte> utf8) =>
-        IsProvenUnreadable(utf8, static root => IsCliShape(root, admitLegacy: true));
-
     /// <summary>Proves the CLI's migration rejects the current shape alone.</summary>
     /// <param name="utf8">The original donor bytes.</param>
     /// <returns>True only for a completed current-shape rejection.</returns>
-    public static bool IsProvenUnreadableByCliAsCurrent(ReadOnlySpan<byte> utf8) =>
-        IsProvenUnreadable(utf8, static root => IsCliShape(root, admitLegacy: false));
-
-    private static bool IsProvenUnreadable(ReadOnlySpan<byte> utf8, Func<JsonElement, bool> accepts)
+    public static bool IsProvenUnreadableByCliAsCurrent(ReadOnlySpan<byte> utf8)
     {
         var text = DecodeCliText(utf8);
         try
@@ -72,7 +62,7 @@ internal static class ServiceConfigReader
             }
 
             using var document = JsonDocument.Parse(text);
-            return !accepts(document.RootElement);
+            return !IsCliShape(document.RootElement);
         }
         catch (JsonException)
         {
@@ -100,8 +90,8 @@ internal static class ServiceConfigReader
         return false;
     }
 
-    private static bool IsCliShape(JsonElement root, bool admitLegacy) =>
-        root.ValueKind == JsonValueKind.Object && IsValidDisabled(root) && IsValidRemote(root, admitLegacy)
+    private static bool IsCliShape(JsonElement root) =>
+        root.ValueKind == JsonValueKind.Object && IsValidDisabled(root) && IsValidRemote(root, admitLegacy: false)
         && IsValidRemoteAccepted(root) && IsValidPort(root) && IsValidCors(root)
         && (!root.TryGetProperty("hostname", out var hostname) || hostname.ValueKind == JsonValueKind.String)
         && (!root.TryGetProperty("password", out var password) || password.ValueKind == JsonValueKind.String)

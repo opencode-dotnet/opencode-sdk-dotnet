@@ -51,6 +51,15 @@ Nightly builds of `master` are on
 - Since opencode 2.4.2, sending a message, command, skill or shell command to an archived session
   unarchives it.
 
+### 🐛 Fixes
+
+- A background-service config (`service.json`) that cannot be read or decoded is refused, as opencode's
+  own CLI refuses it since 2.4.3. `OpenCodeServiceConfiguration`, `OpenCodeServer.ResolveAsync` and
+  `OpenCodeServer.EnsureAsync` throw `OpenCodeServerException` naming the file, where the SDK used to read
+  it as empty settings, so a configuration change can no longer replace such a file with empty settings.
+  Only a missing file reads as empty. Discovery and stop no longer migrate the legacy config file; reading
+  the config still does.
+
 ### 📚 Documentation
 
 - `SessionInfo.Model` says when opencode records a session's model: at creation, through

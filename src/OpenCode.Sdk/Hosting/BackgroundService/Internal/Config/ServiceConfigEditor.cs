@@ -72,7 +72,7 @@ internal sealed class ServiceConfigEditor(
     private async Task ChangeAsync(
         ServiceSelection selection, Action<ServiceConfigDocument> merge, bool stopping, CancellationToken cancellationToken)
     {
-        var document = await store.ReadForWriteAsync(selection, cancellationToken).ConfigureAwait(false);
+        var document = await store.ReadOrRefuseAsync(selection, cancellationToken).ConfigureAwait(false);
         if (stopping)
         {
             await stop(new OpenCodeServerStopOptions
@@ -80,7 +80,7 @@ internal sealed class ServiceConfigEditor(
                 Channel = selection.Channel,
                 InstalledVersion = selection.InstalledVersion,
             }, cancellationToken).ConfigureAwait(false);
-            document = await store.ReadForWriteAsync(selection, cancellationToken).ConfigureAwait(false);
+            document = await store.ReadOrRefuseAsync(selection, cancellationToken).ConfigureAwait(false);
         }
 
         merge(document);
@@ -100,7 +100,7 @@ internal sealed class ServiceConfigEditor(
     /// <returns>The stored or newly persisted password.</returns>
     internal async Task<string> GetOrCreatePasswordAsync(ServiceSelection selection, CancellationToken cancellationToken)
     {
-        var document = await store.ReadForWriteAsync(selection, cancellationToken).ConfigureAwait(false);
+        var document = await store.ReadOrRefuseAsync(selection, cancellationToken).ConfigureAwait(false);
         if (document.Password is { Length: > 0 } password)
         {
             return password;

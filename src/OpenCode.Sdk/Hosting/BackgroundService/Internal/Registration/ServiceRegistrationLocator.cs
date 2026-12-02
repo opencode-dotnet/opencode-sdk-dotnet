@@ -2,8 +2,8 @@ namespace OpenCode.Sdk.Internal;
 
 /// <summary>
 /// Where a selection's registration lives, the first step Discover, Stop, and Ensure share: resolve
-/// the channel's paths from the environment roots, then run the channel's legacy migration the way
-/// the CLI's <c>ServiceConfig.options()</c> runs it on every connection (<c>service-config.ts</c>).
+/// the channel's paths from the environment roots, then migrate legacy registrations the way
+/// the CLI's <c>ServiceConfig.registrationFile()</c> does (<c>service-config.ts</c>).
 /// Reading the file stays with <see cref="ServiceRegistrationReader"/>.
 /// </summary>
 internal sealed class ServiceRegistrationLocator(IServiceEnvironment environment, IServiceFileSystem fileSystem)
