@@ -12,21 +12,24 @@ Nightly builds of `master` are on
 ## [2.1.1] - 2026-12-03
 
 **`2.1.1` pins opencode `2.4.3`.** It is a patch release that moves the protocol pin from `2.4.1`,
-so generated types change the way upstream changed them: a machine reports one `Status` in place of
-its online, paired and connection fields, and the `server.connected` event's data names the live
-event stream. Both are listed as **breaking** under protocol changes. Experimental push
-notifications, spaces, feature flags and skill files are added, and a background-service
+so generated types change the way upstream changed them: a machine reports one `Status` (unpaired,
+offline, online with its OS, architecture and connection, or incompatible) in place of its separate
+online, paired, OS, architecture and connection fields, and the `server.connected` event's data
+names the live event stream. Both are listed as **breaking** under protocol changes. Experimental
+push notifications, spaces, feature flags and skill files are added, and a background-service
 `service.json` that cannot be read or decoded is refused instead of read as empty settings.
 
 ### 🔌 Protocol changes
 
 - The SDK pins opencode `2.4.3`, where it pinned `2.4.1`.
-- **Breaking:** `MachineInfo.Online`, `Paired`, `Os`, `Arch` and `Connection` are replaced by a
-  required `Status`, an `IMachineStatus` that is `MachineStatusUnpaired`, `MachineStatusOffline`,
-  `MachineStatusOnline` (with its platform and `IMachineTransport`) or `MachineStatusIncompatible`
-  (with its `IMachineRefusal`), because opencode 2.4.3 reports one status per machine.
-  `MachineInfoConnection`, `MachineInfoConnectionKind` and `MachineInfoConnectionPath` are removed.
-  Before: `machine.Online`. After: `machine.Status is MachineStatusOnline`.
+- **Breaking:** `MachineInfo.Online`, `Paired`, `Os`, `Arch` and `Connection` move into a required
+  `Status`, an `IMachineStatus` that is `MachineStatusUnpaired`, `MachineStatusOffline`,
+  `MachineStatusOnline` (which carries the `Os`, the `Arch` and the `Connection`, an
+  `IMachineTransport`) or `MachineStatusIncompatible` (with its `IMachineRefusal` reason), because
+  opencode 2.4.3 reports one status per machine. `MachineInfoConnection`,
+  `MachineInfoConnectionKind` and `MachineInfoConnectionPath` are removed. Before:
+  `if (machine.Online) Console.WriteLine(machine.Os);`. After:
+  `if (machine.Status is MachineStatusOnline online) Console.WriteLine(online.Os);`.
 - **Breaking:** `EventServerConnected.Data` changes from `IReadOnlyDictionary<string, JsonElement>`
   to `EventServerConnectedData`, whose `Stream` names the live event stream, which
   `ExperimentalClient.SubscribeSpacesAsync` addresses. Before: `connected.Data["…"]`. After:
