@@ -13,11 +13,20 @@ internal static class RefreshScenarioData
     /// <summary>A full commit SHA usable wherever a scenario needs one.</summary>
     public const string Commit = "0123456789abcdef0123456789abcdef01234567";
 
+    /// <summary>A second full commit SHA, for a receipt that names a commit other than <see cref="Commit"/>.</summary>
+    public const string OtherCommit = "fedcba9876543210fedcba9876543210fedcba98";
+
     public static WatchedSource TicketSource { get; } =
         Watched("packages/core/src/pty/ticket.ts", "const DEFAULT_TTL = Duration.seconds(60)\n", "seconds(60)");
 
     public static WatchedSource PtyBufferSource { get; } =
         Watched("packages/core/src/pty.ts", "const BUFFER_LIMIT = 1024 * 1024 * 2", "BUFFER_LIMIT");
+
+    /// <summary>The added operations of a previous pin move, deliberately not in sorted order.</summary>
+    public static IReadOnlyList<string> PreviousAdded { get; } = ["v2.beta.get", "v2.alpha.get"];
+
+    /// <summary>The removed operations of a previous pin move.</summary>
+    public static IReadOnlyList<string> PreviousRemoved { get; } = ["v2.omega.get"];
 
     /// <summary>The managed SNAPSHOT.md identity: table, date and release/install prose.</summary>
     public const string SnapshotMarkdown = """
@@ -153,6 +162,13 @@ internal static class RefreshScenarioData
             RemovedOperations = [],
         };
     }
+
+    /// <summary>The receipt carrying the ordered delta of a previous pin move: <see cref="PreviousAdded"/> and <see cref="PreviousRemoved"/>.</summary>
+    public static SnapshotReceipt WithPreviousDelta(SnapshotReceipt receipt) => receipt with
+    {
+        AddedOperations = PreviousAdded,
+        RemovedOperations = PreviousRemoved,
+    };
 
     public static SnapshotReceipt WithStatistic(SnapshotReceipt receipt, string variation) => variation switch
     {

@@ -197,4 +197,28 @@ public sealed class RefreshSpecCommandTests
         await Assert.That(result.ExitCode).IsEqualTo(exitCode);
         await Assert.That(result.Output).Contains(diagnostic);
     }
+
+    [Test]
+    [Arguments(true)]
+    [Arguments(false)]
+    public async Task Execute_Should_Say_When_Prepare_Carried_The_Committed_Delta(bool sameCommit)
+    {
+        using var scenario = await RefreshScenario.CreateAsync();
+        await scenario.SeedAcceptedReceiptAsync(RefreshScenarioData.WithPreviousDelta(scenario.Receipt) with
+        {
+            UpstreamCommit = sameCommit ? RefreshScenarioData.Commit : RefreshScenarioData.OtherCommit,
+        });
+        _ = scenario.ExpectReference(RefreshScenario.Document, "v2.0.30", "refs/tags/v2.0.30");
+        scenario.ExpectUnpatchedGeneration();
+        var result = await scenario.RunCommandAsync("refresh-spec", "--ref", "v2.0.30");
+        await Assert.That(result.ExitCode).IsEqualTo(0);
+        await Assert.That(result.Output).Contains(sameCommit ? "(+2 -1)" : "(+0 -0)");
+        if (sameCommit)
+        {
+            await Assert.That(result.Output)
+                .Contains("Operation delta: carried from the committed receipt (same upstream commit; no operation IDs added or removed).");
+            return;
+        }
+        await Assert.That(result.Output).DoesNotContain("Operation delta:");
+    }
 }

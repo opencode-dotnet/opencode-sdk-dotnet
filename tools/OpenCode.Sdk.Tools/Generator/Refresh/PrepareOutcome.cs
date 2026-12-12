@@ -12,4 +12,6 @@ internal sealed record PrepareOutcome
     public required string NormalizedDocumentPath { get; init; }
 
     public required IReadOnlyList<WatchedSource> PinnedSources { get; init; }
+
+    public required bool CarriedOperationDelta { get; init; }
 }
