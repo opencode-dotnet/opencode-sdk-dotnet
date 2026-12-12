@@ -121,7 +121,7 @@ internal sealed class RefreshScenario : IDisposable
         return Runner.Expect("git", ["-c", "core.longpaths=true", "checkout", "--detach", RefreshScenarioData.Commit], directory);
     }
 
-    public void ExpectUnpatchedGeneration()
+    public void ExpectUnpatchedGeneration(byte[]? generated = null)
     {
         var worktree = FileSystem.Path.GetFullPath(FileSystem.Path.Combine(SnapshotPaths.ScratchRoot, RefreshScenarioData.Commit, "worktree"));
         var artifact = FileSystem.Path.Combine(worktree, SnapshotPaths.UpstreamArtifact);
@@ -132,7 +132,7 @@ internal sealed class RefreshScenario : IDisposable
             return Task.CompletedTask;
         });
         Runner.Expect("bun", ["run", "generate"], FileSystem.Path.Combine(worktree, SnapshotPaths.UpstreamProtocolPackage),
-            sideEffect: () => FileSystem.File.WriteAllBytesAsync(artifact, Document));
+            sideEffect: () => FileSystem.File.WriteAllBytesAsync(artifact, generated ?? Document));
         Runner.Expect("git", ["-c", "core.longpaths=true", "worktree", "remove", "--force", worktree], FileSystem.Path.GetFullPath(SnapshotPaths.Submodule));
     }
 
