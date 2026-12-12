@@ -893,14 +893,19 @@ resolves the message's network window from those carried traits.
     is a wrong identifier, and returning 0 would hide it. If upstream's client starts treating an
     unknown session as an error, this follows.
   - The cost is the server's recorded amount; the SDK never prices tokens. Upstream's clients do
-    not reprice recorded usage from token counts and catalog prices: the data store sums each
-    session's `cost` (`data.ts:1791-1799`), and the CLI's JSON output reports a missed, finished
-    assistant message's `cost`, or 0 when it has none
-    (`packages/cli/src/run/noninteractive.ts:635-640`). The TUI reads catalog prices to show and
-    compare model prices and to estimate a prospective full-context request against a remaining
-    usage budget (`packages/tui/src/util/usage-limits.ts:65-70`), never to price completed work.
-    The SDK returns the server's cost as it is, a reported 0 included; `GetTotalCostAsync` only
-    adds those server amounts across the session family.
+    not reprice recorded usage from token counts and catalog prices. The data store sums each
+    session's `cost` (`data.ts:1791-1799`). The CLI's JSON output forwards each
+    `session.step.ended` event's `cost` (`packages/cli/src/run/noninteractive.ts:506-510`); for an
+    assistant message with `finish` and `tokens` whose step end it did not emit, it reports the
+    message's `cost`, or 0 when the message has none (`noninteractive.ts:635-641`). The TUI reads
+    catalog prices to show a model's price (`packages/tui/src/component/model-options.tsx:58-63`),
+    to compare a model's speeds (`packages/tui/src/context/local.tsx:573-589`), to exempt free
+    models from usage limits, and to estimate a prospective full-context request against a
+    remaining budget (`packages/tui/src/util/usage-limits.ts:46,65-71`), never to price completed
+    work. The SDK returns the server's cost as it is: a reported 0 stays 0, and an assistant
+    message whose cost the server omits has a null `SessionMessageAssistant.Cost`; the SDK
+    substitutes neither 0 nor an estimate. `GetTotalCostAsync` only adds the server's
+    `SessionInfo.Cost` amounts across the session family.
 
 ## Launcher
 
