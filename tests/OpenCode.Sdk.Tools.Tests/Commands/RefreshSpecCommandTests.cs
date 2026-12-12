@@ -217,7 +217,8 @@ public sealed class RefreshSpecCommandTests
         await Assert.That(result.Output).Contains(sameCommit ? "(+2 -1)" : "(+0 -0)");
         if (sameCommit)
         {
-            await Assert.That(result.Output).Contains("Operation delta: carried from the committed receipt");
+            await Assert.That(result.Output)
+                .Contains("Operation delta: carried from the committed receipt (same upstream commit; no operation IDs added or removed).");
             return;
         }
         await Assert.That(result.Output).DoesNotContain("Operation delta:");
