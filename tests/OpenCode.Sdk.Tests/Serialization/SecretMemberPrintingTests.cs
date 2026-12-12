@@ -19,6 +19,8 @@ public sealed class SecretMemberPrintingTests
 {
     private const string Secret = "s3cr3t-client-value";
 
+    private const string Ticket = "tkt-sentinel-m1-display";
+
     private readonly FixtureLoader _fixtures = new();
 
     [Test]
@@ -318,6 +320,101 @@ public sealed class SecretMemberPrintingTests
 
         await Assert.That(RecordPrinter.RedactEntries(entries)).IsEqualTo(expected);
         await Assert.That(RecordPrinter.RedactEntries<int>(null)).IsNull();
+    }
+
+    /// <summary>
+    /// A connect ticket authorizes one connection without the usual credentials. The token shape is
+    /// shared by the PTY, persistent-PTY and client-MCP connects, but each ticket is scoped to the
+    /// connect that minted it. Its expiry stays visible.
+    /// </summary>
+    [Test]
+    public async Task PtyTicketConnectToken_Should_Mask_The_Ticket_And_Show_Its_Expiry()
+    {
+        await Assert.That(ConnectToken().ToString()).IsEqualTo("PtyTicketConnectToken { Ticket = [REDACTED], ExpiresIn = 60 }");
+    }
+
+    /// <summary>The handoff ticket admits a replacement service to the live terminals until its expiry, which stays visible.</summary>
+    [Test]
+    public async Task PersistentPtyHandoff_Should_Mask_The_Ticket_And_Show_Its_Expiry()
+    {
+        await Assert.That(Handoff().ToString()).IsEqualTo(
+            "PersistentPtyHandoff { Directory = /work/repo, InstanceId = inst_1, Ticket = [REDACTED], ExpiresAt = 1765000000000 }");
+    }
+
+    [Test]
+    public async Task A_Pty_Connect_Token_Response_Should_Print_The_Ticket_Masked()
+    {
+        var response = new PtyConnectTokenResponse { Status = 200, ConnectToken = ConnectToken(), Location = new LocationPublicRef { Directory = "/work/repo" } };
+
+        await Assert.That(response.ToString()).IsEqualTo(
+            "PtyConnectTokenResponse { Status = 200, IsError = False, Error = , ConnectToken = PtyTicketConnectToken { Ticket = [REDACTED], ExpiresIn = 60 }, Location = LocationPublicRef { Directory = /work/repo } }");
+    }
+
+    [Test]
+    public async Task A_Persistent_Pty_Connect_Token_Response_Should_Print_The_Ticket_Masked()
+    {
+        var response = new PersistentPtyConnectTokenResponse { Status = 200, ConnectToken = ConnectToken() };
+
+        await Assert.That(response.ToString()).IsEqualTo(
+            "PersistentPtyConnectTokenResponse { Status = 200, IsError = False, Error = , ConnectToken = PtyTicketConnectToken { Ticket = [REDACTED], ExpiresIn = 60 } }");
+    }
+
+    [Test]
+    public async Task A_Client_Mcp_Token_Response_Should_Print_The_Ticket_Masked()
+    {
+        var response = new ExperimentalMcpClientTokenResponse
+        {
+            Status = 200,
+            ConnectToken = ConnectToken(),
+            Location = new LocationPublicRef { Directory = "/work/repo" },
+        };
+
+        await Assert.That(response.ToString()).IsEqualTo(
+            "ExperimentalMcpClientTokenResponse { Status = 200, IsError = False, Error = , ConnectToken = PtyTicketConnectToken { Ticket = [REDACTED], ExpiresIn = 60 }, Location = LocationPublicRef { Directory = /work/repo } }");
+    }
+
+    [Test]
+    public async Task A_Persistent_Pty_Handoff_Response_Should_Print_The_Ticket_Masked()
+    {
+        var response = new PersistentPtyHandoffResponse { Status = 200, Handoff = Handoff() };
+
+        await Assert.That(response.ToString()).IsEqualTo(
+            "PersistentPtyHandoffResponse { Status = 200, IsError = False, Error = , Handoff = PersistentPtyHandoff { Directory = /work/repo, InstanceId = inst_1, Ticket = [REDACTED], ExpiresAt = 1765000000000 } }");
+    }
+
+    /// <summary>Masking is the printed form only: the ticket reads back and goes back on the wire unchanged.</summary>
+    [Test]
+    public async Task PtyTicketConnectToken_Should_Keep_The_Ticket_On_The_Wire()
+    {
+        var json = $$"""{"ticket":"{{Ticket}}","expires_in":60}""";
+        var token = JsonSerializer.Deserialize(json, OpenCodeJsonContext.Default.PtyTicketConnectToken)!;
+
+        await Assert.That(token.Ticket).IsEqualTo(Ticket);
+        await AssertSameJson(json, JsonSerializer.Serialize(token, OpenCodeJsonContext.Default.PtyTicketConnectToken));
+    }
+
+    /// <summary>Masking is the printed form only: the handoff ticket reads back and goes back on the wire unchanged.</summary>
+    [Test]
+    public async Task PersistentPtyHandoff_Should_Keep_The_Ticket_On_The_Wire()
+    {
+        var json = $$"""{"directory":"/work/repo","instanceID":"inst_1","ticket":"{{Ticket}}","expiresAt":1765000000000}""";
+        var handoff = JsonSerializer.Deserialize(json, OpenCodeJsonContext.Default.PersistentPtyHandoff)!;
+
+        await Assert.That(handoff.Ticket).IsEqualTo(Ticket);
+        await AssertSameJson(json, JsonSerializer.Serialize(handoff, OpenCodeJsonContext.Default.PersistentPtyHandoff));
+    }
+
+    private static PtyTicketConnectToken ConnectToken() => new() { Ticket = Ticket, ExpiresIn = 60 };
+
+    private static PersistentPtyHandoff Handoff() =>
+        new() { Directory = "/work/repo", InstanceId = "inst_1", Ticket = Ticket, ExpiresAt = 1765000000000 };
+
+    private static async Task AssertSameJson(string expectedJson, string actualJson)
+    {
+        using var expected = JsonDocument.Parse(expectedJson);
+        using var actual = JsonDocument.Parse(actualJson);
+        await Assert.That(actual.RootElement).IsEqualTo(expected.RootElement, EqualityComparer<JsonElement>.Create(JsonElement.DeepEquals))
+            .Because($"expected JSON: {expectedJson}; actual JSON: {actualJson}");
     }
 
     private T Deserialize<T>(string fixture, JsonTypeInfo<T> typeInfo) =>
