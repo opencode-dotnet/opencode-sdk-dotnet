@@ -1,6 +1,6 @@
 # Protocol and Generation Architecture
 
-Date: 2026-12-02
+Date: 2026-12-12
 
 Canonical current rules for the protocol surface, generator, generated models, and runtime
 materialization boundary. ADRs record why these decisions were made; dated research records the
@@ -83,7 +83,12 @@ evidence and may contain superseded positions.
   as the defect to repair.
 - The committed receipt records the exact inputs, hashes, blob-based patch preimages,
   operation-set digest, and operation delta of the accepted snapshot, together with the named
-  release tag used to render its identity. Apply renders the date from the injected
+  release tag used to render its identity. Prepare computes added and removed operation IDs against
+  the accepted document. When both lists are empty and a committed receipt exists, prepare parses it;
+  an invalid or JSON-null receipt refuses. If its upstream commit matches the candidate, its operation-set
+  digest must match the accepted document's or prepare refuses, naming both digests. On a match, both
+  committed delta lists carry forward in order. Different commits and bootstrap keep the computed delta.
+  Apply renders the date from the injected
   `TimeProvider`'s UTC date at apply time; the receipt carries no date.
   `refresh-spec --verify` is the standing observational check.
 - The source watch (`spec/source-watch.json`) pins, by path, SHA-256 and one or more content anchors, the

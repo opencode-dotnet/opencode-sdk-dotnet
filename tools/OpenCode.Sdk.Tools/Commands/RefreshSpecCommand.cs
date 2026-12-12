@@ -53,6 +53,10 @@ internal sealed partial class RefreshSpecCommand : AsyncCommand<RefreshSpecComma
         var receipt = outcome.Receipt;
         _console.MarkupLine($"[grey]Upstream commit:[/] {Markup.Escape(receipt.UpstreamCommit)}");
         WriteReceiptSummary(receipt);
+        if (outcome.CarriedOperationDelta)
+        {
+            _console.MarkupLine("[grey]Operation delta:[/] carried from the committed receipt (same upstream commit; no operation IDs added or removed)");
+        }
         WriteOwnerSummary(outcome);
         _console.MarkupLine($"[grey]Normalized document:[/] {Markup.Escape(outcome.NormalizedDocumentPath)}");
         _console.MarkupLine($"[green]Receipt prepared:[/] {Markup.Escape(outcome.ReceiptPath)}");

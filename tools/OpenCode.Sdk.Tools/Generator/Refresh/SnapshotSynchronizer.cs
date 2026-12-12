@@ -84,8 +84,29 @@ internal sealed class SnapshotSynchronizer(
         CancellationToken cancellationToken)
     {
         var stats = DocumentInspector.Inspect(candidate.NormalizedBytes);
-        var acceptedIds = DocumentInspector.Inspect(state.Document).OperationIds.ToHashSet(StringComparer.Ordinal);
+        var accepted = DocumentInspector.Inspect(state.Document);
+        var acceptedIds = accepted.OperationIds.ToHashSet(StringComparer.Ordinal);
         var candidateIds = stats.OperationIds.ToHashSet(StringComparer.Ordinal);
+        IReadOnlyList<string> added = [.. stats.OperationIds.Where(id => !acceptedIds.Contains(id))];
+        IReadOnlyList<string> removed = [.. acceptedIds.Where(id => !candidateIds.Contains(id)).Order(StringComparer.Ordinal)];
+        var carried = false;
+        if (added.Count is 0 && removed.Count is 0 && state.Receipt is { } receiptBytes)
+        {
+            var committed = SnapshotStateReader.ParseReceipt(receiptBytes, SnapshotPaths.CommittedReceipt);
+            if (string.Equals(committed.UpstreamCommit, candidate.Commit, StringComparison.Ordinal))
+            {
+                if (!string.Equals(committed.OperationSetDigest, accepted.OperationSetDigest, StringComparison.Ordinal))
+                {
+                    throw new SnapshotRefreshException($"receipt '{SnapshotPaths.CommittedReceipt}' operation-set digest "
+                        + $"'{committed.OperationSetDigest}' does not match the accepted document's '{accepted.OperationSetDigest}'");
+                }
+
+                added = committed.AddedOperations;
+                removed = committed.RemovedOperations;
+                carried = true;
+            }
+        }
+
         _ = fileSystem.Directory.CreateDirectory(candidate.ScratchDirectory);
         var normalizedPath = fileSystem.Path.Combine(candidate.ScratchDirectory, "openapi.json");
         await fileSystem.File.WriteAllBytesAsync(normalizedPath, candidate.NormalizedBytes, cancellationToken).ConfigureAwait(false);
@@ -101,8 +122,8 @@ internal sealed class SnapshotSynchronizer(
             NormalizedDocumentPath = normalizedPath,
             OperationSetDigest = stats.OperationSetDigest,
             OperationCount = stats.OperationIds.Count,
-            AddedOperations = [.. stats.OperationIds.Where(id => !acceptedIds.Contains(id))],
-            RemovedOperations = [.. acceptedIds.Where(id => !candidateIds.Contains(id)).Order(StringComparer.Ordinal)],
+            AddedOperations = added,
+            RemovedOperations = removed,
             ComponentCount = stats.ComponentCount,
             ContentSchemaCount = stats.ContentSchemaCount,
             WatchedSources = candidate.WatchedSources,
@@ -116,6 +137,7 @@ internal sealed class SnapshotSynchronizer(
             ReceiptPath = receiptPath,
             NormalizedDocumentPath = normalizedPath,
             PinnedSources = pinnedSources,
+            CarriedOperationDelta = carried,
         };
     }
 

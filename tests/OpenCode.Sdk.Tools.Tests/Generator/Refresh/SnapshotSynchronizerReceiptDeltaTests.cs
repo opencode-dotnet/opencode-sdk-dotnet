@@ -43,6 +43,7 @@ public sealed class SnapshotSynchronizerReceiptDeltaTests
         await Assert.That(outcome.Receipt.AddedOperations).IsEquivalentTo(LastAdded, CollectionOrdering.Matching);
         await Assert.That(outcome.Receipt.RemovedOperations).IsEquivalentTo(LastRemoved, CollectionOrdering.Matching);
         await Assert.That(outcome.Receipt.ReleaseTag).IsEqualTo(tag);
+        await Assert.That(outcome.CarriedOperationDelta).IsTrue();
     }
 
     [Test]
@@ -63,6 +64,7 @@ public sealed class SnapshotSynchronizerReceiptDeltaTests
         await Assert.That(outcome.Receipt.RemovedOperations).IsEquivalentTo(LastRemoved, CollectionOrdering.Matching);
         await Assert.That(outcome.Receipt.WatchedSources.Select(static source => source.Path))
             .IsEquivalentTo([current.Path], CollectionOrdering.Matching);
+        await Assert.That(outcome.CarriedOperationDelta).IsTrue();
     }
 
     [Test]
@@ -128,6 +130,7 @@ public sealed class SnapshotSynchronizerReceiptDeltaTests
             await Assert.That(outcome.Receipt.AddedOperations).IsEmpty();
             await Assert.That(outcome.Receipt.RemovedOperations).IsEquivalentTo(["v2.beta.get"], CollectionOrdering.Matching);
         }
+        await Assert.That(outcome.CarriedOperationDelta).IsFalse();
     }
 
     [Test]
@@ -140,6 +143,7 @@ public sealed class SnapshotSynchronizerReceiptDeltaTests
 
         await Assert.That(outcome.Receipt.AddedOperations).IsEmpty();
         await Assert.That(outcome.Receipt.RemovedOperations).IsEmpty();
+        await Assert.That(outcome.CarriedOperationDelta).IsFalse();
     }
 
     [Test]
@@ -153,6 +157,7 @@ public sealed class SnapshotSynchronizerReceiptDeltaTests
 
         await Assert.That(outcome.Receipt.AddedOperations).IsEmpty();
         await Assert.That(outcome.Receipt.RemovedOperations).IsEmpty();
+        await Assert.That(outcome.CarriedOperationDelta).IsFalse();
     }
 
     private static async Task<RefreshScenario> ArrangeAsync(byte[] candidate, string reference = "origin/v2",
