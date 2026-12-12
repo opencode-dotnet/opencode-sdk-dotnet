@@ -204,8 +204,9 @@ await session.PromptAsync(new SessionPromptRequest { Text = "Summarize this repo
 await client.Experimental.WaitForSessionAsync(sessionId, cancellationToken: deadline.Token);
 ```
 
-A pending permission ask keeps the session busy, so the wait does not end until the ask is
-answered: a caller that waits must still [answer asks from the event stream](#-answering-permissions-and-questions).
+As upstream implements it at the pin, a pending permission ask keeps the session busy, so the wait
+does not end until the ask is answered: a caller that waits must still
+[answer asks from the event stream](#-answering-permissions-and-questions).
 The deadline is yours. The call has no network window by default; set one for the call with
 `OpenCodeRequestOptions.NetworkTimeout`. The client-wide `OpenCodeClientOptions.NetworkTimeout`
 does not reach it, so without a per-call value your cancellation token, as above, is its deadline
