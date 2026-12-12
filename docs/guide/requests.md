@@ -417,8 +417,9 @@ it says so.
 
 `SessionInfo.Model` is the model recorded on the session, not a report of what ran. As upstream
 implements it at the pin, a session gets one when it is created, from `SessionCreateRequest.Model`
-or, for a subagent session, from its agent or its parent; a fork or an import copies it; and
-`SwitchModelAsync` sets it later. A session created without a `Model` has none, even when its agent
+or, for a subagent session, from the model the subagent call names, else its agent's, else its
+parent's; a fork or an import copies it; and `SwitchModelAsync` sets it later. A session you create
+with `CreateSessionAsync` and no `SessionCreateRequest.Model` has none, even when its agent
 configures one, so a null `Model` is normal: the server picks the model at each turn, as
 [Choosing a model](getting-started.md#choosing-a-model) describes. To read the model that ran, use
 `SessionMessageAssistant.Model`: each assistant message that `EnumerateMessagesAsync` yields records

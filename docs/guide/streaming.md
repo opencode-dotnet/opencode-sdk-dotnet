@@ -204,8 +204,8 @@ await session.PromptAsync(new SessionPromptRequest { Text = "Summarize this repo
 await client.Experimental.WaitForSessionAsync(sessionId, cancellationToken: deadline.Token);
 ```
 
-As upstream implements it at the pin, a pending permission ask keeps the session busy, so the wait
-does not end while the ask is pending. Upstream's own CLI
+As upstream implements it at the pin, a tool call that waits for a permission reply keeps the turn
+running, so the wait does not end while that ask is pending. Upstream's own CLI
 [answers asks from the event stream](#-answering-permissions-and-questions) while it waits.
 The deadline is yours. The call has no network window by default; set one for the call with
 `OpenCodeRequestOptions.NetworkTimeout`. The client-wide `OpenCodeClientOptions.NetworkTimeout`
