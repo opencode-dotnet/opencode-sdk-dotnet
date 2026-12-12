@@ -204,11 +204,9 @@ public sealed class RefreshSpecCommandTests
     public async Task Execute_Should_Say_When_Prepare_Carried_The_Committed_Delta(bool sameCommit)
     {
         using var scenario = await RefreshScenario.CreateAsync();
-        await scenario.SeedAcceptedReceiptAsync(scenario.Receipt with
+        await scenario.SeedAcceptedReceiptAsync(RefreshScenarioData.WithPreviousDelta(scenario.Receipt) with
         {
-            AddedOperations = ["v2.beta.get", "v2.alpha.get"],
-            RemovedOperations = ["v2.omega.get"],
-            UpstreamCommit = sameCommit ? RefreshScenarioData.Commit : "fedcba9876543210fedcba9876543210fedcba98",
+            UpstreamCommit = sameCommit ? RefreshScenarioData.Commit : RefreshScenarioData.OtherCommit,
         });
         _ = scenario.ExpectReference(RefreshScenario.Document, "v2.0.30", "refs/tags/v2.0.30");
         scenario.ExpectUnpatchedGeneration();

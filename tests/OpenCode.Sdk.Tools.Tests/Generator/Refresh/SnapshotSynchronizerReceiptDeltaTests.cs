@@ -8,7 +8,6 @@ namespace OpenCode.Sdk.Tools.Tests.Generator.Refresh;
 
 public sealed class SnapshotSynchronizerReceiptDeltaTests
 {
-    private const string OtherCommit = "fedcba9876543210fedcba9876543210fedcba98";
     private const string PairDigest = "53457b01758bedb579e3155703831afdf6b5dbd9afa3e9fc708f1ce19cfacbd3";
 
     private static readonly byte[] Pair = RefreshScenarioData.DocumentBytes(spec => spec
@@ -23,13 +22,7 @@ public sealed class SnapshotSynchronizerReceiptDeltaTests
         .WithOperation("v2.beta.get", path: "/api/beta")
         .WithOperation("v2.gamma.get", path: "/api/gamma"));
 
-    private static readonly string[] LastAdded = ["v2.beta.get", "v2.alpha.get"];
-    private static readonly string[] LastRemoved = ["v2.omega.get"];
-    private static readonly SnapshotReceipt CommittedReceipt = RefreshScenarioData.Receipt(Pair) with
-    {
-        AddedOperations = LastAdded,
-        RemovedOperations = LastRemoved,
-    };
+    private static readonly SnapshotReceipt CommittedReceipt = RefreshScenarioData.WithPreviousDelta(RefreshScenarioData.Receipt(Pair));
 
     [Test]
     [Arguments("v2.0.30", "refs/tags/v2.0.30", "v2.0.30")]
@@ -40,8 +33,8 @@ public sealed class SnapshotSynchronizerReceiptDeltaTests
 
         var outcome = await scenario.Synchronizer.PrepareAsync(reference, CancellationToken.None);
 
-        await Assert.That(outcome.Receipt.AddedOperations).IsEquivalentTo(LastAdded, CollectionOrdering.Matching);
-        await Assert.That(outcome.Receipt.RemovedOperations).IsEquivalentTo(LastRemoved, CollectionOrdering.Matching);
+        await Assert.That(outcome.Receipt.AddedOperations).IsEquivalentTo(RefreshScenarioData.PreviousAdded, CollectionOrdering.Matching);
+        await Assert.That(outcome.Receipt.RemovedOperations).IsEquivalentTo(RefreshScenarioData.PreviousRemoved, CollectionOrdering.Matching);
         await Assert.That(outcome.Receipt.ReleaseTag).IsEqualTo(tag);
         await Assert.That(outcome.CarriedOperationDelta).IsTrue();
     }
@@ -60,8 +53,8 @@ public sealed class SnapshotSynchronizerReceiptDeltaTests
 
         var outcome = await scenario.Synchronizer.PrepareAsync("origin/v2", CancellationToken.None);
 
-        await Assert.That(outcome.Receipt.AddedOperations).IsEquivalentTo(LastAdded, CollectionOrdering.Matching);
-        await Assert.That(outcome.Receipt.RemovedOperations).IsEquivalentTo(LastRemoved, CollectionOrdering.Matching);
+        await Assert.That(outcome.Receipt.AddedOperations).IsEquivalentTo(RefreshScenarioData.PreviousAdded, CollectionOrdering.Matching);
+        await Assert.That(outcome.Receipt.RemovedOperations).IsEquivalentTo(RefreshScenarioData.PreviousRemoved, CollectionOrdering.Matching);
         await Assert.That(outcome.Receipt.WatchedSources.Select(static source => source.Path))
             .IsEquivalentTo([current.Path], CollectionOrdering.Matching);
         await Assert.That(outcome.CarriedOperationDelta).IsTrue();
@@ -141,7 +134,7 @@ public sealed class SnapshotSynchronizerReceiptDeltaTests
         using var scenario = await ArrangeAsync(Pair);
         if (otherCommit)
         {
-            await scenario.SeedAcceptedReceiptAsync(CommittedReceipt with { UpstreamCommit = OtherCommit });
+            await scenario.SeedAcceptedReceiptAsync(CommittedReceipt with { UpstreamCommit = RefreshScenarioData.OtherCommit });
         }
         else
         {
