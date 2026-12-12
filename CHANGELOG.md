@@ -16,12 +16,13 @@ Nightly builds of `master` are on
 ### 📚 Documentation
 
 - The requests guide says what `SessionInfo.Model` records, when it is null, and that
-  `SessionMessageAssistant.Model` holds the model an assistant message ran on; the property's
-  documentation now gives the order in which a new subagent session takes its model. The streaming
-  guide's section on waiting for a turn to end now opens with `client.Experimental.WaitForSessionAsync`
-  and an example. The method's documentation says that you own its deadline: it has no network
-  inactivity window unless you set one for the call, and your cancellation token is its total
-  deadline.
+  `SessionMessageAssistant.Model` holds the model an assistant message ran on. The property's own
+  documentation now keeps only what upstream declares: the order in which a new subagent session
+  takes its model. The streaming guide's section on waiting for a turn to end now opens with
+  `client.Experimental.WaitForSessionAsync` and an example. The method's documentation says that you
+  own its deadline: it has no network inactivity window unless you set one for the call, a window you
+  set fails the call if the send or a buffered body read stalls for that long, and your cancellation
+  token is its total deadline.
 
 ## [2.1.1] - 2026-12-03
 
