@@ -3,6 +3,7 @@ using System.Text.Json.Serialization.Metadata;
 using OpenCode.Sdk.Internal;
 using OpenCode.Sdk.Models;
 using OpenCode.Sdk.Tests.Harness;
+using OpenCode.Sdk.Tests.Support;
 
 namespace OpenCode.Sdk.Tests.Serialization;
 
@@ -386,10 +387,10 @@ public sealed class SecretMemberPrintingTests
     [Test]
     public async Task PtyTicketConnectToken_Should_Keep_The_Ticket_On_The_Wire()
     {
-        var json = $$"""{"ticket":"{{Ticket}}","expires_in":60}""";
+        var json = WireBodyData.PersistentPtyConnectTokenBody;
         var token = JsonSerializer.Deserialize(json, OpenCodeJsonContext.Default.PtyTicketConnectToken)!;
 
-        await Assert.That(token.Ticket).IsEqualTo(Ticket);
+        await Assert.That(token.Ticket).IsEqualTo("tkt_p1");
         await AssertSameJson(json, JsonSerializer.Serialize(token, OpenCodeJsonContext.Default.PtyTicketConnectToken));
     }
 
@@ -397,10 +398,10 @@ public sealed class SecretMemberPrintingTests
     [Test]
     public async Task PersistentPtyHandoff_Should_Keep_The_Ticket_On_The_Wire()
     {
-        var json = $$"""{"directory":"/work/repo","instanceID":"inst_1","ticket":"{{Ticket}}","expiresAt":1765000000000}""";
+        var json = _fixtures.LoadJson("Serialization.known-persistent-pty-handoff.json");
         var handoff = JsonSerializer.Deserialize(json, OpenCodeJsonContext.Default.PersistentPtyHandoff)!;
 
-        await Assert.That(handoff.Ticket).IsEqualTo(Ticket);
+        await Assert.That(handoff.Ticket).IsEqualTo("hnd_1");
         await AssertSameJson(json, JsonSerializer.Serialize(handoff, OpenCodeJsonContext.Default.PersistentPtyHandoff));
     }
 

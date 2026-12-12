@@ -210,7 +210,9 @@ var attachUrl = new UriBuilder(endpoint)
 ```
 
 `minted.ConnectToken.Ticket` is the credential, `ExpiresIn` is its lifetime in seconds (60 by
-default), and `minted.Location` is the resolved location. Keep the ticket out of logs. Use
+default), and `minted.Location` is the resolved location. Keep the ticket out of logs. Printing
+`minted` or `minted.ConnectToken` (their `ToString()`) shows `Ticket = [REDACTED]`; only the display
+changes, and `minted.ConnectToken.Ticket` still holds the credential. Use
 `attachUrl` as `ClientMcpOptions.Url` with the same `Name`, `Location` and your tools. For a browser's
 native WebSocket, append `api/experimental/client-mcp` beneath that base path, map to `ws`/`wss`,
 and include `name`, `location[directory]` and `ticket` in the final upgrade query.

@@ -283,7 +283,9 @@ What is different here:
 
 The collection client also carries the daemon's lifecycle doors: `HandoffAsync` prepares the daemon
 to outlive this server until a replacement claims it, and `ShutdownAsync` stops the daemon **and
-every terminal it owns** — not just one.
+every terminal it owns** — not just one. The handoff's ticket is how the replacement claims the
+terminals. Printing the handoff (its `ToString()`) shows `Ticket = [REDACTED]` and keeps `ExpiresAt`
+visible; only the display changes, and `Handoff.Ticket` still holds the credential.
 
 ## 🛑 Cancellation, deadlines, and disposal
 
@@ -394,3 +396,6 @@ var token = await pty.CreateConnectTokenAsync();
 
 Console.WriteLine($"ticket expires in {token.ConnectToken.ExpiresIn}");
 ```
+
+Printing the token (its `ToString()`) shows `Ticket = [REDACTED]` and keeps `ExpiresIn` visible; only
+the display changes, and `ConnectToken.Ticket` still holds the credential, so keep it out of logs.
