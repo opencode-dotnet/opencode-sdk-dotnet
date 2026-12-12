@@ -894,17 +894,18 @@ resolves the message's network window from those carried traits.
     unknown session as an error, this follows.
   - The cost is the server's recorded amount; the SDK never prices tokens. Upstream's clients do
     not reprice recorded usage from token counts and catalog prices. The data store sums each
-    session's `cost` (`data.ts:1791-1799`). The CLI's JSON output forwards each
-    `session.step.ended` event's `cost` (`packages/cli/src/run/noninteractive.ts:506-510`); for an
-    assistant message with `finish` and `tokens` whose step end it did not emit, it reports the
-    message's `cost`, or 0 when the message has none (`noninteractive.ts:635-641`). The TUI reads
-    catalog prices to show a model's price (`packages/tui/src/component/model-options.tsx:58-63`),
-    to compare a model's speeds (`packages/tui/src/context/local.tsx:573-589`), to exempt free
-    models from usage limits, and to estimate a prospective full-context request against a
-    remaining budget (`packages/tui/src/util/usage-limits.ts:46,65-71`), never to price completed
-    work. The SDK returns the server's cost as it is: a reported 0 stays 0, and an assistant
-    message whose cost the server omits has a null `SessionMessageAssistant.Cost`; the SDK
-    substitutes neither 0 nor an estimate. `GetTotalCostAsync` only adds the server's
+    session's `cost` (`data.ts:1791-1799`). The CLI's JSON output forwards the `cost` of each
+    `session.step.ended` event the run renders
+    (`packages/cli/src/run/noninteractive.ts:161-177,506-510`); for an assistant message with
+    `finish` and `tokens` whose step end it did not emit, it reports the message's `cost`, or 0 when
+    the message has none (`noninteractive.ts:635-641`). The TUI uses catalog prices, for example,
+    to display model prices (`packages/tui/src/component/model-options.tsx:58-63,83-101`), compare
+    input prices across a model's speeds (`packages/tui/src/context/local.tsx:573-589`), omit free
+    models from local usage-limit reporting and estimate a prospective full-context request against
+    a remaining budget (`packages/tui/src/util/usage-limits.ts:40-46,65-71`). It does not reprice
+    completed work. The SDK returns the server's cost as it is: a reported 0 stays 0, and an
+    assistant message whose cost the server omits has a null `SessionMessageAssistant.Cost`; the
+    SDK substitutes neither 0 nor an estimate. `GetTotalCostAsync` only adds the server's
     `SessionInfo.Cost` amounts across the session family.
 
 ## Launcher
