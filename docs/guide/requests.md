@@ -1,6 +1,6 @@
 # 📝 Requests
 
-Date: 2026-12-02
+Date: 2026-12-12
 
 Every operation that sends anything takes one request record. They are plain immutable records you
 fill with an object initializer — with one twist worth knowing before you write your first `PATCH`:
@@ -412,6 +412,18 @@ Most generated members say no more than "Gets the action value", because the pin
 describes no more. Some members need more than their types to use correctly. Where a rule below
 comes from upstream's implementation at the pin (`v2.4.3`) rather than from the pinned contract,
 it says so.
+
+### Session model
+
+`SessionInfo.Model` is the model recorded on the session, not a report of what ran. As upstream
+implements it at the pin, a session you create with `CreateSessionAsync` records
+`SessionCreateRequest.Model`. Without one it records none, even when its agent configures one, so a
+null `Model` is normal: the server picks the model at each turn, as
+[Choosing a model](getting-started.md#choosing-a-model) describes. A new subagent session records
+the model the subagent call names, else its agent's, else its parent's, when one of them is set. A
+fork or an import copies the recorded model, and `SwitchModelAsync` sets it later. To read the model
+that ran, use `SessionMessageAssistant.Model`: each assistant message that `EnumerateMessagesAsync`
+yields records the model it ran on.
 
 ### Session permissions
 

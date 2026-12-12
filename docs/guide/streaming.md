@@ -1,6 +1,6 @@
 # 📡 Streaming
 
-Date: 2026-12-02
+Date: 2026-12-12
 
 Two server-sent event streams, both surfaced as `IAsyncEnumerable<T>` and both riding the same
 transport as ordinary calls: the **live event stream** for everything happening in the server
@@ -191,6 +191,31 @@ static async Task<IReadOnlyList<IEvent>> AnswerAsksAsync(
 ```
 
 ### ⏳ Waiting for a turn to end
+
+`client.Experimental.WaitForSessionAsync` waits until the session's agent stops running in this
+server process, and returns at once when the session is idle. Upstream serves it as an
+experimental route, so it needs an [opt-in](experimental.md#opencode001) (`OPENCODE001`):
+
+```csharp
+var session = client.Sessions.GetSessionClient(sessionId);
+using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(5));
+
+await session.PromptAsync(new SessionPromptRequest { Text = "Summarize this repository." }, cancellationToken: deadline.Token);
+await client.Experimental.WaitForSessionAsync(sessionId, cancellationToken: deadline.Token);
+```
+
+As upstream implements it at the pin, a tool call that waits for a permission reply keeps the turn
+running, so the wait does not end while that ask is pending. If the turn's tools can ask, start the
+event listener before you prompt: upstream's own CLI subscribes first and
+[answers asks from the event stream](#-answering-permissions-and-questions) while it waits.
+
+The deadline is yours. The call has no network inactivity window unless you set one for it with
+`OpenCodeRequestOptions.NetworkTimeout`; the client-wide `OpenCodeClientOptions.NetworkTimeout`
+does not reach it. If you set a window, the call fails if the send or a buffered body read stalls
+for that long. Your cancellation token, as above, is its total deadline (see
+[how long a call may wait](requests.md#️-how-long-a-call-may-wait)).
+
+The event bus is the alternative, and it is where those asks arrive.
 
 A session's turn ends with exactly one of three events: `SessionExecutionSucceeded`,
 `SessionExecutionFailed`, or `SessionExecutionInterrupted`. The server publishes one each time the

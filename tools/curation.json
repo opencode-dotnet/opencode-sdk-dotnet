@@ -3,13 +3,11 @@
     {
       "type": "SessionInfo",
       "member": "Model",
-      "summary": "The model recorded on the session: the one chosen when it is created, through SessionCreateRequest.Model or, for a subagent session, from the agent or its parent; copied when the session is forked or imported; or set later by SwitchModelAsync. A session created through the API without a model has none, even when its agent configures one, so an empty Model is normal; each assistant message records the model it ran on.",
-      "reason": "The OpenAPI property has no description, and an empty model reads like a defect: upstream stores a model on the session only on these paths, and every assistant message carries the model it ran on.",
+      "summary": "The model recorded on the session. A new subagent session records the model the subagent call names, else its agent's, else its parent's, when one of them is set.",
+      "reason": "The OpenAPI property has no description, and upstream declares the order in which a new subagent session takes its model.",
       "sources": [
-        { "location": "packages/core/src/session.ts:331", "excerpt": "              model: input.model," },
-        { "location": "packages/core/src/tool/plugin/subagent.ts:142", "excerpt": "              const model = override ?? agent.model ?? parent.model" },
-        { "location": "packages/core/src/session/projector.ts:177", "excerpt": "      model: parent.model," },
-        { "location": "packages/core/src/session/session.ts:111", "excerpt": "  const switchModel = Effect.fn(\"Session.switchModel\")(function* (" }
+        { "location": "packages/core/src/tool/plugin/subagent.ts:128", "excerpt": "              // where an explicit model wins over the agent's configured model, which wins over the inherited one." },
+        { "location": "packages/core/src/tool/plugin/subagent.ts:142", "excerpt": "              const model = override ?? agent.model ?? parent.model" }
       ]
     },
     {
@@ -1863,6 +1861,23 @@
         {
           "location": "packages/protocol/src/groups/mcp.ts:42",
           "excerpt": "    HttpApiEndpoint.put(\"mcp.add\", \"/api/experimental/mcp/:server\", {"
+        }
+      ]
+    },
+    {
+      "type": "ExperimentalClient",
+      "member": "WaitForSessionAsync",
+      "summary": null,
+      "remarks": "Unless you set OpenCodeRequestOptions.NetworkTimeout for this call, it has no network inactivity window; OpenCodeClientOptions.NetworkTimeout does not apply. If you set a window, the call fails if the send or a buffered body read stalls for that long. Your cancellation token is its total deadline.",
+      "reason": "Name the network inactivity window and the total deadline the SDK leaves to the caller; upstream's description states neither.",
+      "sources": [
+        {
+          "canon": "docs/architecture/client-runtime.md#error-channels",
+          "excerpt": "run with no window unless the call sets one, so the caller's token is their deadline, as upstream's client bounds them; a client-wide value does not reach them."
+        },
+        {
+          "canon": "docs/architecture/client-runtime.md#error-channels",
+          "excerpt": "Network progress is bounded by a per-read window: the send and every buffered body read must progress inside it"
         }
       ]
     },
