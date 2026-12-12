@@ -13,8 +13,10 @@ namespace OpenCode.Sdk.Tests.Events;
 /// <c>emit</c> method publishes a declared event, and the SDK's event bus types it as
 /// <see cref="EventRpc"/> with the exact prefixed type, the caller's nonce, and the plugin's
 /// registration location. The subscription is attached (<see cref="EventServerConnected"/> seen)
-/// before the emit call, so the proof rests on a causal barrier rather than on replay.
-/// This proof needs the owned server; an external endpoint has no owned plugin and fails fast.
+/// before the emit call, so the proof rests on a causal barrier rather than on replay. The shared
+/// feed's proofs: two subscriptions on one client share one event-stream request dispatched through
+/// the client's handler, and a <c>Types</c> filter selects locally from that unfiltered stream.
+/// Every proof here needs the owned server; an external endpoint has no owned plugin and fails fast.
 /// </summary>
 [ClassDataSource<PinnedOpenCodeServerFixture>(Shared = SharedType.PerTestSession)]
 [NotInParallel(ParallelConstraintKeys.ServerProcess)]
