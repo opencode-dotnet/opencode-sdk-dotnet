@@ -205,12 +205,15 @@ await client.Experimental.WaitForSessionAsync(sessionId, cancellationToken: dead
 ```
 
 As upstream implements it at the pin, a tool call that waits for a permission reply keeps the turn
-running, so the wait does not end while that ask is pending. Upstream's own CLI
+running, so the wait does not end while that ask is pending. If the turn's tools can ask, start the
+event listener before you prompt: upstream's own CLI subscribes first and
 [answers asks from the event stream](#-answering-permissions-and-questions) while it waits.
-The deadline is yours. The call has no network window by default; set one for the call with
-`OpenCodeRequestOptions.NetworkTimeout`. The client-wide `OpenCodeClientOptions.NetworkTimeout`
-does not reach it, so without a per-call value your cancellation token, as above, is its deadline
-(see [how long a call may wait](requests.md#️-how-long-a-call-may-wait)).
+
+The deadline is yours. The call has no network inactivity window unless you set one for it with
+`OpenCodeRequestOptions.NetworkTimeout`; the client-wide `OpenCodeClientOptions.NetworkTimeout`
+does not reach it. A window you set fails the call when no response arrives within it. Your
+cancellation token, as above, is its total deadline (see
+[how long a call may wait](requests.md#️-how-long-a-call-may-wait)).
 
 The event bus is the alternative, and it is where those asks arrive.
 
