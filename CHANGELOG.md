@@ -9,6 +9,10 @@ Nightly builds of `master` are on
 [GitHub Packages](docs/guide/getting-started.md#nightly-builds-github-packages) as nightlies of the next version,
 `{version}-nightly.{yyyyMMdd}.g{shortSha}`.
 
+### 🔒 Security
+
+- On `net472` and `netstandard2.0`, the `System.Text.Json` dependency floor moves from `10.0.15` to `10.0.16`, which fixes two denial-of-service advisories: [GHSA-jhxf-6qff-p2jg](https://github.com/advisories/GHSA-jhxf-6qff-p2jg) (CVE-2026-128145: validating crafted JSON input can consume excessive CPU) and [GHSA-mr7c-36pq-2g89](https://github.com/advisories/GHSA-mr7c-36pq-2g89) (CVE-2026-136570: unbounded caching of JSON property names can exhaust memory). `Microsoft.Bcl.AsyncInterfaces` moves from `10.0.15` to `10.0.16` with it, the floor `System.Text.Json` `10.0.16` requires. On `net10.0` and `net11.0`, the SDK uses the runtime's `System.Text.Json` by default: update the runtime to .NET `10.0.16` or `11.0.1`, or a later patch, rebuild and redeploy self-contained apps with a patched runtime, and, if your app references `System.Text.Json` separately, update that package to a patched version too.
+
 ## [2.1.1] - 2026-12-03
 
 **`2.1.1` pins opencode `2.4.3`.** It is a patch release that moves the protocol pin from `2.4.1`,
