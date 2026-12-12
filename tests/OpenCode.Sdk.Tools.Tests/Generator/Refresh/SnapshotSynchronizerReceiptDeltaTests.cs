@@ -151,7 +151,6 @@ public sealed class SnapshotSynchronizerReceiptDeltaTests
     {
         using var scenario = await ArrangeAsync(Pair);
         scenario.FileSystem.File.Delete(SnapshotPaths.CommittedReceipt);
-        await scenario.FileSystem.File.WriteAllBytesAsync(SnapshotPaths.AcceptedDocument, Pair);
 
         var outcome = await scenario.Synchronizer.PrepareAsync("origin/v2", CancellationToken.None);
 
