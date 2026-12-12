@@ -134,23 +134,19 @@ public sealed class SnapshotSynchronizerReceiptDeltaTests
     }
 
     [Test]
-    public async Task Prepare_Should_Not_Carry_The_Delta_From_A_Different_Commit()
+    [Arguments(true)]
+    [Arguments(false)]
+    public async Task Prepare_Should_Keep_An_Unchanged_Operation_Set_Uncarried_Without_A_Same_Commit_Receipt(bool otherCommit)
     {
         using var scenario = await ArrangeAsync(Pair);
-        await scenario.SeedAcceptedReceiptAsync(CommittedReceipt with { UpstreamCommit = OtherCommit });
-
-        var outcome = await scenario.Synchronizer.PrepareAsync("origin/v2", CancellationToken.None);
-
-        await Assert.That(outcome.Receipt.AddedOperations).IsEmpty();
-        await Assert.That(outcome.Receipt.RemovedOperations).IsEmpty();
-        await Assert.That(outcome.CarriedOperationDelta).IsFalse();
-    }
-
-    [Test]
-    public async Task Prepare_Should_Allow_An_Unchanged_Operation_Set_Without_A_Committed_Receipt()
-    {
-        using var scenario = await ArrangeAsync(Pair);
-        scenario.FileSystem.File.Delete(SnapshotPaths.CommittedReceipt);
+        if (otherCommit)
+        {
+            await scenario.SeedAcceptedReceiptAsync(CommittedReceipt with { UpstreamCommit = OtherCommit });
+        }
+        else
+        {
+            scenario.FileSystem.File.Delete(SnapshotPaths.CommittedReceipt);
+        }
 
         var outcome = await scenario.Synchronizer.PrepareAsync("origin/v2", CancellationToken.None);
 
