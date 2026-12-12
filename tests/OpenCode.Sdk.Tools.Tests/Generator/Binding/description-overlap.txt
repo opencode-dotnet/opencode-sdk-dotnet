@@ -4,3 +4,4 @@ SessionCreateRequest.ParentId - the curated location rule replaces upstream's li
 SessionCreateRequest.Permissions - the curated row carries the schema's evaluation order beside upstream's inheritance description
 SessionCreateRequest.Id - the curated row carries the schema's ses prefix beside upstream's retry description
 EventSubscribeRequest.Types - the shared Events door owns local call-time selection rather than a physical Types query
+ExperimentalClient.WaitForSessionAsync - upstream's description stays and the curated row adds the SDK-owned network-window rule

@@ -1,6 +1,6 @@
 # 📡 Streaming
 
-Date: 2026-12-02
+Date: 2026-12-12
 
 Two server-sent event streams, both surfaced as `IAsyncEnumerable<T>` and both riding the same
 transport as ordinary calls: the **live event stream** for everything happening in the server
@@ -191,6 +191,27 @@ static async Task<IReadOnlyList<IEvent>> AnswerAsksAsync(
 ```
 
 ### ⏳ Waiting for a turn to end
+
+`client.Experimental.WaitForSessionAsync` waits until the session's agent stops running in this
+server process, and returns at once when the session is idle. Upstream serves it as an
+experimental route, so it needs an [opt-in](experimental.md#opencode001) (`OPENCODE001`):
+
+```csharp
+var session = client.Sessions.GetSessionClient(sessionId);
+using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(5));
+
+await session.PromptAsync(new SessionPromptRequest { Text = "Summarize this repository." }, cancellationToken: deadline.Token);
+await client.Experimental.WaitForSessionAsync(sessionId, cancellationToken: deadline.Token);
+```
+
+A pending permission ask keeps the session busy, so the wait does not end until the ask is
+answered: a caller that waits must still [answer asks from the event stream](#-answering-permissions-and-questions).
+The deadline is yours. The call has no network window by default; set one for the call with
+`OpenCodeRequestOptions.NetworkTimeout`. The client-wide `OpenCodeClientOptions.NetworkTimeout`
+does not reach it, so without a per-call value your cancellation token, as above, is its deadline
+(see [how long a call may wait](requests.md#️-how-long-a-call-may-wait)).
+
+The event bus is the alternative, and it is where those asks arrive.
 
 A session's turn ends with exactly one of three events: `SessionExecutionSucceeded`,
 `SessionExecutionFailed`, or `SessionExecutionInterrupted`. The server publishes one each time the

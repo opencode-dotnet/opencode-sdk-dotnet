@@ -1867,6 +1867,19 @@
       ]
     },
     {
+      "type": "ExperimentalClient",
+      "member": "WaitForSessionAsync",
+      "summary": null,
+      "remarks": "The call has no network window unless it sets OpenCodeRequestOptions.NetworkTimeout. The client-wide OpenCodeClientOptions.NetworkTimeout does not apply, so without a per-call value the caller's cancellation token is its deadline.",
+      "reason": "Name the deadline the SDK leaves to the caller, which upstream's description does not state.",
+      "sources": [
+        {
+          "canon": "docs/architecture/client-runtime.md#error-channels",
+          "excerpt": "run with no window unless the call sets one, so the caller's token is their deadline, as upstream's client bounds them; a client-wide value does not reach them."
+        }
+      ]
+    },
+    {
       "type": "OpenCodeClient",
       "member": "FileSystem",
       "summary": "Reads file content and lists or finds entries at the requested location.",
