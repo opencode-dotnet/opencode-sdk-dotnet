@@ -2,7 +2,10 @@ using OpenCode.Sdk.Models;
 
 namespace OpenCode.Sdk.Internal;
 
-/// <summary>Totals every descendant's cost for a root, or a child's own cost, matching packages/client/src/solid/data.ts:1582-1590.</summary>
+/// <summary>
+/// Totals a root's own cost plus every descendant's, or a child's own cost, matching
+/// cost(sessionID) in packages/client/src/solid/data.ts.
+/// </summary>
 /// <param name="client">The sessions family.</param>
 internal sealed class SessionCostTotal(SessionsClient client)
 {

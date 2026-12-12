@@ -1,6 +1,6 @@
 # Client Runtime Architecture
 
-Date: 2026-12-02
+Date: 2026-12-12
 
 Canonical current rules for client construction, transport ownership, API errors, streams, and the
 local server launcher. Protocol and generated-model rules live in
@@ -879,7 +879,7 @@ resolves the message's network window from those carried traits.
   different pagination dialect does not inherit these rules from naming or prose; it requires a
   mechanically proven binding of its own (ADR-0013, ADR-0017).
 - `Sessions.GetTotalCostAsync` follows upstream's client data store
-  (`packages/client/src/solid/data.ts:1582-1590` at the pin): a session with a parent returns its
+  (`packages/client/src/solid/data.ts:1791-1799` at the pin): a session with a parent returns its
   own `Cost`; any other session returns its own `Cost` plus the `Cost` of every descendant session,
   the subtree upstream's store converges on as it loads them. It reads the descendants depth-first,
   each level through the children traversal with `ParentId`, descending order and pages of 200, as
@@ -892,6 +892,21 @@ resolves the message's network window from those carried traits.
     where an absent session is one not loaded yet; the SDK asks the server, where an absent session
     is a wrong identifier, and returning 0 would hide it. If upstream's client starts treating an
     unknown session as an error, this follows.
+  - The cost is the server's recorded amount; the SDK never prices tokens. Upstream's clients do
+    not reprice recorded usage from token counts and catalog prices. The data store sums each
+    session's `cost` (`data.ts:1791-1799`). The CLI's JSON output forwards the `cost` of each
+    `session.step.ended` event the run renders
+    (`packages/cli/src/run/noninteractive.ts:161-177,506-510`); for an assistant message with
+    `finish` and `tokens` whose step end it did not emit, it reports the message's `cost`, or 0 when
+    the message has none (`noninteractive.ts:635-641`). The TUI uses catalog prices, for example,
+    to display model prices (`packages/tui/src/component/model-options.tsx:58-63,83-101`), compare
+    input prices across a model's speeds (`packages/tui/src/context/local.tsx:573-589`), omit free
+    models from local usage-limit reporting and estimate a prospective full-context request against
+    a remaining budget (`packages/tui/src/util/usage-limits.ts:40-46,65-71`). It does not reprice
+    completed work. The SDK returns the server's cost as it is: a reported 0 stays 0, and an
+    assistant message whose cost the server omits has a null `SessionMessageAssistant.Cost`; the
+    SDK substitutes neither 0 nor an estimate. `GetTotalCostAsync` only adds the server's
+    `SessionInfo.Cost` amounts across the session family.
 
 ## Launcher
 
