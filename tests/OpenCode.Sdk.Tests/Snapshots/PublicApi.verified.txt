@@ -9167,6 +9167,7 @@ namespace OpenCode.Sdk.Models
         public required string InstanceId { get; init; }
         [System.Text.Json.Serialization.JsonPropertyName("ticket")]
         public required string Ticket { get; init; }
+        public override string ToString() { }
     }
     public sealed class PersistentPtyInfo : System.IEquatable<OpenCode.Sdk.Models.PersistentPtyInfo>
     {
@@ -10320,6 +10321,7 @@ namespace OpenCode.Sdk.Models
         public required long ExpiresIn { get; init; }
         [System.Text.Json.Serialization.JsonPropertyName("ticket")]
         public required string Ticket { get; init; }
+        public override string ToString() { }
     }
     public sealed class PtyUpdateRequest : System.IEquatable<OpenCode.Sdk.Models.PtyUpdateRequest>
     {

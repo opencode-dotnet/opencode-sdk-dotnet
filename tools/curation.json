@@ -3494,6 +3494,18 @@
       "reason": "Upstream's recorder masks code only as a URL query parameter, not as a JSON field, but server.pair issues a single-use code that /auth/connect/:code redeems without any other credential for a session token accepted anywhere the server password is; for its five-minute life the code is itself a credential."
     },
     {
+      "model": "PtyTicketConnectToken",
+      "property": "ticket",
+      "redact": true,
+      "reason": "PtyTicket.ConnectToken (packages/schema/src/pty-ticket.ts:6-9) is the token shape pty.connect.token, experimental.persistentPty.connectToken and experimental.mcp.client.token share. Each mints a single-use ticket scoped to its own connect, which \"authorizes the connection without the usual credentials\" (packages/protocol/src/groups/pty.ts:147, persistent-pty.ts:146, mcp.ts:150); the tickets are not interchangeable, but each is a credential until used, so the printed form masks it and expires_in stays visible."
+    },
+    {
+      "model": "PersistentPtyHandoff",
+      "property": "ticket",
+      "redact": true,
+      "reason": "experimental.persistentPty.handoff prepares a handoff to the next server: while its ticket is valid the daemon keeps the terminals running for the server that presents it (packages/core/src/persistent-pty/index.ts:174-177, daemon.ts:81). Until expiresAt the ticket is a credential, which is also why the SDK's own handoff sidecar keeps it out of print (PtyHandoffSidecar.cs:12-13); the printed form masks it and expiresAt stays visible."
+    },
+    {
       "model": "IntegrationConnectKeyRequest",
       "property": "key",
       "redact": true,

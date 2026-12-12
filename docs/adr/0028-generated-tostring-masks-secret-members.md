@@ -59,7 +59,8 @@ generator's format pass strips it; structural unions override `ToString()` for t
   formatter and LSP-server environments, the terminal-create environments, and the session
   environment. A record prints a dictionary's type name today, so those map rows change the
   printed text only from the map's type name to `[REDACTED]`; they keep the value out if printing
-  ever changes.
+  ever changes. Rows also mask the single-use connection ticket and the persistent-terminal handoff
+  ticket, leaving their expiration fields visible.
 - Every open `AdditionalProperties` bag must be decided by a `redactedOpenMembers` row, and the bind
   refuses an undecided one, as the secret-name wall refuses an undecided member; an open bag has no
   wire name for the floor or the wall to match. Bags whose rest keys upstream reads as AI SDK
