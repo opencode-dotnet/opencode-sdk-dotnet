@@ -1121,7 +1121,7 @@ public class ExperimentalClient
     /// <exception cref = "OpenCodeApiException">The API returned an error status (declared: 400, 401, 404, 503) and NoThrow was not selected.</exception>
     /// <exception cref = "OpenCodeTransportException">The server could not be reached or returned a malformed success body.</exception>
     /// <remarks>
-    /// Operation <c>experimental.session.wait</c>: <c>POST /api/experimental/session/{sessionID}/wait</c>.
+    /// Operation <c>experimental.session.wait</c>: <c>POST /api/experimental/session/{sessionID}/wait</c>. The call has no network window unless it sets OpenCodeRequestOptions.NetworkTimeout. The client-wide OpenCodeClientOptions.NetworkTimeout does not apply, so without a per-call value the caller&apos;s cancellation token is its deadline.
     /// </remarks>
     public virtual Task<ExperimentalSessionWaitResponse> WaitForSessionAsync(string sessionId, OpenCodeRequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
     {
