@@ -18,26 +18,47 @@ public sealed class HoistedMemberEmissionTests
     [Arguments(false, "Owner remarks. Every declared variant carries it; an unrecognized variant preserved as UnknownExampleEvent returns null through this interface. An ordinary optional property may also be absent.")]
     public async Task Emit_Should_Describe_A_Curated_Hoisted_Members_Requiredness(bool isRequired, string expected)
     {
-        var plan = HoistedEmitPlan(
-            [Union("IExampleEvent", Arm("CreatedEvent"), Arm("DeletedEvent"))],
-            [Variant("CreatedEvent", "created", Property("id", Named("string", isNullable: !isRequired), isRequired)),
-                Variant("DeletedEvent", "deleted", Property("id", Named("string", isNullable: !isRequired), isRequired))],
-            Curation(Groups()));
-        var union = plan.Unions.Single() with
-        {
-            Documentation = new()
-            {
-                Members = new Dictionary<string, DocumentationPlan>(StringComparer.Ordinal)
-                {
-                    ["Id"] = new("The shared identifier.", "Owner remarks."),
-                },
-            },
-        };
-        var source = EmitterSnapshot.Content(UnionEmitter.Emit([union], plan.Placement, plan.Namespaces), "Example/Models/IExampleEvent.cs");
-        var root = await CSharpSyntaxTree.ParseText(source).GetRootAsync();
-        var property = root.DescendantNodes().OfType<PropertyDeclarationSyntax>().Single(static property => property.Identifier.ValueText == "Id");
+        var property = await EmitHoistedIdAsync(isRequired, remarks: "Owner remarks.");
 
         await Assert.That(RemarksOf(property)).IsEqualTo(expected);
+    }
+
+    /// <summary>
+    /// The variant note starts its own sentence after a hoisted member's curated remarks: remarks gain a period unless they already end in a period,
+    /// exclamation mark or question mark, trailing blanks are dropped first, and absent or blank remarks contribute nothing.
+    /// </summary>
+    [Test]
+    [Arguments("Curated note", "Curated note. Every declared variant carries it; an unrecognized variant preserved as UnknownExampleEvent returns null through this interface.")]
+    [Arguments("Curated `code`", "Curated <c>code</c>. Every declared variant carries it; an unrecognized variant preserved as UnknownExampleEvent returns null through this interface.")]
+    [Arguments("Curated note ", "Curated note. Every declared variant carries it; an unrecognized variant preserved as UnknownExampleEvent returns null through this interface.")]
+    [Arguments("Curated note.", "Curated note. Every declared variant carries it; an unrecognized variant preserved as UnknownExampleEvent returns null through this interface.")]
+    [Arguments("Curated note!", "Curated note! Every declared variant carries it; an unrecognized variant preserved as UnknownExampleEvent returns null through this interface.")]
+    [Arguments("Curated note?", "Curated note? Every declared variant carries it; an unrecognized variant preserved as UnknownExampleEvent returns null through this interface.")]
+    [Arguments(null, "Every declared variant carries it; an unrecognized variant preserved as UnknownExampleEvent returns null through this interface.")]
+    [Arguments("", "Every declared variant carries it; an unrecognized variant preserved as UnknownExampleEvent returns null through this interface.")]
+    [Arguments("   ", "Every declared variant carries it; an unrecognized variant preserved as UnknownExampleEvent returns null through this interface.")]
+    public async Task Emit_Should_End_Curated_Remarks_Before_The_Variant_Note(string? remarks, string expected)
+    {
+        var property = await EmitHoistedIdAsync(remarks: remarks);
+
+        await Assert.That(InnerXmlOf(property, "remarks")).IsEqualTo(expected);
+    }
+
+    /// <summary>
+    /// The variant note starts its own sentence after a hoisted member's upstream description: a description gains a period unless it already ends
+    /// in a period, exclamation mark or question mark, and a missing description falls back to the generated summary.
+    /// </summary>
+    [Test]
+    [Arguments("A shared identifier", "A shared identifier. Every declared variant carries it; the value is null when the payload is an unrecognized variant preserved as UnknownExampleEvent.")]
+    [Arguments("A shared identifier.", "A shared identifier. Every declared variant carries it; the value is null when the payload is an unrecognized variant preserved as UnknownExampleEvent.")]
+    [Arguments("A shared identifier!", "A shared identifier! Every declared variant carries it; the value is null when the payload is an unrecognized variant preserved as UnknownExampleEvent.")]
+    [Arguments("A shared identifier?", "A shared identifier? Every declared variant carries it; the value is null when the payload is an unrecognized variant preserved as UnknownExampleEvent.")]
+    [Arguments(null, "Gets the id value. Every declared variant carries it; the value is null when the payload is an unrecognized variant preserved as UnknownExampleEvent.")]
+    public async Task Emit_Should_End_An_Upstream_Summary_Before_The_Variant_Note(string? description, string expected)
+    {
+        var property = await EmitHoistedIdAsync(curated: false, description: description);
+
+        await Assert.That(InnerXmlOf(property, "summary")).IsEqualTo(expected);
     }
 
     [Test]
@@ -218,10 +239,45 @@ public sealed class HoistedMemberEmissionTests
         await Assert.That(record).Contains("string? IExampleEventDurable.Note => Note.Value;");
     }
 
+    /// <summary>
+    /// Emits the two-variant <c>IExampleEvent</c> union and returns its hoisted <c>Id</c> property. Curation documents the member with
+    /// <paramref name="remarks"/> unless <paramref name="curated"/> is false; then <paramref name="description"/> is its upstream text.
+    /// </summary>
+    private static async Task<PropertyDeclarationSyntax> EmitHoistedIdAsync(bool isRequired = true, bool curated = true,
+        string? remarks = null, string? description = null)
+    {
+        var plan = HoistedEmitPlan(
+            [Union("IExampleEvent", Arm("CreatedEvent"), Arm("DeletedEvent"))],
+            [Variant("CreatedEvent", "created", Property("id", Named("string", isNullable: !isRequired), isRequired)),
+                Variant("DeletedEvent", "deleted", Property("id", Named("string", isNullable: !isRequired), isRequired))],
+            Curation(Groups()));
+        var bound = plan.Unions.Single();
+        var union = bound with
+        {
+            HoistedMembers = [.. bound.HoistedMembers.Select(member => member with { Description = description })],
+            Documentation = curated ? new()
+            {
+                Members = new Dictionary<string, DocumentationPlan>(StringComparer.Ordinal)
+                {
+                    ["Id"] = new("The shared identifier.", remarks),
+                },
+            } : bound.Documentation,
+        };
+        var source = EmitterSnapshot.Content(UnionEmitter.Emit([union], plan.Placement, plan.Namespaces), "Example/Models/IExampleEvent.cs");
+        var root = await CSharpSyntaxTree.ParseText(source).GetRootAsync();
+        return root.DescendantNodes().OfType<PropertyDeclarationSyntax>().Single(static property => property.Identifier.ValueText == "Id");
+    }
+
     /// <summary>The member's <c>&lt;remarks&gt;</c> text, read from its emitted documentation comment.</summary>
     private static string RemarksOf(PropertyDeclarationSyntax property) =>
-        XElement.Parse("<doc>" + property.GetLeadingTrivia().ToFullString().Replace("///", "", StringComparison.Ordinal) + "</doc>")
-            .Element("remarks")!.Value.Trim();
+        DocumentationOf(property).Element("remarks")!.Value.Trim();
+
+    /// <summary>The markup inside one of the member's documentation elements, so a <c>&lt;c&gt;</c> code span stays visible.</summary>
+    private static string InnerXmlOf(PropertyDeclarationSyntax property, string element) =>
+        string.Concat(DocumentationOf(property).Element(element)!.Nodes()).Trim();
+
+    private static XElement DocumentationOf(PropertyDeclarationSyntax property) =>
+        XElement.Parse("<doc>" + property.GetLeadingTrivia().ToFullString().Replace("///", "", StringComparison.Ordinal) + "</doc>");
 
     private static string HoistedSource(string relativePath) =>
         EmitterSnapshot.Content(SourceEmitter.Emit(EmitterPlanFixture.CreateHoistPlan()), relativePath);
