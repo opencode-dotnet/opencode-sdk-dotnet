@@ -164,6 +164,189 @@ public sealed class SecretMemberPrintingTests
         await Assert.That(request.ToString()).IsEqualTo("SessionEnvironmentRequest { Variables = [REDACTED] }");
     }
 
+    [Test]
+    public async Task ConfigAgentRequest_Should_Mask_The_Header_Map()
+    {
+        var request = new ConfigAgentRequest
+        {
+            Headers = new Dictionary<string, string>(StringComparer.Ordinal) { ["Authorization"] = "Bearer " + Secret + "-agent-header" },
+        };
+
+        await Assert.That(request.ToString()).IsEqualTo("ConfigAgentRequest { Headers = [REDACTED], Body =  }");
+    }
+
+    [Test]
+    public async Task ConfigFormatterEntry_Should_Mask_The_Environment_Map()
+    {
+        var entry = new ConfigFormatterEntry
+        {
+            Disabled = false,
+            Environment = new Dictionary<string, string>(StringComparer.Ordinal) { ["FORMATTER_TOKEN"] = Secret + "-formatter-env" },
+        };
+
+        await Assert.That(entry.ToString()).IsEqualTo(
+            "ConfigFormatterEntry { Disabled = False, Command = , Environment = [REDACTED], Extensions =  }");
+    }
+
+    [Test]
+    public async Task ConfigLspServer_Should_Mask_The_Env_Map()
+    {
+        const string value = Secret + "-lsp-env";
+        var server = new ConfigLspServer
+        {
+            Command = ["gopls"],
+            Disabled = false,
+            Env = new Dictionary<string, string>(StringComparer.Ordinal) { ["GOPLS_TOKEN"] = value },
+        };
+
+        await Assert.That(server.ToString()).StartsWith("ConfigLspServer { Command = ");
+        await Assert.That(server.ToString()).EndsWith(", Extensions = , Disabled = False, Env = [REDACTED], Initialization =  }");
+        await Assert.That(server.ToString()).DoesNotContain(value);
+    }
+
+    [Test]
+    public async Task ConfigModel_Should_Mask_The_Header_Map()
+    {
+        var model = new ConfigModel
+        {
+            Name = "gpu",
+            Headers = new Dictionary<string, string>(StringComparer.Ordinal) { ["X-Api-Key"] = Secret + "-config-model-header" },
+        };
+
+        await Assert.That(model.ToString()).IsEqualTo(
+            "ConfigModel { ModelId = , Type = , Family = , Name = gpu, ReleaseDate = , Compatibility = , Package = , Settings = , Headers = [REDACTED], Body = , Capabilities = , Variants = , Cost = , Disabled = , Limit =  }");
+    }
+
+    [Test]
+    public async Task ConfigModelVariants_Should_Mask_The_Header_Map()
+    {
+        var variant = new ConfigModelVariants
+        {
+            Id = "high",
+            Headers = new Dictionary<string, string>(StringComparer.Ordinal) { ["X-Api-Key"] = Secret + "-config-variant-header" },
+        };
+
+        await Assert.That(variant.ToString()).IsEqualTo("ConfigModelVariants { Id = high, Settings = , Headers = [REDACTED], Body =  }");
+    }
+
+    [Test]
+    public async Task ModelInfo_Should_Mask_The_Header_Map()
+    {
+        const string value = Secret + "-model-header";
+        var model = new ModelInfo
+        {
+            Id = "acme/gpu",
+            ModelId = "gpu",
+            ProviderId = "acme",
+            Name = "GPU",
+            Headers = new Dictionary<string, string>(StringComparer.Ordinal) { ["X-Api-Key"] = value },
+            Capabilities = new ModelCapabilities { Tools = true, Input = ["text"], Output = ["text"] },
+            Variants = [],
+            Time = new ModelInfoTime { Released = 1767000000000 },
+            Cost = [],
+            Status = ModelInfoStatus.Active,
+            Enabled = true,
+            Limit = new ModelInfoLimit { Context = 128000, Output = 8192 },
+        };
+
+        await Assert.That(model.ToString()).StartsWith(
+            "ModelInfo { Id = acme/gpu, ModelId = gpu, ProviderId = acme, Canonical = , Type = , Family = , Name = GPU, Compatibility = , Package = , Settings = , Headers = [REDACTED], Body = , Capabilities = ModelCapabilities { ");
+        await Assert.That(model.ToString()).DoesNotContain(value);
+    }
+
+    [Test]
+    public async Task ModelVariant_Should_Mask_The_Header_Map()
+    {
+        var variant = new ModelVariant
+        {
+            Id = "high",
+            Headers = new Dictionary<string, string>(StringComparer.Ordinal) { ["X-Api-Key"] = Secret + "-model-variant-header" },
+        };
+
+        await Assert.That(variant.ToString()).IsEqualTo("ModelVariant { Id = high, Settings = , Headers = [REDACTED], Body =  }");
+    }
+
+    [Test]
+    public async Task McpLocalConfig_Should_Mask_The_Environment_Map()
+    {
+        const string value = Secret + "-mcp-local-env";
+        var config = new McpLocalConfig
+        {
+            Command = ["mcp-server"],
+            Cwd = "/srv/tools",
+            Environment = new Dictionary<string, string>(StringComparer.Ordinal) { ["MCP_TOKEN"] = value },
+        };
+
+        await Assert.That(config.ToString()).StartsWith("McpLocalConfig { Type = local, Command = ");
+        await Assert.That(config.ToString()).EndsWith(
+            ", Cwd = /srv/tools, Environment = [REDACTED], Disabled = , Codemode = , Timeout = , Protocol = , Pool =  }");
+        await Assert.That(config.ToString()).DoesNotContain(value);
+    }
+
+    [Test]
+    public async Task PersistentPtyCreateRequest_Should_Mask_The_Env_Map()
+    {
+        const string value = Secret + "-persistent-pty-env";
+        var request = new PersistentPtyCreateRequest
+        {
+            Command = "bash",
+            Args = ["-l"],
+            Title = "build",
+            Env = new Dictionary<string, string>(StringComparer.Ordinal) { ["DEPLOY_TOKEN"] = value },
+        };
+
+        await Assert.That(request.ToString()).StartsWith("PersistentPtyCreateRequest { Command = bash, Args = ");
+        await Assert.That(request.ToString()).EndsWith(", Cwd = , Title = build, Env = [REDACTED], Size =  }");
+        await Assert.That(request.ToString()).DoesNotContain(value);
+    }
+
+    [Test]
+    public async Task ProviderInfo_Should_Mask_The_Header_Map()
+    {
+        var provider = new ProviderInfo
+        {
+            Id = "acme",
+            Name = "Acme",
+            Activation = ProviderInfoActivation.Enabled,
+            Package = "@acme/provider",
+            Headers = new Dictionary<string, string>(StringComparer.Ordinal) { ["Authorization"] = "Bearer " + Secret + "-provider-header" },
+        };
+
+        await Assert.That(provider.ToString()).IsEqualTo(
+            "ProviderInfo { Id = acme, Canonical = , IntegrationId = , Name = Acme, Activation = enabled, Package = @acme/provider, Compatibility = , Settings = , Headers = [REDACTED], Body =  }");
+    }
+
+    [Test]
+    public async Task PtyCreateRequest_Should_Mask_The_Env_Map()
+    {
+        var request = new PtyCreateRequest
+        {
+            Command = "bash",
+            Title = "shell",
+            Env = new Dictionary<string, string>(StringComparer.Ordinal) { ["DEPLOY_TOKEN"] = Secret + "-pty-env" },
+        };
+
+        await Assert.That(request.ToString()).IsEqualTo(
+            "PtyCreateRequest { Command = bash, Args = , Cwd = , Title = shell, Env = [REDACTED], Location =  }");
+    }
+
+    /// <summary>The settings open members have their own test below; this one holds a populated header map.</summary>
+    [Test]
+    public async Task ProviderRequestOptions_Should_Mask_The_Header_Map()
+    {
+        const string value = Secret + "-provider-request-header";
+        var options = new ProviderRequestOptions
+        {
+            Settings = new ProviderSettings(),
+            Headers = new Dictionary<string, string>(StringComparer.Ordinal) { ["Authorization"] = "Bearer " + value },
+            Body = new Dictionary<string, JsonElement>(StringComparer.Ordinal),
+        };
+
+        await Assert.That(options.ToString()).StartsWith(
+            "ProviderRequestOptions { Settings = ProviderSettings { Timeout = , HeaderTimeout = , ChunkTimeout = , Compaction = , Cache = , Transport = , Encoding = , Tls = , AdditionalProperties =  }, Headers = [REDACTED], Body = ");
+        await Assert.That(options.ToString()).DoesNotContain(value);
+    }
+
     /// <summary>The relay callback URL can carry the relay's delivery token; the device's other members stay visible.</summary>
     [Test]
     public async Task ExperimentalPushDeviceRegisterRequest_Should_Mask_The_Callback_Url()
