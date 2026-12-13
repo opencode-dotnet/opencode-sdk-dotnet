@@ -288,6 +288,39 @@ public sealed class SecretMemberPrintingTests
     }
 
     [Test]
+    public async Task ConfigInfoFormatter_Should_Print_An_Unknown_Token_Masked()
+    {
+        using var document = JsonDocument.Parse(_fixtures.LoadJson("Serialization.unknown-mcp-oauth-token.json"));
+
+        var formatter = ConfigInfoFormatter.FromUnknown(document.RootElement);
+
+        await Assert.That(formatter.ToString()).IsEqualTo("ConfigInfoFormatter { Kind = Unknown, Unknown = [REDACTED] }");
+        await Assert.That(JsonElement.DeepEquals(formatter.Unknown, document.RootElement)).IsTrue();
+    }
+
+    [Test]
+    public async Task ConfigInfoLsp_Should_Print_An_Unknown_Token_Masked()
+    {
+        using var document = JsonDocument.Parse(_fixtures.LoadJson("Serialization.unknown-mcp-oauth-token.json"));
+
+        var lsp = ConfigInfoLsp.FromUnknown(document.RootElement);
+
+        await Assert.That(lsp.ToString()).IsEqualTo("ConfigInfoLsp { Kind = Unknown, Unknown = [REDACTED] }");
+        await Assert.That(JsonElement.DeepEquals(lsp.Unknown, document.RootElement)).IsTrue();
+    }
+
+    [Test]
+    public async Task ConfigLspEntry_Should_Print_An_Unknown_Token_Masked()
+    {
+        using var document = JsonDocument.Parse(_fixtures.LoadJson("Serialization.unknown-mcp-oauth-token.json"));
+
+        var entry = ConfigLspEntry.FromUnknown(document.RootElement);
+
+        await Assert.That(entry.ToString()).IsEqualTo("ConfigLspEntry { Kind = Unknown, Unknown = [REDACTED] }");
+        await Assert.That(JsonElement.DeepEquals(entry.Unknown, document.RootElement)).IsTrue();
+    }
+
+    [Test]
     public async Task A_Credential_Entry_Should_Not_Print_The_Payload_Of_An_Unknown_Value()
     {
         var value = (UnknownCredentialValue)Deserialize("Serialization.unknown-credential-value.json", OpenCodeJsonContext.Default.ICredentialValue);
