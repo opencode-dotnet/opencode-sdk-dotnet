@@ -258,6 +258,25 @@ public sealed class SecretMemberPrintingTests
         await Assert.That(value.ToString()).IsEqualTo("UnknownConfigEntry { Type = remote, Payload = [REDACTED] }");
     }
 
+    /// <summary>
+    /// A voice transport this pin does not know may carry a token as the WebSocket arm does; the
+    /// payload still reads back and goes back on the wire.
+    /// </summary>
+    [Test]
+    public async Task UnknownVoiceTransport_Should_Print_Its_Marker_With_The_Payload_Masked()
+    {
+        const string token = Secret + "-future-voice";
+        const string json = $$$"""{"type":"webtransport","session":{"token":"{{{token}}}"}}""";
+        var value = JsonSerializer.Deserialize(json, OpenCodeJsonContext.Default.IVoiceTransport)!;
+
+        await Assert.That(value).IsTypeOf<UnknownVoiceTransport>();
+        await Assert.That(value.ToString()).IsEqualTo("UnknownVoiceTransport { Type = webtransport, Payload = [REDACTED] }");
+        await Assert.That(((UnknownVoiceTransport)value).Payload.GetProperty("session").GetProperty("token").GetString()).IsEqualTo(token);
+        using var expected = JsonDocument.Parse(json);
+        using var written = JsonDocument.Parse(JsonSerializer.Serialize(value, OpenCodeJsonContext.Default.IVoiceTransport));
+        await Assert.That(JsonElement.DeepEquals(expected.RootElement, written.RootElement)).IsTrue();
+    }
+
     [Test]
     public async Task McpRemoteConfigOAuth_Should_Print_An_Unknown_Token_Masked()
     {
