@@ -164,6 +164,72 @@ public sealed class SecretMemberPrintingTests
         await Assert.That(request.ToString()).IsEqualTo("SessionEnvironmentRequest { Variables = [REDACTED] }");
     }
 
+    /// <summary>The relay callback URL can carry the relay's delivery token; the device's other members stay visible.</summary>
+    [Test]
+    public async Task ExperimentalPushDeviceRegisterRequest_Should_Mask_The_Callback_Url()
+    {
+        var request = new ExperimentalPushDeviceRegisterRequest
+        {
+            CallbackUrl = "https://relay.example.test/push/" + Secret + "-callback",
+            ExpiresAt = 1766000000000,
+            PublicKey = "device-public-key",
+            Platform = PushPlatform.Ios,
+            Name = "phone",
+        };
+
+        await Assert.That(request.ToString()).IsEqualTo(
+            "ExperimentalPushDeviceRegisterRequest { CallbackUrl = [REDACTED], ExpiresAt = 1766000000000, PublicKey = device-public-key, Platform = ios, Name = phone, Settings =  }");
+    }
+
+    /// <summary>An unused join string is itself a credential; the invite's name and expiry stay visible.</summary>
+    [Test]
+    public async Task MachineInvite_Should_Mask_The_Join_String()
+    {
+        var invite = new MachineInvite
+        {
+            Name = "gpu",
+            Join = Secret + "-join",
+            Expires = 1767000000000,
+            Reach = [new MachineReach { Url = "https://gpu.example.test" }],
+        };
+
+        var printed = invite.ToString();
+
+        await Assert.That(printed).StartsWith("MachineInvite { Name = gpu, Join = [REDACTED], Expires = 1767000000000, Reach = ");
+        await Assert.That(printed).DoesNotContain(Secret);
+    }
+
+    /// <summary>A pairing code redeems a session token without any other credential; its expiry stays visible.</summary>
+    [Test]
+    public async Task PairingCode_Should_Mask_The_Code_And_Show_Its_Expiry()
+    {
+        var code = new PairingCode { Code = Secret + "-pairing", ExpiresIn = 300 };
+
+        await Assert.That(code.ToString()).IsEqualTo("PairingCode { Code = [REDACTED], ExpiresIn = 300 }");
+    }
+
+    [Test]
+    public async Task PairingSession_Should_Mask_The_Session_Token()
+    {
+        var session = new PairingSession { Token = Secret + "-session" };
+
+        await Assert.That(session.ToString()).IsEqualTo("PairingSession { Token = [REDACTED] }");
+    }
+
+    [Test]
+    public async Task VoiceWebSocketTransport_Should_Mask_The_Token_And_Show_The_Url()
+    {
+        var transport = new VoiceWebSocketTransport
+        {
+            Url = "wss://voice.example.test/session",
+            Token = Secret + "-voice",
+            ExpiresAt = 1768000000000,
+        };
+
+        await Assert.That(transport.ToString()).IsEqualTo(
+            "VoiceWebSocketTransport { Type = websocket, Url = wss://voice.example.test/session, Token = [REDACTED], ExpiresAt = 1768000000000 }");
+    }
+
     [Test]
     public async Task UnknownCredentialValue_Should_Print_Its_Marker_With_The_Payload_Masked()
     {
@@ -306,6 +372,29 @@ public sealed class SecretMemberPrintingTests
 
         await Assert.That(settings.ToString()).IsEqualTo("ConfigModelSettings { Compaction = , Cache = , Encoding = , AdditionalProperties = [REDACTED] }");
         await Assert.That(new ConfigModelSettings().ToString()).IsEqualTo("ConfigModelSettings { Compaction = , Cache = , Encoding = , AdditionalProperties =  }");
+    }
+
+    /// <summary>A selected variant's open members merge over the provider's options, a credential among them.</summary>
+    [Test]
+    public async Task ConfigModelVariantSettings_Should_Mask_Open_Members()
+    {
+        const string key = Secret + "-config-variant";
+        var settings = JsonSerializer.Deserialize($$"""{"apiKey":"{{key}}"}""", OpenCodeJsonContext.Default.ConfigModelVariantSettings)!;
+
+        await Assert.That(settings.AdditionalProperties["apiKey"].GetString()).IsEqualTo(key);
+        await Assert.That(settings.ToString()).IsEqualTo("ConfigModelVariantSettings { Compaction = , Encoding = , AdditionalProperties = [REDACTED] }");
+        await Assert.That(new ConfigModelVariantSettings().ToString()).IsEqualTo("ConfigModelVariantSettings { Compaction = , Encoding = , AdditionalProperties =  }");
+    }
+
+    [Test]
+    public async Task ModelVariantSettings_Should_Mask_Open_Members()
+    {
+        const string key = Secret + "-model-variant";
+        var settings = JsonSerializer.Deserialize($$"""{"apiKey":"{{key}}"}""", OpenCodeJsonContext.Default.ModelVariantSettings)!;
+
+        await Assert.That(settings.AdditionalProperties["apiKey"].GetString()).IsEqualTo(key);
+        await Assert.That(settings.ToString()).IsEqualTo("ModelVariantSettings { Compaction = , Encoding = , AdditionalProperties = [REDACTED] }");
+        await Assert.That(new ModelVariantSettings().ToString()).IsEqualTo("ModelVariantSettings { Compaction = , Encoding = , AdditionalProperties =  }");
     }
 
     [Test]
