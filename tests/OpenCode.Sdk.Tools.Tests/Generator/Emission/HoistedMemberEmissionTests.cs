@@ -270,14 +270,15 @@ public sealed class HoistedMemberEmissionTests
 
     /// <summary>The member's <c>&lt;remarks&gt;</c> text, read from its emitted documentation comment.</summary>
     private static string RemarksOf(PropertyDeclarationSyntax property) =>
-        DocumentationOf(property).Element("remarks")!.Value.Trim();
+        DocumentationElement(property, "remarks").Value.Trim();
 
     /// <summary>The markup inside one of the member's documentation elements, so a <c>&lt;c&gt;</c> code span stays visible.</summary>
     private static string InnerXmlOf(PropertyDeclarationSyntax property, string element) =>
-        string.Concat(DocumentationOf(property).Element(element)!.Nodes()).Trim();
+        string.Concat(DocumentationElement(property, element).Nodes()).Trim();
 
-    private static XElement DocumentationOf(PropertyDeclarationSyntax property) =>
-        XElement.Parse("<doc>" + property.GetLeadingTrivia().ToFullString().Replace("///", "", StringComparison.Ordinal) + "</doc>");
+    private static XElement DocumentationElement(PropertyDeclarationSyntax property, string element) =>
+        XElement.Parse("<doc>" + property.GetLeadingTrivia().ToFullString().Replace("///", "", StringComparison.Ordinal) + "</doc>")
+            .Element(element) ?? throw new InvalidOperationException($"Missing <{element}> documentation for {property.Identifier.ValueText}.");
 
     private static string HoistedSource(string relativePath) =>
         EmitterSnapshot.Content(SourceEmitter.Emit(EmitterPlanFixture.CreateHoistPlan()), relativePath);
