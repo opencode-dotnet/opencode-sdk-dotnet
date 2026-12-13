@@ -61,7 +61,7 @@ internal static class UnionInterfaceEmitter
 
                 return pair.Value with
                 {
-                    Remarks = pair.Value.Remarks + " Every declared variant carries it; an unrecognized variant preserved as "
+                    Remarks = EndSentence(pair.Value.Remarks) + " Every declared variant carries it; an unrecognized variant preserved as "
                     + union.UnknownTypeName + " returns null through this interface."
                     + (member.IsRequired ? "" : " An ordinary optional property may also be absent.")
                 };
@@ -79,8 +79,15 @@ internal static class UnionInterfaceEmitter
     {
         var summary = member.Description ?? GeneratedDisplayName.MemberSummary(member.Name);
         return HoistedInterfaceEmitter.MemberProperty(member,
-            summary + " Every declared variant carries it; the value is null when the payload is an "
+            EndSentence(summary) + " Every declared variant carries it; the value is null when the payload is an "
             + $"unrecognized variant preserved as {union.UnknownTypeName}.");
+    }
+
+    /// <summary>Ends text as a sentence so the note appended after it starts its own; absent or blank text stays empty.</summary>
+    private static string EndSentence(string? text)
+    {
+        var trimmed = text?.TrimEnd() ?? "";
+        return trimmed.Length is 0 || trimmed[^1] is '.' or '!' or '?' ? trimmed : trimmed + ".";
     }
 
     internal static string[] HoistedUsings(IEnumerable<HoistedMemberPlan> members, IEnumerable<string> seed)

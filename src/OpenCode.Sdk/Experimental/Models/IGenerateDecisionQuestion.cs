@@ -21,7 +21,7 @@ public interface IGenerateDecisionQuestion
     public string Type { get; }
 
     /// <summary>
-    /// Unique within the request; echoed on the matching answer Every declared variant carries it; the value is null when the payload is an unrecognized variant preserved as UnknownGenerateDecisionQuestion.
+    /// Unique within the request; echoed on the matching answer. Every declared variant carries it; the value is null when the payload is an unrecognized variant preserved as UnknownGenerateDecisionQuestion.
     /// </summary>
     [JsonPropertyName("name")]
     public string? Name { get; }
