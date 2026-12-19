@@ -4,7 +4,7 @@ using System.Text.Json.Serialization.Metadata;
 
 namespace OpenCode.Sdk.Tests.Harness;
 
-/// <summary>Builds the small configuration seed owned by the ordinary pinned server fixture.</summary>
+/// <summary>Seeds owned servers without probing local model services, including when adding the RPC plugin.</summary>
 internal sealed class ServerConfigSeed
 {
     private static readonly JsonSerializerOptions NodeValueOptions = new()
@@ -12,20 +12,13 @@ internal sealed class ServerConfigSeed
         TypeInfoResolver = new DefaultJsonTypeInfoResolver(),
     };
 
-    private readonly JsonArray _plugins = [];
-
-    private readonly JsonObject _root;
-
-    internal ServerConfigSeed()
-    {
-        _root = new JsonObject { ["plugins"] = _plugins };
-    }
+    private readonly JsonObject _root = JsonNode.Parse(new FixtureLoader().LoadJson("owned-server.json"))!.AsObject();
 
     internal ServerConfigSeed WithPluginDirectory(string pluginDirectory)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(pluginDirectory);
 
-        _plugins.Add(JsonSerializer.SerializeToNode(pluginDirectory, NodeValueOptions));
+        _root["plugins"]!.AsArray().Add(JsonSerializer.SerializeToNode(pluginDirectory, NodeValueOptions));
         return this;
     }
 

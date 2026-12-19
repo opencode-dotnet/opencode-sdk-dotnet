@@ -7,8 +7,8 @@ namespace OpenCode.Sdk.Tests.Harness;
 
 /// <summary>
 /// The hermetic arrangement one Ensure live test builds on, per test rather than per session: the
-/// isolated XDG roots, a reserved free loopback port (never the maintainer's real daemon's), an
-/// empty config seed naming that port, the channel's registration path (<c>local</c> for the
+/// isolated XDG roots, a reserved free loopback port (never the maintainer's real daemon's), a
+/// service configuration naming only that port, the channel's registration path (<c>local</c> for the
 /// source run, the shared <c>service.json</c> a release build uses otherwise), and the
 /// forwarding <c>opencode</c> shim the Ensure loop's default command resolves. The spawned service
 /// is the launcher's to make ready and to end; this type only owns the boundary. Every election it

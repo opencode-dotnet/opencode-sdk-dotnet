@@ -205,6 +205,15 @@ jobs:
 
       # The playground apps, as a consumer builds and runs them, against the distributed build. Each
       # starts or reaches its own isolated server and needs no model.
+      - name: Read the test server's local discovery exclusions for the playgrounds
+        id: playground
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $config = Get-Content -Raw tests/OpenCode.Sdk.Tests/Fixtures/owned-server.json | ConvertFrom-Json -AsHashtable
+          if (-not $config.plugins) { throw "The owned server configuration has no plugin rules." }
+          "config=$($config | ConvertTo-Json -Compress)" >> $env:GITHUB_OUTPUT
+
       - name: Playground AotCli publishes natively and inspects a repository
         shell: pwsh
         env:
@@ -212,6 +221,7 @@ jobs:
           XDG_DATA_HOME: ${{ runner.temp }}/consumer-leg-aotcli/data
           XDG_STATE_HOME: ${{ runner.temp }}/consumer-leg-aotcli/state
           XDG_CACHE_HOME: ${{ runner.temp }}/consumer-leg-aotcli/cache
+          OPENCODE_CONFIG_CONTENT: ${{ steps.playground.outputs.config }}
           OPENCODE_DISABLE_MODELS_FETCH: "1"
         run: |
           $ErrorActionPreference = "Stop"
@@ -247,6 +257,7 @@ jobs:
           XDG_DATA_HOME: ${{ runner.temp }}/consumer-leg-worker/data
           XDG_STATE_HOME: ${{ runner.temp }}/consumer-leg-worker/state
           XDG_CACHE_HOME: ${{ runner.temp }}/consumer-leg-worker/cache
+          OPENCODE_CONFIG_CONTENT: ${{ steps.playground.outputs.config }}
           OPENCODE_DISABLE_MODELS_FETCH: "1"
         run: |
           $ErrorActionPreference = "Stop"
@@ -283,6 +294,7 @@ jobs:
           XDG_DATA_HOME: ${{ runner.temp }}/consumer-leg-hq/data
           XDG_STATE_HOME: ${{ runner.temp }}/consumer-leg-hq/state
           XDG_CACHE_HOME: ${{ runner.temp }}/consumer-leg-hq/cache
+          OPENCODE_CONFIG_CONTENT: ${{ steps.playground.outputs.config }}
           OPENCODE_DISABLE_MODELS_FETCH: "1"
         run: |
           $ErrorActionPreference = "Stop"

@@ -10,12 +10,12 @@ namespace OpenCode.Sdk.Tests.Harness;
 /// and the temp root (<c>global-roots.ts:17</c>) - and the two variables that would otherwise
 /// redirect state to the developer's real files are pinned explicitly rather than left to
 /// inheritance (<c>OPENCODE_CONFIG_DIR</c> replaces the whole config root, <c>global.ts:79</c>;
-/// <c>OPENCODE_DB</c> replaces the database path, <c>database-path.ts:6</c>). The config seed is
-/// empty (upstream's hermetic posture), project configuration discovery is off, so nothing above a
-/// location reaches the server, and the models catalog fetch is off: with both, no unregistered
-/// outbound network rides the suite. A child inherits everything else from the runner, so this map
-/// is the isolation boundary: a variable that can steer a server at the developer's data belongs
-/// here, set, not merely absent. Every owned launch takes this one map over its own run root, so no
+/// <c>OPENCODE_DB</c> replaces the database path, <c>database-path.ts:6</c>). The map disables
+/// project configuration discovery and model catalog fetching. <see cref="ServerConfigSeed"/>
+/// separately removes the plugins that look for models on the developer's machine.
+/// A child inherits everything else from the runner, so this map is the isolation boundary:
+/// a variable that can steer a server at the developer's data belongs here, set, not merely absent.
+/// Every owned launch takes this one map over its own run root, so no
 /// launch path carries a weaker boundary than another. The one test whose subject is project
 /// configuration takes <see cref="ForProjectConfiguration"/>, the same map with discovery on.
 /// </summary>
@@ -56,7 +56,7 @@ internal static class ServerIsolation
             // <config>/opencode/ and the daemon that reads it agree by construction.
             ["OPENCODE_CONFIG_DIR"] = fileSystem.Path.Combine(runRoot, "config", "opencode"),
             ["OPENCODE_DB"] = fileSystem.Path.Combine(runRoot, "data", "opencode.db"),
-            ["OPENCODE_CONFIG_CONTENT"] = "{}",
+            ["OPENCODE_CONFIG_CONTENT"] = new ServerConfigSeed().Render(),
 
             // An inherited explicit config file is a config source of its own that the seed above
             // does not replace (packages/cli/src/server-process.ts:119). Empty is absent at the

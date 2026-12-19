@@ -7,7 +7,7 @@ namespace OpenCode.Sdk.Tests.Harness;
 /// moves: upstream's system directory (<c>packages/core/src/config/discovery.ts:28-32</c> at the
 /// pin) and, on macOS, the MDM managed-preference plists, the first one present winning
 /// (<c>discovery.ts:35-40</c>). They load last, as managed settings, and override every other
-/// source, the isolation's own empty config seed included (<c>packages/core/src/config.ts:244-290</c>).
+/// source, the isolation's own config seed included (<c>packages/core/src/config.ts:244-290</c>).
 /// On Windows the directory follows <c>ProgramData</c>, which <see cref="ServerIsolation"/> moves
 /// into each run root. On Linux and macOS no variable moves any of them, so an owned launch refuses
 /// to start while one exists rather than run against it.

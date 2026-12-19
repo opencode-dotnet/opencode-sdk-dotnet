@@ -1,0 +1,7 @@
+{
+  "plugins": [
+    "-opencode.provider.lmstudio",
+    "-opencode.provider.ollama",
+    "-opencode.provider.vllm"
+  ]
+}

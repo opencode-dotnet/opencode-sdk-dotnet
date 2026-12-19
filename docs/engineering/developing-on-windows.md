@@ -1,6 +1,6 @@
 # Developing on Windows
 
-Date: 2026-11-17
+Date: 2026-12-19
 
 Operational guidance for a Windows workstation. Everything here is about the developer's machine;
 the test suite's own isolation rules live in `testing-style.md` and the gates in `quality-gates.md`.
@@ -64,11 +64,13 @@ so the two installs clobber each other's daemon binary.
    rm -rf /tmp/ocsdk
    mkdir -p /tmp/ocsdk/{data,cache,config,state,home,tmp}
    touch /tmp/ocsdk/home/.zshrc
+   seed=$(cat ~/repos/opencode-sdk-dotnet/tests/OpenCode.Sdk.Tests/Fixtures/owned-server.json) &&
    env -i PATH="$PATH" HOME=/tmp/ocsdk/home OPENCODE_TEST_HOME=/tmp/ocsdk/home \
    XDG_DATA_HOME=/tmp/ocsdk/data XDG_CACHE_HOME=/tmp/ocsdk/cache \
    XDG_CONFIG_HOME=/tmp/ocsdk/config XDG_STATE_HOME=/tmp/ocsdk/state \
    TMPDIR=/tmp/ocsdk/tmp OPENCODE_DISABLE_PROJECT_CONFIG=1 \
-   OPENCODE_CONFIG_CONTENT='{}' OPENCODE_DISABLE_MODELS_FETCH=1 OPENCODE_PASSWORD='<pw>' \
+   OPENCODE_CONFIG_CONTENT="$seed" \
+   OPENCODE_DISABLE_MODELS_FETCH=1 OPENCODE_PASSWORD='<pw>' \
      bun src/index.ts serve --port 4097
    ```
 5. On Windows, point the fixture at it and run the persistent PTY legs:

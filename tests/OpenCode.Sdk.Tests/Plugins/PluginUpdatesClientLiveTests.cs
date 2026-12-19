@@ -8,7 +8,7 @@ namespace OpenCode.Sdk.Tests.Plugins;
 /// <summary>
 /// The update probes' inventory-only arms against a forced-owned server: no target (200), no
 /// targets to update (204), and a target outside the inventory (400). The fixture's configuration
-/// is owned and package-free by construction - an empty config seed over an isolated config root,
+/// is owned and package-free by construction - the fixture adds only its local RPC plugin,
 /// even when other tests attach to an external endpoint - and every test also proves its
 /// inventory carries no package source before it calls, so none of these calls can reach a
 /// registry.

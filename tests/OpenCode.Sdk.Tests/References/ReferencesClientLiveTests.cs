@@ -51,7 +51,7 @@ public sealed class ReferencesClientLiveTests(SimulatedDriveServerFixture server
     /// a local one. One pass over the loaded configuration adds every reference, the seeded one
     /// among them, so once the seeded one is listed the checkout's would be too. The proof runs here
     /// because this fixture seeds that reference: the absence needs it as a barrier, references
-    /// load after the server answers, and the default fixture's configuration is empty. The pinned
+    /// load after the server answers, and the default fixture seeds no references. The pinned
     /// CLI's own reading of the switch is proven by the configuration sources it reports.
     /// </summary>
     [Test]
