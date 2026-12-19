@@ -523,7 +523,7 @@ materializable.
   materialized without a charset decode; its error statuses keep their JSON bodies (ADR-0029). A
   required `application/octet-stream` request body with the same schema binds as the caller's
   `Stream`, which a standalone query record never absorbs: after the record when the record has a
-  required member, and first, before an optional record, when it has none.
+  required member, and before it when the record has none.
 
 ## Serialization and Native AOT
 
