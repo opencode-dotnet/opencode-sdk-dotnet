@@ -1,6 +1,6 @@
 # Client Runtime Architecture
 
-Date: 2026-12-12
+Date: 2026-12-19
 
 Canonical current rules for client construction, transport ownership, API errors, streams, and the
 local server launcher. Protocol and generated-model rules live in
@@ -53,25 +53,44 @@ upstream's behaviour. Each one is listed, with its reason, in the section it con
   Recorded divergence: on both sockets, `net472` and `netstandard2.0` keep their own transport because they
   cannot accept an invoker; revisit if those assets gain that API.
 - The idle timeout keeps the transport from reusing a socket the server has already closed. The
-  pinned server sends `Keep-Alive: timeout=5` and closes an idle connection about six seconds after
-  its last response. Upstream's two first-party clients avoid that close by different mechanisms:
-  - undici, the `fetch` under Node, stops reusing a connection at the server's hint minus a
-    2-second threshold, which is 3 s here;
-  - Bun's `fetch` ignores the hint and instead evicts a pooled socket as soon as the server's FIN
-    arrives.
+  pinned server sets `keepAliveTimeout` to 60 000 ms (`packages/server/src/process.ts:262-264` at
+  the pin) and advertises the HTTP/1.1 hint `Keep-Alive: timeout=60`
+  (`packages/server/test/process.test.ts:371-408` at the pin). The SDK configures its owned
+  transport's pooled-connection idle timeout as 3 seconds where the handler honors the setting.
+  That value is the SDK's current behaviour; it is not derived from the hint. The SDK's live test
+  pins the exact header on the uncredentialed response, which is a `401` from the SDK-owned test
+  server, so a pin refresh that changes the hint asks for a review of the value. Upstream's
+  first-party clients bound idle reuse by different mechanisms:
+  - The JS client sets no idle limit of its own and uses the runtime's `fetch`; a `fetch` or agent
+    the caller supplies can behave differently. By default undici, the `fetch` under Node, sets its
+    idle timer to the server's hint minus a 2-second threshold, clamped by its maximum keep-alive
+    timeout (nodejs/undici v7.30.4 `lib/dispatcher/client-h1.js:671-682` and
+    `lib/dispatcher/client.js:253-255`). Bun's `fetch` ignores the hint, because its
+    response-header loop has no `Keep-Alive` branch, and evicts a pooled socket when the server's
+    FIN arrives (oven-sh/bun bun-v1.4.4 `src/http/lib.rs:5010-5103`,
+    `src/http/HTTPContext.rs:333-342` and `:1605-1643`).
+  - The native desktop client (`ureq`) sets fixed idle limits of its own. It reuses an idle
+    connection for at most 30 s for reads and 4 s for writes
+    (`packages/desktop/crates/opencode-kit/src/client/http.rs:51-59`, applied at `:129-133` and
+    `:644-645` at the pin). A `GET` or `HEAD` whose first attempt fails with a stale-socket error
+    is retried once on a fresh socket, only before response headers arrive and only when no timeout
+    is set or its timeout still has time left (`:76-105`, called at `:277-287`).
 
-  The SDK sets undici's value for this server's hint, 3 seconds, on its owned transport on every
-  target. A live test pins the hint, so a pin refresh that changes it names this value for
-  re-derivation.
-  - **.NET Framework is where the timer matters.** It ignores the hint, so without `MaxIdleTime`
-    the `ServicePoint` kept an idle connection for its 100-second default, well past the server's
-    close.
-  - **Modern .NET** already avoids the close on its own: `SocketsHttpHandler` stops reusing a
-    connection at the hint minus one second, 4 s here, and before it reuses a pooled connection it
-    checks whether the server has already closed it. The explicit 3 seconds align it with undici.
-  - The `netstandard2.0` asset running on a modern .NET runtime can't take the explicit setting,
-    because its `HttpClientHandler` exposes no idle timeout and ignores `ServicePoint`. It keeps
-    that built-in hint-minus-one-second limit (4 s here). No CI leg runs that combination.
+  The .NET handlers and the SDK's setting:
+  - **.NET Framework**: the SDK applies the value as `ServicePoint.MaxIdleTime`. `HttpWebResponse`
+    decides whether to keep a connection from the HTTP version and its `Connection` and
+    `Proxy-Connection` headers (microsoft/referencesource ec9fa9ae
+    `System/net/System/Net/HttpWebResponse.cs:335-380`); `ServicePointManager`'s default idle queue
+    is 100 seconds (`System/net/System/Net/ServicePointManager.cs:67`).
+  - **Modern .NET**: `SocketsHttpHandler` applies the configured idle timeout when it scavenges the
+    pool. Separately, when it checks a pooled connection out, it rejects one past the hint minus one
+    second and checks whether the server has already closed it (dotnet/runtime v10.0.16
+    `src/libraries/System.Net.Http/src/System/Net/Http/SocketsHttpHandler/ConnectionPool/HttpConnectionPool.cs:964-986`,
+    `src/libraries/System.Net.Http/src/System/Net/Http/SocketsHttpHandler/HttpConnection.cs:1349-1360`
+    and `:126-189`).
+  - The `netstandard2.0` asset running on a modern .NET runtime can't take the setting, because its
+    `HttpClientHandler` exposes no idle timeout and ignores `ServicePoint`. It keeps the runtime's
+    own limits. No CI leg runs that combination.
 - The `(HttpClient, options)` constructor is internal friend-assembly surface for this repository's
   tests and benchmarks. There is no public transport-injection constructor (ADR-0010).
 - `OpenCode.Sdk.Extensions` registers one singleton root client and every sub-client, each only when
