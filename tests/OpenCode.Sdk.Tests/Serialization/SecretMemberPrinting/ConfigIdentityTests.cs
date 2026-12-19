@@ -3,13 +3,13 @@ using OpenCode.Sdk.Internal;
 using OpenCode.Sdk.Models;
 using OpenCode.Sdk.Tests.Serialization.Support;
 
-namespace OpenCode.Sdk.Tests.Serialization;
+namespace OpenCode.Sdk.Tests.Serialization.SecretMemberPrinting;
 
 /// <summary>
 /// OIDC display masks the client secret and token selector; unknown identity display masks its
 /// payload. The OIDC client secret and unknown payload survive a union wire round trip.
 /// </summary>
-public sealed class ConfigIdentitySecretPrintingTests
+public sealed class ConfigIdentityTests
 {
     [Test]
     public async Task ConfigIdentityOidc_Should_Mask_The_Client_Secret_And_Token()

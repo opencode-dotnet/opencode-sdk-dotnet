@@ -5,7 +5,7 @@ using OpenCode.Sdk.Models;
 using OpenCode.Sdk.Tests.Harness;
 using OpenCode.Sdk.Tests.Support;
 
-namespace OpenCode.Sdk.Tests.Serialization;
+namespace OpenCode.Sdk.Tests.Serialization.SecretMemberPrinting;
 
 /// <summary>
 /// A generated model whose member upstream's HTTP recorder redacts, or a curation row marks,
