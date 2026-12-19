@@ -3798,6 +3798,24 @@
       "property": "variables",
       "redact": true,
       "reason": "Upstream's recorder has no field for it, but an environment map carries whatever the user configured, API keys included; a record prints a dictionary's type name today, and the mask keeps the value out of the printed form if that ever changes."
+    },
+    {
+      "model": "ExperimentalSecretSetRequest",
+      "property": "value",
+      "redact": true,
+      "reason": "The stored environment secret itself: EnvSecret.SetInput.value is a SecretValue (packages/schema/src/env-secret.ts:45, 54), and upstream's Summary never includes it."
+    },
+    {
+      "model": "MachineFileTicket",
+      "property": "url",
+      "redact": true,
+      "reason": "The server-relative read URL carries the ticket when the server has a password (packages/protocol/src/groups/machine.ts:89-94), and the ticket authorizes the read without the usual credentials (:85); expires stays visible."
+    },
+    {
+      "model": "IntegrationOAuthCompleteRequest",
+      "property": "code",
+      "redact": true,
+      "reason": "integration.oauth.complete passes code to the attempt's submit or code callback (packages/core/src/integration.ts:919-920,926-929). It can carry an OAuth authorization code or a pasted redirect containing one (packages/core/src/oauth/redirect.ts:29-39), which a provider exchanges for tokens (packages/core/src/plugin/provider/openai.ts:525-534). It is authorization material, so the printed form masks it."
     }
   ],
   "redactedOpenMembers": [

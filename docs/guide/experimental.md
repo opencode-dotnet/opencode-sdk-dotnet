@@ -1,6 +1,6 @@
 # 🧪 Experimental APIs
 
-Date: 2026-12-19
+Date: 2026-12-20
 
 Upstream serves some of its API under `/api/experimental/`. The SDK exposes it and marks
 every member that reaches it with .NET's `[Experimental]` attribute, so the compiler tells you
@@ -235,7 +235,9 @@ to a .NET attachment using a ticket.
 server-relative read URL for one exact path. When the server has a password, that URL carries a
 ticket in its query string. The same ticket, sent as `ExperimentalMachineFileReadRequest.Ticket`,
 authorizes `ReadMachineFileAsync` for that path without the usual credentials. Exclude the ticket
-from HTTP logs and traces.
+from HTTP logs and traces. Printing the response or `response.MachineFileTicket` (their
+`ToString()`) shows `Url = [REDACTED]` and keeps `Expires` visible; only the display changes, and
+`response.MachineFileTicket.Url` still holds the ticket.
 
 ## OPENCODE002
 

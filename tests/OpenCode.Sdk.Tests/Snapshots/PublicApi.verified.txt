@@ -6453,6 +6453,7 @@ namespace OpenCode.Sdk.Models
         public required OpenCode.Sdk.Models.EnvSecretScope Scope { get; init; }
         [System.Text.Json.Serialization.JsonPropertyName("value")]
         public required string Value { get; init; }
+        public override string ToString() { }
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
@@ -8817,6 +8818,7 @@ namespace OpenCode.Sdk.Models
         public OpenCode.Sdk.Optional<string?> Code { get; init; }
         [System.Text.Json.Serialization.JsonIgnore]
         public OpenCode.Sdk.LocationSelector? Location { get; init; }
+        public override string ToString() { }
     }
     public sealed class IntegrationOAuthConnectRequest : System.IEquatable<OpenCode.Sdk.Models.IntegrationOAuthConnectRequest>
     {
@@ -9202,6 +9204,7 @@ namespace OpenCode.Sdk.Models
         public long? Expires { get; init; }
         [System.Text.Json.Serialization.JsonPropertyName("url")]
         public required string Url { get; init; }
+        public override string ToString() { }
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]

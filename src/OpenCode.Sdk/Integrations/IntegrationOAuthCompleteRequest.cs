@@ -22,4 +22,9 @@ public sealed record IntegrationOAuthCompleteRequest
     /// </summary>
     [JsonIgnore]
     public LocationSelector? Location { get; init; }
+
+    /// <summary>
+    /// Prints the record&apos;s members with its secret members masked.
+    /// </summary>
+    public override string ToString() => RecordPrinter.Format(nameof(IntegrationOAuthCompleteRequest), ("Code", Code.IsSet ? RecordPrinter.Redact(Code.Value) : null), ("Location", Location));
 }
