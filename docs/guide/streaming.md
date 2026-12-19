@@ -224,7 +224,7 @@ normally resumes that turn after it restarts, with a new `SessionExecutionStarte
 retrying after repeated interruptions. The bus [reconnects](#-a-live-bus-that-reconnects) by
 itself once the server is back, so to follow the resumed turn keep reading under your own deadline.
 
-When a `Reject` without feedback stops a turn, opencode now reports `User` as the interruption
+When a `Reject` without feedback stops a turn, opencode reports `User` as the interruption
 reason. It can stop other tools in the same step. The server does not resume that turn on restart.
 
 Match the three on their wire `Type`, not on their .NET type. A turn-end event whose payload has

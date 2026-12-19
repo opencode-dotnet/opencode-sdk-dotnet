@@ -421,11 +421,12 @@ implements it at the pin, a session you create with `CreateSessionAsync` records
 null `Model` is normal: the server picks the model at each turn, as
 [Choosing a model](getting-started.md#choosing-a-model) describes.
 
-A new subagent session records the model the subagent call names, else its agent's, else its
-parent's, when one of them is set. If it inherits an OpenAI model from its parent, it drops the
-`persistent` variant. A fork or an import copies the recorded model, and `SwitchModelAsync` sets
-it later. To see which model ran, read `SessionMessageAssistant.Model` on each assistant message
-that `EnumerateMessagesAsync` yields.
+A new subagent session records the model the call names, else its agent's, else its parent's,
+when one of them is set. If the parent uses an OpenAI model with the `persistent` variant,
+the subagent tool drops that variant when inheriting the model. A Code Mode `agent()` child
+keeps it. A fork or an import copies the recorded model, and `SwitchModelAsync` sets it later.
+To see which model ran, read `SessionMessageAssistant.Model` on each assistant message that
+`EnumerateMessagesAsync` yields.
 
 ### Session permissions
 
@@ -535,7 +536,7 @@ members are also epoch milliseconds as upstream's writers produce them at the pi
 `ProjectTime` members, integration attempt `Created` and `Expires`, `CredentialOAuth.Expires`,
 `SessionStepStartedData.Started`, and `SessionRetryScheduledData.At`. Each keeps its generated type
 (`double` or `long`, as the schema declares). A `CredentialOAuth.Expires` value of `0` means
-the issuer supplied no lifetime.
+no expiry time is recorded. It does not tell you whether the credential is usable.
 
 `VoiceWebSocketTransport.ExpiresAt` is provider-specific in upstream's implementation at the pin
 (Gemini and direct WebSocket connections use seconds).
@@ -559,9 +560,14 @@ var shell = await client.Shells.CreateShellAsync(new ShellCreateRequest
 The shell **tool** has different rules. In an ordinary session, a foreground command moves to
 the background when its wait expires. A positive timeout on a nonpersistent background command
 stops it.
-In Code Mode, a command never moves to the background on timeout. With `codemode_shell_timeout`
-enabled, an omitted or zero timeout means ten minutes. The maximum is two hours.
-Expiry stops the command and fails the call. With the flag off, there is no Code Mode shell timer.
+
+In Code Mode, a nonpersistent command stops on timeout and the tool call fails. With
+`codemode_shell_timeout` enabled, an omitted or zero timeout means ten minutes. The maximum
+is two hours. With the flag off, there is no Code Mode shell timer.
+
+With `subagent_join` enabled, a shell tool call marked persistent runs in the background
+without a timeout in both ordinary sessions and Code Mode. Automations cannot start a
+persistent shell.
 
 An automation can also set a **run** timeout as a duration such as `"10 minutes"`. For a code
 action (`AutomationCodeActionInput`) it limits the program, independently of any shell timer.

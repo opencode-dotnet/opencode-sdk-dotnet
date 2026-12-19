@@ -18,9 +18,14 @@ Nightly builds of `master` are on
 
 - The SDK pins opencode `2.6.4`, where it pinned `2.4.3`. `OpenCodeServer.ResolveAsync`
   compares an explicit server's version with `2.6.4` when reporting a version mismatch.
+- `UpdateConfigAsync` waits for the calling location's reload attempt. A `204` confirms the
+  write even if the reload failed. Use `GetConfigAsync` to check the loaded configuration.
 
 ### 📚 Documentation
 
+- The [permissions guide](docs/guide/requests.md#session-permissions) corrects two examples of
+  server behavior: `Reject` settles pending requests in the same session with the same source
+  message ID, and `Always` saves a grant only when `Save` is nonempty.
 - The [streaming guide](docs/guide/streaming.md#-waiting-for-a-turn-to-end) explains what happens
   when a permission `Reject` without feedback stops a turn. In opencode `2.6.4` the server reports
   `User` instead of `Shutdown` and no longer resumes that turn on restart. For a background
