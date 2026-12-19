@@ -522,7 +522,8 @@ materializable.
   bytes as `Content` (`ReadOnlyMemory<byte>`) and the server's `Content-Type` as `ContentType`,
   materialized without a charset decode; its error statuses keep their JSON bodies (ADR-0029). A
   required `application/octet-stream` request body with the same schema binds as the caller's
-  `Stream`, the last wire parameter after a standalone query record, which it never absorbs.
+  `Stream`, which a standalone query record never absorbs: after the record when the record has a
+  required member, and first, before an optional record, when it has none.
 
 ## Serialization and Native AOT
 

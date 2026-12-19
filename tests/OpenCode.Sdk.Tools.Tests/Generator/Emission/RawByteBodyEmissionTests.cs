@@ -1,7 +1,10 @@
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using OpenCode.Sdk.Tools.Generator.Binding.Models;
 using OpenCode.Sdk.Tools.Generator.Emission;
 using OpenCode.Sdk.Tools.Tests.Generator.Emission.Support;
 using OpenCode.Sdk.Tools.Tests.Support;
+using TUnit.Assertions.Enums;
 using static OpenCode.Sdk.Tools.Tests.Support.BindingScenarioData;
 
 namespace OpenCode.Sdk.Tools.Tests.Generator.Emission;
@@ -29,8 +32,8 @@ public sealed class RawByteBodyEmissionTests
     }
 
     /// <summary>
-    /// A raw-byte body binds as the caller's stream beside a standalone query record that has no required member. The
-    /// generated client compiles: no optional parameter precedes the required stream.
+    /// A raw-byte body binds as the caller's stream before an optional standalone query record in the declaration and
+    /// its parameter documentation. The generated client compiles.
     /// </summary>
     [Test]
     [ParallelLimiter<RoslynCompilationSlots>]
@@ -39,6 +42,23 @@ public sealed class RawByteBodyEmissionTests
         var plan = await BindFileWriteAsync(queryRequired: false);
 
         var sources = SourceEmitter.Emit(plan);
+
+        var clientSource = EmitterSnapshot.Create([sources.Single(static source => source.RelativePath == "OpenCodeClient.cs")]);
+        await Assert
+            .That(clientSource)
+            .Contains(
+                "public virtual Task<FileWriteResponse> WriteFileAsync(Stream content, FileWriteRequest? request = null, OpenCodeRequestOptions? requestOptions = null, CancellationToken cancellationToken = default)");
+        var method = (await CSharpSyntaxTree.ParseText(clientSource).GetRootAsync())
+            .DescendantNodes().OfType<MethodDeclarationSyntax>()
+            .Single(static declaration => declaration.Identifier.ValueText == "WriteFileAsync");
+        var documentedParameters = method.GetLeadingTrivia().Select(static trivia => trivia.GetStructure())
+            .OfType<DocumentationCommentTriviaSyntax>()
+            .SelectMany(static comment => comment.DescendantNodes().OfType<XmlNameAttributeSyntax>())
+            .Where(static attribute => attribute.Parent is XmlElementStartTagSyntax { Name.LocalName.ValueText: "param" }
+                or XmlEmptyElementSyntax { Name.LocalName.ValueText: "param" })
+            .Select(static attribute => attribute.Identifier.Identifier.ValueText);
+        var declaredParameters = method.ParameterList.Parameters.Select(static parameter => parameter.Identifier.ValueText);
+        await Assert.That(documentedParameters).IsEquivalentTo(declaredParameters, CollectionOrdering.Matching);
 
         await Assert.That(await GeneratedSourceCompiler.CompileWithSdkCoreAsync(sources)).IsEmpty();
     }

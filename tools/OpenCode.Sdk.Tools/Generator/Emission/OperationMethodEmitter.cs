@@ -36,7 +36,8 @@ internal static class OperationMethodEmitter
             statements.AddRange(EmissionSyntax.ArgumentNullGuard(ReservedNamePolicy.RequestParameter));
         }
 
-        // A raw-byte body is the last wire parameter, so it guards last.
+        // Guard the raw-byte body after a required query record, which precedes it.
+        // An optional query record has no guard.
         if (operation.RequestBody is { IsBinary: true } binaryBody)
         {
             statements.AddRange(EmissionSyntax.ArgumentNullGuard(binaryBody.ParameterName));
@@ -120,6 +121,18 @@ internal static class OperationMethodEmitter
                 : body.WithType(TypeSyntaxEmitter.EmitNamed(operation.RequestBody.TypeName));
         }
 
+        // The stream follows a required query record: the record addresses the file, the stream fills it.
+        // It precedes an optional record because C# requires required parameters to precede optional parameters.
+        var binaryParameter = operation.RequestBody is { IsBinary: true } binaryBody
+            ? SyntaxFactory.Parameter(SyntaxFactory.Identifier(binaryBody.ParameterName))
+                .WithType(TypeSyntaxEmitter.EmitNamed(binaryBody.TypeName))
+            : null;
+        var queryIsOptional = operation.QueryRequest is { RidesRequestBody: false, HasRequiredMember: false };
+        if (queryIsOptional && binaryParameter is not null)
+        {
+            yield return binaryParameter;
+        }
+
         // A merged request already surfaced as the body parameter above.
         if (operation.QueryRequest is { RidesRequestBody: false } queryRequest)
         {
@@ -131,13 +144,9 @@ internal static class OperationMethodEmitter
                     .WithDefault(SyntaxFactory.EqualsValueClause(SyntaxFactory.LiteralExpression(SyntaxKind.NullLiteralExpression)));
         }
 
-        // A raw-byte body follows the request record it travels with: the record addresses the
-        // file, the stream fills it.
-        if (operation.RequestBody is { IsBinary: true } binaryBody)
+        if (!queryIsOptional && binaryParameter is not null)
         {
-            yield return SyntaxFactory
-                .Parameter(SyntaxFactory.Identifier(binaryBody.ParameterName))
-                .WithType(TypeSyntaxEmitter.EmitNamed(binaryBody.TypeName));
+            yield return binaryParameter;
         }
 
         // Declared headers close the wire inputs, ahead of the SDK's own per-call knobs.
@@ -290,7 +299,8 @@ internal static class OperationMethodEmitter
 
         if (operation.RequestBody is { IsBinary: true } binaryBody)
         {
-            parameters.Add(new DocumentedParameter(
+            var index = operation.QueryRequest is { RidesRequestBody: false, HasRequiredMember: false } ? parameters.Count - 1 : parameters.Count;
+            parameters.Insert(index, new DocumentedParameter(
                 binaryBody.ParameterName,
                 "The bytes to send, read from the stream's current position to its end; the stream is neither disposed nor rewound."));
         }
