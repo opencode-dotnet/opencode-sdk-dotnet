@@ -48,7 +48,11 @@ internal sealed class GatedStream : Stream
     /// <summary>Completes once the reader asks for the next chunk, with the room that read offers.</summary>
     /// <param name="hangGuard">Bounds a reader that never asks; it decides nothing else.</param>
     /// <returns>A task that completes with the pending read's buffer length.</returns>
-    public Task<int> WaitForReadAsync(TimeSpan hangGuard) => _requested.Reader.ReadAsync().AsTask().WaitAsync(hangGuard);
+    public Task<int> WaitForReadAsync(TimeSpan hangGuard) => WaitForReadOrCanceledAsync(hangGuard, CancellationToken.None);
+
+    /// <summary>Observes the pending read, or cancels the observation when no further read can occur.</summary>
+    public Task<int> WaitForReadOrCanceledAsync(TimeSpan hangGuard, CancellationToken cancellationToken) =>
+        _requested.Reader.ReadAsync(cancellationToken).AsTask().WaitAsync(hangGuard, CancellationToken.None);
 
     /// <summary>Lets the pending read, or the next one, return its chunk.</summary>
     public void Release() => _ = _released.Writer.TryWrite(true);

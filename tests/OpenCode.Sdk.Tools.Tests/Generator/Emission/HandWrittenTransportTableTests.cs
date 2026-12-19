@@ -34,6 +34,7 @@ public sealed class HandWrittenTransportTableTests(PinnedBinding pinnedBinding)
             "experimental.generate.decisions",
             "experimental.generate.image",
             "experimental.generate.text",
+            "experimental.generate.transcription",
             "experimental.session.wait",
             "rpc.call",
             "session.command",

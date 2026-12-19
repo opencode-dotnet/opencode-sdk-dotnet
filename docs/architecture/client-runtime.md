@@ -594,7 +594,7 @@ resolves the message's network window from those carried traits.
   when set; otherwise an ordinary operation takes `OpenCodeClientOptions.NetworkTimeout`, or 100 s,
   the .NET convention. The operations that answer only when work ends —
   `experimental.session.wait`, `session.shell`, `session.command`, `session.generate`,
-  `experimental.generate.text`, `experimental.generate.image`,
+  `experimental.generate.text`, `experimental.generate.image`, `experimental.generate.transcription`,
   `experimental.generate.decisions`, `rpc.call` — run with no window
   unless the call sets one, so the caller's token is their deadline, as upstream's client bounds
   them; a client-wide value does not reach them. A hand-written table keyed by operation id names
@@ -614,8 +614,10 @@ resolves the message's network window from those carried traits.
   refuses a second send, and restarts the window with each chunk written, so the upload is bounded
   by progress as well. The pipeline owns this timer — the owned transport's `HttpClient.Timeout`
   is infinite so two mechanisms cannot race, and a caller-supplied client's own timeout bounds only
-  its send. A stalled read no token can reach is interrupted by disposing the content. An error body
-  returned while opening a stream buffers under the same window; a successful SSE body remains live
+  its send. A stalled read no token can reach is interrupted by disposing the content.
+  `experimental.generate.speech` uses the ordinary window for the send and each buffered body read.
+  The SDK returns the audio bytes and content type after reading the whole body.
+  An error body returned while opening a stream buffers under the same window; a successful SSE body remains live
   until caller cancellation, server completion, or failure, except `event.subscribe`, which runs
   under its reconnect windows (Server-sent events, below). Caller cancellation uses the public
   cancellation contract above; an exhausted progress window maps to `OpenCodeTransportException`.

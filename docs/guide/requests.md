@@ -241,8 +241,9 @@ for the per-call `InlineMedia` opt-out.
 
 A call fails with `OpenCodeTransportException` when the network makes no progress for a while:
 no response headers, or no new bytes of the body. That window is 100 seconds by default. Change it
-for the whole client, or for one call. On the durable session event stream a per-call
-`NetworkTimeout` overrides the client value only while opening it; once open, it stays open until
+for the whole client, or for one call. `client.Experimental.GenerateSpeechAsync` uses the ordinary
+window for response headers and each buffered read of the audio. On the durable session event stream
+a per-call `NetworkTimeout` overrides the client value only while opening it; once open, it stays open until
 you stop reading, the server ends it, or it fails. Automatic cursor traversals apply the window separately to every page request,
 not to the whole walk. The event bus refuses a per-call `NetworkTimeout`, including
 `Timeout.InfiniteTimeSpan`: it has windows of its own, set apart from this one, and
@@ -261,7 +262,7 @@ var sessions = await client.Sessions.ListSessionsAsync(requestOptions: new OpenC
 });
 ```
 
-Eight calls answer only when work ends, so they wait with no window at all and your
+These calls answer only when work ends, so they wait with no window at all and your
 cancellation token is their deadline:
 
 - `client.Experimental.WaitForSessionAsync`, which waits for a session to go idle;
@@ -271,6 +272,7 @@ cancellation token is their deadline:
   text generation;
 - `client.Experimental.GenerateImagesAsync` and `client.Experimental.GenerateDecisionsAsync`, which
   wait for image and decision generation;
+- `client.Experimental.TranscribeAudioAsync`, which waits for the transcript;
 - `client.Rpc.CallAsync`, which waits for the plugin's method to return.
 
 The client-wide value does not reach them; a per-call value does:
