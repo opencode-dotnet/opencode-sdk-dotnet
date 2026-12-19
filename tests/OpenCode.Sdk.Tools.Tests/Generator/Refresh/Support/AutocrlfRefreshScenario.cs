@@ -45,6 +45,12 @@ internal sealed class AutocrlfRefreshScenario : IProcessRunner, IDisposable
                 Manifest = manifest,
                 PatchPath = _fileSystem.Path.Combine(_repository, SnapshotPaths.PatchesRoot, manifest.Patch),
             };
+
+            // Upstream's `* text=auto eol=lf` outranks core.autocrlf. Leaving both attributes unspecified for the touched
+            // file lets core.autocrlf decide its checkout in either arm, which is the case this scenario models.
+            var attributes = _fileSystem.Path.Combine(_clone, ".git", "info", "attributes");
+            _ = _fileSystem.Directory.CreateDirectory(_fileSystem.Path.GetDirectoryName(attributes)!);
+            await _fileSystem.File.WriteAllTextAsync(attributes, $"/{_patch.Manifest.Touches[0]} !text !eol\n");
         }
 
         _ = await GitAsync(["config", "core.autocrlf", autocrlf ? "true" : "false"], _clone);
