@@ -329,7 +329,13 @@ Even after redirecting all four roots, a private launch still inherits:
 
 - `OPENCODE_CONFIG` and `OPENCODE_CONFIG_CONTENT`, if set; `OPENCODE_CONFIG_DIR` also overrides
   the redirected global config directory.
-- The system config directory, which is always read and is not moved by XDG redirection.
+- The system config directory, which XDG redirection does not move. On Windows the
+  Bun-built CLI reads `<system drive>\ProgramData\opencode`; `%ProgramData%` does not move it.
+  On macOS it also reads managed preferences from
+  `/Library/Managed Preferences/<effective-user>/ai.opencode.managed.plist` or, if absent,
+  `/Library/Managed Preferences/ai.opencode.managed.plist`.
+- On Windows, the server also reads the `Config` value under `HKLM\SOFTWARE\Policies\opencode`
+  in the 64-bit registry view. Neither XDG nor `%ProgramData%` redirection moves it.
 - The project config walk from the location directory upward to the filesystem root:
   `opencode.json(c)` and `.opencode/`, unless project discovery is disabled.
 - Project/ancestor `AGENTS.md` within the instruction walk's home/project boundary, and configured

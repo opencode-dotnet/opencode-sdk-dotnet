@@ -253,13 +253,22 @@ true; the fixture hands the boundary to the child process it starts.
   Simulation uses its own seed and rejects unregistered destinations through its simulated network.
   Retire the exclusions when the pinned server no longer probes local services with catalog fetching
   disabled, after verifying that behavior without the exclusions.
-- **Machine-wide configuration is moved or refused.** The pinned server also reads a system
-  configuration directory and, on macOS, MDM managed-preference plists, and loads them last, as
-  managed settings that override every source the map sets, its config seed included. On Windows
-  the directory follows `ProgramData`, so the map gives each server an empty `ProgramData` inside
-  its run root. On Linux (`/etc/opencode`) and macOS (`/Library/Application Support/opencode` and
-  the `ai.opencode.managed.plist` files under `/Library/Managed Preferences`) no variable moves
-  them, so `ServerIsolation.For` refuses an owned launch while one exists
+- **Machine-wide configuration is refused.** The server loads the system directory and the
+  platform-managed sources last, above the map's own configuration. No variable moves these
+  sources. On Windows the Bun host reads `<system drive>\ProgramData\opencode` on the drive of
+  the kernel's Windows directory; the run-root `ProgramData` is hygiene only. On Linux the system
+  directory is `/etc/opencode`; on macOS it is `/Library/Application Support/opencode`, and the
+  server also reads managed-preference plists. `ServerIsolation.For` refuses an owned launch when
+  filesystem metadata finds an entry at a source path or cannot establish it is missing. On
+  Windows it then checks the `Config` value under `HKLM\SOFTWARE\Policies\opencode` in the 64-bit
+  registry view without reading the value data. An absent key or value passes; a present value
+  of any type or any indeterminate status is refused. The server's Bun host reads the value with
+  `RRF_RT_REG_SZ`, which accepts `REG_SZ` and converts `REG_EXPAND_SZ`; refusing every type is a
+  deliberate test-boundary difference. The same refusal runs once at test-session start, when
+  the inherited-environment preflight in `InheritedEnvironment` calls `SessionIsolation.Apply`.
+  The Windows session preflight checks registry metadata only, without reading the value data.
+  A present or indeterminate source (on Windows, including the policy value) fails the whole
+  session before any test runs, including unit tests. Use a clean, isolated host
   (`tests/OpenCode.Sdk.Tests/Harness/SystemConfigurationSources.cs`).
 - **The host's own environment is scrubbed first.** A child inherits whatever the isolation map
   does not set, so `tests/OpenCode.Sdk.Tests/Harness/InheritedEnvironment.cs` runs once per test

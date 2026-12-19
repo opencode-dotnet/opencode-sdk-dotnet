@@ -8,6 +8,10 @@ A fresh worktree is prepared as `quality-gates.md` describes before its first ga
 keeps one Bun, and when that is not the pinned one the gate runs with the Bun mismatch switch that
 `quality-gates.md` describes.
 
+The Windows test host must have no `Config` value under `HKLM\SOFTWARE\Policies\opencode` in
+the 64-bit registry view. A present value, or any status other than not-found, fails every test
+session at start, including unit-only runs. See [the test isolation rules](testing-style.md#6-owned-servers-are-hermetic).
+
 A server started by hand, for example to check HQ, inherits the shell's environment, and isolated
 XDG roots don't change that: a provider variable such as `AWS_PROFILE` makes a cold server pick
 that provider's model as its default, and the first turn then fails on missing credentials. Clear
@@ -58,7 +62,7 @@ so the two installs clobber each other's daemon binary.
 4. Serve from `packages/cli` with a fresh `/tmp/ocsdk` tree and a fixed password. The clean child
    environment drops inherited config/database and provider selectors; the isolation rules are in
    [testing-style.md](testing-style.md#6-owned-servers-are-hermetic). The server also reads
-   `/etc/opencode`; if it exists, move it aside first.
+   `/etc/opencode`; use a clean, isolated host without machine-wide opencode configuration.
    ```sh
    cd ~/repos/opencode-sdk-dotnet/external/opencode/packages/cli
    rm -rf /tmp/ocsdk

@@ -1,4 +1,5 @@
 using System.IO.Abstractions;
+using OpenCode.Sdk.Tests.Harness.Abstractions;
 
 namespace OpenCode.Sdk.Tests.Harness;
 
@@ -27,12 +28,13 @@ internal static class ServerIsolation
     /// <summary>Builds the isolation boundary for one server over its run root.</summary>
     /// <param name="fileSystem">The filesystem the run root is prepared and later checked through.</param>
     /// <param name="runRoot">The per-run root every global directory is redirected into.</param>
+    /// <param name="probeRegistry">The metadata probe to substitute for the host probe, if any.</param>
     /// <returns>The environment to launch with and the check the ready server must pass.</returns>
-    public static IsolationBoundary For(IFileSystem fileSystem, string runRoot)
+    public static IsolationBoundary For(IFileSystem fileSystem, string runRoot, IRegistryValueProbe? probeRegistry = null)
     {
         ArgumentNullException.ThrowIfNull(fileSystem);
         ArgumentException.ThrowIfNullOrWhiteSpace(runRoot);
-        SystemConfigurationSources.RefuseUnmovable(fileSystem);
+        SystemConfigurationSources.RefuseUnmovable(fileSystem, probeRegistry);
 
         var home = PrepareHome(fileSystem, runRoot);
 
@@ -109,10 +111,12 @@ internal static class ServerIsolation
     /// </summary>
     /// <param name="fileSystem">The filesystem the run root is prepared and later checked through.</param>
     /// <param name="runRoot">The per-run root every global directory is redirected into.</param>
+    /// <param name="probeRegistry">The metadata probe to substitute for the host probe, if any.</param>
     /// <returns>The environment to launch with and the check the ready server must pass.</returns>
-    public static IsolationBoundary ForProjectConfiguration(IFileSystem fileSystem, string runRoot)
+    public static IsolationBoundary ForProjectConfiguration(
+        IFileSystem fileSystem, string runRoot, IRegistryValueProbe? probeRegistry = null)
     {
-        var isolation = For(fileSystem, runRoot);
+        var isolation = For(fileSystem, runRoot, probeRegistry);
         isolation.Environment[ProjectConfigurationSwitch] = "0";
         return isolation;
     }
@@ -137,8 +141,7 @@ internal static class ServerIsolation
     /// <summary>
     /// Moves what Windows reads outside HOME. os.homedir() reads USERPROFILE there, and
     /// os.tmpdir() reads TEMP and TMP; upstream's own suite redirects all three
-    /// (packages/core/script/test.ts:34). The machine-wide configuration directory follows
-    /// ProgramData (<see cref="SystemConfigurationSources"/>).
+    /// (packages/core/script/test.ts:34). ProgramData is redirected for environment hygiene only.
     /// </summary>
     private static void MoveWindowsProfile(
         IFileSystem fileSystem, Dictionary<string, string> environment, string runRoot, string home, string temporary)
@@ -158,9 +161,8 @@ internal static class ServerIsolation
         environment["APPDATA"] = roaming;
         environment["LOCALAPPDATA"] = local;
 
-        // The system directory is ProgramData\opencode (packages/core/src/config/discovery.ts:30),
-        // loaded as managed settings that outrank every source above. A ProgramData of the
-        // server's own, kept empty, leaves it absent.
+        // At the pin, the Bun host's system configuration directory ignores this variable.
+        // SystemConfigurationSources checks the real machine path before preparing the run root.
         var programData = SystemConfigurationSources.ProgramDataFor(fileSystem, runRoot);
         _ = fileSystem.Directory.CreateDirectory(programData);
         environment["ProgramData"] = programData;

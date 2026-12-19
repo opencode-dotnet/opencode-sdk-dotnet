@@ -16,13 +16,13 @@ internal sealed class TestRunRoot : IDisposable
 
     private readonly IFileSystem _fileSystem;
 
-    public TestRunRoot(IFileSystem fileSystem)
+    public TestRunRoot(IFileSystem fileSystem, TestRunRootLocation? location = null)
     {
         ArgumentNullException.ThrowIfNull(fileSystem);
 
         _fileSystem = fileSystem;
         Path = fileSystem.Path.Combine(
-            TestRunRootLocation.ForCurrentProcess(fileSystem).Resolve(),
+            (location ?? TestRunRootLocation.ForCurrentProcess(fileSystem)).Resolve(),
             Guid.NewGuid().ToString("N")[..IdentifierLength]);
         _ = fileSystem.Directory.CreateDirectory(Path);
     }

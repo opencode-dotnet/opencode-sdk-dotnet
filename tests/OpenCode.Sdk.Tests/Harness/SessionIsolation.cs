@@ -1,3 +1,5 @@
+using System.IO.Abstractions;
+using OpenCode.Sdk.Tests.Harness.Abstractions;
 using Testably.Abstractions;
 
 namespace OpenCode.Sdk.Tests.Harness;
@@ -44,9 +46,10 @@ public static class SessionIsolation
             return;
         }
 
-        _root = new TestRunRoot(FileSystem);
-        _boundary = ServerIsolation.For(FileSystem, _root.Path);
-        foreach (var pair in _boundary.Environment)
+        var root = Prepare(FileSystem, out var boundary);
+        _root = root;
+        _boundary = boundary;
+        foreach (var pair in boundary.Environment)
         {
             // An empty value is how the map spells "absent" to a launcher that can only set
             // variables; here the variable can simply stay unset, which the scrub has made sure of.
@@ -57,6 +60,26 @@ public static class SessionIsolation
 
             Environment.SetEnvironmentVariable(pair.Key, pair.Value);
             _ = Applied.Add(pair.Key);
+        }
+    }
+
+    /// <summary>Prepares the session boundary and transfers the run root only after preflight succeeds.</summary>
+    internal static TestRunRoot Prepare(
+        IFileSystem fileSystem,
+        out IsolationBoundary boundary,
+        IRegistryValueProbe? probeRegistry = null,
+        TestRunRootLocation? location = null)
+    {
+        var root = new TestRunRoot(fileSystem, location);
+        try
+        {
+            boundary = ServerIsolation.For(fileSystem, root.Path, probeRegistry);
+            return root;
+        }
+        catch
+        {
+            root.Dispose();
+            throw;
         }
     }
 

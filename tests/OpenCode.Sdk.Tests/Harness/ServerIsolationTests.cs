@@ -1,3 +1,7 @@
+using System.Runtime.InteropServices;
+using NSubstitute;
+using OpenCode.Sdk.Tests.Harness.Abstractions;
+using OpenCode.Sdk.Tests.Support;
 using Testably.Abstractions.Testing;
 using Testably.Abstractions.Testing.Initializer;
 using TUnit.Assertions.Enums;
@@ -6,6 +10,13 @@ namespace OpenCode.Sdk.Tests.Harness;
 
 public sealed class ServerIsolationTests
 {
+    private readonly IRegistryValueProbe _missingRegistryValue = Substitute.For<IRegistryValueProbe>();
+
+    public ServerIsolationTests()
+    {
+        _missingRegistryValue.Probe(default, string.Empty, string.Empty, default).ReturnsForAnyArgs(2);
+    }
+
     [Test]
     public async Task For_Should_Name_An_Existing_Home_Beneath_The_Run_Root()
     {
@@ -13,7 +24,7 @@ public sealed class ServerIsolationTests
         var runRoot = fileSystem.Path.Combine(fileSystem.Path.GetTempPath(), "run");
         _ = fileSystem.Directory.CreateDirectory(runRoot);
 
-        var environment = ServerIsolation.For(fileSystem, runRoot).Environment;
+        var environment = ServerIsolation.For(fileSystem, runRoot, _missingRegistryValue).Environment;
 
         // The two places an owned server takes its home from: upstream's own override
         // (packages/util/src/global.ts:17 at the pin) and the variable os.homedir() reads on this
@@ -36,7 +47,7 @@ public sealed class ServerIsolationTests
         var fileSystem = new MockFileSystem();
         var runRoot = fileSystem.Path.Combine(fileSystem.Path.GetTempPath(), "run");
 
-        var environment = ServerIsolation.For(fileSystem, runRoot).Environment;
+        var environment = ServerIsolation.For(fileSystem, runRoot, _missingRegistryValue).Environment;
 
         var home = environment["HOME"];
         _ = environment.TryGetValue("APPDATA", out var roaming);
@@ -53,7 +64,7 @@ public sealed class ServerIsolationTests
         var fileSystem = new MockFileSystem();
         var runRoot = fileSystem.Path.Combine(fileSystem.Path.GetTempPath(), "run");
 
-        _ = ServerIsolation.For(fileSystem, runRoot).Environment.TryGetValue("HOME", out var home);
+        _ = ServerIsolation.For(fileSystem, runRoot, _missingRegistryValue).Environment.TryGetValue("HOME", out var home);
 
         // A terminal the server opens runs the user's own shell in this home. zsh answers a home
         // without startup files with its first-run wizard, which waits for a key and swallows the
@@ -70,8 +81,10 @@ public sealed class ServerIsolationTests
         var first = fileSystem.Path.Combine(runs, "first");
         var second = fileSystem.Path.Combine(runs, "second");
 
-        _ = ServerIsolation.For(fileSystem, first).Environment.TryGetValue("BUN_RUNTIME_TRANSPILER_CACHE_PATH", out var firstCache);
-        _ = ServerIsolation.For(fileSystem, second).Environment.TryGetValue("BUN_RUNTIME_TRANSPILER_CACHE_PATH", out var secondCache);
+        var firstEnvironment = ServerIsolation.For(fileSystem, first, _missingRegistryValue).Environment;
+        var secondEnvironment = ServerIsolation.For(fileSystem, second, _missingRegistryValue).Environment;
+        _ = firstEnvironment.TryGetValue("BUN_RUNTIME_TRANSPILER_CACHE_PATH", out var firstCache);
+        _ = secondEnvironment.TryGetValue("BUN_RUNTIME_TRANSPILER_CACHE_PATH", out var secondCache);
 
         // Bun keeps this cache under XDG_CACHE_HOME unless told otherwise, so an isolated cache root
         // makes every server start transpile the pinned source from cold.
@@ -92,7 +105,7 @@ public sealed class ServerIsolationTests
         var fileSystem = new MockFileSystem();
         var runRoot = fileSystem.Path.Combine(fileSystem.Path.GetTempPath(), "run");
 
-        var environment = ServerIsolation.For(fileSystem, runRoot).Environment;
+        var environment = ServerIsolation.For(fileSystem, runRoot, _missingRegistryValue).Environment;
 
         await Assert.That(environment["OPENCODE_DISABLE_PROJECT_CONFIG"]).IsEqualTo("1");
     }
@@ -107,8 +120,8 @@ public sealed class ServerIsolationTests
         var fileSystem = new MockFileSystem();
         var runRoot = fileSystem.Path.Combine(fileSystem.Path.GetTempPath(), "run");
 
-        var isolated = ServerIsolation.For(fileSystem, runRoot).Environment;
-        var discovering = ServerIsolation.ForProjectConfiguration(fileSystem, runRoot).Environment;
+        var isolated = ServerIsolation.For(fileSystem, runRoot, _missingRegistryValue).Environment;
+        var discovering = ServerIsolation.ForProjectConfiguration(fileSystem, runRoot, _missingRegistryValue).Environment;
 
         await Assert.That(discovering["OPENCODE_DISABLE_PROJECT_CONFIG"]).IsEqualTo("0");
         // Dictionary/set membership is the contract; enumeration order is not.
@@ -126,7 +139,7 @@ public sealed class ServerIsolationTests
         var fileSystem = new MockFileSystem();
         var runRoot = fileSystem.Path.Combine(fileSystem.Path.GetTempPath(), "run");
 
-        var environment = ServerIsolation.For(fileSystem, runRoot).Environment;
+        var environment = ServerIsolation.For(fileSystem, runRoot, _missingRegistryValue).Environment;
 
         var temporary = environment["TMPDIR"];
         await Assert.That(temporary).Satisfies(fileSystem.Directory.Exists);
@@ -143,7 +156,7 @@ public sealed class ServerIsolationTests
     {
         var fileSystem = new MockFileSystem();
         var runRoot = fileSystem.Path.Combine(fileSystem.Path.GetTempPath(), "run");
-        var isolation = ServerIsolation.For(fileSystem, runRoot);
+        var isolation = ServerIsolation.For(fileSystem, runRoot, _missingRegistryValue);
 
         var exception = await Assert.That(() => isolation.ConfirmHonored("The server under test")).Throws<InvalidOperationException>();
 
@@ -156,7 +169,7 @@ public sealed class ServerIsolationTests
     {
         var fileSystem = new MockFileSystem();
         var runRoot = fileSystem.Path.Combine(fileSystem.Path.GetTempPath(), "run");
-        var isolation = ServerIsolation.For(fileSystem, runRoot);
+        var isolation = ServerIsolation.For(fileSystem, runRoot, _missingRegistryValue);
         _ = fileSystem.Initialize().With(new FileDescription(isolation.Environment["OPENCODE_DB"], string.Empty));
 
         await Assert.That(() => isolation.ConfirmHonored("The server under test")).ThrowsNothing();
@@ -171,7 +184,7 @@ public sealed class ServerIsolationTests
     {
         var fileSystem = new MockFileSystem();
         var runRoot = fileSystem.Path.Combine(fileSystem.Path.GetTempPath(), "run");
-        var isolation = ServerIsolation.For(fileSystem, runRoot);
+        var isolation = ServerIsolation.For(fileSystem, runRoot, _missingRegistryValue);
         var database = fileSystem.Path.Combine(isolation.Environment["XDG_DATA_HOME"], "opencode", "opencode.db");
         _ = fileSystem.Initialize().With(new FileDescription(database, string.Empty));
 
@@ -179,8 +192,8 @@ public sealed class ServerIsolationTests
     }
 
     /// <summary>
-    /// Windows' machine-wide configuration directory follows ProgramData, so each server gets one
-    /// of its own inside the run root, existing and empty; elsewhere no variable moves it.
+    /// On Windows the map gives each child an empty ProgramData of its own for environment
+    /// hygiene only. The system configuration directory resolves independently.
     /// </summary>
     [Test]
     public async Task For_Should_Give_A_Windows_Server_An_Empty_ProgramData_Of_Its_Own()
@@ -188,7 +201,7 @@ public sealed class ServerIsolationTests
         var fileSystem = new MockFileSystem();
         var runRoot = fileSystem.Path.Combine(fileSystem.Path.GetTempPath(), "run");
 
-        var environment = ServerIsolation.For(fileSystem, runRoot).Environment;
+        var environment = ServerIsolation.For(fileSystem, runRoot, _missingRegistryValue).Environment;
 
         _ = environment.TryGetValue("ProgramData", out var programData);
         if (!OperatingSystem.IsWindows())
@@ -211,8 +224,9 @@ public sealed class ServerIsolationTests
     [Test]
     public async Task Unmovable_Should_Name_Upstreams_System_Sources_On_Linux_And_MacOS()
     {
-        await Assert.That(SystemConfigurationSources.Unmovable(macOS: false, "dev")).IsEquivalentTo(["/etc/opencode"], CollectionOrdering.Matching);
-        await Assert.That(SystemConfigurationSources.Unmovable(macOS: true, "dev")).IsEquivalentTo(
+        await Assert.That(SystemConfigurationSources.Unmovable(OSPlatform.Linux, "dev", string.Empty))
+            .IsEquivalentTo(["/etc/opencode"], CollectionOrdering.Matching);
+        await Assert.That(SystemConfigurationSources.Unmovable(OSPlatform.OSX, "dev", string.Empty)).IsEquivalentTo(
             [
                 "/Library/Application Support/opencode",
                 "/Library/Managed Preferences/dev/ai.opencode.managed.plist",
@@ -221,19 +235,19 @@ public sealed class ServerIsolationTests
     }
 
     /// <summary>
-    /// Upstream loads a system directory that exists and a plist that is a file; the guard refuses
-    /// either kind at any of the paths, so a file where a directory belongs is refused too.
+    /// The guard conservatively refuses either kind of entry at any of the macOS sources.
+    /// That includes a file at the system directory path even though upstream only loads a directory there.
     /// </summary>
     [Test]
-    [Arguments(0, true)]
-    [Arguments(0, false)]
-    [Arguments(1, false)]
-    [Arguments(2, false)]
-    public async Task FirstPresent_Should_Find_A_Source_That_Exists_As_A_Directory_Or_A_File(int index, bool asDirectory)
+    [Arguments("/Library/Application Support/opencode", true)]
+    [Arguments("/Library/Application Support/opencode", false)]
+    [Arguments("/Library/Managed Preferences/dev/ai.opencode.managed.plist", false)]
+    [Arguments("/Library/Managed Preferences/ai.opencode.managed.plist", false)]
+    public async Task RefuseUnmovable_Should_Refuse_A_MacOS_Source_That_Is_A_Directory_Or_A_File(string present, bool asDirectory)
     {
+        await Assert.That(() => SystemConfigurationSources.RefuseUnmovable(
+            new MockFileSystem(), OSPlatform.OSX, "dev", string.Empty, _missingRegistryValue)).ThrowsNothing();
         var fileSystem = new MockFileSystem();
-        var candidates = SystemConfigurationSources.Unmovable(macOS: true, "dev");
-        var present = candidates[index];
         if (asDirectory)
         {
             _ = fileSystem.Directory.CreateDirectory(present);
@@ -243,29 +257,64 @@ public sealed class ServerIsolationTests
             _ = fileSystem.Initialize().With(new FileDescription(present, "{}"));
         }
 
-        await Assert.That(SystemConfigurationSources.FirstPresent(fileSystem, candidates)).IsEqualTo(present);
-        await Assert.That(SystemConfigurationSources.FirstPresent(new MockFileSystem(), candidates)).IsNull();
+        var refusal = await Assert.That(() => SystemConfigurationSources.RefuseUnmovable(
+            fileSystem, OSPlatform.OSX, "dev", string.Empty, _missingRegistryValue)).Throws<InvalidOperationException>();
+        await Assert.That(refusal?.Message).IsEqualTo(
+            $"Machine-wide opencode configuration '{present}' is present. Run the suite on a clean, isolated host.");
     }
 
     /// <summary>
-    /// On Linux and macOS an owned launch refuses to start while a source no variable moves exists,
-    /// and names it; on Windows the same path is moved by ProgramData, so nothing is refused.
+    /// On every OS a clean host is accepted and an owned launch refuses to start when its
+    /// machine-wide configuration source is present. Windows takes the drive from the real system directory.
     /// </summary>
     [Test]
     public async Task For_Should_Refuse_A_Machine_Wide_Configuration_No_Variable_Moves()
     {
         var fileSystem = new MockFileSystem();
         var runRoot = fileSystem.Path.Combine(fileSystem.Path.GetTempPath(), "run");
-        var present = SystemConfigurationSources.Unmovable(OperatingSystem.IsMacOS(), Environment.UserName)[0];
-        _ = fileSystem.Directory.CreateDirectory(present);
+        await Assert.That(() => ServerIsolation.For(fileSystem, runRoot, _missingRegistryValue)).ThrowsNothing();
 
+        string present;
         if (OperatingSystem.IsWindows())
         {
-            await Assert.That(() => ServerIsolation.For(fileSystem, runRoot)).ThrowsNothing();
+            var windowsDirectory = Environment.SystemDirectory;
+            await Assert.That(windowsDirectory).Matches(@"^[A-Za-z]:\\");
+            present = fileSystem.Path.GetPathRoot(windowsDirectory) + @"ProgramData\opencode";
+        }
+        else
+        {
+            present = OperatingSystem.IsMacOS() ? "/Library/Application Support/opencode" : "/etc/opencode";
+        }
+
+        _ = fileSystem.Directory.CreateDirectory(present);
+        var refusal = await Assert.That(() => ServerIsolation.For(fileSystem, runRoot, _missingRegistryValue)).Throws<InvalidOperationException>();
+        await Assert.That(refusal?.Message).IsEqualTo(
+            $"Machine-wide opencode configuration '{present}' is present. Run the suite on a clean, isolated host.");
+    }
+
+    [Test]
+    public async Task For_Should_Forward_The_Windows_Policy_Probe_In_Both_Launch_Modes()
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            BranchReport.Print("Non-Windows host — neither launch mode probes Windows policy");
             return;
         }
 
-        var refusal = await Assert.That(() => ServerIsolation.For(fileSystem, runRoot)).Throws<InvalidOperationException>();
-        await Assert.That(refusal!.Message).Contains("'" + present + "'");
+        var fileSystem = new MockFileSystem();
+        _ = fileSystem.WithDrive(Environment.SystemDirectory[..2], static _ => { });
+        var runRoot = fileSystem.Path.Combine(fileSystem.Path.GetTempPath(), "run");
+        var probe = Substitute.For<IRegistryValueProbe>();
+        probe.Probe(default, string.Empty, string.Empty, default).ReturnsForAnyArgs(0);
+        const string expected = @"Machine-wide opencode configuration 'HKLM\SOFTWARE\Policies\opencode\Config' is present. "
+            + "Run the suite on a clean, isolated host.";
+
+        var standard = await Assert.That(() => ServerIsolation.For(fileSystem, runRoot, probe)).Throws<InvalidOperationException>();
+        await Assert.That(standard?.Message).IsEqualTo(expected);
+        _ = probe.ReceivedWithAnyArgs(1).Probe(default, string.Empty, string.Empty, default);
+
+        var project = await Assert.That(() => ServerIsolation.ForProjectConfiguration(fileSystem, runRoot, probe)).Throws<InvalidOperationException>();
+        await Assert.That(project?.Message).IsEqualTo(expected);
+        _ = probe.ReceivedWithAnyArgs(2).Probe(default, string.Empty, string.Empty, default);
     }
 }
