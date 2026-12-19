@@ -60,6 +60,13 @@ public sealed record ConfigModel
     public string? Package { get; init; }
 
     /// <summary>
+    /// Gets the realtime value.
+    /// </summary>
+    [JsonPropertyName("realtime")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ModelRealtime? Realtime { get; init; }
+
+    /// <summary>
     /// Gets the settings value.
     /// </summary>
     [JsonPropertyName("settings")]
@@ -118,5 +125,5 @@ public sealed record ConfigModel
     /// <summary>
     /// Prints the record&apos;s members with its secret members masked.
     /// </summary>
-    public override string ToString() => RecordPrinter.Format(nameof(ConfigModel), ("ModelId", ModelId), ("Type", Type), ("Family", Family), ("Name", Name), ("ReleaseDate", ReleaseDate), ("Compatibility", Compatibility), ("Package", Package), ("Settings", Settings), ("Headers", RecordPrinter.Redact(Headers)), ("Body", Body), ("Capabilities", Capabilities), ("Variants", Variants), ("Cost", Cost), ("Disabled", Disabled), ("Limit", Limit));
+    public override string ToString() => RecordPrinter.Format(nameof(ConfigModel), ("ModelId", ModelId), ("Type", Type), ("Family", Family), ("Name", Name), ("ReleaseDate", ReleaseDate), ("Compatibility", Compatibility), ("Package", Package), ("Realtime", Realtime), ("Settings", Settings), ("Headers", RecordPrinter.Redact(Headers)), ("Body", Body), ("Capabilities", Capabilities), ("Variants", Variants), ("Cost", Cost), ("Disabled", Disabled), ("Limit", Limit));
 }

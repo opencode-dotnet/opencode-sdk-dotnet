@@ -33,6 +33,10 @@ public readonly struct ArtifactCapability : IEquatable<ArtifactCapability>
         /// </summary>
         public const string Static = "static";
         /// <summary>
+        /// The &apos;spa&apos; wire spelling.
+        /// </summary>
+        public const string Spa = "spa";
+        /// <summary>
         /// The &apos;server-code&apos; wire spelling.
         /// </summary>
         public const string ServerCode = "server-code";
@@ -40,6 +44,18 @@ public readonly struct ArtifactCapability : IEquatable<ArtifactCapability>
         /// The &apos;sqlite&apos; wire spelling.
         /// </summary>
         public const string Sqlite = "sqlite";
+        /// <summary>
+        /// The &apos;kv&apos; wire spelling.
+        /// </summary>
+        public const string Kv = "kv";
+        /// <summary>
+        /// The &apos;blob&apos; wire spelling.
+        /// </summary>
+        public const string Blob = "blob";
+        /// <summary>
+        /// The &apos;cron&apos; wire spelling.
+        /// </summary>
+        public const string Cron = "cron";
         /// <summary>
         /// The &apos;durable-objects&apos; wire spelling.
         /// </summary>
@@ -51,6 +67,10 @@ public readonly struct ArtifactCapability : IEquatable<ArtifactCapability>
     /// </summary>
     public static ArtifactCapability Static { get; } = new(Values.Static);
     /// <summary>
+    /// Gets the &apos;spa&apos; wire value.
+    /// </summary>
+    public static ArtifactCapability Spa { get; } = new(Values.Spa);
+    /// <summary>
     /// Gets the &apos;server-code&apos; wire value.
     /// </summary>
     public static ArtifactCapability ServerCode { get; } = new(Values.ServerCode);
@@ -58,6 +78,18 @@ public readonly struct ArtifactCapability : IEquatable<ArtifactCapability>
     /// Gets the &apos;sqlite&apos; wire value.
     /// </summary>
     public static ArtifactCapability Sqlite { get; } = new(Values.Sqlite);
+    /// <summary>
+    /// Gets the &apos;kv&apos; wire value.
+    /// </summary>
+    public static ArtifactCapability Kv { get; } = new(Values.Kv);
+    /// <summary>
+    /// Gets the &apos;blob&apos; wire value.
+    /// </summary>
+    public static ArtifactCapability Blob { get; } = new(Values.Blob);
+    /// <summary>
+    /// Gets the &apos;cron&apos; wire value.
+    /// </summary>
+    public static ArtifactCapability Cron { get; } = new(Values.Cron);
     /// <summary>
     /// Gets the &apos;durable-objects&apos; wire value.
     /// </summary>
@@ -69,7 +101,7 @@ public readonly struct ArtifactCapability : IEquatable<ArtifactCapability>
     /// <summary>
     /// Gets whether the value is one the pinned server defines; a newer SDK can know a value this one does not.
     /// </summary>
-    public bool IsKnown => _value is Values.Static or Values.ServerCode or Values.Sqlite or Values.DurableObjects;
+    public bool IsKnown => _value is Values.Static or Values.Spa or Values.ServerCode or Values.Sqlite or Values.Kv or Values.Blob or Values.Cron or Values.DurableObjects;
 
     /// <summary>
     /// Compares two values&apos; wire spellings ordinally.

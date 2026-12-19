@@ -26,4 +26,11 @@ public sealed record SessionMessageToolStateRunning : ISessionMessageToolState
     /// </summary>
     [JsonPropertyName("metadata")]
     public required IReadOnlyDictionary<string, JsonElement> Metadata { get; init; }
+
+    /// <summary>
+    /// Gets the data value.
+    /// </summary>
+    [JsonPropertyName("data")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public JsonElement? Data { get; init; }
 }

@@ -1,6 +1,6 @@
 # 🧪 Experimental APIs
 
-Date: 2026-12-02
+Date: 2026-12-19
 
 Upstream serves some of its API under `/api/experimental/`. The SDK exposes it and marks
 every member that reaches it with .NET's `[Experimental]` attribute, so the compiler tells you
@@ -46,12 +46,16 @@ later. Older compilers ignore the attribute.
 
 ## OPENCODE001
 
-The `ExperimentalClient` (`client.Experimental`) and the types only it uses: session stats, import
-and export, skills, the session wait, the durable session event stream, instruction entries, text, image,
-video and decision generation, automations, background jobs, machines, push notifications, spaces, feature flags, usage limits, media and media references, blobs, artifacts, well-known integrations, adding,
-removing, connecting and disconnecting MCP servers, client-hosted MCP connections and connect tokens,
-voice models and sessions, file write and file watching, the v1 migration status, and the config update.
-The client-hosted MCP types, extension methods and schema helper carry the same id. The
+The operations of the `ExperimentalClient` (`client.Experimental`), and the types that only those
+operations reach: session stats, import and export, skills, the session wait, the durable session
+event stream, session assets, the raw session context and its usage, instruction entries, text,
+image, video, speech and decision generation, transcription, automations, background jobs,
+machines, machine workers and machine files, push notifications, spaces, feature flags, usage
+limits, secrets, scratch locations, media and media references, blobs, artifacts, well-known
+integrations, adding, removing, connecting and disconnecting MCP servers, MCP apps, client-hosted
+MCP connections and connect tokens, voice models and sessions, file write and file watching, the
+v1 migration status, and the config update. A model that a stable operation also reaches carries
+no marker. The client-hosted MCP types, extension methods and schema helper carry the same id. The
 [streaming guide](streaming.md#-a-single-sessions-log) covers the durable session event stream.
 
 ### Media references
@@ -224,6 +228,14 @@ The token door supplies its required request-header sentinel internally; there i
 argument. Attach and reconnect never mint or refresh tickets automatically: a consumed or expired
 ticket cannot authorize a later retry. The explicit-`Url` credential warning above still applies
 to a .NET attachment using a ticket.
+
+### Machine files
+
+`CreateMachineFileTicketAsync` returns, on success, `response.MachineFileTicket.Url`: a
+server-relative read URL for one exact path. When the server has a password, that URL carries a
+ticket in its query string. The same ticket, sent as `ExperimentalMachineFileReadRequest.Ticket`,
+authorizes `ReadMachineFileAsync` for that path without the usual credentials. Exclude the ticket
+from HTTP logs and traces.
 
 ## OPENCODE002
 

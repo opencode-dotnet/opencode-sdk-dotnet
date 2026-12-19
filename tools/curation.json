@@ -3,11 +3,13 @@
     {
       "type": "SessionInfo",
       "member": "Model",
-      "summary": "The model recorded on the session. A new subagent session records the model the subagent call names, else its agent's, else its parent's, when one of them is set.",
+      "summary": "The model recorded on the session. Direct creation records the supplied model, if any. The subagent tool and Code Mode prefer an explicit model, then the agent's model, then the parent's. On parent fallback the subagent tool drops OpenAI's persistent variant; Code Mode keeps it.",
       "reason": "The OpenAPI property has no description, and upstream declares the order in which a new subagent session takes its model.",
       "sources": [
-        { "location": "packages/core/src/tool/plugin/subagent.ts:128", "excerpt": "              // where an explicit model wins over the agent's configured model, which wins over the inherited one." },
-        { "location": "packages/core/src/tool/plugin/subagent.ts:142", "excerpt": "              const model = override ?? agent.model ?? parent.model" }
+        { "location": "packages/server/src/handlers/session.ts:156", "excerpt": "                model: ctx.payload.model," },
+        { "location": "packages/core/src/tool/plugin/subagent.ts:156", "excerpt": "                parent.model?.providerID === \"openai\" && parent.model.variant === \"persistent\"" },
+        { "location": "packages/core/src/tool/plugin/subagent.ts:159", "excerpt": "              const model = override ?? agent.model ?? inherited" },
+        { "location": "packages/core/src/tool/plugin/codemode-agents.ts:396", "excerpt": "          input.model === undefined ? (info.model ?? parent.model) : yield* resolveModelRef(models, input.model)" }
       ]
     },
     {
@@ -359,7 +361,7 @@
       "reason": "The projection omits the declared documentation for this setting.",
       "sources": [
         {
-          "location": "packages/ai/src/schema/options.ts:51",
+          "location": "packages/ai/src/schema/options.ts:62",
           "excerpt": "/** Milliseconds for an HTTP timeout, or `false` to disable it. */"
         },
         {
@@ -376,7 +378,7 @@
       "reason": "The projection omits the declared documentation for this setting.",
       "sources": [
         {
-          "location": "packages/ai/src/schema/options.ts:51",
+          "location": "packages/ai/src/schema/options.ts:62",
           "excerpt": "/** Milliseconds for an HTTP timeout, or `false` to disable it. */"
         },
         {
@@ -388,100 +390,100 @@
     {
       "type": "ProviderSettings",
       "member": "HeaderTimeout",
-      "summary": "Time for response headers, in milliseconds; false disables it. The server default is 300,000 ms.",
+      "summary": "Time for HTTP response headers in milliseconds; false disables it. If the provider leaves it unset, the fallback is 600,000 ms for model families starting with gemini or deepseek and 300,000 ms otherwise.",
       "remarks": null,
       "reason": "The projection omits the declared documentation for this setting.",
       "sources": [
         {
-          "location": "packages/ai/src/schema/options.ts:51",
+          "location": "packages/ai/src/schema/options.ts:62",
           "excerpt": "/** Milliseconds for an HTTP timeout, or `false` to disable it. */"
         },
         {
-          "location": "packages/ai/src/schema/options.ts:90",
-          "excerpt": "  /** Until response headers arrive. */"
-        },
-        {
-          "location": "packages/core/src/provider.ts:243",
-          "excerpt": "/** Applied to `headerTimeout` when provider settings leave it unset or invalid. */"
-        },
-        {
-          "location": "packages/core/src/provider.ts:244",
+          "location": "packages/core/src/provider.ts:85",
           "excerpt": "export const DEFAULT_TIMEOUT_MS = 300_000"
+        },
+        {
+          "location": "packages/core/src/provider.ts:91",
+          "excerpt": "export const LONG_HEADER_TIMEOUT_MS = 600_000"
+        },
+        {
+          "location": "packages/core/src/provider.ts:115",
+          "excerpt": "      (longHeaderFamilies.some((prefix) => family?.startsWith(prefix)) ? LONG_HEADER_TIMEOUT_MS : DEFAULT_TIMEOUT_MS),"
         }
       ]
     },
     {
       "type": "ProviderSettingsHeaderTimeout",
       "member": null,
-      "summary": "Represents the timeout setting's alternatives. Time for response headers, in milliseconds; false disables it. The server default is 300,000 ms.",
+      "summary": "Represents the timeout setting's alternatives. Time for HTTP response headers in milliseconds; false disables it. If the provider leaves it unset, the fallback is 600,000 ms for model families starting with gemini or deepseek and 300,000 ms otherwise.",
       "remarks": null,
       "reason": "The projection omits the declared documentation for this setting.",
       "sources": [
         {
-          "location": "packages/ai/src/schema/options.ts:51",
+          "location": "packages/ai/src/schema/options.ts:62",
           "excerpt": "/** Milliseconds for an HTTP timeout, or `false` to disable it. */"
         },
         {
-          "location": "packages/ai/src/schema/options.ts:90",
-          "excerpt": "  /** Until response headers arrive. */"
-        },
-        {
-          "location": "packages/core/src/provider.ts:243",
-          "excerpt": "/** Applied to `headerTimeout` when provider settings leave it unset or invalid. */"
-        },
-        {
-          "location": "packages/core/src/provider.ts:244",
+          "location": "packages/core/src/provider.ts:85",
           "excerpt": "export const DEFAULT_TIMEOUT_MS = 300_000"
+        },
+        {
+          "location": "packages/core/src/provider.ts:91",
+          "excerpt": "export const LONG_HEADER_TIMEOUT_MS = 600_000"
+        },
+        {
+          "location": "packages/core/src/provider.ts:115",
+          "excerpt": "      (longHeaderFamilies.some((prefix) => family?.startsWith(prefix)) ? LONG_HEADER_TIMEOUT_MS : DEFAULT_TIMEOUT_MS),"
         }
       ]
     },
     {
       "type": "ProviderSettings",
       "member": "ChunkTimeout",
-      "summary": "Time between streamed response chunks in milliseconds; false disables it. The server default is 900,000 ms.",
+      "summary": "Time between streamed HTTP response chunks or without session WebSocket data, in milliseconds; false disables the limit. If unset, the HTTP fallback is 900,000 ms.",
       "remarks": null,
       "reason": "The projection omits the declared documentation for this setting.",
       "sources": [
         {
-          "location": "packages/ai/src/schema/options.ts:51",
+          "location": "packages/ai/src/schema/options.ts:62",
           "excerpt": "/** Milliseconds for an HTTP timeout, or `false` to disable it. */"
         },
         {
-          "location": "packages/ai/src/schema/options.ts:92",
+          "location": "packages/ai/src/schema/options.ts:95",
           "excerpt": "  /** Between streamed response chunks once headers have arrived. */"
         },
         {
-          "location": "packages/core/src/provider.ts:247",
-          "excerpt": " * Applied to `chunkTimeout` when provider settings leave it unset or invalid. Some providers, such as DeepSeek, have"
+          "location": "packages/core/src/provider.ts:99",
+          "excerpt": "export const DEFAULT_CHUNK_TIMEOUT_MS = 900_000"
         },
         {
-          "location": "packages/core/src/provider.ts:251",
-          "excerpt": "export const DEFAULT_CHUNK_TIMEOUT_MS = 900_000"
+          "location": "packages/core/src/model-resolver.ts:142",
+          "excerpt": "  /** Milliseconds without streamed data before a WebSocket exchange fails; `false` disables the limit. */"
         }
       ]
     },
     {
       "type": "ProviderSettingsChunkTimeout",
       "member": null,
-      "summary": "Represents the timeout setting's alternatives. Time between streamed response chunks in milliseconds; false disables it. The server default is 900,000 ms.",
+      "summary": "Represents the timeout setting's alternatives. Time between streamed HTTP response chunks or without session WebSocket data, in milliseconds; false disables the limit. If unset, the HTTP fallback is 900,000 ms.",
       "remarks": null,
       "reason": "The projection omits the declared documentation for this setting.",
       "sources": [
         {
-          "location": "packages/ai/src/schema/options.ts:51",
+          "location": "packages/ai/src/schema/options.ts:62",
           "excerpt": "/** Milliseconds for an HTTP timeout, or `false` to disable it. */"
         },
         {
-          "location": "packages/ai/src/schema/options.ts:92",
+          "location": "packages/ai/src/schema/options.ts:95",
           "excerpt": "  /** Between streamed response chunks once headers have arrived. */"
         },
         {
-          "location": "packages/core/src/provider.ts:247",
-          "excerpt": " * Applied to `chunkTimeout` when provider settings leave it unset or invalid. Some providers, such as DeepSeek, have"
+          "location": "packages/core/src/provider.ts:99",
+          "excerpt": "export const DEFAULT_CHUNK_TIMEOUT_MS = 900_000"
         },
         {
-          "location": "packages/core/src/provider.ts:251",
-          "excerpt": "export const DEFAULT_CHUNK_TIMEOUT_MS = 900_000"
+          "location": "packages/core/src/model-resolver.ts:142",
+          "excerpt": "  /** Milliseconds without streamed data before a WebSocket exchange fails; `false` disables the limit. */"
         }
       ]
     },
@@ -493,7 +495,7 @@
       "reason": "The projection omits the declared documentation for this setting.",
       "sources": [
         {
-          "location": "packages/ai/src/schema/options.ts:51",
+          "location": "packages/ai/src/schema/options.ts:62",
           "excerpt": "/** Milliseconds for an HTTP timeout, or `false` to disable it. */"
         },
         {
@@ -510,7 +512,7 @@
       "reason": "The projection omits the declared documentation for this setting.",
       "sources": [
         {
-          "location": "packages/ai/src/schema/options.ts:51",
+          "location": "packages/ai/src/schema/options.ts:62",
           "excerpt": "/** Milliseconds for an HTTP timeout, or `false` to disable it. */"
         },
         {
@@ -522,100 +524,100 @@
     {
       "type": "ConfigProviderSettings",
       "member": "HeaderTimeout",
-      "summary": "Time for response headers, in milliseconds; false disables it. The server default is 300,000 ms.",
+      "summary": "Time for HTTP response headers in milliseconds; false disables it. If the provider leaves it unset, the fallback is 600,000 ms for model families starting with gemini or deepseek and 300,000 ms otherwise.",
       "remarks": null,
       "reason": "The projection omits the declared documentation for this setting.",
       "sources": [
         {
-          "location": "packages/ai/src/schema/options.ts:51",
+          "location": "packages/ai/src/schema/options.ts:62",
           "excerpt": "/** Milliseconds for an HTTP timeout, or `false` to disable it. */"
         },
         {
-          "location": "packages/ai/src/schema/options.ts:90",
-          "excerpt": "  /** Until response headers arrive. */"
-        },
-        {
-          "location": "packages/core/src/provider.ts:243",
-          "excerpt": "/** Applied to `headerTimeout` when provider settings leave it unset or invalid. */"
-        },
-        {
-          "location": "packages/core/src/provider.ts:244",
+          "location": "packages/core/src/provider.ts:85",
           "excerpt": "export const DEFAULT_TIMEOUT_MS = 300_000"
+        },
+        {
+          "location": "packages/core/src/provider.ts:91",
+          "excerpt": "export const LONG_HEADER_TIMEOUT_MS = 600_000"
+        },
+        {
+          "location": "packages/core/src/provider.ts:115",
+          "excerpt": "      (longHeaderFamilies.some((prefix) => family?.startsWith(prefix)) ? LONG_HEADER_TIMEOUT_MS : DEFAULT_TIMEOUT_MS),"
         }
       ]
     },
     {
       "type": "ConfigProviderSettingsHeaderTimeout",
       "member": null,
-      "summary": "Represents the timeout setting's alternatives. Time for response headers, in milliseconds; false disables it. The server default is 300,000 ms.",
+      "summary": "Represents the timeout setting's alternatives. Time for HTTP response headers in milliseconds; false disables it. If the provider leaves it unset, the fallback is 600,000 ms for model families starting with gemini or deepseek and 300,000 ms otherwise.",
       "remarks": null,
       "reason": "The projection omits the declared documentation for this setting.",
       "sources": [
         {
-          "location": "packages/ai/src/schema/options.ts:51",
+          "location": "packages/ai/src/schema/options.ts:62",
           "excerpt": "/** Milliseconds for an HTTP timeout, or `false` to disable it. */"
         },
         {
-          "location": "packages/ai/src/schema/options.ts:90",
-          "excerpt": "  /** Until response headers arrive. */"
-        },
-        {
-          "location": "packages/core/src/provider.ts:243",
-          "excerpt": "/** Applied to `headerTimeout` when provider settings leave it unset or invalid. */"
-        },
-        {
-          "location": "packages/core/src/provider.ts:244",
+          "location": "packages/core/src/provider.ts:85",
           "excerpt": "export const DEFAULT_TIMEOUT_MS = 300_000"
+        },
+        {
+          "location": "packages/core/src/provider.ts:91",
+          "excerpt": "export const LONG_HEADER_TIMEOUT_MS = 600_000"
+        },
+        {
+          "location": "packages/core/src/provider.ts:115",
+          "excerpt": "      (longHeaderFamilies.some((prefix) => family?.startsWith(prefix)) ? LONG_HEADER_TIMEOUT_MS : DEFAULT_TIMEOUT_MS),"
         }
       ]
     },
     {
       "type": "ConfigProviderSettings",
       "member": "ChunkTimeout",
-      "summary": "Time between streamed response chunks in milliseconds; false disables it. The server default is 900,000 ms.",
+      "summary": "Time between streamed HTTP response chunks or without session WebSocket data, in milliseconds; false disables the limit. If unset, the HTTP fallback is 900,000 ms.",
       "remarks": null,
       "reason": "The projection omits the declared documentation for this setting.",
       "sources": [
         {
-          "location": "packages/ai/src/schema/options.ts:51",
+          "location": "packages/ai/src/schema/options.ts:62",
           "excerpt": "/** Milliseconds for an HTTP timeout, or `false` to disable it. */"
         },
         {
-          "location": "packages/ai/src/schema/options.ts:92",
+          "location": "packages/ai/src/schema/options.ts:95",
           "excerpt": "  /** Between streamed response chunks once headers have arrived. */"
         },
         {
-          "location": "packages/core/src/provider.ts:247",
-          "excerpt": " * Applied to `chunkTimeout` when provider settings leave it unset or invalid. Some providers, such as DeepSeek, have"
+          "location": "packages/core/src/provider.ts:99",
+          "excerpt": "export const DEFAULT_CHUNK_TIMEOUT_MS = 900_000"
         },
         {
-          "location": "packages/core/src/provider.ts:251",
-          "excerpt": "export const DEFAULT_CHUNK_TIMEOUT_MS = 900_000"
+          "location": "packages/core/src/model-resolver.ts:142",
+          "excerpt": "  /** Milliseconds without streamed data before a WebSocket exchange fails; `false` disables the limit. */"
         }
       ]
     },
     {
       "type": "ConfigProviderSettingsChunkTimeout",
       "member": null,
-      "summary": "Represents the timeout setting's alternatives. Time between streamed response chunks in milliseconds; false disables it. The server default is 900,000 ms.",
+      "summary": "Represents the timeout setting's alternatives. Time between streamed HTTP response chunks or without session WebSocket data, in milliseconds; false disables the limit. If unset, the HTTP fallback is 900,000 ms.",
       "remarks": null,
       "reason": "The projection omits the declared documentation for this setting.",
       "sources": [
         {
-          "location": "packages/ai/src/schema/options.ts:51",
+          "location": "packages/ai/src/schema/options.ts:62",
           "excerpt": "/** Milliseconds for an HTTP timeout, or `false` to disable it. */"
         },
         {
-          "location": "packages/ai/src/schema/options.ts:92",
+          "location": "packages/ai/src/schema/options.ts:95",
           "excerpt": "  /** Between streamed response chunks once headers have arrived. */"
         },
         {
-          "location": "packages/core/src/provider.ts:247",
-          "excerpt": " * Applied to `chunkTimeout` when provider settings leave it unset or invalid. Some providers, such as DeepSeek, have"
+          "location": "packages/core/src/provider.ts:99",
+          "excerpt": "export const DEFAULT_CHUNK_TIMEOUT_MS = 900_000"
         },
         {
-          "location": "packages/core/src/provider.ts:251",
-          "excerpt": "export const DEFAULT_CHUNK_TIMEOUT_MS = 900_000"
+          "location": "packages/core/src/model-resolver.ts:142",
+          "excerpt": "  /** Milliseconds without streamed data before a WebSocket exchange fails; `false` disables the limit. */"
         }
       ]
     },
@@ -775,7 +777,7 @@
       "summary": "Idle time in milliseconds since the Unix epoch.",
       "reason": "The named schema codec declares the encoded timestamp unit.",
       "sources": [
-        { "location": "packages/protocol/src/groups/session.ts:902", "excerpt": "payload: Schema.Struct({ idle: DateTimeUtcFromMillis })," },
+        { "location": "packages/protocol/src/groups/session.ts:999", "excerpt": "payload: Schema.Struct({ idle: DateTimeUtcFromMillis })," },
         { "location": "packages/schema/src/schema.ts:36", "excerpt": "export const DateTimeUtcFromMillis = Schema.Finite.pipe(" },
         { "location": "packages/schema/src/schema.ts:39", "excerpt": "encode: SchemaGetter.transform((value) => DateTime.toEpochMillis(value))," }
       ]
@@ -1213,13 +1215,13 @@
     {
       "type": "ConfigInfoExperimental",
       "member": "SubagentDepth",
-      "summary": "Maximum subagent nesting depth. Defaults to 1.",
+      "summary": "Maximum subagent nesting depth. Defaults to 2.",
       "remarks": null,
       "reason": "The projection omits the declared documentation for this setting.",
       "sources": [
         {
-          "location": "packages/schema/src/config/experimental.ts:61",
-          "excerpt": "    description: \"Maximum subagent nesting depth. Defaults to 1.\","
+          "location": "packages/schema/src/config/experimental.ts:69",
+          "excerpt": "    description: \"Maximum subagent nesting depth. Defaults to 2.\","
         }
       ]
     },
@@ -1565,7 +1567,7 @@
       "sources": [
         {
           "location": "packages/protocol/src/groups/shell.ts:87",
-          "excerpt": "    OpenApi.annotations({ title: \"shell\", description: \"Location-scoped shell command routes.\" }),"
+          "excerpt": "OpenApi.annotations({ title: \"shell\", description: \"Location-scoped shell command routes.\" })"
         }
       ]
     },
@@ -1578,7 +1580,7 @@
       "sources": [
         {
           "location": "packages/protocol/src/groups/shell.ts:87",
-          "excerpt": "    OpenApi.annotations({ title: \"shell\", description: \"Location-scoped shell command routes.\" }),"
+          "excerpt": "OpenApi.annotations({ title: \"shell\", description: \"Location-scoped shell command routes.\" })"
         }
       ]
     },
@@ -2291,9 +2293,9 @@
       "summary": "The stored blob's size in bytes.",
       "reason": "Upstream documents this member in its server source, which the OpenAPI projection does not carry.",
       "sources": [
-        { "location": "packages/core/src/session/blob.ts:207", "excerpt": "/** Adds each kept ref's blob size and dimensions to files decoded from {@link keepRefs} or {@link keepInboxRefs}. */" },
-        { "location": "packages/core/src/session/blob.ts:215", "excerpt": "      bytes: blob.bytes," },
-        { "location": "packages/core/src/session/blob.ts:293", "excerpt": "  if (!pending.has(hash)) pending.set(hash, { hash, mime, bytes: raw.byteLength, data: raw })" }
+        { "location": "packages/core/src/session/blob.ts:313", "excerpt": "/** Adds each kept ref's blob size and dimensions to files decoded from {@link keepRefs} or {@link keepInboxRefs}. */" },
+        { "location": "packages/core/src/session/blob.ts:321", "excerpt": "      bytes: blob.bytes," },
+        { "location": "packages/core/src/session/blob.ts:405", "excerpt": "  if (!pending.has(bytes.hash)) pending.set(bytes.hash, bytes)" }
       ]
     },
     {
@@ -2302,8 +2304,8 @@
       "summary": "The stored blob's width; width and height are present only when the stored blob records them.",
       "reason": "Upstream documents this member in its server source, which the OpenAPI projection does not carry.",
       "sources": [
-        { "location": "packages/core/src/session/blob.ts:207", "excerpt": "/** Adds each kept ref's blob size and dimensions to files decoded from {@link keepRefs} or {@link keepInboxRefs}. */" },
-        { "location": "packages/core/src/session/blob.ts:216", "excerpt": "      ...(blob.width === null ? {} : { width: blob.width })," }
+        { "location": "packages/core/src/session/blob.ts:313", "excerpt": "/** Adds each kept ref's blob size and dimensions to files decoded from {@link keepRefs} or {@link keepInboxRefs}. */" },
+        { "location": "packages/core/src/session/blob.ts:322", "excerpt": "      ...(blob.width === null ? {} : { width: blob.width })," }
       ]
     },
     {
@@ -2312,8 +2314,8 @@
       "summary": "The stored blob's height; width and height are present only when the stored blob records them.",
       "reason": "Upstream documents this member in its server source, which the OpenAPI projection does not carry.",
       "sources": [
-        { "location": "packages/core/src/session/blob.ts:207", "excerpt": "/** Adds each kept ref's blob size and dimensions to files decoded from {@link keepRefs} or {@link keepInboxRefs}. */" },
-        { "location": "packages/core/src/session/blob.ts:217", "excerpt": "      ...(blob.height === null ? {} : { height: blob.height })," }
+        { "location": "packages/core/src/session/blob.ts:313", "excerpt": "/** Adds each kept ref's blob size and dimensions to files decoded from {@link keepRefs} or {@link keepInboxRefs}. */" },
+        { "location": "packages/core/src/session/blob.ts:323", "excerpt": "      ...(blob.height === null ? {} : { height: blob.height })," }
       ]
     }
   ],
@@ -2486,7 +2488,7 @@
     "config": {
       "placement": "client",
       "clientName": "Config",
-      "reason": "config.shells is the family's entire selected surface and carries no per-id operations; configuration reading (config.get) remains declined at the structural-union wall, and the configuration patch is experimental.config.update on the experimental family."
+      "reason": "config.get and config.shells are the family's selected surface and carry no per-id operations; the configuration patch is experimental.config.update on the experimental family."
     }
   },
   "operationIdentities": [],
@@ -2960,6 +2962,61 @@
       "operationId": "experimental.artifacts.view",
       "methodName": "GetArtifactFileAsync",
       "reason": "The operation serves one file of a local artifact by its path, as raw bytes."
+    },
+    {
+      "operationId": "experimental.machine.file.read",
+      "methodName": "ReadMachineFileAsync",
+      "reason": "Upstream summary 'Read a machine file': the operation streams one file; the mechanical GetMachineFileReadAsync repeats the route, and session.log reads as ReadSessionLogAsync."
+    },
+    {
+      "operationId": "experimental.machine.file.ticket",
+      "methodName": "CreateMachineFileTicketAsync",
+      "reason": "Upstream summary 'Create a machine file URL': the POST creates a read URL with a ticket; the route has no verb, as mcp.client.token, which reads as CreateConnectTokenAsync."
+    },
+    {
+      "operationId": "experimental.machine.update",
+      "methodName": "UpdateMachineWorkerAsync",
+      "reason": "Upstream summary 'Update a machine's worker': the payload is the worker's version and mode; the mechanical UpdateMachineAsync reads as editing the machine record."
+    },
+    {
+      "operationId": "experimental.automation.run",
+      "methodName": "RunAutomationAsync",
+      "reason": "Upstream summary 'Run automation now': it pairs with PauseAutomationAsync and ResumeAutomationAsync."
+    },
+    {
+      "operationId": "experimental.mcp.app.call",
+      "methodName": "CallMcpAppToolAsync",
+      "reason": "Upstream summary 'Call MCP tool from an MCP App'."
+    },
+    {
+      "operationId": "experimental.mcp.app.resource",
+      "methodName": "ReadMcpAppResourceAsync",
+      "reason": "Upstream summary 'Read MCP App resource': the POST reads a resource."
+    },
+    {
+      "operationId": "experimental.secret.set",
+      "methodName": "SetSecretAsync",
+      "reason": "Upstream summary 'Set environment secret': the PUT creates or rotates a secret, as push.settings.set reads as SetPushSettingsAsync."
+    },
+    {
+      "operationId": "experimental.generate.speech",
+      "methodName": "GenerateSpeechAsync",
+      "reason": "The group name is itself the verb: upstream's summary is Generate speech, as GenerateTextAsync returns text."
+    },
+    {
+      "operationId": "experimental.generate.transcription",
+      "methodName": "TranscribeAudioAsync",
+      "reason": "Upstream's summary is Transcribe audio: the operation's own verb is transcribe, with the audio it reads as its object."
+    },
+    {
+      "operationId": "experimental.location.scratch",
+      "methodName": "CreateScratchLocationAsync",
+      "reason": "Upstream's summary is Create a scratch location: the call creates and returns a new location, so the verb and the location subject name it."
+    },
+    {
+      "operationId": "experimental.session.asset",
+      "methodName": "ListSessionAssetsAsync",
+      "reason": "Upstream's summary is List session assets, and the response pages its data array with cursor.next, as ListArtifactsAsync does."
     }
   ],
   "parameterNames": [
@@ -3114,6 +3171,36 @@
         "path": "packages/protocol/src/groups/vcs.ts",
         "anchor": "context: Schema.NumberFromString.pipe(Schema.decodeTo(NonNegativeInt), Schema.optional),"
       }
+    },
+    {
+      "operationId": "experimental.session.contextUsage",
+      "parameter": "topItems",
+      "dotnetType": "int",
+      "reason": "The document projects it as a string, but the server decodes it from the query text as an integer from 1 to 50, and upstream's own client takes a number.",
+      "evidence": {
+        "path": "packages/protocol/src/groups/session.ts",
+        "anchor": "topItems: Schema.optional("
+      }
+    },
+    {
+      "operationId": "experimental.blob.list",
+      "parameter": "limit",
+      "dotnetType": "int",
+      "reason": "The document projects it as a string, but the server decodes it from the query text as a positive integer, and upstream's own client takes a number.",
+      "evidence": {
+        "path": "packages/protocol/src/groups/blob.ts",
+        "anchor": "limit: Schema.NumberFromString.pipe(Schema.decodeTo(PositiveInt), Schema.optional)"
+      }
+    },
+    {
+      "operationId": "experimental.session.asset",
+      "parameter": "limit",
+      "dotnetType": "int",
+      "reason": "The document projects it as a string, but the server decodes it from the query text as a positive integer, and upstream's own client takes a number.",
+      "evidence": {
+        "path": "packages/protocol/src/groups/session.ts",
+        "anchor": "limit: Schema.NumberFromString.pipe(Schema.decodeTo(PositiveInt), Schema.optional).annotateKey({"
+      }
     }
   ],
   "stringQueryParameters": [
@@ -3251,6 +3338,76 @@
       "operationId": "experimental.artifacts.list",
       "parameter": "provider",
       "reason": "An artifact provider ID; upstream's client takes a string."
+    },
+    {
+      "operationId": "experimental.blob.list",
+      "parameter": "sessionID",
+      "reason": "A session ID (Session.ID) that filters to the blobs made in that session; upstream's client takes a string."
+    },
+    {
+      "operationId": "experimental.blob.list",
+      "parameter": "mime",
+      "reason": "A mime-type prefix the list matches case-sensitively; upstream's client takes a string."
+    },
+    {
+      "operationId": "experimental.blob.list",
+      "parameter": "cursor",
+      "reason": "An opaque pagination token (Blob.ListCursor) a previous page returned; upstream's client takes a string."
+    },
+    {
+      "operationId": "experimental.secret.list",
+      "parameter": "projectID",
+      "reason": "A project identifier (Project.ID); upstream's client takes a string."
+    },
+    {
+      "operationId": "experimental.secret.remove",
+      "parameter": "name",
+      "reason": "An environment secret name (EnvSecret.Name); upstream's client takes a string."
+    },
+    {
+      "operationId": "experimental.secret.remove",
+      "parameter": "projectID",
+      "reason": "A project identifier (Project.ID); upstream's client takes a string."
+    },
+    {
+      "operationId": "experimental.machine.file.ticket",
+      "parameter": "path",
+      "reason": "A machine or workspace path, absolute or from its home; upstream's client takes a string."
+    },
+    {
+      "operationId": "experimental.machine.file.read",
+      "parameter": "path",
+      "reason": "A machine or workspace path, absolute or from its home; upstream's client takes a string."
+    },
+    {
+      "operationId": "experimental.machine.file.read",
+      "parameter": "ticket",
+      "reason": "A file ticket from experimental.machine.file.ticket for this exact path; upstream's client takes a string."
+    },
+    {
+      "operationId": "experimental.machine.file.list",
+      "parameter": "path",
+      "reason": "A machine or workspace path, absolute or from its home; upstream's client takes a string."
+    },
+    {
+      "operationId": "experimental.session.asset",
+      "parameter": "messageID",
+      "reason": "A message identifier (SessionMessage.ID) that narrows the list to the assets one message shows; upstream's client takes a string."
+    },
+    {
+      "operationId": "experimental.session.asset",
+      "parameter": "cursor",
+      "reason": "An opaque pagination token (SessionAsset.ListCursor) a previous page returned; upstream's client takes a string."
+    },
+    {
+      "operationId": "experimental.blob.create",
+      "parameter": "name",
+      "reason": "A display name, such as the file name; upstream's client takes a string."
+    },
+    {
+      "operationId": "experimental.blob.create",
+      "parameter": "sessionID",
+      "reason": "A session ID (Session.ID) the blob is made in; upstream's client takes a string."
     }
   ],
   "schemaNames": [
@@ -3423,6 +3580,11 @@
       "schema": "Provider.CacheWarming#/anyOf/1",
       "dotnetName": "ProviderCacheWarmingSettings",
       "reason": "The object arm of a provider's or model's cache.warming, beside the boolean switch: the keep-alive interval and duration that override the top-level warming."
+    },
+    {
+      "schema": "session.tool.durable#/properties/durable",
+      "dotnetName": "SessionToolDurableEnvelope",
+      "reason": "The durable property is the event's durable envelope, carrying AggregateId, Seq and Version; name its role rather than repeating Durable."
     }
   ],
   "enumMemberNames": [
@@ -3479,13 +3641,13 @@
       "model": "ExperimentalPushDeviceRegisterRequest",
       "property": "callbackURL",
       "redact": true,
-      "reason": "The phone's relay callback URL carries the relay's delivery token as its last path segment (packages/core/src/push/list.ts:86-96), so the printed form masks it."
+      "reason": "The callback must be HTTPS without userinfo, but its path and query are unrestricted (packages/core/src/push/list.ts:83-87). They may contain caller-supplied secrets, so the printed form masks the URL defensively."
     },
     {
       "model": "MachineInvite",
       "property": "join",
       "redact": true,
-      "reason": "experimental.machine.add creates a single-use join string carrying the given reach addresses, and the string base64url-encodes the join secret a new machine presents to pair with the home (packages/core/src/machine/join.ts:22,30,39); until it is used the string is itself a credential."
+      "reason": "experimental.machine.add creates a single-use join string carrying the given reach addresses, and the string base64url-encodes the join secret a new machine presents to pair with the home (packages/core/src/machine/join.ts:14-19, 25, 32-34, 49); until it is used the string is itself a credential."
     },
     {
       "model": "PairingCode",
@@ -3497,13 +3659,13 @@
       "model": "PtyTicketConnectToken",
       "property": "ticket",
       "redact": true,
-      "reason": "PtyTicket.ConnectToken (packages/schema/src/pty-ticket.ts:6-9) is the token shape pty.connect.token, experimental.persistentPty.connectToken and experimental.mcp.client.token share. Each mints a single-use ticket scoped to its own connect, which \"authorizes the connection without the usual credentials\" (packages/protocol/src/groups/pty.ts:147, persistent-pty.ts:146, mcp.ts:150); the tickets are not interchangeable, but each is a credential until used, so the printed form masks it and expires_in stays visible."
+      "reason": "PtyTicket.ConnectToken (packages/schema/src/pty-ticket.ts:6-9) is the token shape pty.connect.token, experimental.persistentPty.connectToken and experimental.mcp.client.token share. Each mints a single-use ticket scoped to its own connect, which \"authorizes the connection without the usual credentials\" (packages/protocol/src/groups/pty.ts:147, packages/protocol/src/groups/persistent-pty.ts:146, packages/protocol/src/groups/mcp.ts:194); the tickets are not interchangeable. The three handlers share a ticket service. A ticket is consumed once on a matching target, directory and workspace. Ordinary PTY supplies a location (packages/server/src/handlers/pty.ts:102-106, 116-126), persistent PTY omits it (packages/server/src/handlers/persistent-pty.ts:228, 239), and MCP uses a client target (packages/server/src/handlers/mcp.ts:129-133, 143-152). Each ticket is a credential until used, so the printed form masks it and expires_in stays visible."
     },
     {
       "model": "PersistentPtyHandoff",
       "property": "ticket",
       "redact": true,
-      "reason": "experimental.persistentPty.handoff prepares a handoff to the next server: while its ticket is valid the daemon keeps the terminals running for the server that presents it (packages/core/src/persistent-pty/index.ts:174-177, daemon.ts:81). Until expiresAt the ticket is a credential, which is also why the SDK's own handoff sidecar keeps it out of print (PtyHandoffSidecar.cs:12-13); the printed form masks it and expiresAt stays visible."
+      "reason": "experimental.persistentPty.handoff prepares a handoff to the next server. While a handoff is prepared and its ticket is still valid, this server is being replaced, so the daemon's processes should be left running for the next one (packages/core/src/persistent-pty/index.ts:164-165). The replacement passes the inherited ticket to claim (packages/core/src/persistent-pty/daemon.ts:468), and claim opens the owner connection (daemon.ts:219-222); openOwner sends that ticket in the own exchange (daemon.ts:511). Until expiresAt the ticket is a credential, which is also why the SDK's own handoff sidecar keeps it out of print (PtyHandoffSidecar.cs:12-13); the printed form masks it and expiresAt stays visible."
     },
     {
       "model": "IntegrationConnectKeyRequest",
@@ -3611,13 +3773,13 @@
       "model": "ProviderTls",
       "property": "cert",
       "redact": true,
-      "reason": "Upstream declares a PEM client certificate (packages/schema/src/provider.ts:84), but the unchecked string receives a file's whole text through config substitution (packages/core/src/config/variable.ts:47-76), so a PEM bundle that also holds the private key would print it; masked defensively, as the headers rows mask whatever the user configured."
+      "reason": "Upstream declares a PEM client certificate (packages/schema/src/provider.ts:84), but the unchecked string receives the file's trimmed text through config substitution (packages/core/src/config/variable.ts:47-76, 80-91), so a PEM bundle that also holds the private key would print it; masked defensively, as the headers rows mask whatever the user configured."
     },
     {
       "model": "ProviderTls",
       "property": "key",
       "redact": true,
-      "reason": "Upstream's mutual-TLS client certificate carries its PEM private key here (packages/schema/src/provider.ts:82-85); config substitution puts a {file:} or {env:} reference's text into the value (packages/core/src/config/variable.ts:27-31,47-76); the secretLookingNames row for 'key' clears every other model's key, so this one is decided here."
+      "reason": "Upstream's mutual-TLS client certificate carries its PEM private key here (packages/schema/src/provider.ts:82-85); config substitution puts a {file:} or {env:} reference's text into the value (packages/core/src/config/variable.ts:27-31, 47-76, 80-91); the secretLookingNames row for 'key' otherwise clears this wire name, subject to model-specific overrides, so this one is decided here."
     },
     {
       "model": "ProviderTls",
@@ -3677,11 +3839,7 @@
     },
     {
       "property": "opencode_api",
-      "reason": "A boolean experimental feature flag (packages/schema/src/config/flag.ts:25-26), never a credential."
-    },
-    {
-      "property": "recommended_api",
-      "reason": "A boolean experimental feature flag (packages/schema/src/config/flag.ts:16), never a credential."
+      "reason": "A boolean experimental feature flag (packages/schema/src/config/flag.ts:38-39), never a credential."
     },
     {
       "property": "auth_server_metadata_url",
@@ -3693,11 +3851,11 @@
     },
     {
       "property": "firstToken",
-      "reason": "When the provider streamed an assistant message's first output token, a millisecond timestamp (packages/schema/src/session-message.ts:242-243), never a credential."
+      "reason": "When the provider streamed an assistant message's first output token, a millisecond timestamp (packages/schema/src/session-message.ts:250-251), never a credential."
     },
     {
       "property": "key",
-      "reason": "A form field's, form condition's, or instruction entry's identifier; the three keys that are credentials (IntegrationConnectKeyRequest, CredentialKey, ProviderTls) have their own redactedMembers rows."
+      "reason": "A form field's, form condition's, or instruction entry's identifier; a space record's key (packages/schema/src/space.ts:13-15); or a session asset's file identity, the same for every appearance of one file (packages/schema/src/session-asset.ts:37-39). Never a credential. The three keys that are credentials (IntegrationConnectKeyRequest, CredentialKey, ProviderTls) have their own redactedMembers rows."
     },
     {
       "property": "maxTokensField",
@@ -3713,7 +3871,23 @@
     },
     {
       "property": "tokens",
-      "reason": "Token usage counts reported for a message, step, or session."
+      "reason": "A token count, never a credential: usage reported for a message, step, or session; a generate result's token counts, when the provider reports them (packages/schema/src/generate.ts:31-34, 84, 217, 368); a context-usage token count on a prompt part, bucket, bucket item, or raw part (packages/schema/src/session-context-usage.ts:76, 112, 122, 174); or the optional compaction keep threshold (packages/schema/src/config/compaction.ts:7)."
+    },
+    {
+      "property": "env_secrets",
+      "reason": "A boolean experimental feature flag (packages/schema/src/config/flag.ts:61-62), never a credential."
+    },
+    {
+      "property": "offsetTokens",
+      "reason": "A token count: the running total of the tokens of the parts before this one in the raw session context (packages/core/src/session/context-usage.ts:984-988), never a credential."
+    },
+    {
+      "property": "portkey",
+      "reason": "A boolean experimental feature flag (packages/schema/src/config/flag.ts:46-47) that offers the Portkey gateway in /connect, never a credential. At this pin its only use is ConfigInfoExperimental.portkey; every use is rechecked on each refresh, and a new use, or one that carries a key or other value, ends this clearance."
+    },
+    {
+      "property": "auth",
+      "reason": "The realtime authentication mode, one of ephemeral, none or direct (packages/schema/src/model.ts:121-124, 132): it names how a session authenticates and carries no credential. At this pin its only use is ModelRealtime.auth; every use is rechecked on each refresh, and a new use, or one that carries a bearer token or other value, ends this clearance."
     }
   ],
   "modelOwners": [
@@ -3881,6 +4055,11 @@
       "match": "StreamFailureCause",
       "owner": "Common",
       "reason": "The stream failure cause union and its two arms are the error and stream spine every stream shares, the Events stream included, so they live in Common/Errors."
+    },
+    {
+      "match": "EnvSecret",
+      "owner": "Experimental",
+      "reason": "Environment secret scopes, summaries and the update event belong to the experimental.secret feature. The event shares its scope with the secret operations."
     }
   ],
   "sessionAreas": [

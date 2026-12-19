@@ -52,6 +52,7 @@ internal sealed class SessionLogItemJsonConverter : JsonConverter<ISessionLogIte
         ["session.text.ended"] = UnionArm<ISessionLogItem>.Of<SessionTextEnded>(),
         ["session.text.started"] = UnionArm<ISessionLogItem>.Of<SessionTextStarted>(),
         ["session.tool.called"] = UnionArm<ISessionLogItem>.Of<SessionToolCalled>(),
+        ["session.tool.durable"] = UnionArm<ISessionLogItem>.Of<SessionToolDurable>(),
         ["session.tool.failed"] = UnionArm<ISessionLogItem>.Of<SessionToolFailed>(),
         ["session.tool.input.ended"] = UnionArm<ISessionLogItem>.Of<SessionToolInputEnded>(),
         ["session.tool.input.started"] = UnionArm<ISessionLogItem>.Of<SessionToolInputStarted>(),

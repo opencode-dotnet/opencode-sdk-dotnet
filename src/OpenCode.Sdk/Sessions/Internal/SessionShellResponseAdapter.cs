@@ -9,6 +9,7 @@ internal sealed class SessionShellResponseAdapter : ResponseAdapter<SessionShell
     private static readonly string[] Status400Tags = ["InvalidRequestError"];
     private static readonly string[] Status401Tags = ["UnauthorizedError"];
     private static readonly string[] Status404Tags = ["LocationNotFoundError", "SessionNotFoundError"];
+    private static readonly string[] Status409Tags = ["ConflictError"];
     private static readonly string[] Status503Tags = ["ServiceUnavailableError"];
     private SessionShellResponseAdapter()
     {
@@ -29,6 +30,7 @@ internal sealed class SessionShellResponseAdapter : ResponseAdapter<SessionShell
         400 => StatusVerdict.DeclaredError,
         401 => StatusVerdict.DeclaredError,
         404 => StatusVerdict.DeclaredError,
+        409 => StatusVerdict.DeclaredError,
         503 => StatusVerdict.DeclaredError,
         _ => StatusVerdict.UndeclaredError
     };
@@ -55,6 +57,7 @@ internal sealed class SessionShellResponseAdapter : ResponseAdapter<SessionShell
             400 => new SessionShellResponse(status, ReadTolerantError(rawBody, Status400Tags), rawBody),
             401 => new SessionShellResponse(status, ReadTolerantError(rawBody, Status401Tags), rawBody),
             404 => new SessionShellResponse(status, ReadTolerantError(rawBody, Status404Tags), rawBody),
+            409 => new SessionShellResponse(status, ReadTolerantError(rawBody, Status409Tags), rawBody),
             503 => new SessionShellResponse(status, ReadTolerantError(rawBody, Status503Tags), rawBody),
             _ => new SessionShellResponse(status, ReadTolerantError(rawBody, null), rawBody)
         };

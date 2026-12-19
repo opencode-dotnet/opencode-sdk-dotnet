@@ -75,11 +75,37 @@ internal static partial class OpenCodeRoutes
         }
 
         /// <summary>
+        /// Builds the &apos;/api/experimental/mcp/{server}/app/call&apos; route.
+        /// </summary>
+        /// <param name = "server">The &apos;server&apos; route value.</param>
+        /// <param name = "request">The request shaping the query.</param>
+        /// <returns>The escaped route.</returns>
+        public static string CallMcpAppTool(string server, ExperimentalMcpAppCallRequest? request = null)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(server);
+            if (server is "." or "..")
+            {
+                throw new ArgumentException("Route values must not be dot segments.", nameof(server));
+            }
+
+            var path = "/api/experimental/mcp/" + RouteValuePolicy.Escape(server, nameof(server)) + "/app/call";
+            if (request is null)
+            {
+                return path;
+            }
+
+            var query = new QueryStringBuilder();
+            query.AddLocation("location", request.Location);
+            return path + query.Value;
+        }
+
+        /// <summary>
         /// Builds the &apos;/api/experimental/job/{id}/cancel&apos; route.
         /// </summary>
         /// <param name = "id">The &apos;id&apos; route value.</param>
+        /// <param name = "request">The request shaping the query.</param>
         /// <returns>The escaped route.</returns>
-        public static string CancelJob(string id)
+        public static string CancelJob(string id, ExperimentalJobCancelRequest? request = null)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(id);
             if (id is "." or "..")
@@ -87,7 +113,15 @@ internal static partial class OpenCodeRoutes
                 throw new ArgumentException("Route values must not be dot segments.", nameof(id));
             }
 
-            return "/api/experimental/job/" + RouteValuePolicy.Escape(id, nameof(id)) + "/cancel";
+            var path = "/api/experimental/job/" + RouteValuePolicy.Escape(id, nameof(id)) + "/cancel";
+            if (request is null)
+            {
+                return path;
+            }
+
+            var query = new QueryStringBuilder();
+            query.AddBoolean("quiet", request.Quiet);
+            return path + query.Value;
         }
 
         /// <summary>
@@ -137,6 +171,43 @@ internal static partial class OpenCodeRoutes
         /// The &apos;POST /api/experimental/automation&apos; route.
         /// </summary>
         public const string CreateAutomation = "/api/experimental/automation";
+        /// <summary>
+        /// Builds the &apos;/api/experimental/blob&apos; route.
+        /// </summary>
+        /// <param name = "request">The request shaping the query.</param>
+        /// <returns>The escaped route.</returns>
+        public static string CreateBlob(ExperimentalBlobCreateRequest? request = null)
+        {
+            var path = "/api/experimental/blob";
+            if (request is null)
+            {
+                return path;
+            }
+
+            var query = new QueryStringBuilder();
+            query.AddText("name", request.Name);
+            query.AddText("sessionID", request.SessionId);
+            return path + query.Value;
+        }
+
+        /// <summary>
+        /// Builds the &apos;/api/experimental/machine/file/ticket&apos; route.
+        /// </summary>
+        /// <param name = "request">The request shaping the query.</param>
+        /// <returns>The escaped route.</returns>
+        public static string CreateMachineFileTicket(ExperimentalMachineFileTicketRequest request)
+        {
+            ArgumentNullException.ThrowIfNull(request);
+            var path = "/api/experimental/machine/file/ticket";
+            var query = new QueryStringBuilder();
+            query.AddText("path", request.Path);
+            return path + query.Value;
+        }
+
+        /// <summary>
+        /// The &apos;POST /api/experimental/location/scratch&apos; route.
+        /// </summary>
+        public const string CreateScratchLocation = "/api/experimental/location/scratch";
         /// <summary>
         /// The &apos;POST /api/experimental/generate/video&apos; route.
         /// </summary>
@@ -220,6 +291,10 @@ internal static partial class OpenCodeRoutes
         /// </summary>
         public const string GenerateImages = "/api/experimental/generate/image";
         /// <summary>
+        /// The &apos;POST /api/experimental/generate/speech&apos; route.
+        /// </summary>
+        public const string GenerateSpeech = "/api/experimental/generate/speech";
+        /// <summary>
         /// The &apos;POST /api/experimental/generate/text&apos; route.
         /// </summary>
         public const string GenerateText = "/api/experimental/generate/text";
@@ -286,19 +361,35 @@ internal static partial class OpenCodeRoutes
         }
 
         /// <summary>
-        /// Builds the &apos;/api/experimental/blob/{id}&apos; route.
+        /// Builds the &apos;/api/experimental/blob/{blobID}&apos; route.
         /// </summary>
-        /// <param name = "id">The &apos;id&apos; route value.</param>
+        /// <param name = "blobId">The &apos;blobID&apos; route value.</param>
         /// <returns>The escaped route.</returns>
-        public static string GetBlob(string id)
+        public static string GetBlob(string blobId)
         {
-            ArgumentException.ThrowIfNullOrWhiteSpace(id);
-            if (id is "." or "..")
+            ArgumentException.ThrowIfNullOrWhiteSpace(blobId);
+            if (blobId is "." or "..")
             {
-                throw new ArgumentException("Route values must not be dot segments.", nameof(id));
+                throw new ArgumentException("Route values must not be dot segments.", nameof(blobId));
             }
 
-            return "/api/experimental/blob/" + RouteValuePolicy.Escape(id, nameof(id));
+            return "/api/experimental/blob/" + RouteValuePolicy.Escape(blobId, nameof(blobId));
+        }
+
+        /// <summary>
+        /// Builds the &apos;/api/experimental/blob/{blobID}/content&apos; route.
+        /// </summary>
+        /// <param name = "blobId">The &apos;blobID&apos; route value.</param>
+        /// <returns>The escaped route.</returns>
+        public static string GetBlobContent(string blobId)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(blobId);
+            if (blobId is "." or "..")
+            {
+                throw new ArgumentException("Route values must not be dot segments.", nameof(blobId));
+            }
+
+            return "/api/experimental/blob/" + RouteValuePolicy.Escape(blobId, nameof(blobId)) + "/content";
         }
 
         /// <summary>
@@ -343,6 +434,57 @@ internal static partial class OpenCodeRoutes
         /// The &apos;GET /api/experimental/push&apos; route.
         /// </summary>
         public const string GetPushSettings = "/api/experimental/push";
+        /// <summary>
+        /// Builds the &apos;/api/experimental/session/{sessionID}/context/raw&apos; route.
+        /// </summary>
+        /// <param name = "sessionId">The &apos;sessionID&apos; route value.</param>
+        /// <param name = "request">The request shaping the query.</param>
+        /// <returns>The escaped route.</returns>
+        public static string GetSessionContextRaw(string sessionId, ExperimentalSessionContextRawRequest? request = null)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(sessionId);
+            if (sessionId is "." or "..")
+            {
+                throw new ArgumentException("Route values must not be dot segments.", nameof(sessionId));
+            }
+
+            var path = "/api/experimental/session/" + RouteValuePolicy.Escape(sessionId, nameof(sessionId)) + "/context/raw";
+            if (request is null)
+            {
+                return path;
+            }
+
+            var query = new QueryStringBuilder();
+            query.AddBoolean("includePrompt", request.IncludePrompt);
+            return path + query.Value;
+        }
+
+        /// <summary>
+        /// Builds the &apos;/api/experimental/session/{sessionID}/context/usage&apos; route.
+        /// </summary>
+        /// <param name = "sessionId">The &apos;sessionID&apos; route value.</param>
+        /// <param name = "request">The request shaping the query.</param>
+        /// <returns>The escaped route.</returns>
+        public static string GetSessionContextUsage(string sessionId, ExperimentalSessionContextUsageRequest? request = null)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(sessionId);
+            if (sessionId is "." or "..")
+            {
+                throw new ArgumentException("Route values must not be dot segments.", nameof(sessionId));
+            }
+
+            var path = "/api/experimental/session/" + RouteValuePolicy.Escape(sessionId, nameof(sessionId)) + "/context/usage";
+            if (request is null)
+            {
+                return path;
+            }
+
+            var query = new QueryStringBuilder();
+            query.AddInteger("topItems", request.TopItems);
+            query.AddBoolean("includeText", request.IncludeText);
+            return path + query.Value;
+        }
+
         /// <summary>
         /// Builds the &apos;/api/experimental/session/{sessionID}/export&apos; route.
         /// </summary>
@@ -507,6 +649,27 @@ internal static partial class OpenCodeRoutes
         }
 
         /// <summary>
+        /// Builds the &apos;/api/experimental/blob&apos; route.
+        /// </summary>
+        /// <param name = "request">The request shaping the query.</param>
+        /// <returns>The escaped route.</returns>
+        public static string ListBlobs(ExperimentalBlobListRequest? request = null)
+        {
+            var path = "/api/experimental/blob";
+            if (request is null)
+            {
+                return path;
+            }
+
+            var query = new QueryStringBuilder();
+            query.AddText("sessionID", request.SessionId);
+            query.AddText("mime", request.Mime);
+            query.AddInteger("limit", request.Limit);
+            query.AddText("cursor", request.Cursor);
+            return path + query.Value;
+        }
+
+        /// <summary>
         /// Builds the &apos;/api/experimental/job&apos; route.
         /// </summary>
         /// <param name = "request">The request shaping the query.</param>
@@ -528,9 +691,74 @@ internal static partial class OpenCodeRoutes
         }
 
         /// <summary>
+        /// Builds the &apos;/api/experimental/machine/file/list&apos; route.
+        /// </summary>
+        /// <param name = "request">The request shaping the query.</param>
+        /// <returns>The escaped route.</returns>
+        public static string ListMachineFiles(ExperimentalMachineFileListRequest request)
+        {
+            ArgumentNullException.ThrowIfNull(request);
+            var path = "/api/experimental/machine/file/list";
+            var query = new QueryStringBuilder();
+            query.AddText("path", request.Path);
+            return path + query.Value;
+        }
+
+        /// <summary>
         /// The &apos;GET /api/experimental/machine&apos; route.
         /// </summary>
         public const string ListMachines = "/api/experimental/machine";
+        /// <summary>
+        /// Builds the &apos;/api/experimental/secret&apos; route.
+        /// </summary>
+        /// <param name = "request">The request shaping the query.</param>
+        /// <returns>The escaped route.</returns>
+        public static string ListSecrets(ExperimentalSecretListRequest? request = null)
+        {
+            var path = "/api/experimental/secret";
+            if (request is null)
+            {
+                return path;
+            }
+
+            var query = new QueryStringBuilder();
+            query.AddText("projectID", request.ProjectId);
+            query.AddText("scope", ToWireValue(request.Scope));
+            return path + query.Value;
+        }
+
+        /// <summary>
+        /// Builds the &apos;/api/experimental/session/{sessionID}/asset&apos; route.
+        /// </summary>
+        /// <param name = "sessionId">The &apos;sessionID&apos; route value.</param>
+        /// <param name = "request">The request shaping the query.</param>
+        /// <returns>The escaped route.</returns>
+        public static string ListSessionAssets(string sessionId, ExperimentalSessionAssetRequest? request = null)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(sessionId);
+            if (sessionId is "." or "..")
+            {
+                throw new ArgumentException("Route values must not be dot segments.", nameof(sessionId));
+            }
+
+            var path = "/api/experimental/session/" + RouteValuePolicy.Escape(sessionId, nameof(sessionId)) + "/asset";
+            if (request is null)
+            {
+                return path;
+            }
+
+            var query = new QueryStringBuilder();
+            query.AddTextList("type", request.Type?.Select(static item => ToWireValue(item)));
+            query.AddOrder("order", request.Order);
+            query.AddBoolean("counts", request.Counts);
+            query.AddText("source", ToWireValue(request.Source));
+            query.AddText("messageID", request.MessageId);
+            query.AddBoolean("distinct", request.Distinct);
+            query.AddInteger("limit", request.Limit);
+            query.AddText("cursor", request.Cursor);
+            return path + query.Value;
+        }
+
         /// <summary>
         /// Builds the &apos;/api/experimental/session/{sessionID}/instructions/entries&apos; route.
         /// </summary>
@@ -565,6 +793,46 @@ internal static partial class OpenCodeRoutes
             }
 
             return "/api/experimental/automation/" + RouteValuePolicy.Escape(automationId, nameof(automationId)) + "/pause";
+        }
+
+        /// <summary>
+        /// Builds the &apos;/api/experimental/machine/file/read&apos; route.
+        /// </summary>
+        /// <param name = "request">The request shaping the query.</param>
+        /// <returns>The escaped route.</returns>
+        public static string ReadMachineFile(ExperimentalMachineFileReadRequest request)
+        {
+            ArgumentNullException.ThrowIfNull(request);
+            var path = "/api/experimental/machine/file/read";
+            var query = new QueryStringBuilder();
+            query.AddText("path", request.Path);
+            query.AddText("ticket", request.Ticket);
+            return path + query.Value;
+        }
+
+        /// <summary>
+        /// Builds the &apos;/api/experimental/mcp/{server}/app/resource&apos; route.
+        /// </summary>
+        /// <param name = "server">The &apos;server&apos; route value.</param>
+        /// <param name = "request">The request shaping the query.</param>
+        /// <returns>The escaped route.</returns>
+        public static string ReadMcpAppResource(string server, ExperimentalMcpAppResourceRequest? request = null)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(server);
+            if (server is "." or "..")
+            {
+                throw new ArgumentException("Route values must not be dot segments.", nameof(server));
+            }
+
+            var path = "/api/experimental/mcp/" + RouteValuePolicy.Escape(server, nameof(server)) + "/app/resource";
+            if (request is null)
+            {
+                return path;
+            }
+
+            var query = new QueryStringBuilder();
+            query.AddLocation("location", request.Location);
+            return path + query.Value;
         }
 
         /// <summary>
@@ -607,6 +875,22 @@ internal static partial class OpenCodeRoutes
             }
 
             return "/api/experimental/push/device/" + RouteValuePolicy.Escape(deviceId, nameof(deviceId));
+        }
+
+        /// <summary>
+        /// Builds the &apos;/api/experimental/blob/{blobID}&apos; route.
+        /// </summary>
+        /// <param name = "blobId">The &apos;blobID&apos; route value.</param>
+        /// <returns>The escaped route.</returns>
+        public static string RemoveBlob(string blobId)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(blobId);
+            if (blobId is "." or "..")
+            {
+                throw new ArgumentException("Route values must not be dot segments.", nameof(blobId));
+            }
+
+            return "/api/experimental/blob/" + RouteValuePolicy.Escape(blobId, nameof(blobId));
         }
 
         /// <summary>
@@ -706,6 +990,22 @@ internal static partial class OpenCodeRoutes
         }
 
         /// <summary>
+        /// Builds the &apos;/api/experimental/secret&apos; route.
+        /// </summary>
+        /// <param name = "request">The request shaping the query.</param>
+        /// <returns>The escaped route.</returns>
+        public static string RemoveSecret(ExperimentalSecretRemoveRequest request)
+        {
+            ArgumentNullException.ThrowIfNull(request);
+            var path = "/api/experimental/secret";
+            var query = new QueryStringBuilder();
+            query.AddText("name", request.Name);
+            query.AddText("scope", ToWireValue(request.Scope));
+            query.AddText("projectID", request.ProjectId);
+            return path + query.Value;
+        }
+
+        /// <summary>
         /// Builds the &apos;/api/experimental/session/{sessionID}/instructions/entries/{key}&apos; route.
         /// </summary>
         /// <param name = "sessionId">The &apos;sessionID&apos; route value.</param>
@@ -746,6 +1046,22 @@ internal static partial class OpenCodeRoutes
             }
 
             return "/api/experimental/automation/" + RouteValuePolicy.Escape(automationId, nameof(automationId)) + "/resume";
+        }
+
+        /// <summary>
+        /// Builds the &apos;/api/experimental/automation/{automationID}/run&apos; route.
+        /// </summary>
+        /// <param name = "automationId">The &apos;automationID&apos; route value.</param>
+        /// <returns>The escaped route.</returns>
+        public static string RunAutomation(string automationId)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(automationId);
+            if (automationId is "." or "..")
+            {
+                throw new ArgumentException("Route values must not be dot segments.", nameof(automationId));
+            }
+
+            return "/api/experimental/automation/" + RouteValuePolicy.Escape(automationId, nameof(automationId)) + "/run";
         }
 
         /// <summary>
@@ -792,6 +1108,10 @@ internal static partial class OpenCodeRoutes
         /// </summary>
         public const string SetPushSettings = "/api/experimental/push/settings";
         /// <summary>
+        /// The &apos;PUT /api/experimental/secret&apos; route.
+        /// </summary>
+        public const string SetSecret = "/api/experimental/secret";
+        /// <summary>
         /// Builds the &apos;/api/experimental/session/{sessionID}/instructions/entries/{key}&apos; route.
         /// </summary>
         /// <param name = "sessionId">The &apos;sessionID&apos; route value.</param>
@@ -822,6 +1142,10 @@ internal static partial class OpenCodeRoutes
         /// The &apos;POST /api/experimental/space/sync&apos; route.
         /// </summary>
         public const string SyncSpaces = "/api/experimental/space/sync";
+        /// <summary>
+        /// The &apos;POST /api/experimental/generate/transcription&apos; route.
+        /// </summary>
+        public const string TranscribeAudio = "/api/experimental/generate/transcription";
         /// <summary>
         /// The &apos;POST /api/experimental/space/unsubscribe&apos; route.
         /// </summary>
@@ -870,9 +1194,57 @@ internal static partial class OpenCodeRoutes
         }
 
         /// <summary>
+        /// Builds the &apos;/api/experimental/automation/{automationID}&apos; route.
+        /// </summary>
+        /// <param name = "automationId">The &apos;automationID&apos; route value.</param>
+        /// <returns>The escaped route.</returns>
+        public static string UpdateAutomation(string automationId)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(automationId);
+            if (automationId is "." or "..")
+            {
+                throw new ArgumentException("Route values must not be dot segments.", nameof(automationId));
+            }
+
+            return "/api/experimental/automation/" + RouteValuePolicy.Escape(automationId, nameof(automationId));
+        }
+
+        /// <summary>
+        /// Builds the &apos;/api/experimental/blob/{blobID}&apos; route.
+        /// </summary>
+        /// <param name = "blobId">The &apos;blobID&apos; route value.</param>
+        /// <returns>The escaped route.</returns>
+        public static string UpdateBlob(string blobId)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(blobId);
+            if (blobId is "." or "..")
+            {
+                throw new ArgumentException("Route values must not be dot segments.", nameof(blobId));
+            }
+
+            return "/api/experimental/blob/" + RouteValuePolicy.Escape(blobId, nameof(blobId));
+        }
+
+        /// <summary>
         /// The &apos;PATCH /api/experimental/config&apos; route.
         /// </summary>
         public const string UpdateConfig = "/api/experimental/config";
+        /// <summary>
+        /// Builds the &apos;/api/experimental/machine/{name}/update&apos; route.
+        /// </summary>
+        /// <param name = "name">The &apos;name&apos; route value.</param>
+        /// <returns>The escaped route.</returns>
+        public static string UpdateMachineWorker(string name)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(name);
+            if (name is "." or "..")
+            {
+                throw new ArgumentException("Route values must not be dot segments.", nameof(name));
+            }
+
+            return "/api/experimental/machine/" + RouteValuePolicy.Escape(name, nameof(name)) + "/update";
+        }
+
         /// <summary>
         /// Builds the &apos;/api/experimental/push/device/{deviceID}&apos; route.
         /// </summary>
@@ -945,6 +1317,10 @@ internal static partial class OpenCodeRoutes
     }
 
     /// <summary>
+    /// Spells one &apos;EnvSecretScope&apos; value the way the wire query expects it.
+    /// </summary>
+    private static string? ToWireValue(EnvSecretScope? value) => value is not { } member ? null : member.Equals(default) ? throw new ArgumentException("A default EnvSecretScope has no wire value.", nameof(value)) : member.ToString();
+    /// <summary>
     /// Spells one &apos;ExperimentalSessionStatsRequestTools&apos; value the way the wire query expects it.
     /// </summary>
     private static string? ToWireValue(ExperimentalSessionStatsRequestTools? value) => value is not { } member ? null : member.Equals(default) ? throw new ArgumentException("A default ExperimentalSessionStatsRequestTools has no wire value.", nameof(value)) : member.ToString();
@@ -956,4 +1332,12 @@ internal static partial class OpenCodeRoutes
     /// Spells one &apos;JobStatus&apos; value the way the wire query expects it.
     /// </summary>
     private static string? ToWireValue(JobStatus? value) => value is not { } member ? null : member.Equals(default) ? throw new ArgumentException("A default JobStatus has no wire value.", nameof(value)) : member.ToString();
+    /// <summary>
+    /// Spells one &apos;SessionAssetSource&apos; value the way the wire query expects it.
+    /// </summary>
+    private static string? ToWireValue(SessionAssetSource? value) => value is not { } member ? null : member.Equals(default) ? throw new ArgumentException("A default SessionAssetSource has no wire value.", nameof(value)) : member.ToString();
+    /// <summary>
+    /// Spells one &apos;SessionAssetType&apos; value the way the wire query expects it.
+    /// </summary>
+    private static string? ToWireValue(SessionAssetType? value) => value is not { } member ? null : member.Equals(default) ? throw new ArgumentException("A default SessionAssetType has no wire value.", nameof(value)) : member.ToString();
 }

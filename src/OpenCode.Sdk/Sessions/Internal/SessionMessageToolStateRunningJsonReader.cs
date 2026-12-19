@@ -11,6 +11,7 @@ internal static class SessionMessageToolStateRunningJsonReader
     {
         public IReadOnlyDictionary<string, JsonElement>? value0;
         public IReadOnlyDictionary<string, JsonElement>? value1;
+        public JsonElement? value2;
         public ulong present0;
     }
 
@@ -66,6 +67,11 @@ internal static class SessionMessageToolStateRunningJsonReader
             return ReadMetadata(ref reader, ref state, options);
         }
 
+        if (reader.ValueTextEquals("data"u8))
+        {
+            return ReadData(ref reader, ref state, options);
+        }
+
         return false;
     }
 
@@ -83,7 +89,8 @@ internal static class SessionMessageToolStateRunningJsonReader
         return new SessionMessageToolStateRunning
         {
             Input = state.value0!,
-            Metadata = state.value1!
+            Metadata = state.value1!,
+            Data = state.value2
         };
     }
 
@@ -110,6 +117,13 @@ internal static class SessionMessageToolStateRunningJsonReader
 
         state.value1 = UnionMemberReader.Read<IReadOnlyDictionary<string, JsonElement>>(ref reader, options);
         state.present0 |= 2UL;
+        return true;
+    }
+
+    private static bool ReadData(ref Utf8JsonReader reader, ref State state, JsonSerializerOptions options)
+    {
+        AdvanceToValue(ref reader);
+        state.value2 = UnionMemberReader.Read<JsonElement?>(ref reader, options);
         return true;
     }
 }

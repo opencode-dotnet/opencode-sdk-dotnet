@@ -46,6 +46,13 @@ public sealed record JobShell : IJobInfo
     public required JobTime Time { get; init; }
 
     /// <summary>
+    /// Gets the progress value.
+    /// </summary>
+    [JsonPropertyName("progress")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public JobProgress? Progress { get; init; }
+
+    /// <summary>
     /// Gets the shell id value.
     /// </summary>
     [JsonPropertyName("shellID")]
@@ -56,6 +63,13 @@ public sealed record JobShell : IJobInfo
     /// </summary>
     [JsonPropertyName("command")]
     public required string Command { get; init; }
+
+    /// <summary>
+    /// Gets the persistent value.
+    /// </summary>
+    [JsonPropertyName("persistent")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? Persistent { get; init; }
 
     JobStatus? IJobInfo.Status => Status;
 }

@@ -35,6 +35,18 @@ public readonly struct ConfigInfoPoliciesAction : IEquatable<ConfigInfoPoliciesA
         /// </summary>
         public const string ToolUse = "tool.use";
         /// <summary>
+        /// The &apos;experimental.tool.auto&apos; wire spelling.
+        /// </summary>
+        public const string ExperimentalToolAuto = "experimental.tool.auto";
+        /// <summary>
+        /// The &apos;experimental.permission.save&apos; wire spelling.
+        /// </summary>
+        public const string ExperimentalPermissionSave = "experimental.permission.save";
+        /// <summary>
+        /// The &apos;experimental.server.pair&apos; wire spelling.
+        /// </summary>
+        public const string ExperimentalServerPair = "experimental.server.pair";
+        /// <summary>
         /// The &apos;integration.connect&apos; wire spelling.
         /// </summary>
         public const string IntegrationConnect = "integration.connect";
@@ -69,6 +81,18 @@ public readonly struct ConfigInfoPoliciesAction : IEquatable<ConfigInfoPoliciesA
     /// </summary>
     public static ConfigInfoPoliciesAction ToolUse { get; } = new(Values.ToolUse);
     /// <summary>
+    /// Gets the &apos;experimental.tool.auto&apos; wire value.
+    /// </summary>
+    public static ConfigInfoPoliciesAction ExperimentalToolAuto { get; } = new(Values.ExperimentalToolAuto);
+    /// <summary>
+    /// Gets the &apos;experimental.permission.save&apos; wire value.
+    /// </summary>
+    public static ConfigInfoPoliciesAction ExperimentalPermissionSave { get; } = new(Values.ExperimentalPermissionSave);
+    /// <summary>
+    /// Gets the &apos;experimental.server.pair&apos; wire value.
+    /// </summary>
+    public static ConfigInfoPoliciesAction ExperimentalServerPair { get; } = new(Values.ExperimentalServerPair);
+    /// <summary>
     /// Gets the &apos;integration.connect&apos; wire value.
     /// </summary>
     public static ConfigInfoPoliciesAction IntegrationConnect { get; } = new(Values.IntegrationConnect);
@@ -99,7 +123,7 @@ public readonly struct ConfigInfoPoliciesAction : IEquatable<ConfigInfoPoliciesA
     /// <summary>
     /// Gets whether the value is one the pinned server defines; a newer SDK can know a value this one does not.
     /// </summary>
-    public bool IsKnown => _value is Values.ProviderUse or Values.ToolUse or Values.IntegrationConnect or Values.IntegrationUse or Values.McpUse or Values.SkillUse or Values.PluginUse or Values.WebsearchUse;
+    public bool IsKnown => _value is Values.ProviderUse or Values.ToolUse or Values.ExperimentalToolAuto or Values.ExperimentalPermissionSave or Values.ExperimentalServerPair or Values.IntegrationConnect or Values.IntegrationUse or Values.McpUse or Values.SkillUse or Values.PluginUse or Values.WebsearchUse;
 
     /// <summary>
     /// Compares two values&apos; wire spellings ordinally.

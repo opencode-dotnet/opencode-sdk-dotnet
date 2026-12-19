@@ -28,6 +28,13 @@ public sealed record MachineStatusOnline : IMachineStatus
     public required string Arch { get; init; }
 
     /// <summary>
+    /// Gets the version value.
+    /// </summary>
+    [JsonPropertyName("version")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Version { get; init; }
+
+    /// <summary>
     /// Gets the connection value.
     /// </summary>
     [JsonPropertyName("connection")]

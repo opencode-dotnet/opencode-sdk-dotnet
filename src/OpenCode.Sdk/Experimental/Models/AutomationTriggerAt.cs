@@ -22,7 +22,7 @@ public sealed record AutomationTriggerAt : IAutomationTrigger
     public required string At { get; init; }
 
     /// <summary>
-    /// Gets the tz value.
+    /// IANA time zone. Defaults to the configured timezone, then the server&apos;s local zone.
     /// </summary>
     [JsonPropertyName("tz")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

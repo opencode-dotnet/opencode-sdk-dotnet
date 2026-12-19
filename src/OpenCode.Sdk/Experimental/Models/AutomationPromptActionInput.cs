@@ -22,7 +22,7 @@ public sealed record AutomationPromptActionInput : IAutomationActionInput
     public required string Prompt { get; init; }
 
     /// <summary>
-    /// Gets the to value.
+    /// Where the prompt goes: { session: &quot;ses_...&quot; }, or { subagent: &quot; &lt;agent&gt; &quot;, model?: &quot;providerID/modelID&quot; | &quot;providerID/modelID#variant&quot; } to start a new child of the creating Session each run (model overrides the agent&apos;s and creating Session&apos;s). Defaults to the creating Session.
     /// </summary>
     [JsonPropertyName("to")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

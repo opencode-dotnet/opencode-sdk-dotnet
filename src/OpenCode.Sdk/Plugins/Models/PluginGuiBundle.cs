@@ -10,10 +10,16 @@ namespace OpenCode.Sdk.Models;
 public sealed record PluginGuiBundle
 {
     /// <summary>
-    /// Gets the code value.
+    /// Gets the directory value.
     /// </summary>
-    [JsonPropertyName("code")]
-    public required string Code { get; init; }
+    [JsonPropertyName("directory")]
+    public required string Directory { get; init; }
+
+    /// <summary>
+    /// Gets the manifest value.
+    /// </summary>
+    [JsonPropertyName("manifest")]
+    public required string Manifest { get; init; }
 
     /// <summary>
     /// Gets the revision value.

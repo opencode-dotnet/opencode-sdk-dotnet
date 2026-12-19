@@ -10,6 +10,10 @@ namespace OpenCode.Sdk;
 [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat = "https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/experimental.md#opencode001")]
 public class ExperimentalClient
 {
+    private static readonly ExperimentalAutomationUpdateRequest EmptyExperimentalAutomationUpdateRequest = new();
+    private static readonly ExperimentalBlobUpdateRequest EmptyExperimentalBlobUpdateRequest = new();
+    private static readonly ExperimentalConfigUpdateRequest EmptyExperimentalConfigUpdateRequest = new();
+    private static readonly ExperimentalMachineUpdateRequest EmptyExperimentalMachineUpdateRequest = new();
     private static readonly ExperimentalPushDeviceUpdateRequest EmptyExperimentalPushDeviceUpdateRequest = new();
     private readonly Pipeline? _pipeline;
     internal ExperimentalClient(Pipeline pipeline)
@@ -32,14 +36,14 @@ public class ExperimentalClient
     internal Pipeline? PipelineOrNull => _pipeline;
 
     /// <summary>
-    /// Activate skill. Activate a skill for a session by appending a skill message and resuming execution. An archived session is unarchived.
+    /// Activate skill. Activate a skill for a session by appending a skill message and resuming execution.
     /// </summary>
     /// <param name = "sessionId">The &apos;sessionID&apos; route value.</param>
     /// <param name = "request">The request body.</param>
     /// <param name = "requestOptions">The per-call options.</param>
     /// <param name = "cancellationToken">The cancellation token.</param>
     /// <returns>The &apos;ExperimentalSessionSkillResponse&apos; envelope.</returns>
-    /// <exception cref = "OpenCodeApiException">The API returned an error status (declared: 400, 401, 404, 502) and NoThrow was not selected.</exception>
+    /// <exception cref = "OpenCodeApiException">The API returned an error status (declared: 400, 401, 404, 409, 502) and NoThrow was not selected.</exception>
     /// <exception cref = "OpenCodeTransportException">The server could not be reached or returned a malformed success body.</exception>
     /// <remarks>
     /// Operation <c>experimental.session.skill</c>: <c>POST /api/experimental/session/{sessionID}/skill</c>.
@@ -108,9 +112,30 @@ public class ExperimentalClient
     }
 
     /// <summary>
-    /// Cancel background job. Cancel a running background job, interrupting the work it started. Cancelling a job that already finished does nothing. Experimental: may change without compatibility guarantees.
+    /// Call MCP tool from an MCP App. Call a tool of an MCP server for its MCP App&apos;s view shown in a Session, asking for permission as the model&apos;s call of the tool would. Only tools the server lets its app call run; a failed call returns a result with isError. Requires the mcp_apps flag. Experimental: may change without compatibility guarantees.
+    /// </summary>
+    /// <param name = "server">The &apos;server&apos; route value.</param>
+    /// <param name = "request">The request body.</param>
+    /// <param name = "requestOptions">The per-call options.</param>
+    /// <param name = "cancellationToken">The cancellation token.</param>
+    /// <returns>The &apos;ExperimentalMcpAppCallResponse&apos; envelope.</returns>
+    /// <exception cref = "OpenCodeApiException">The API returned an error status (declared: 400, 401, 403, 404) and NoThrow was not selected.</exception>
+    /// <exception cref = "OpenCodeTransportException">The server could not be reached or returned a malformed success body.</exception>
+    /// <remarks>
+    /// Operation <c>experimental.mcp.app.call</c>: <c>POST /api/experimental/mcp/{server}/app/call</c>.
+    /// </remarks>
+    public virtual Task<ExperimentalMcpAppCallResponse> CallMcpAppToolAsync(string server, ExperimentalMcpAppCallRequest request, OpenCodeRequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(server);
+        ArgumentNullException.ThrowIfNull(request);
+        return Pipeline.ExecuteAsync("experimental.mcp.app.call", HttpMethod.Post, OpenCodeRoutes.Experimental.CallMcpAppTool(server, request), request, OpenCodeJsonContext.Default.ExperimentalMcpAppCallRequest, ExperimentalMcpAppCallResponseAdapter.Instance, requestOptions, cancellationToken);
+    }
+
+    /// <summary>
+    /// Cancel background job. Cancel a running background job, interrupting the work it started. Cancelling a job that already finished does nothing. With quiet=true, no cancellation notice is queued because the caller reports it itself. Experimental: may change without compatibility guarantees.
     /// </summary>
     /// <param name = "id">The &apos;id&apos; route value.</param>
+    /// <param name = "request">The request shaping the query.</param>
     /// <param name = "requestOptions">The per-call options.</param>
     /// <param name = "cancellationToken">The cancellation token.</param>
     /// <returns>The &apos;ExperimentalJobCancelResponse&apos; envelope.</returns>
@@ -119,10 +144,10 @@ public class ExperimentalClient
     /// <remarks>
     /// Operation <c>experimental.job.cancel</c>: <c>POST /api/experimental/job/{id}/cancel</c>.
     /// </remarks>
-    public virtual Task<ExperimentalJobCancelResponse> CancelJobAsync(string id, OpenCodeRequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+    public virtual Task<ExperimentalJobCancelResponse> CancelJobAsync(string id, ExperimentalJobCancelRequest? request = null, OpenCodeRequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrEmpty(id);
-        return Pipeline.ExecuteAsync("experimental.job.cancel", HttpMethod.Post, OpenCodeRoutes.Experimental.CancelJob(id), ExperimentalJobCancelResponseAdapter.Instance, requestOptions, cancellationToken);
+        return Pipeline.ExecuteAsync("experimental.job.cancel", HttpMethod.Post, OpenCodeRoutes.Experimental.CancelJob(id, request), ExperimentalJobCancelResponseAdapter.Instance, requestOptions, cancellationToken);
     }
 
     /// <summary>
@@ -181,7 +206,60 @@ public class ExperimentalClient
     }
 
     /// <summary>
-    /// Create a video generation. Submit a video job to a video model using the server&apos;s base configuration and return its ID once the provider accepted it. The server polls the job and stores the finished videos as blobs; read the job with GET /api/experimental/generate/video/:id and the video with GET /api/experimental/blob/:id. Experimental: may change without compatibility guarantees.
+    /// Create blob. Store the raw request body as a new blob. Its type is read from its first bytes, falling back to the request&apos;s content-type; an image&apos;s or video&apos;s size and a video&apos;s length are read from its headers. Experimental: may change without compatibility guarantees.
+    /// </summary>
+    /// <param name = "content">The bytes to send, read from the stream&apos;s current position to its end; the stream is neither disposed nor rewound.</param>
+    /// <param name = "request">The request shaping the query.</param>
+    /// <param name = "requestOptions">The per-call options.</param>
+    /// <param name = "cancellationToken">The cancellation token.</param>
+    /// <returns>The &apos;ExperimentalBlobCreateResponse&apos; envelope.</returns>
+    /// <exception cref = "OpenCodeApiException">The API returned an error status (declared: 400, 401, 404, 503) and NoThrow was not selected.</exception>
+    /// <exception cref = "OpenCodeTransportException">The server could not be reached or returned a malformed success body.</exception>
+    /// <remarks>
+    /// Operation <c>experimental.blob.create</c>: <c>POST /api/experimental/blob</c>.
+    /// </remarks>
+    public virtual Task<ExperimentalBlobCreateResponse> CreateBlobAsync(Stream content, ExperimentalBlobCreateRequest? request = null, OpenCodeRequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(content);
+        return Pipeline.ExecuteAsync("experimental.blob.create", HttpMethod.Post, OpenCodeRoutes.Experimental.CreateBlob(request), content, ExperimentalBlobCreateResponseAdapter.Instance, requestOptions, cancellationToken);
+    }
+
+    /// <summary>
+    /// Create a machine file URL. Create a read URL for one machine path that media elements can load without credentials. With a server password it carries a ticket valid for an hour, across any number of range requests, for that exact path only; changing the password revokes it. A path that is not a machine path is a 400 InvalidRequestError; the machine need not be online. Behind the machines flag. Experimental: may change without compatibility guarantees.
+    /// </summary>
+    /// <param name = "request">The request shaping the query; its required members have no server default.</param>
+    /// <param name = "requestOptions">The per-call options.</param>
+    /// <param name = "cancellationToken">The cancellation token.</param>
+    /// <returns>The &apos;ExperimentalMachineFileTicketResponse&apos; envelope.</returns>
+    /// <exception cref = "OpenCodeApiException">The API returned an error status (declared: 400, 401, 403) and NoThrow was not selected.</exception>
+    /// <exception cref = "OpenCodeTransportException">The server could not be reached or returned a malformed success body.</exception>
+    /// <remarks>
+    /// Operation <c>experimental.machine.file.ticket</c>: <c>POST /api/experimental/machine/file/ticket</c>.
+    /// </remarks>
+    public virtual Task<ExperimentalMachineFileTicketResponse> CreateMachineFileTicketAsync(ExperimentalMachineFileTicketRequest request, OpenCodeRequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return Pipeline.ExecuteAsync("experimental.machine.file.ticket", HttpMethod.Post, OpenCodeRoutes.Experimental.CreateMachineFileTicket(request), ExperimentalMachineFileTicketResponseAdapter.Instance, requestOptions, cancellationToken);
+    }
+
+    /// <summary>
+    /// Create a scratch location. Experimental: may change without compatibility guarantees. Create a persistent working directory for a session without a project.
+    /// </summary>
+    /// <param name = "requestOptions">The per-call options.</param>
+    /// <param name = "cancellationToken">The cancellation token.</param>
+    /// <returns>The &apos;ExperimentalLocationScratchResponse&apos; envelope.</returns>
+    /// <exception cref = "OpenCodeApiException">The API returned an error status (declared: 400, 401, 403, 404, 503) and NoThrow was not selected.</exception>
+    /// <exception cref = "OpenCodeTransportException">The server could not be reached or returned a malformed success body.</exception>
+    /// <remarks>
+    /// Operation <c>experimental.location.scratch</c>: <c>POST /api/experimental/location/scratch</c>.
+    /// </remarks>
+    public virtual Task<ExperimentalLocationScratchResponse> CreateScratchLocationAsync(OpenCodeRequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+    {
+        return Pipeline.ExecuteAsync("experimental.location.scratch", HttpMethod.Post, OpenCodeRoutes.Experimental.CreateScratchLocation, ExperimentalLocationScratchResponseAdapter.Instance, requestOptions, cancellationToken);
+    }
+
+    /// <summary>
+    /// Create a video generation. Submit a video job to a video model using the server&apos;s base configuration and return its ID once the provider accepted it. The server polls the job and stores the finished videos as blobs; read the job with GET /api/experimental/generate/video/:id and the video with GET /api/experimental/blob/:blobID/content. Experimental: may change without compatibility guarantees.
     /// </summary>
     /// <param name = "request">The request body.</param>
     /// <param name = "requestOptions">The per-call options.</param>
@@ -309,6 +387,24 @@ public class ExperimentalClient
     }
 
     /// <summary>
+    /// Generate speech. Speak text with a speech model using the server&apos;s base configuration and stream the audio back as the provider makes it, with the format&apos;s media type, such as audio/mpeg for mp3. Stateless: nothing is stored.
+    /// </summary>
+    /// <param name = "request">The request body.</param>
+    /// <param name = "requestOptions">The per-call options.</param>
+    /// <param name = "cancellationToken">The cancellation token.</param>
+    /// <returns>The &apos;ExperimentalGenerateSpeechResponse&apos; envelope.</returns>
+    /// <exception cref = "OpenCodeApiException">The API returned an error status (declared: 400, 401, 404, 422, 502, 503) and NoThrow was not selected.</exception>
+    /// <exception cref = "OpenCodeTransportException">The server could not be reached or returned a malformed success body.</exception>
+    /// <remarks>
+    /// Operation <c>experimental.generate.speech</c>: <c>POST /api/experimental/generate/speech</c>.
+    /// </remarks>
+    public virtual Task<ExperimentalGenerateSpeechResponse> GenerateSpeechAsync(ExperimentalGenerateSpeechRequest request, OpenCodeRequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return Pipeline.ExecuteAsync("experimental.generate.speech", HttpMethod.Post, OpenCodeRoutes.Experimental.GenerateSpeech, request, OpenCodeJsonContext.Default.ExperimentalGenerateSpeechRequest, ExperimentalGenerateSpeechResponseAdapter.Instance, requestOptions, cancellationToken);
+    }
+
+    /// <summary>
     /// Generate text. Run one stateless model generation using the server&apos;s base configuration and return the assistant text. Uses the base configuration&apos;s default model when none is specified.
     /// </summary>
     /// <param name = "request">The request body.</param>
@@ -384,21 +480,39 @@ public class ExperimentalClient
     }
 
     /// <summary>
-    /// Read a blob. Stream a stored blob&apos;s bytes, such as a generated video, with single byte Range, ETag and 304 Not Modified support. A blob is deleted a week after it was stored. Experimental: may change without compatibility guarantees.
+    /// Get blob. Read a stored blob&apos;s info. Its bytes are at /content. Experimental: may change without compatibility guarantees.
     /// </summary>
-    /// <param name = "id">The &apos;id&apos; route value.</param>
+    /// <param name = "blobId">The &apos;blobID&apos; route value.</param>
     /// <param name = "requestOptions">The per-call options.</param>
     /// <param name = "cancellationToken">The cancellation token.</param>
     /// <returns>The &apos;ExperimentalBlobResponse&apos; envelope.</returns>
     /// <exception cref = "OpenCodeApiException">The API returned an error status (declared: 400, 401, 404) and NoThrow was not selected.</exception>
     /// <exception cref = "OpenCodeTransportException">The server could not be reached or returned a malformed success body.</exception>
     /// <remarks>
-    /// Operation <c>experimental.blob.get</c>: <c>GET /api/experimental/blob/{id}</c>.
+    /// Operation <c>experimental.blob.get</c>: <c>GET /api/experimental/blob/{blobID}</c>.
     /// </remarks>
-    public virtual Task<ExperimentalBlobResponse> GetBlobAsync(string id, OpenCodeRequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+    public virtual Task<ExperimentalBlobResponse> GetBlobAsync(string blobId, OpenCodeRequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
     {
-        ArgumentException.ThrowIfNullOrEmpty(id);
-        return Pipeline.ExecuteAsync("experimental.blob.get", HttpMethod.Get, OpenCodeRoutes.Experimental.GetBlob(id), ExperimentalBlobResponseAdapter.Instance, requestOptions, cancellationToken);
+        ArgumentException.ThrowIfNullOrEmpty(blobId);
+        return Pipeline.ExecuteAsync("experimental.blob.get", HttpMethod.Get, OpenCodeRoutes.Experimental.GetBlob(blobId), ExperimentalBlobResponseAdapter.Instance, requestOptions, cancellationToken);
+    }
+
+    /// <summary>
+    /// Read blob content. Stream a stored blob&apos;s bytes, such as a generated video, with single byte Range, ETag and 304 Not Modified support. Experimental: may change without compatibility guarantees.
+    /// </summary>
+    /// <param name = "blobId">The &apos;blobID&apos; route value.</param>
+    /// <param name = "requestOptions">The per-call options.</param>
+    /// <param name = "cancellationToken">The cancellation token.</param>
+    /// <returns>The &apos;ExperimentalBlobContentResponse&apos; envelope.</returns>
+    /// <exception cref = "OpenCodeApiException">The API returned an error status (declared: 400, 401, 404) and NoThrow was not selected.</exception>
+    /// <exception cref = "OpenCodeTransportException">The server could not be reached or returned a malformed success body.</exception>
+    /// <remarks>
+    /// Operation <c>experimental.blob.content</c>: <c>GET /api/experimental/blob/{blobID}/content</c>.
+    /// </remarks>
+    public virtual Task<ExperimentalBlobContentResponse> GetBlobContentAsync(string blobId, OpenCodeRequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(blobId);
+        return Pipeline.ExecuteAsync("experimental.blob.content", HttpMethod.Get, OpenCodeRoutes.Experimental.GetBlobContent(blobId), ExperimentalBlobContentResponseAdapter.Instance, requestOptions, cancellationToken);
     }
 
     /// <summary>
@@ -466,6 +580,44 @@ public class ExperimentalClient
     public virtual Task<ExperimentalPushResponse> GetPushSettingsAsync(OpenCodeRequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
     {
         return Pipeline.ExecuteAsync("experimental.push.get", HttpMethod.Get, OpenCodeRoutes.Experimental.GetPushSettings, ExperimentalPushResponseAdapter.Instance, requestOptions, cancellationToken);
+    }
+
+    /// <summary>
+    /// Get ordered raw session context index. Experimental: may change without compatibility guarantees. Return a lightweight wire-ordered index of system prompt slices, tool definitions, and active epoch messages.
+    /// </summary>
+    /// <param name = "sessionId">The &apos;sessionID&apos; route value.</param>
+    /// <param name = "request">The request shaping the query.</param>
+    /// <param name = "requestOptions">The per-call options.</param>
+    /// <param name = "cancellationToken">The cancellation token.</param>
+    /// <returns>The &apos;ExperimentalSessionContextRawResponse&apos; envelope.</returns>
+    /// <exception cref = "OpenCodeApiException">The API returned an error status (declared: 400, 401, 404, 500) and NoThrow was not selected.</exception>
+    /// <exception cref = "OpenCodeTransportException">The server could not be reached or returned a malformed success body.</exception>
+    /// <remarks>
+    /// Operation <c>experimental.session.contextRaw</c>: <c>GET /api/experimental/session/{sessionID}/context/raw</c>.
+    /// </remarks>
+    public virtual Task<ExperimentalSessionContextRawResponse> GetSessionContextRawAsync(string sessionId, ExperimentalSessionContextRawRequest? request = null, OpenCodeRequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(sessionId);
+        return Pipeline.ExecuteAsync("experimental.session.contextRaw", HttpMethod.Get, OpenCodeRoutes.Experimental.GetSessionContextRaw(sessionId, request), ExperimentalSessionContextRawResponseAdapter.Instance, requestOptions, cancellationToken);
+    }
+
+    /// <summary>
+    /// Get session context usage. Experimental: may change without compatibility guarantees. Compute per-step provider-delta context occupancy and bucket breakdown for a session&apos;s active epoch.
+    /// </summary>
+    /// <param name = "sessionId">The &apos;sessionID&apos; route value.</param>
+    /// <param name = "request">The request shaping the query.</param>
+    /// <param name = "requestOptions">The per-call options.</param>
+    /// <param name = "cancellationToken">The cancellation token.</param>
+    /// <returns>The &apos;ExperimentalSessionContextUsageResponse&apos; envelope.</returns>
+    /// <exception cref = "OpenCodeApiException">The API returned an error status (declared: 400, 401, 404, 500) and NoThrow was not selected.</exception>
+    /// <exception cref = "OpenCodeTransportException">The server could not be reached or returned a malformed success body.</exception>
+    /// <remarks>
+    /// Operation <c>experimental.session.contextUsage</c>: <c>GET /api/experimental/session/{sessionID}/context/usage</c>.
+    /// </remarks>
+    public virtual Task<ExperimentalSessionContextUsageResponse> GetSessionContextUsageAsync(string sessionId, ExperimentalSessionContextUsageRequest? request = null, OpenCodeRequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(sessionId);
+        return Pipeline.ExecuteAsync("experimental.session.contextUsage", HttpMethod.Get, OpenCodeRoutes.Experimental.GetSessionContextUsage(sessionId, request), ExperimentalSessionContextUsageResponseAdapter.Instance, requestOptions, cancellationToken);
     }
 
     /// <summary>
@@ -629,6 +781,23 @@ public class ExperimentalClient
     }
 
     /// <summary>
+    /// List blobs. List stored blobs newest first, one session&apos;s or every blob, or those whose mime type starts with a prefix. Use cursor.next or cursor.previous to move through the pages. Experimental: may change without compatibility guarantees.
+    /// </summary>
+    /// <param name = "request">The request shaping the query.</param>
+    /// <param name = "requestOptions">The per-call options.</param>
+    /// <param name = "cancellationToken">The cancellation token.</param>
+    /// <returns>The &apos;ExperimentalBlobListResponse&apos; envelope.</returns>
+    /// <exception cref = "OpenCodeApiException">The API returned an error status (declared: 400, 401) and NoThrow was not selected.</exception>
+    /// <exception cref = "OpenCodeTransportException">The server could not be reached or returned a malformed success body.</exception>
+    /// <remarks>
+    /// Operation <c>experimental.blob.list</c>: <c>GET /api/experimental/blob</c>.
+    /// </remarks>
+    public virtual Task<ExperimentalBlobListResponse> ListBlobsAsync(ExperimentalBlobListRequest? request = null, OpenCodeRequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+    {
+        return Pipeline.ExecuteAsync("experimental.blob.list", HttpMethod.Get, OpenCodeRoutes.Experimental.ListBlobs(request), ExperimentalBlobListResponseAdapter.Instance, requestOptions, cancellationToken);
+    }
+
+    /// <summary>
     /// List background jobs. List active and unconsumed background jobs, optionally filtered by owning session, descendants, or kind. Experimental: may change without compatibility guarantees.
     /// </summary>
     /// <param name = "request">The request shaping the query.</param>
@@ -646,6 +815,24 @@ public class ExperimentalClient
     }
 
     /// <summary>
+    /// List a machine directory. List the files and directories directly in a directory on a paired machine or in a workspace, directories first. A symlink is listed as what it points to, and a dangling one is left out. Errors as in file.read. Behind the machines flag. Experimental: may change without compatibility guarantees.
+    /// </summary>
+    /// <param name = "request">The request shaping the query; its required members have no server default.</param>
+    /// <param name = "requestOptions">The per-call options.</param>
+    /// <param name = "cancellationToken">The cancellation token.</param>
+    /// <returns>The &apos;ExperimentalMachineFileListResponse&apos; envelope.</returns>
+    /// <exception cref = "OpenCodeApiException">The API returned an error status (declared: 400, 401, 403, 404, 409, 503) and NoThrow was not selected.</exception>
+    /// <exception cref = "OpenCodeTransportException">The server could not be reached or returned a malformed success body.</exception>
+    /// <remarks>
+    /// Operation <c>experimental.machine.file.list</c>: <c>GET /api/experimental/machine/file/list</c>.
+    /// </remarks>
+    public virtual Task<ExperimentalMachineFileListResponse> ListMachineFilesAsync(ExperimentalMachineFileListRequest request, OpenCodeRequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return Pipeline.ExecuteAsync("experimental.machine.file.list", HttpMethod.Get, OpenCodeRoutes.Experimental.ListMachineFiles(request), ExperimentalMachineFileListResponseAdapter.Instance, requestOptions, cancellationToken);
+    }
+
+    /// <summary>
     /// List machines. List known machines and the status of each. Behind the machines flag. Experimental: may change without compatibility guarantees.
     /// </summary>
     /// <param name = "requestOptions">The per-call options.</param>
@@ -659,6 +846,42 @@ public class ExperimentalClient
     public virtual Task<ExperimentalMachineListResponse> ListMachinesAsync(OpenCodeRequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
     {
         return Pipeline.ExecuteAsync("experimental.machine.list", HttpMethod.Get, OpenCodeRoutes.Experimental.ListMachines, ExperimentalMachineListResponseAdapter.Instance, requestOptions, cancellationToken);
+    }
+
+    /// <summary>
+    /// List environment secrets. List stored environment secret metadata (names, scopes, timestamps). Secret values are never returned. Experimental: may change without compatibility guarantees.
+    /// </summary>
+    /// <param name = "request">The request shaping the query.</param>
+    /// <param name = "requestOptions">The per-call options.</param>
+    /// <param name = "cancellationToken">The cancellation token.</param>
+    /// <returns>The &apos;ExperimentalSecretListResponse&apos; envelope.</returns>
+    /// <exception cref = "OpenCodeApiException">The API returned an error status (declared: 400, 401, 403) and NoThrow was not selected.</exception>
+    /// <exception cref = "OpenCodeTransportException">The server could not be reached or returned a malformed success body.</exception>
+    /// <remarks>
+    /// Operation <c>experimental.secret.list</c>: <c>GET /api/experimental/secret</c>.
+    /// </remarks>
+    public virtual Task<ExperimentalSecretListResponse> ListSecretsAsync(ExperimentalSecretListRequest? request = null, OpenCodeRequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+    {
+        return Pipeline.ExecuteAsync("experimental.secret.list", HttpMethod.Get, OpenCodeRoutes.Experimental.ListSecrets(request), ExperimentalSecretListResponseAdapter.Instance, requestOptions, cancellationToken);
+    }
+
+    /// <summary>
+    /// List session assets. Experimental: may change without compatibility guarantees. Behind the session_asset flag; 503 while it is off. List the images, videos, audio files and documents a session&apos;s transcript shows, oldest first: user attachments, tool files, documents the read tool read, generated media, files finished replies name that exist, and media files and documents the write tool wrote. Text files, as Markdown, plain text and code, are not listed. Leaves out messages at or after a staged revert. session.asset.added, session.asset.updated and session.asset.removed events keep a listed session current; staging or clearing a revert changes what this returns without them, so list again on session.revert.staged and session.revert.cleared.
+    /// </summary>
+    /// <param name = "sessionId">The &apos;sessionID&apos; route value.</param>
+    /// <param name = "request">The request shaping the query.</param>
+    /// <param name = "requestOptions">The per-call options.</param>
+    /// <param name = "cancellationToken">The cancellation token.</param>
+    /// <returns>The &apos;ExperimentalSessionAssetResponse&apos; envelope.</returns>
+    /// <exception cref = "OpenCodeApiException">The API returned an error status (declared: 400, 401, 404, 500, 503) and NoThrow was not selected.</exception>
+    /// <exception cref = "OpenCodeTransportException">The server could not be reached or returned a malformed success body.</exception>
+    /// <remarks>
+    /// Operation <c>experimental.session.asset</c>: <c>GET /api/experimental/session/{sessionID}/asset</c>.
+    /// </remarks>
+    public virtual Task<ExperimentalSessionAssetResponse> ListSessionAssetsAsync(string sessionId, ExperimentalSessionAssetRequest? request = null, OpenCodeRequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(sessionId);
+        return Pipeline.ExecuteAsync("experimental.session.asset", HttpMethod.Get, OpenCodeRoutes.Experimental.ListSessionAssets(sessionId, request), ExperimentalSessionAssetResponseAdapter.Instance, requestOptions, cancellationToken);
     }
 
     /// <summary>
@@ -714,6 +937,44 @@ public class ExperimentalClient
     }
 
     /// <summary>
+    /// Read a machine file. Stream one file on a paired machine or in a workspace with the same ETag, Last-Modified and single-range support as fs.read. A workspace is woken by the read. A relative path is a 400 InvalidRequestError, a ticket that is invalid, expired or for another path a 401 UnauthorizedError, a file the machine may not open a 403 ForbiddenError, an unknown machine or workspace or a missing file a 404, any other refusal by the machine a 409 ConflictError with its reason, and an offline machine or a workspace that cannot be woken a 503 ServiceUnavailableError. Behind the machines flag. Experimental: may change without compatibility guarantees.
+    /// </summary>
+    /// <param name = "request">The request shaping the query; its required members have no server default.</param>
+    /// <param name = "requestOptions">The per-call options.</param>
+    /// <param name = "cancellationToken">The cancellation token.</param>
+    /// <returns>The &apos;ExperimentalMachineFileReadResponse&apos; envelope.</returns>
+    /// <exception cref = "OpenCodeApiException">The API returned an error status (declared: 400, 401, 403, 404, 409, 503) and NoThrow was not selected.</exception>
+    /// <exception cref = "OpenCodeTransportException">The server could not be reached or returned a malformed success body.</exception>
+    /// <remarks>
+    /// Operation <c>experimental.machine.file.read</c>: <c>GET /api/experimental/machine/file/read</c>.
+    /// </remarks>
+    public virtual Task<ExperimentalMachineFileReadResponse> ReadMachineFileAsync(ExperimentalMachineFileReadRequest request, OpenCodeRequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return Pipeline.ExecuteAsync("experimental.machine.file.read", HttpMethod.Get, OpenCodeRoutes.Experimental.ReadMachineFile(request), ExperimentalMachineFileReadResponseAdapter.Instance, requestOptions, cancellationToken);
+    }
+
+    /// <summary>
+    /// Read MCP App resource. Read a resource of an MCP server for its MCP App&apos;s view shown in a Session, such as the view&apos;s own ui:// document. Resources other than ui:// ones are asked for as the read_mcp_resource tool asks. Requires the mcp_apps flag. Experimental: may change without compatibility guarantees.
+    /// </summary>
+    /// <param name = "server">The &apos;server&apos; route value.</param>
+    /// <param name = "request">The request body.</param>
+    /// <param name = "requestOptions">The per-call options.</param>
+    /// <param name = "cancellationToken">The cancellation token.</param>
+    /// <returns>The &apos;ExperimentalMcpAppResourceResponse&apos; envelope.</returns>
+    /// <exception cref = "OpenCodeApiException">The API returned an error status (declared: 400, 401, 403, 404) and NoThrow was not selected.</exception>
+    /// <exception cref = "OpenCodeTransportException">The server could not be reached or returned a malformed success body.</exception>
+    /// <remarks>
+    /// Operation <c>experimental.mcp.app.resource</c>: <c>POST /api/experimental/mcp/{server}/app/resource</c>.
+    /// </remarks>
+    public virtual Task<ExperimentalMcpAppResourceResponse> ReadMcpAppResourceAsync(string server, ExperimentalMcpAppResourceRequest request, OpenCodeRequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(server);
+        ArgumentNullException.ThrowIfNull(request);
+        return Pipeline.ExecuteAsync("experimental.mcp.app.resource", HttpMethod.Post, OpenCodeRoutes.Experimental.ReadMcpAppResource(server, request), request, OpenCodeJsonContext.Default.ExperimentalMcpAppResourceRequest, ExperimentalMcpAppResourceResponseAdapter.Instance, requestOptions, cancellationToken);
+    }
+
+    /// <summary>
     /// Read the session log. Experimental durable session event log. Reads events after an exclusive aggregate sequence and continues with live events when follow=true.
     /// </summary>
     /// <param name = "sessionId">The &apos;sessionID&apos; route value.</param>
@@ -751,6 +1012,24 @@ public class ExperimentalClient
         ArgumentException.ThrowIfNullOrEmpty(deviceId);
         ArgumentNullException.ThrowIfNull(request);
         return Pipeline.ExecuteAsync("experimental.push.device.register", HttpMethod.Put, OpenCodeRoutes.Experimental.RegisterPushDevice(deviceId), request, OpenCodeJsonContext.Default.ExperimentalPushDeviceRegisterRequest, ExperimentalPushDeviceRegisterResponseAdapter.Instance, requestOptions, cancellationToken);
+    }
+
+    /// <summary>
+    /// Delete blob. Delete a blob and its bytes. Returns 409 if it is still referenced by a session. Experimental: may change without compatibility guarantees.
+    /// </summary>
+    /// <param name = "blobId">The &apos;blobID&apos; route value.</param>
+    /// <param name = "requestOptions">The per-call options.</param>
+    /// <param name = "cancellationToken">The cancellation token.</param>
+    /// <returns>The &apos;ExperimentalBlobRemoveResponse&apos; envelope.</returns>
+    /// <exception cref = "OpenCodeApiException">The API returned an error status (declared: 400, 401, 404, 409) and NoThrow was not selected.</exception>
+    /// <exception cref = "OpenCodeTransportException">The server could not be reached or returned a malformed success body.</exception>
+    /// <remarks>
+    /// Operation <c>experimental.blob.remove</c>: <c>DELETE /api/experimental/blob/{blobID}</c>.
+    /// </remarks>
+    public virtual Task<ExperimentalBlobRemoveResponse> RemoveBlobAsync(string blobId, OpenCodeRequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(blobId);
+        return Pipeline.ExecuteAsync("experimental.blob.remove", HttpMethod.Delete, OpenCodeRoutes.Experimental.RemoveBlob(blobId), ExperimentalBlobRemoveResponseAdapter.Instance, requestOptions, cancellationToken);
     }
 
     /// <summary>
@@ -847,6 +1126,24 @@ public class ExperimentalClient
     }
 
     /// <summary>
+    /// Remove environment secret. Delete a stored environment secret by name and scope. Experimental: may change without compatibility guarantees.
+    /// </summary>
+    /// <param name = "request">The request shaping the query; its required members have no server default.</param>
+    /// <param name = "requestOptions">The per-call options.</param>
+    /// <param name = "cancellationToken">The cancellation token.</param>
+    /// <returns>The &apos;ExperimentalSecretRemoveResponse&apos; envelope.</returns>
+    /// <exception cref = "OpenCodeApiException">The API returned an error status (declared: 400, 401, 403) and NoThrow was not selected.</exception>
+    /// <exception cref = "OpenCodeTransportException">The server could not be reached or returned a malformed success body.</exception>
+    /// <remarks>
+    /// Operation <c>experimental.secret.remove</c>: <c>DELETE /api/experimental/secret</c>.
+    /// </remarks>
+    public virtual Task<ExperimentalSecretRemoveResponse> RemoveSecretAsync(ExperimentalSecretRemoveRequest request, OpenCodeRequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return Pipeline.ExecuteAsync("experimental.secret.remove", HttpMethod.Delete, OpenCodeRoutes.Experimental.RemoveSecret(request), ExperimentalSecretRemoveResponseAdapter.Instance, requestOptions, cancellationToken);
+    }
+
+    /// <summary>
     /// Remove instruction entry. Remove one instruction entry; the removal is announced to the model at the next step boundary.
     /// </summary>
     /// <param name = "sessionId">The &apos;sessionID&apos; route value.</param>
@@ -898,6 +1195,24 @@ public class ExperimentalClient
     {
         ArgumentException.ThrowIfNullOrEmpty(automationId);
         return Pipeline.ExecuteAsync("experimental.automation.resume", HttpMethod.Post, OpenCodeRoutes.Experimental.ResumeAutomation(automationId), ExperimentalAutomationResumeResponseAdapter.Instance, requestOptions, cancellationToken);
+    }
+
+    /// <summary>
+    /// Run automation now. Run an active timer automation once now. Its schedule stays as it was, so it still runs at its next slot. Event automations run only when their event arrives. Experimental: may change without compatibility guarantees. Set automations to false in the directory&apos;s config to disable access.
+    /// </summary>
+    /// <param name = "automationId">The &apos;automationID&apos; route value.</param>
+    /// <param name = "requestOptions">The per-call options.</param>
+    /// <param name = "cancellationToken">The cancellation token.</param>
+    /// <returns>The &apos;ExperimentalAutomationRunResponse&apos; envelope.</returns>
+    /// <exception cref = "OpenCodeApiException">The API returned an error status (declared: 400, 401, 403, 404) and NoThrow was not selected.</exception>
+    /// <exception cref = "OpenCodeTransportException">The server could not be reached or returned a malformed success body.</exception>
+    /// <remarks>
+    /// Operation <c>experimental.automation.run</c>: <c>POST /api/experimental/automation/{automationID}/run</c>.
+    /// </remarks>
+    public virtual Task<ExperimentalAutomationRunResponse> RunAutomationAsync(string automationId, OpenCodeRequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(automationId);
+        return Pipeline.ExecuteAsync("experimental.automation.run", HttpMethod.Post, OpenCodeRoutes.Experimental.RunAutomation(automationId), ExperimentalAutomationRunResponseAdapter.Instance, requestOptions, cancellationToken);
     }
 
     /// <summary>
@@ -961,6 +1276,24 @@ public class ExperimentalClient
     }
 
     /// <summary>
+    /// Set environment secret. Create or rotate a write-only environment secret in global or project scope. Experimental: may change without compatibility guarantees.
+    /// </summary>
+    /// <param name = "request">The request body.</param>
+    /// <param name = "requestOptions">The per-call options.</param>
+    /// <param name = "cancellationToken">The cancellation token.</param>
+    /// <returns>The &apos;ExperimentalSecretSetResponse&apos; envelope.</returns>
+    /// <exception cref = "OpenCodeApiException">The API returned an error status (declared: 400, 401, 403) and NoThrow was not selected.</exception>
+    /// <exception cref = "OpenCodeTransportException">The server could not be reached or returned a malformed success body.</exception>
+    /// <remarks>
+    /// Operation <c>experimental.secret.set</c>: <c>PUT /api/experimental/secret</c>.
+    /// </remarks>
+    public virtual Task<ExperimentalSecretSetResponse> SetSecretAsync(ExperimentalSecretSetRequest request, OpenCodeRequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return Pipeline.ExecuteAsync("experimental.secret.set", HttpMethod.Put, OpenCodeRoutes.Experimental.SetSecret, request, OpenCodeJsonContext.Default.ExperimentalSecretSetRequest, ExperimentalSecretSetResponseAdapter.Instance, requestOptions, cancellationToken);
+    }
+
+    /// <summary>
     /// Put instruction entry. Attach or replace one durable instruction entry. Changes announce as updates at the next step boundary.
     /// </summary>
     /// <param name = "sessionId">The &apos;sessionID&apos; route value.</param>
@@ -1016,6 +1349,24 @@ public class ExperimentalClient
     {
         ArgumentNullException.ThrowIfNull(request);
         return Pipeline.ExecuteAsync("experimental.space.sync", HttpMethod.Post, OpenCodeRoutes.Experimental.SyncSpaces, request, OpenCodeJsonContext.Default.ExperimentalSpaceSyncRequest, ExperimentalSpaceSyncResponseAdapter.Instance, requestOptions, cancellationToken);
+    }
+
+    /// <summary>
+    /// Transcribe audio. Transcribe base64 audio, such as audio/wav, audio/mpeg or audio/webm, with a transcription model or an audio-capable chat model using the server&apos;s base configuration and return the text. Dedicated transcription models also accept timestamps; chat-based models do not. Optional images are accepted by audio-capable chat models that also support image input. Stateless: nothing is stored. Experimental: may change without compatibility guarantees.
+    /// </summary>
+    /// <param name = "request">The request body.</param>
+    /// <param name = "requestOptions">The per-call options.</param>
+    /// <param name = "cancellationToken">The cancellation token.</param>
+    /// <returns>The &apos;ExperimentalGenerateTranscriptionResponse&apos; envelope.</returns>
+    /// <exception cref = "OpenCodeApiException">The API returned an error status (declared: 400, 401, 404, 422, 502, 503) and NoThrow was not selected.</exception>
+    /// <exception cref = "OpenCodeTransportException">The server could not be reached or returned a malformed success body.</exception>
+    /// <remarks>
+    /// Operation <c>experimental.generate.transcription</c>: <c>POST /api/experimental/generate/transcription</c>.
+    /// </remarks>
+    public virtual Task<ExperimentalGenerateTranscriptionResponse> TranscribeAudioAsync(ExperimentalGenerateTranscriptionRequest request, OpenCodeRequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return Pipeline.ExecuteAsync("experimental.generate.transcription", HttpMethod.Post, OpenCodeRoutes.Experimental.TranscribeAudio, request, OpenCodeJsonContext.Default.ExperimentalGenerateTranscriptionRequest, ExperimentalGenerateTranscriptionResponseAdapter.Instance, requestOptions, cancellationToken);
     }
 
     /// <summary>
@@ -1075,9 +1426,47 @@ public class ExperimentalClient
     }
 
     /// <summary>
+    /// Update automation. Update an automation in place, keeping its id, session, run count, and omitted fields. A new trigger or expires reactivates a done automation (a paused one stays paused), and runs in progress finish with the old settings. Updating an MCP event watch requires the automation_update tool in a local session. Experimental: may change without compatibility guarantees. Set automations to false in the directory&apos;s config to disable access.
+    /// </summary>
+    /// <param name = "automationId">The &apos;automationID&apos; route value.</param>
+    /// <param name = "request">The request body; an empty body is sent when omitted.</param>
+    /// <param name = "requestOptions">The per-call options.</param>
+    /// <param name = "cancellationToken">The cancellation token.</param>
+    /// <returns>The &apos;ExperimentalAutomationUpdateResponse&apos; envelope.</returns>
+    /// <exception cref = "OpenCodeApiException">The API returned an error status (declared: 400, 401, 403, 404) and NoThrow was not selected.</exception>
+    /// <exception cref = "OpenCodeTransportException">The server could not be reached or returned a malformed success body.</exception>
+    /// <remarks>
+    /// Operation <c>experimental.automation.update</c>: <c>PATCH /api/experimental/automation/{automationID}</c>.
+    /// </remarks>
+    public virtual Task<ExperimentalAutomationUpdateResponse> UpdateAutomationAsync(string automationId, ExperimentalAutomationUpdateRequest? request = null, OpenCodeRequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(automationId);
+        return Pipeline.ExecuteAsync("experimental.automation.update", OpenCodeHttpMethod.Patch, OpenCodeRoutes.Experimental.UpdateAutomation(automationId), request ?? EmptyExperimentalAutomationUpdateRequest, OpenCodeJsonContext.Default.ExperimentalAutomationUpdateRequest, ExperimentalAutomationUpdateResponseAdapter.Instance, requestOptions, cancellationToken);
+    }
+
+    /// <summary>
+    /// Update blob. Change a blob&apos;s name or metadata. Its bytes, and what was read from them, never change. Experimental: may change without compatibility guarantees.
+    /// </summary>
+    /// <param name = "blobId">The &apos;blobID&apos; route value.</param>
+    /// <param name = "request">The request body; an empty body is sent when omitted.</param>
+    /// <param name = "requestOptions">The per-call options.</param>
+    /// <param name = "cancellationToken">The cancellation token.</param>
+    /// <returns>The &apos;ExperimentalBlobUpdateResponse&apos; envelope.</returns>
+    /// <exception cref = "OpenCodeApiException">The API returned an error status (declared: 400, 401, 404) and NoThrow was not selected.</exception>
+    /// <exception cref = "OpenCodeTransportException">The server could not be reached or returned a malformed success body.</exception>
+    /// <remarks>
+    /// Operation <c>experimental.blob.update</c>: <c>PATCH /api/experimental/blob/{blobID}</c>.
+    /// </remarks>
+    public virtual Task<ExperimentalBlobUpdateResponse> UpdateBlobAsync(string blobId, ExperimentalBlobUpdateRequest? request = null, OpenCodeRequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(blobId);
+        return Pipeline.ExecuteAsync("experimental.blob.update", OpenCodeHttpMethod.Patch, OpenCodeRoutes.Experimental.UpdateBlob(blobId), request ?? EmptyExperimentalBlobUpdateRequest, OpenCodeJsonContext.Default.ExperimentalBlobUpdateRequest, ExperimentalBlobUpdateResponseAdapter.Instance, requestOptions, cancellationToken);
+    }
+
+    /// <summary>
     /// Update global configuration. Patch supported fields in the highest-precedence global configuration document.
     /// </summary>
-    /// <param name = "request">The request body.</param>
+    /// <param name = "request">The request body; an empty body is sent when omitted.</param>
     /// <param name = "requestOptions">The per-call options.</param>
     /// <param name = "cancellationToken">The cancellation token.</param>
     /// <returns>The &apos;ExperimentalConfigUpdateResponse&apos; envelope.</returns>
@@ -1086,10 +1475,28 @@ public class ExperimentalClient
     /// <remarks>
     /// Operation <c>experimental.config.update</c>: <c>PATCH /api/experimental/config</c>.
     /// </remarks>
-    public virtual Task<ExperimentalConfigUpdateResponse> UpdateConfigAsync(ExperimentalConfigUpdateRequest request, OpenCodeRequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+    public virtual Task<ExperimentalConfigUpdateResponse> UpdateConfigAsync(ExperimentalConfigUpdateRequest? request = null, OpenCodeRequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
     {
-        ArgumentNullException.ThrowIfNull(request);
-        return Pipeline.ExecuteAsync("experimental.config.update", OpenCodeHttpMethod.Patch, OpenCodeRoutes.Experimental.UpdateConfig, request, OpenCodeJsonContext.Default.ExperimentalConfigUpdateRequest, ExperimentalConfigUpdateResponseAdapter.Instance, requestOptions, cancellationToken);
+        return Pipeline.ExecuteAsync("experimental.config.update", OpenCodeHttpMethod.Patch, OpenCodeRoutes.Experimental.UpdateConfig, request ?? EmptyExperimentalConfigUpdateRequest, OpenCodeJsonContext.Default.ExperimentalConfigUpdateRequest, ExperimentalConfigUpdateResponseAdapter.Instance, requestOptions, cancellationToken);
+    }
+
+    /// <summary>
+    /// Update a machine&apos;s worker. Ask an online machine&apos;s worker to update itself to a version, fetched and verified from its own update source, and return its first answer. `drain` (the default) waits for running commands and port forwards to finish; `force` stops them. The machine lists the new version once it reconnects. An invalid version is a 400 InvalidRequestError, a worker that refuses is a 409 ConflictError, and an offline machine or one that does not answer is a 503 ServiceUnavailableError. Behind the machines flag. Experimental: may change without compatibility guarantees.
+    /// </summary>
+    /// <param name = "name">The &apos;name&apos; route value.</param>
+    /// <param name = "request">The request body; an empty body is sent when omitted.</param>
+    /// <param name = "requestOptions">The per-call options.</param>
+    /// <param name = "cancellationToken">The cancellation token.</param>
+    /// <returns>The &apos;ExperimentalMachineUpdateResponse&apos; envelope.</returns>
+    /// <exception cref = "OpenCodeApiException">The API returned an error status (declared: 400, 401, 403, 404, 409, 503) and NoThrow was not selected.</exception>
+    /// <exception cref = "OpenCodeTransportException">The server could not be reached or returned a malformed success body.</exception>
+    /// <remarks>
+    /// Operation <c>experimental.machine.update</c>: <c>POST /api/experimental/machine/{name}/update</c>.
+    /// </remarks>
+    public virtual Task<ExperimentalMachineUpdateResponse> UpdateMachineWorkerAsync(string name, ExperimentalMachineUpdateRequest? request = null, OpenCodeRequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(name);
+        return Pipeline.ExecuteAsync("experimental.machine.update", HttpMethod.Post, OpenCodeRoutes.Experimental.UpdateMachineWorker(name), request ?? EmptyExperimentalMachineUpdateRequest, OpenCodeJsonContext.Default.ExperimentalMachineUpdateRequest, ExperimentalMachineUpdateResponseAdapter.Instance, requestOptions, cancellationToken);
     }
 
     /// <summary>

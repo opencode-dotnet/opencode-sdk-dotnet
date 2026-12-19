@@ -2,7 +2,7 @@
 // Do not edit by hand — change tools/curation.json or the emitters, then regenerate.
 namespace OpenCode.Sdk.Internal;
 /// <summary>
-/// Adapts the &apos;GET /api/experimental/blob/{id}&apos; responses onto &apos;ExperimentalBlobResponse&apos;.
+/// Adapts the &apos;GET /api/experimental/blob/{blobID}&apos; responses onto &apos;ExperimentalBlobResponse&apos;.
 /// </summary>
 internal sealed class ExperimentalBlobResponseAdapter : ResponseAdapter<ExperimentalBlobResponse>
 {
@@ -31,9 +31,13 @@ internal sealed class ExperimentalBlobResponseAdapter : ResponseAdapter<Experime
         _ => StatusVerdict.UndeclaredError
     };
     /// <summary>
-    /// Refuses, because a binary success is adapted from its raw bytes, not from text.
+    /// Maps the declared UTF-8 success body onto the typed envelope.
     /// </summary>
-    public override ExperimentalBlobResponse AdaptSuccess(int status, ReadOnlySpan<byte> utf8Body) => throw new InvalidOperationException("A binary success is adapted from its raw bytes, not from text.");
+    public override ExperimentalBlobResponse AdaptSuccess(int status, ReadOnlySpan<byte> utf8Body) => new()
+    {
+        Status = status,
+        Blob = ReadBarePayload(utf8Body, OpenCodeJsonContext.Default.ExperimentalBlobResponseEnvelope).Data
+    };
     /// <summary>
     /// Maps one buffered response onto the typed envelope.
     /// </summary>
@@ -42,7 +46,11 @@ internal sealed class ExperimentalBlobResponseAdapter : ResponseAdapter<Experime
         ArgumentNullException.ThrowIfNull(rawBody);
         return status switch
         {
-            200 => throw new InvalidOperationException("A binary success is adapted from its raw bytes, not from text."),
+            200 => new ExperimentalBlobResponse
+            {
+                Status = status,
+                Blob = ReadBarePayload(rawBody, OpenCodeJsonContext.Default.ExperimentalBlobResponseEnvelope).Data
+            },
             >= 200 and < 300 => throw StatusVerdictFailures.UndeclaredSuccess(status),
             400 => new ExperimentalBlobResponse(status, ReadTolerantError(rawBody, Status400Tags), rawBody),
             401 => new ExperimentalBlobResponse(status, ReadTolerantError(rawBody, Status401Tags), rawBody),
@@ -50,19 +58,4 @@ internal sealed class ExperimentalBlobResponseAdapter : ResponseAdapter<Experime
             _ => new ExperimentalBlobResponse(status, ReadTolerantError(rawBody, null), rawBody)
         };
     }
-
-    /// <summary>
-    /// Gets a value indicating that the success body is raw bytes.
-    /// </summary>
-    public override bool BinarySuccess => true;
-
-    /// <summary>
-    /// Maps the raw success bytes and their content type onto the typed envelope.
-    /// </summary>
-    public override ExperimentalBlobResponse AdaptBinary(int status, ReadOnlySpan<byte> body, string? contentType) => new()
-    {
-        Status = status,
-        Content = body.ToArray(),
-        ContentType = contentType
-    };
 }

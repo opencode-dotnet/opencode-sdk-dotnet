@@ -14,4 +14,18 @@ public sealed record ModelInfoExperimental
     [JsonPropertyName("speed")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public ModelSpeed? Speed { get; init; }
+
+    /// <summary>
+    /// Gets the promotion value.
+    /// </summary>
+    [JsonPropertyName("promotion")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ModelPromotion? Promotion { get; init; }
+
+    /// <summary>
+    /// Gets the default variant value.
+    /// </summary>
+    [JsonPropertyName("defaultVariant")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? DefaultVariant { get; init; }
 }

@@ -28,6 +28,18 @@ public sealed record ArtifactProvider
     public required IReadOnlyList<ArtifactCapability> Capabilities { get; init; }
 
     /// <summary>
+    /// Gets the audiences value.
+    /// </summary>
+    [JsonPropertyName("audiences")]
+    public required IReadOnlyList<ArtifactVisibility> Audiences { get; init; }
+
+    /// <summary>
+    /// Gets the default audience value.
+    /// </summary>
+    [JsonPropertyName("defaultAudience")]
+    public required ArtifactVisibility DefaultAudience { get; init; }
+
+    /// <summary>
     /// Gets the default value.
     /// </summary>
     [JsonPropertyName("default")]

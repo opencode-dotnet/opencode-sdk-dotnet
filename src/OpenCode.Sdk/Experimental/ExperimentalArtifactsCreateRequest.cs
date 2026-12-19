@@ -36,6 +36,13 @@ public sealed record ExperimentalArtifactsCreateRequest
     public string? Provider { get; init; }
 
     /// <summary>
+    /// Gets the visibility value.
+    /// </summary>
+    [JsonPropertyName("visibility")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ArtifactVisibility? Visibility { get; init; }
+
+    /// <summary>
     /// Gets the session id value.
     /// </summary>
     [JsonPropertyName("sessionID")]

@@ -9,6 +9,7 @@ internal sealed class SessionPermissionCreateResponseAdapter : ResponseAdapter<S
     private static readonly string[] Status400Tags = ["InvalidRequestError"];
     private static readonly string[] Status401Tags = ["UnauthorizedError"];
     private static readonly string[] Status404Tags = ["LocationNotFoundError", "SessionNotFoundError"];
+    private static readonly string[] Status409Tags = ["ConflictError"];
     private SessionPermissionCreateResponseAdapter()
     {
     }
@@ -28,6 +29,7 @@ internal sealed class SessionPermissionCreateResponseAdapter : ResponseAdapter<S
         400 => StatusVerdict.DeclaredError,
         401 => StatusVerdict.DeclaredError,
         404 => StatusVerdict.DeclaredError,
+        409 => StatusVerdict.DeclaredError,
         _ => StatusVerdict.UndeclaredError
     };
     /// <summary>
@@ -55,6 +57,7 @@ internal sealed class SessionPermissionCreateResponseAdapter : ResponseAdapter<S
             400 => new SessionPermissionCreateResponse(status, ReadTolerantError(rawBody, Status400Tags), rawBody),
             401 => new SessionPermissionCreateResponse(status, ReadTolerantError(rawBody, Status401Tags), rawBody),
             404 => new SessionPermissionCreateResponse(status, ReadTolerantError(rawBody, Status404Tags), rawBody),
+            409 => new SessionPermissionCreateResponse(status, ReadTolerantError(rawBody, Status409Tags), rawBody),
             _ => new SessionPermissionCreateResponse(status, ReadTolerantError(rawBody, null), rawBody)
         };
     }

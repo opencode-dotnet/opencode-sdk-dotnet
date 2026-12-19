@@ -51,6 +51,7 @@ internal sealed class SessionEventDurableJsonConverter : JsonConverter<ISessionE
         ["session.text.ended"] = UnionArm<ISessionEventDurable>.Of<SessionTextEnded>(),
         ["session.text.started"] = UnionArm<ISessionEventDurable>.Of<SessionTextStarted>(),
         ["session.tool.called"] = UnionArm<ISessionEventDurable>.Of<SessionToolCalled>(),
+        ["session.tool.durable"] = UnionArm<ISessionEventDurable>.Of<SessionToolDurable>(),
         ["session.tool.failed"] = UnionArm<ISessionEventDurable>.Of<SessionToolFailed>(),
         ["session.tool.input.ended"] = UnionArm<ISessionEventDurable>.Of<SessionToolInputEnded>(),
         ["session.tool.input.started"] = UnionArm<ISessionEventDurable>.Of<SessionToolInputStarted>(),

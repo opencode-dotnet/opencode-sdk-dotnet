@@ -65,6 +65,13 @@ public sealed record ProviderCompatibility
     public ModelCacheFormat? CacheFormat { get; init; }
 
     /// <summary>
+    /// Gets the require signature value.
+    /// </summary>
+    [JsonPropertyName("requireSignature")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? RequireSignature { get; init; }
+
+    /// <summary>
     /// Gets the media input value.
     /// </summary>
     [JsonPropertyName("mediaInput")]

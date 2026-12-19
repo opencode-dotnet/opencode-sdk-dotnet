@@ -8,6 +8,7 @@ internal sealed class ServerConnectResponseAdapter : ResponseAdapter<ServerConne
 {
     private static readonly string[] Status400Tags = ["InvalidRequestError"];
     private static readonly string[] Status401Tags = ["UnauthorizedError"];
+    private static readonly string[] Status403Tags = ["ForbiddenError"];
     private ServerConnectResponseAdapter()
     {
     }
@@ -26,6 +27,7 @@ internal sealed class ServerConnectResponseAdapter : ResponseAdapter<ServerConne
         >= 200 and < 300 => StatusVerdict.UndeclaredSuccess,
         400 => StatusVerdict.DeclaredError,
         401 => StatusVerdict.DeclaredError,
+        403 => StatusVerdict.DeclaredError,
         _ => StatusVerdict.UndeclaredError
     };
     /// <summary>
@@ -52,6 +54,7 @@ internal sealed class ServerConnectResponseAdapter : ResponseAdapter<ServerConne
             >= 200 and < 300 => throw StatusVerdictFailures.UndeclaredSuccess(status),
             400 => new ServerConnectResponse(status, ReadTolerantError(rawBody, Status400Tags), rawBody),
             401 => new ServerConnectResponse(status, ReadTolerantError(rawBody, Status401Tags), rawBody),
+            403 => new ServerConnectResponse(status, ReadTolerantError(rawBody, Status403Tags), rawBody),
             _ => new ServerConnectResponse(status, ReadTolerantError(rawBody, null), rawBody)
         };
     }

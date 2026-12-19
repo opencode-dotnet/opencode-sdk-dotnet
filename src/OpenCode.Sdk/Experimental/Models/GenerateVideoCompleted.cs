@@ -22,8 +22,8 @@ public sealed record GenerateVideoCompleted : IGenerateVideoJob
     public string Status => "completed";
 
     /// <summary>
-    /// The finished videos, usually one. Read each with GET /api/experimental/blob/:id
+    /// The finished videos, usually one. Read each with GET /api/experimental/blob/:blobID/content
     /// </summary>
     [JsonPropertyName("blobs")]
-    public required IReadOnlyList<BlobInfo> Blobs { get; init; }
+    public required IReadOnlyList<IBlobInfo> Blobs { get; init; }
 }

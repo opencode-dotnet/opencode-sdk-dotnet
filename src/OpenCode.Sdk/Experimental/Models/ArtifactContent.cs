@@ -20,4 +20,16 @@ public sealed record ArtifactContent
     /// </summary>
     [JsonPropertyName("files")]
     public required IReadOnlyDictionary<string, string> Files { get; init; }
+
+    /// <summary>
+    /// Gets the omitted value.
+    /// </summary>
+    [JsonPropertyName("omitted")]
+    public required IReadOnlyDictionary<string, double> Omitted { get; init; }
+
+    /// <summary>
+    /// Gets the source value.
+    /// </summary>
+    [JsonPropertyName("source")]
+    public required ArtifactContentSource Source { get; init; }
 }

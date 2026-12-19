@@ -219,6 +219,13 @@ public sealed record ConfigInfo
     public IReadOnlyDictionary<string, ConfigProvider>? Providers { get; init; }
 
     /// <summary>
+    /// Gets the identities value.
+    /// </summary>
+    [JsonPropertyName("identities")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyDictionary<string, IConfigInfoIdentities>? Identities { get; init; }
+
+    /// <summary>
     /// Gets the experimental value.
     /// </summary>
     [JsonPropertyName("experimental")]

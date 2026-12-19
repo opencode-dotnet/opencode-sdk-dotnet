@@ -39,4 +39,11 @@ public sealed record IntegrationInfo
     /// </summary>
     [JsonPropertyName("connections")]
     public required IReadOnlyList<IConnectionInfo> Connections { get; init; }
+
+    /// <summary>
+    /// Gets the experimental value.
+    /// </summary>
+    [JsonPropertyName("experimental")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IntegrationInfoExperimental? Experimental { get; init; }
 }

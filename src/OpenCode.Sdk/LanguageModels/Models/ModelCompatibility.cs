@@ -65,6 +65,13 @@ public sealed record ModelCompatibility
     public ModelCacheFormat? CacheFormat { get; init; }
 
     /// <summary>
+    /// Gets the require signature value.
+    /// </summary>
+    [JsonPropertyName("requireSignature")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? RequireSignature { get; init; }
+
+    /// <summary>
     /// Gets the supports thinking block binding value.
     /// </summary>
     [JsonPropertyName("supportsThinkingBlockBinding")]

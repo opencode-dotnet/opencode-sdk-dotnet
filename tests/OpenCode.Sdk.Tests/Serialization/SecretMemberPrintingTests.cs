@@ -214,7 +214,7 @@ public sealed class SecretMemberPrintingTests
         };
 
         await Assert.That(model.ToString()).IsEqualTo(
-            "ConfigModel { ModelId = , Type = , Family = , Name = gpu, ReleaseDate = , Compatibility = , Package = , Settings = , Headers = [REDACTED], Body = , Capabilities = , Variants = , Cost = , Disabled = , Limit =  }");
+            "ConfigModel { ModelId = , Type = , Family = , Name = gpu, ReleaseDate = , Compatibility = , Package = , Realtime = , Settings = , Headers = [REDACTED], Body = , Capabilities = , Variants = , Cost = , Disabled = , Limit =  }");
     }
 
     [Test]
@@ -250,7 +250,7 @@ public sealed class SecretMemberPrintingTests
         };
 
         await Assert.That(model.ToString()).StartsWith(
-            "ModelInfo { Id = acme/gpu, ModelId = gpu, ProviderId = acme, Canonical = , Type = , Family = , Name = GPU, Compatibility = , Package = , Settings = , Headers = [REDACTED], Body = , Capabilities = ModelCapabilities { ");
+            "ModelInfo { Id = acme/gpu, ModelId = gpu, ProviderId = acme, Canonical = , Type = , Family = , Name = GPU, Compatibility = , Package = , Realtime = , Settings = , Headers = [REDACTED], Body = , Capabilities = ModelCapabilities { ");
         await Assert.That(model.ToString()).DoesNotContain(value);
     }
 
@@ -313,7 +313,7 @@ public sealed class SecretMemberPrintingTests
         };
 
         await Assert.That(provider.ToString()).IsEqualTo(
-            "ProviderInfo { Id = acme, Canonical = , IntegrationId = , Name = Acme, Activation = enabled, Package = @acme/provider, Compatibility = , Settings = , Headers = [REDACTED], Body =  }");
+            "ProviderInfo { Id = acme, Canonical = , IntegrationId = , Name = Acme, Activation = enabled, Package = @acme/provider, Compatibility = , Settings = , Headers = [REDACTED], Body = , Experimental =  }");
     }
 
     [Test]

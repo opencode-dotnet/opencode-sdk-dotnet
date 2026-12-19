@@ -20,6 +20,56 @@ Nightly builds of `master` are on
   compares an explicit server's version with `2.6.4` when reporting a version mismatch.
 - `UpdateConfigAsync` waits for the calling location's reload attempt. A `204` confirms the
   write even if the reload failed. Use `GetConfigAsync` to check the loaded configuration.
+- **Breaking:** `ExperimentalBlobResponse` holds the blob's metadata in `Blob`, an `IBlobInfo`, in
+  place of `Content` and `ContentType`; `GetBlobContentAsync` returns the bytes and their content
+  type. Before: `var bytes = (await client.Experimental.GetBlobAsync(id)).Content;`. After:
+  `var bytes = (await client.Experimental.GetBlobContentAsync(id)).Content;`.
+- **Breaking:** `BlobInfo` is removed. Blob metadata is the `IBlobInfo` union, whose arms are
+  `BlobImage`, `BlobAudio`, `BlobFile`, `BlobVideo` and `UnknownBlobInfo`, and
+  `GenerateVideoCompleted.Blobs` is an `IReadOnlyList<IBlobInfo>`. `IBlobInfo` exposes `Bytes`, `Id`
+  and `Mime` as nullable members, which `UnknownBlobInfo` leaves null. Before:
+  `foreach (var blob in completed.Blobs) Console.WriteLine(blob.Id);`. After:
+  `foreach (var blob in completed.Blobs) if (blob.Id is { } id) Console.WriteLine(id);`. Construct a
+  concrete arm, and read an arm's own members from that arm.
+- **Breaking:** `ExperimentalClient.CancelJobAsync` takes an optional `ExperimentalJobCancelRequest`
+  (its `Quiet` flag) before the request options. A call that passes an `OpenCodeRequestOptions`
+  by position no longer compiles; pass it by name. `CancelJobAsync(id, null)` still compiles and
+  sends no flag. Before: `CancelJobAsync(id, options, ct)`. After:
+  `CancelJobAsync(id, requestOptions: options, cancellationToken: ct)`. A subclass overrides the new
+  signature. A delegate of the old three-parameter shape binds a lambda that forwards by name:
+  `(id, options, ct) => client.Experimental.CancelJobAsync(id, requestOptions: options, cancellationToken: ct)`.
+- **Breaking:** the parameter of `ExperimentalClient.GetBlobAsync` is named `blobId`. Before:
+  `GetBlobAsync(id: blobId)`. After: `GetBlobAsync(blobId: blobId)`, or the positional call.
+- **Breaking:** `ExperimentalConfigUpdateRequest.Shell` is an `Optional<string?>` and no longer
+  required. Leaving it unset keeps the stored shell; `null` clears it. Assignments such as
+  `Shell = "bash"` still compile. Before: `string? shell = request.Shell;`. After:
+  `string? shell = request.Shell.IsSet ? request.Shell.Value : null;`. `Shell = default` used to
+  send `null` and clear the shell; it now leaves `shell` out, so write
+  `Shell = Optional<string?>.Null` to clear it. The request passed to `UpdateConfigAsync` is
+  optional, and an omitted request sends an empty update; an override takes an
+  `ExperimentalConfigUpdateRequest?` and treats null that way.
+- **Breaking:** `ConfigInfoExperimental.McpSkills` and `RecommendedApi` are removed, because
+  opencode 2.6.4 no longer has these flags. Nothing replaces them: remove their reads and
+  initializer assignments.
+- **Breaking:** `PluginGuiBundle.Code` is removed: the bundle no longer carries the plugin's
+  inline code. It describes the GUI plugin through two required absolute paths on the server:
+  `Directory`, the directory that contains `plugin.toml`, and `Manifest`, the path of that file.
+  Reading those files needs access to the server's file system. An initializer sets both.
+- **Breaking:** `IJobInfo` gains `Progress` (`JobProgress?`), so a class outside the SDK that
+  implements `IJobInfo` must add it. Code that only reads jobs is unaffected.
+- **Breaking:** object initializers must set the new required members `ArtifactContent.Omitted` and
+  `Source`, and `ArtifactProvider.Audiences` and `DefaultAudience`.
+- `ExperimentalClient` adds secrets (`ListSecretsAsync`, `SetSecretAsync`, `RemoveSecretAsync`), the
+  blob store (`CreateBlobAsync`, `ListBlobsAsync`, `GetBlobContentAsync`, `UpdateBlobAsync`,
+  `RemoveBlobAsync`), machine files (`ListMachineFilesAsync`, `CreateMachineFileTicketAsync`,
+  `ReadMachineFileAsync`), `UpdateMachineWorkerAsync`, MCP apps (`CallMcpAppToolAsync`,
+  `ReadMcpAppResourceAsync`), speech and transcription (`GenerateSpeechAsync`,
+  `TranscribeAudioAsync`), `CreateScratchLocationAsync`, `ListSessionAssetsAsync`,
+  `GetSessionContextRawAsync`, `GetSessionContextUsageAsync`, `RunAutomationAsync` and
+  `UpdateAutomationAsync`. All of them are experimental (`OPENCODE001`). `CreateBlobAsync` takes the
+  content `Stream` first and the optional `ExperimentalBlobCreateRequest` after it.
+- The event stream adds `EnvSecretUpdated`, `SessionAssetAdded`, `SessionAssetUpdated`,
+  `SessionAssetRemoved` and `SessionToolDurable`.
 
 ### 📚 Documentation
 

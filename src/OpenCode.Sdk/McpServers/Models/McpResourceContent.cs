@@ -4,26 +4,26 @@ using System.Text.Json.Serialization;
 
 namespace OpenCode.Sdk.Models;
 /// <summary>
-/// Represents a blob info value.
+/// Represents an MCP resource content value.
 /// </summary>
 [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat = "https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/experimental.md#opencode001")]
-public sealed record BlobInfo
+public sealed record McpResourceContent
 {
     /// <summary>
-    /// A stored blob, such as a generated video, which outlives the job that made it
+    /// Gets the server value.
     /// </summary>
-    [JsonPropertyName("id")]
-    public required string Id { get; init; }
+    [JsonPropertyName("server")]
+    public required string Server { get; init; }
 
     /// <summary>
-    /// Gets the mime value.
+    /// Gets the uri value.
     /// </summary>
-    [JsonPropertyName("mime")]
-    public required string Mime { get; init; }
+    [JsonPropertyName("uri")]
+    public required string Uri { get; init; }
 
     /// <summary>
-    /// Gets the bytes value.
+    /// Gets the contents value.
     /// </summary>
-    [JsonPropertyName("bytes")]
-    public required double Bytes { get; init; }
+    [JsonPropertyName("contents")]
+    public required IReadOnlyList<IMcpResourceContentPart> Contents { get; init; }
 }

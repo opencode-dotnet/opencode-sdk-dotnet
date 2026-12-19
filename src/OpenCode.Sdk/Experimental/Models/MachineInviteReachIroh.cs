@@ -14,4 +14,11 @@ public sealed record MachineInviteReachIroh : IMachineInviteReach
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "iroh";
+
+    /// <summary>
+    /// Gets the relays value.
+    /// </summary>
+    [JsonPropertyName("relays")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? Relays { get; init; }
 }

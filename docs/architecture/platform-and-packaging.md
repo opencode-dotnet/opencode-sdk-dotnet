@@ -1,6 +1,6 @@
 # Platform and Packaging Architecture
 
-Date: 2026-11-16
+Date: 2026-12-19
 
 Canonical current rules for target frameworks, package boundaries, repository shape, versioning,
 distribution, dependencies, and licensing.
@@ -132,6 +132,11 @@ override either way by judgement, recorded in the release's CHANGELOG. Package v
 the previous release holds the line: a generated-type break, as the generated manifest identifies
 it, is accepted in a release that moves the pin and listed as **breaking** under protocol changes;
 a patch or minor that keeps the pin refuses it, while a major accepts any baseline break.
+A pin refresh follows the changes in upstream's OpenAPI document in the accepted snapshot
+(ADR-0020): the generated surface makes no backward-compatibility promise of its own and carries no
+compatibility shims, for existing experimental operations as for the rest. Package validation
+(ADR-0034), the CHANGELOG's breaking list, the hand-written surface's rules and the handle-placement
+exception still apply.
 A family upstream marks experimental carries `[Experimental]` and may change in any release that
 moves the pin.
 A refresh-driven change to a family's handle-client placement, its per-id surface (ADR-0019), needs

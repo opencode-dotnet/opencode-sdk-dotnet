@@ -48,4 +48,6 @@ public sealed record UnknownJobInfo : IJobInfo
     string? IJobInfo.Title => null;
 
     JobTime? IJobInfo.Time => null;
+
+    JobProgress? IJobInfo.Progress => null;
 }

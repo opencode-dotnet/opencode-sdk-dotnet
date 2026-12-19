@@ -33,6 +33,13 @@ public sealed record SessionStepStartedData
     public required ModelRef Model { get; init; }
 
     /// <summary>
+    /// Gets the credential id value.
+    /// </summary>
+    [JsonPropertyName("credentialID")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? CredentialId { get; init; }
+
+    /// <summary>
     /// Gets the snapshot value.
     /// </summary>
     [JsonPropertyName("snapshot")]

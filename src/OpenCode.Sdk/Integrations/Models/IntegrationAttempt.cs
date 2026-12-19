@@ -40,6 +40,13 @@ public sealed record IntegrationAttempt
     public bool? Paste { get; init; }
 
     /// <summary>
+    /// Gets the notice value.
+    /// </summary>
+    [JsonPropertyName("notice")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Notice { get; init; }
+
+    /// <summary>
     /// Gets the time value.
     /// </summary>
     [JsonPropertyName("time")]

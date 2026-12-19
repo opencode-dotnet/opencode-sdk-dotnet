@@ -8,6 +8,7 @@ internal sealed class ServerPairResponseAdapter : ResponseAdapter<ServerPairResp
 {
     private static readonly string[] Status400Tags = ["InvalidRequestError"];
     private static readonly string[] Status401Tags = ["UnauthorizedError"];
+    private static readonly string[] Status403Tags = ["ForbiddenError"];
     private ServerPairResponseAdapter()
     {
     }
@@ -26,6 +27,7 @@ internal sealed class ServerPairResponseAdapter : ResponseAdapter<ServerPairResp
         >= 200 and < 300 => StatusVerdict.UndeclaredSuccess,
         400 => StatusVerdict.DeclaredError,
         401 => StatusVerdict.DeclaredError,
+        403 => StatusVerdict.DeclaredError,
         _ => StatusVerdict.UndeclaredError
     };
     /// <summary>
@@ -52,6 +54,7 @@ internal sealed class ServerPairResponseAdapter : ResponseAdapter<ServerPairResp
             >= 200 and < 300 => throw StatusVerdictFailures.UndeclaredSuccess(status),
             400 => new ServerPairResponse(status, ReadTolerantError(rawBody, Status400Tags), rawBody),
             401 => new ServerPairResponse(status, ReadTolerantError(rawBody, Status401Tags), rawBody),
+            403 => new ServerPairResponse(status, ReadTolerantError(rawBody, Status403Tags), rawBody),
             _ => new ServerPairResponse(status, ReadTolerantError(rawBody, null), rawBody)
         };
     }

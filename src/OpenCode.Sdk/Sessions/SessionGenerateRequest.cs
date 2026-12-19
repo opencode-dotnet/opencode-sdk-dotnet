@@ -13,4 +13,18 @@ public sealed record SessionGenerateRequest
     /// </summary>
     [JsonPropertyName("prompt")]
     public required string Prompt { get; init; }
+
+    /// <summary>
+    /// Gets the files value.
+    /// </summary>
+    [JsonPropertyName("files")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<PromptInputFileAttachment>? Files { get; init; }
+
+    /// <summary>
+    /// Gets the skills value.
+    /// </summary>
+    [JsonPropertyName("skills")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<PromptInputSkillAttachment>? Skills { get; init; }
 }

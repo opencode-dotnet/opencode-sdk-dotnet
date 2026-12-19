@@ -29,6 +29,13 @@ public sealed record SessionCompactionEndedData
     public ModelRef? Model { get; init; }
 
     /// <summary>
+    /// Gets the credential id value.
+    /// </summary>
+    [JsonPropertyName("credentialID")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? CredentialId { get; init; }
+
+    /// <summary>
     /// Gets the native value.
     /// </summary>
     [JsonPropertyName("native")]
