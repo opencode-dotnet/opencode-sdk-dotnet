@@ -12,7 +12,8 @@ public static class PtysDeclaredErrors
         "pty.connect.token",
         "post",
         "/api/pty/{ptyID}/connect-token",
-        static async (client, options) => await client.Ptys.GetPtyClient("pty_9").CreateConnectTokenAsync(requestOptions: options));
+        static async (client, options) => await client.Ptys.GetPtyClient("pty_9").CreateConnectTokenAsync(requestOptions: options),
+        RequestPath: "/api/pty/pty_9/connect-token");
 
     public static IEnumerable<Func<DeclaredErrorCase>> Rows() =>
     [

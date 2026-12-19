@@ -25,7 +25,8 @@ public static class ExperimentalDeclaredErrors
         "post",
         "/api/experimental/session/{sessionID}/skill",
         static async (client, options) => await client.Experimental.ActivateSessionSkillAsync(
-            "ses_9", new ExperimentalSessionSkillRequest { Id = "skill_9", }, options));
+            "ses_9", new ExperimentalSessionSkillRequest { Id = "skill_9", }, options),
+        RequestPath: "/api/experimental/session/ses_9/skill");
 
     private static readonly DeclaredErrorDoor GetSkillFileDoor = new(
         nameof(ExperimentalClient.GetSkillFileAsync),
@@ -33,7 +34,8 @@ public static class ExperimentalDeclaredErrors
         "get",
         "/api/experimental/skill/{skillID}/file/*",
         static async (client, options) => await client.Experimental.GetSkillFileAsync(
-            "skill_9", new ExperimentalSkillFileRequest { Path = "SKILL.md", }, options));
+            "skill_9", new ExperimentalSkillFileRequest { Path = "SKILL.md", }, options),
+        RequestPath: "/api/experimental/skill/skill_9/file/SKILL.md");
 
     public static IEnumerable<Func<DeclaredErrorCase>> Rows() =>
     [

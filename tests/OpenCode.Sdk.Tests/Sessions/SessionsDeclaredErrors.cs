@@ -12,21 +12,24 @@ public static class SessionsDeclaredErrors
         "session.get",
         "get",
         "/api/session/{sessionID}",
-        static async (client, options) => await client.Sessions.GetSessionClient("ses_9").GetAsync(options));
+        static async (client, options) => await client.Sessions.GetSessionClient("ses_9").GetAsync(options),
+        RequestPath: "/api/session/ses_9");
 
     private static readonly DeclaredErrorDoor GetPermissionDoor = new(
         nameof(SessionClient.GetPermissionAsync),
         "session.permission.get",
         "get",
         "/api/session/{sessionID}/permission/{requestID}",
-        static async (client, options) => await client.Sessions.GetSessionClient("ses_100").GetPermissionAsync("req_9", options));
+        static async (client, options) => await client.Sessions.GetSessionClient("ses_100").GetPermissionAsync("req_9", options),
+        RequestPath: "/api/session/ses_100/permission/req_9");
 
     private static readonly DeclaredErrorDoor ListMessagesDoor = new(
         nameof(SessionClient.ListMessagesAsync),
         "session.message.list",
         "get",
         "/api/session/{sessionID}/message",
-        static async (client, options) => await client.Sessions.GetSessionClient("ses_9").ListMessagesAsync(requestOptions: options));
+        static async (client, options) => await client.Sessions.GetSessionClient("ses_9").ListMessagesAsync(requestOptions: options),
+        RequestPath: "/api/session/ses_9/message");
 
     private static readonly DeclaredErrorDoor GetDiffFromMsg9Door = new(
         nameof(SessionClient.GetDiffAsync),
@@ -34,7 +37,8 @@ public static class SessionsDeclaredErrors
         "get",
         "/api/session/{sessionID}/diff",
         static async (client, options) => await client.Sessions.GetSessionClient("ses_100")
-            .GetDiffAsync(new SessionDiffRequest { From = "msg_9" }, options));
+            .GetDiffAsync(new SessionDiffRequest { From = "msg_9" }, options),
+        RequestPath: "/api/session/ses_100/diff");
 
     private static readonly DeclaredErrorDoor GenerateTextDoor = new(
         nameof(SessionClient.GenerateTextAsync),
@@ -42,7 +46,8 @@ public static class SessionsDeclaredErrors
         "post",
         "/api/session/{sessionID}/generate",
         static async (client, options) => await client.Sessions.GetSessionClient("ses_9").GenerateTextAsync(
-            new SessionGenerateRequest { Prompt = "Summarize the session", }, options));
+            new SessionGenerateRequest { Prompt = "Summarize the session", }, options),
+        RequestPath: "/api/session/ses_9/generate");
 
     private static readonly DeclaredErrorDoor PromptDoor = new(
         nameof(SessionClient.PromptAsync),
@@ -50,84 +55,96 @@ public static class SessionsDeclaredErrors
         "post",
         "/api/session/{sessionID}/prompt",
         static async (client, options) => await client.Sessions.GetSessionClient("ses_9").PromptAsync(
-            new SessionPromptRequest { Text = "Use the skill", }, options));
+            new SessionPromptRequest { Text = "Use the skill", }, options),
+        RequestPath: "/api/session/ses_9/prompt");
 
     private static readonly DeclaredErrorDoor GetDiffDefaultDoor = new(
         nameof(SessionClient.GetDiffAsync),
         "session.diff",
         "get",
         "/api/session/{sessionID}/diff",
-        static async (client, options) => await client.Sessions.GetSessionClient("ses_100").GetDiffAsync(requestOptions: options));
+        static async (client, options) => await client.Sessions.GetSessionClient("ses_100").GetDiffAsync(requestOptions: options),
+        RequestPath: "/api/session/ses_100/diff");
 
     private static readonly DeclaredErrorDoor GetContextSes9Door = new(
         nameof(SessionClient.GetContextAsync),
         "session.context",
         "get",
         "/api/session/{sessionID}/context",
-        static async (client, options) => await client.Sessions.GetSessionClient("ses_9").GetContextAsync(options));
+        static async (client, options) => await client.Sessions.GetSessionClient("ses_9").GetContextAsync(options),
+        RequestPath: "/api/session/ses_9/context");
 
     private static readonly DeclaredErrorDoor GetContextSes100Door = new(
         nameof(SessionClient.GetContextAsync),
         "session.context",
         "get",
         "/api/session/{sessionID}/context",
-        static async (client, options) => await client.Sessions.GetSessionClient("ses_100").GetContextAsync(options));
+        static async (client, options) => await client.Sessions.GetSessionClient("ses_100").GetContextAsync(options),
+        RequestPath: "/api/session/ses_100/context");
 
     private static readonly DeclaredErrorDoor ListFormsSes9Door = new(
         nameof(SessionClient.ListFormsAsync),
         "session.form.list",
         "get",
         "/api/session/{sessionID}/form",
-        static async (client, options) => await client.Sessions.GetSessionClient("ses_9").ListFormsAsync(options));
+        static async (client, options) => await client.Sessions.GetSessionClient("ses_9").ListFormsAsync(options),
+        RequestPath: "/api/session/ses_9/form");
 
     private static readonly DeclaredErrorDoor ListFormsSes100Door = new(
         nameof(SessionClient.ListFormsAsync),
         "session.form.list",
         "get",
         "/api/session/{sessionID}/form",
-        static async (client, options) => await client.Sessions.GetSessionClient("ses_100").ListFormsAsync(options));
+        static async (client, options) => await client.Sessions.GetSessionClient("ses_100").ListFormsAsync(options),
+        RequestPath: "/api/session/ses_100/form");
 
     private static readonly DeclaredErrorDoor ListInboxSes9Door = new(
         nameof(SessionClient.ListInboxAsync),
         "session.inbox.list",
         "get",
         "/api/session/{sessionID}/inbox",
-        static async (client, options) => await client.Sessions.GetSessionClient("ses_9").ListInboxAsync(options));
+        static async (client, options) => await client.Sessions.GetSessionClient("ses_9").ListInboxAsync(options),
+        RequestPath: "/api/session/ses_9/inbox");
 
     private static readonly DeclaredErrorDoor ListInboxSes100Door = new(
         nameof(SessionClient.ListInboxAsync),
         "session.inbox.list",
         "get",
         "/api/session/{sessionID}/inbox",
-        static async (client, options) => await client.Sessions.GetSessionClient("ses_100").ListInboxAsync(options));
+        static async (client, options) => await client.Sessions.GetSessionClient("ses_100").ListInboxAsync(options),
+        RequestPath: "/api/session/ses_100/inbox");
 
     private static readonly DeclaredErrorDoor ListSessionInstructionsEntriesSes9Door = new(
         nameof(ExperimentalClient.ListSessionInstructionsEntriesAsync),
         "experimental.session.instructions.entry.list",
         "get",
         "/api/experimental/session/{sessionID}/instructions/entries",
-        static async (client, options) => await client.Experimental.ListSessionInstructionsEntriesAsync("ses_9", options));
+        static async (client, options) => await client.Experimental.ListSessionInstructionsEntriesAsync("ses_9", options),
+        RequestPath: "/api/experimental/session/ses_9/instructions/entries");
 
     private static readonly DeclaredErrorDoor ListSessionInstructionsEntriesSes100Door = new(
         nameof(ExperimentalClient.ListSessionInstructionsEntriesAsync),
         "experimental.session.instructions.entry.list",
         "get",
         "/api/experimental/session/{sessionID}/instructions/entries",
-        static async (client, options) => await client.Experimental.ListSessionInstructionsEntriesAsync("ses_100", options));
+        static async (client, options) => await client.Experimental.ListSessionInstructionsEntriesAsync("ses_100", options),
+        RequestPath: "/api/experimental/session/ses_100/instructions/entries");
 
     private static readonly DeclaredErrorDoor ListRequestsSes9Door = new(
         nameof(SessionClient.ListRequestsAsync),
         "session.permission.list",
         "get",
         "/api/session/{sessionID}/permission",
-        static async (client, options) => await client.Sessions.GetSessionClient("ses_9").ListRequestsAsync(options));
+        static async (client, options) => await client.Sessions.GetSessionClient("ses_9").ListRequestsAsync(options),
+        RequestPath: "/api/session/ses_9/permission");
 
     private static readonly DeclaredErrorDoor ListRequestsSes100Door = new(
         nameof(SessionClient.ListRequestsAsync),
         "session.permission.list",
         "get",
         "/api/session/{sessionID}/permission",
-        static async (client, options) => await client.Sessions.GetSessionClient("ses_100").ListRequestsAsync(options));
+        static async (client, options) => await client.Sessions.GetSessionClient("ses_100").ListRequestsAsync(options),
+        RequestPath: "/api/session/ses_100/permission");
 
     private static readonly DeclaredErrorDoor SetEnvironmentSes9Door = new(
         nameof(SessionClient.SetEnvironmentAsync),
@@ -135,7 +152,8 @@ public static class SessionsDeclaredErrors
         "put",
         "/api/session/{sessionID}/environment",
         static async (client, options) => await client.Sessions.GetSessionClient("ses_9").SetEnvironmentAsync(
-            new SessionEnvironmentRequest { Variables = new Dictionary<string, string>(StringComparer.Ordinal), }, options));
+            new SessionEnvironmentRequest { Variables = new Dictionary<string, string>(StringComparer.Ordinal), }, options),
+        RequestPath: "/api/session/ses_9/environment");
 
     private static readonly DeclaredErrorDoor SetEnvironmentSes100Door = new(
         nameof(SessionClient.SetEnvironmentAsync),
@@ -143,7 +161,8 @@ public static class SessionsDeclaredErrors
         "put",
         "/api/session/{sessionID}/environment",
         static async (client, options) => await client.Sessions.GetSessionClient("ses_100").SetEnvironmentAsync(
-            new SessionEnvironmentRequest { Variables = new Dictionary<string, string>(StringComparer.Ordinal), }, options));
+            new SessionEnvironmentRequest { Variables = new Dictionary<string, string>(StringComparer.Ordinal), }, options),
+        RequestPath: "/api/session/ses_100/environment");
 
     private static readonly DeclaredErrorDoor CreateFormDoor = new(
         nameof(SessionClient.CreateFormAsync),
@@ -151,21 +170,24 @@ public static class SessionsDeclaredErrors
         "post",
         "/api/session/{sessionID}/form",
         static async (client, options) => await client.Sessions.GetSessionClient("ses_100").CreateFormAsync(
-            new SessionFormCreateRequest { Title = "Pick a name", Fields = [], }, options));
+            new SessionFormCreateRequest { Title = "Pick a name", Fields = [], }, options),
+        RequestPath: "/api/session/ses_100/form");
 
     private static readonly DeclaredErrorDoor GetFormFrm9Door = new(
         nameof(SessionClient.GetFormAsync),
         "session.form.get",
         "get",
         "/api/session/{sessionID}/form/{formID}",
-        static async (client, options) => await client.Sessions.GetSessionClient("ses_100").GetFormAsync("frm_9", options));
+        static async (client, options) => await client.Sessions.GetSessionClient("ses_100").GetFormAsync("frm_9", options),
+        RequestPath: "/api/session/ses_100/form/frm_9");
 
     private static readonly DeclaredErrorDoor GetFormFrm1Door = new(
         nameof(SessionClient.GetFormAsync),
         "session.form.get",
         "get",
         "/api/session/{sessionID}/form/{formID}",
-        static async (client, options) => await client.Sessions.GetSessionClient("ses_100").GetFormAsync("frm_1", options));
+        static async (client, options) => await client.Sessions.GetSessionClient("ses_100").GetFormAsync("frm_1", options),
+        RequestPath: "/api/session/ses_100/form/frm_1");
 
     private static readonly SessionFormReplyRequest BlueAnswer = new()
     {
@@ -182,14 +204,16 @@ public static class SessionsDeclaredErrors
         "session.form.reply",
         "post",
         "/api/session/{sessionID}/form/{formID}/reply",
-        static async (client, options) => await client.Sessions.GetSessionClient("ses_100").ReplyToFormAsync("frm_1", BlueAnswer, options));
+        static async (client, options) => await client.Sessions.GetSessionClient("ses_100").ReplyToFormAsync("frm_1", BlueAnswer, options),
+        RequestPath: "/api/session/ses_100/form/frm_1/reply");
 
     private static readonly DeclaredErrorDoor ReplyToFormEmptyAnswerDoor = new(
         nameof(SessionClient.ReplyToFormAsync),
         "session.form.reply",
         "post",
         "/api/session/{sessionID}/form/{formID}/reply",
-        static async (client, options) => await client.Sessions.GetSessionClient("ses_100").ReplyToFormAsync("frm_1", EmptyAnswer, options));
+        static async (client, options) => await client.Sessions.GetSessionClient("ses_100").ReplyToFormAsync("frm_1", EmptyAnswer, options),
+        RequestPath: "/api/session/ses_100/form/frm_1/reply");
 
     private static readonly DeclaredErrorDoor MarkViewedSes9Door = new(
         nameof(SessionClient.MarkViewedAsync),
@@ -197,7 +221,8 @@ public static class SessionsDeclaredErrors
         "post",
         "/api/session/{sessionID}/view",
         static async (client, options) => await client.Sessions.GetSessionClient("ses_9").MarkViewedAsync(
-            new SessionViewRequest { Idle = 1, }, options));
+            new SessionViewRequest { Idle = 1, }, options),
+        RequestPath: "/api/session/ses_9/view");
 
     private static readonly DeclaredErrorDoor MarkViewedSes100Door = new(
         nameof(SessionClient.MarkViewedAsync),
@@ -205,7 +230,8 @@ public static class SessionsDeclaredErrors
         "post",
         "/api/session/{sessionID}/view",
         static async (client, options) => await client.Sessions.GetSessionClient("ses_100").MarkViewedAsync(
-            new SessionViewRequest { Idle = 1, }, options));
+            new SessionViewRequest { Idle = 1, }, options),
+        RequestPath: "/api/session/ses_100/view");
 
     private static readonly DeclaredErrorDoor UpdateSes100Door = new(
         nameof(SessionClient.UpdateAsync),
@@ -213,7 +239,8 @@ public static class SessionsDeclaredErrors
         "patch",
         "/api/session/{sessionID}",
         static async (client, options) => await client.Sessions.GetSessionClient("ses_100").UpdateAsync(
-            new SessionUpdateRequest { Permissions = new Optional<IReadOnlyList<PermissionRule>?>([]), }, options));
+            new SessionUpdateRequest { Permissions = new Optional<IReadOnlyList<PermissionRule>?>([]), }, options),
+        RequestPath: "/api/session/ses_100");
 
     private static readonly DeclaredErrorDoor UpdateSes9Door = new(
         nameof(SessionClient.UpdateAsync),
@@ -221,7 +248,8 @@ public static class SessionsDeclaredErrors
         "patch",
         "/api/session/{sessionID}",
         static async (client, options) => await client.Sessions.GetSessionClient("ses_9").UpdateAsync(
-            new SessionUpdateRequest { Permissions = new Optional<IReadOnlyList<PermissionRule>?>([]), }, options));
+            new SessionUpdateRequest { Permissions = new Optional<IReadOnlyList<PermissionRule>?>([]), }, options),
+        RequestPath: "/api/session/ses_9");
 
     private static readonly DeclaredErrorDoor ListSessionsDoor = new(
         nameof(SessionsClient.ListSessionsAsync),

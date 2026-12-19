@@ -12,21 +12,24 @@ public static class ShellsDeclaredErrors
         "shell.output",
         "get",
         "/api/shell/{id}/output",
-        static async (client, options) => await client.Shells.GetShellClient("sh_9").GetOutputAsync(requestOptions: options));
+        static async (client, options) => await client.Shells.GetShellClient("sh_9").GetOutputAsync(requestOptions: options),
+        RequestPath: "/api/shell/sh_9/output");
 
     private static readonly DeclaredErrorDoor GetOutputSh100Door = new(
         nameof(ShellClient.GetOutputAsync),
         "shell.output",
         "get",
         "/api/shell/{id}/output",
-        static async (client, options) => await client.Shells.GetShellClient("sh_100").GetOutputAsync(requestOptions: options));
+        static async (client, options) => await client.Shells.GetShellClient("sh_100").GetOutputAsync(requestOptions: options),
+        RequestPath: "/api/shell/sh_100/output");
 
     private static readonly DeclaredErrorDoor GetDoor = new(
         nameof(ShellClient.GetAsync),
         "shell.get",
         "get",
         "/api/shell/{id}",
-        static async (client, options) => await client.Shells.GetShellClient("sh_9").GetAsync(requestOptions: options));
+        static async (client, options) => await client.Shells.GetShellClient("sh_9").GetAsync(requestOptions: options),
+        RequestPath: "/api/shell/sh_9");
 
     private static readonly DeclaredErrorDoor CreateShellDoor = new(
         nameof(ShellsClient.CreateShellAsync),

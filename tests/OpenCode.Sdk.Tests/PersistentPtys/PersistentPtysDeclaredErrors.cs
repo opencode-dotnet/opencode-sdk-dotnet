@@ -12,14 +12,16 @@ public static class PersistentPtysDeclaredErrors
         "experimental.persistentPty.list",
         "get",
         "/api/experimental/session/{sessionID}/terminal",
-        static async (client, options) => await client.PersistentPtys.ListPersistentPtysAsync("ses_1", requestOptions: options));
+        static async (client, options) => await client.PersistentPtys.ListPersistentPtysAsync("ses_1", requestOptions: options),
+        RequestPath: "/api/experimental/session/ses_1/terminal");
 
     private static readonly DeclaredErrorDoor ReadLinesZeroDoor = new(
         nameof(PersistentPtysClient.ReadAsync),
         "experimental.persistentPty.read",
         "get",
         "/api/experimental/session/{sessionID}/terminal/read",
-        static async (client, options) => await client.PersistentPtys.ReadAsync("ses_1", new PersistentPtyReadRequest { Lines = 0 }, options));
+        static async (client, options) => await client.PersistentPtys.ReadAsync("ses_1", new PersistentPtyReadRequest { Lines = 0 }, options),
+        RequestPath: "/api/experimental/session/ses_1/terminal/read");
 
     private static readonly DeclaredErrorDoor HandoffDoor = new(
         nameof(PersistentPtysClient.HandoffAsync),
@@ -40,7 +42,8 @@ public static class PersistentPtysDeclaredErrors
         "experimental.persistentPty.get",
         "get",
         "/api/experimental/persistent-pty/{ptyID}",
-        static async (client, options) => await client.PersistentPtys.GetPersistentPtyClient("pty_persistent_7").GetAsync(options));
+        static async (client, options) => await client.PersistentPtys.GetPersistentPtyClient("pty_persistent_7").GetAsync(options),
+        RequestPath: "/api/experimental/persistent-pty/pty_persistent_7");
 
     private static readonly DeclaredErrorDoor UpdateDoor = new(
         nameof(PersistentPtyClient.UpdateAsync),
@@ -48,28 +51,32 @@ public static class PersistentPtysDeclaredErrors
         "put",
         "/api/experimental/persistent-pty/{ptyID}",
         static async (client, options) => await client.PersistentPtys.GetPersistentPtyClient("pty_persistent_7")
-            .UpdateAsync(new PersistentPtyUpdateRequest { Size = new PtySize { Cols = 120, Rows = 40 } }, options));
+            .UpdateAsync(new PersistentPtyUpdateRequest { Size = new PtySize { Cols = 120, Rows = 40 } }, options),
+        RequestPath: "/api/experimental/persistent-pty/pty_persistent_7");
 
     private static readonly DeclaredErrorDoor RemoveDoor = new(
         nameof(PersistentPtyClient.RemoveAsync),
         "experimental.persistentPty.remove",
         "delete",
         "/api/experimental/persistent-pty/{ptyID}",
-        static async (client, options) => await client.PersistentPtys.GetPersistentPtyClient("pty_persistent_7").RemoveAsync(options));
+        static async (client, options) => await client.PersistentPtys.GetPersistentPtyClient("pty_persistent_7").RemoveAsync(options),
+        RequestPath: "/api/experimental/persistent-pty/pty_persistent_7");
 
     private static readonly DeclaredErrorDoor GetSnapshotDoor = new(
         nameof(PersistentPtyClient.GetSnapshotAsync),
         "experimental.persistentPty.snapshot",
         "get",
         "/api/experimental/persistent-pty/{ptyID}/snapshot",
-        static async (client, options) => await client.PersistentPtys.GetPersistentPtyClient("pty_persistent_7").GetSnapshotAsync(options));
+        static async (client, options) => await client.PersistentPtys.GetPersistentPtyClient("pty_persistent_7").GetSnapshotAsync(options),
+        RequestPath: "/api/experimental/persistent-pty/pty_persistent_7/snapshot");
 
     private static readonly DeclaredErrorDoor CreateConnectTokenDoor = new(
         nameof(PersistentPtyClient.CreateConnectTokenAsync),
         "experimental.persistentPty.connectToken",
         "post",
         "/api/experimental/persistent-pty/{ptyID}/connect-token",
-        static async (client, options) => await client.PersistentPtys.GetPersistentPtyClient("pty_persistent_7").CreateConnectTokenAsync(options));
+        static async (client, options) => await client.PersistentPtys.GetPersistentPtyClient("pty_persistent_7").CreateConnectTokenAsync(options),
+        RequestPath: "/api/experimental/persistent-pty/pty_persistent_7/connect-token");
 
     public static IEnumerable<Func<DeclaredErrorCase>> Rows() =>
     [
@@ -178,14 +185,16 @@ public static class PersistentPtysDeclaredErrors
             Args = ["-l"],
             Title = "sdk terminal",
             Env = new Dictionary<string, string>(StringComparer.Ordinal),
-        }, options));
+        }, options),
+        RequestPath: "/api/experimental/session/ses_1/terminal");
 
     private static readonly DeclaredErrorDoor ReadDefaultDoor = new(
         nameof(PersistentPtysClient.ReadAsync),
         "experimental.persistentPty.read",
         "get",
         "/api/experimental/session/{sessionID}/terminal/read",
-        static async (client, options) => await client.PersistentPtys.ReadAsync("ses_1", requestOptions: options));
+        static async (client, options) => await client.PersistentPtys.ReadAsync("ses_1", requestOptions: options),
+        RequestPath: "/api/experimental/session/ses_1/terminal/read");
 
     public static IEnumerable<Func<DeclaredErrorCase>> Rows3() =>
     [
