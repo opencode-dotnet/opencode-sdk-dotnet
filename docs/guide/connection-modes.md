@@ -1,6 +1,6 @@
 # 🔌 Connection modes
 
-Date: 2026-11-23
+Date: 2026-12-19
 
 There are three ways to get a client bound to a running opencode server: **let the SDK start one**,
 **point it at one you already have**, or **discover the background service the opencode CLI runs
@@ -345,10 +345,12 @@ the roots is state separation, not a guarantee of configuration or tool isolatio
 
 ### Configuration updates across locations
 
-`client.Experimental.UpdateConfigAsync` writes the global config and schedules a reload only of
-the calling location, after a short debounce. It returns before that reload runs. Other loaded
-locations reload only through their file watchers, which can be disabled or unavailable.
-This experimental call needs the [`OPENCODE001` opt-in](experimental.md#opencode001).
+`client.Experimental.UpdateConfigAsync` needs the [`OPENCODE001` opt-in](experimental.md#opencode001).
+The server writes the global config and waits for the calling location's reload attempt before
+replying. It logs reload failures, so `204` confirms the write but does not guarantee that the
+location loaded the change. Use `client.Config.GetConfigAsync()` to check what it has loaded.
+
+Other loaded locations rely on their file watchers, which can be disabled or unavailable.
 To make every loaded location see the change, call `client.ReloadLocationsAsync()`: it rebuilds
 them, cancelling pending permissions and forms; running sessions continue with fresh services at
 the next step boundary.

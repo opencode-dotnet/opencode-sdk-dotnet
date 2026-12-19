@@ -14,8 +14,17 @@ Nightly builds of `master` are on
 - On `net472` and `netstandard2.0`, the `System.Text.Json` dependency floor moves from `10.0.15` to `10.0.16`, which fixes two denial-of-service advisories: [GHSA-jhxf-6qff-p2jg](https://github.com/advisories/GHSA-jhxf-6qff-p2jg) (CVE-2026-128145: validating crafted JSON input can consume excessive CPU) and [GHSA-mr7c-36pq-2g89](https://github.com/advisories/GHSA-mr7c-36pq-2g89) (CVE-2026-136570: unbounded caching of JSON property names can exhaust memory). `Microsoft.Bcl.AsyncInterfaces` moves from `10.0.15` to `10.0.16` with it, the floor `System.Text.Json` `10.0.16` requires. On `net10.0` and `net11.0`, the SDK uses the runtime's `System.Text.Json` by default: update the runtime to .NET `10.0.16` or `11.0.1`, or a later patch, rebuild and redeploy self-contained apps with a patched runtime, and, if your app references `System.Text.Json` separately, update that package to a patched version too.
 - Generated connect-token and handoff records now mask tickets in `ToString()` while preserving their wire values.
 
+### 🔌 Protocol changes
+
+- The SDK pins opencode `2.6.4`, where it pinned `2.4.3`. `OpenCodeServer.ResolveAsync`
+  compares an explicit server's version with `2.6.4` when reporting a version mismatch.
+
 ### 📚 Documentation
 
+- The [streaming guide](docs/guide/streaming.md#-waiting-for-a-turn-to-end) explains what happens
+  when a permission `Reject` without feedback stops a turn. In opencode `2.6.4` the server reports
+  `User` instead of `Shutdown` and no longer resumes that turn on restart. For a background
+  subagent, the cancellation report can reach the parent after the child's interruption event.
 - The requests guide says what `SessionInfo.Model` records, when it is null, and that
   `SessionMessageAssistant.Model` holds the model an assistant message ran on. The XML documentation
   for `SessionInfo.Model` now explains the order in which a new subagent session chooses its model.

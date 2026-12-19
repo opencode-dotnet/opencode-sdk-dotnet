@@ -1,6 +1,6 @@
 # 📡 Streaming
 
-Date: 2026-12-12
+Date: 2026-12-19
 
 Two server-sent event streams, both surfaced as `IAsyncEnumerable<T>` and both riding the same
 transport as ordinary calls: the **live event stream** for everything happening in the server
@@ -84,15 +84,15 @@ form's fields. `IFormField.Key` and other members read through a union interface
 the unknown-arm carrier has no typed values. Fail explicitly for a missing key or an unsupported
 field rather than using `!` or silently omitting it; this recipe handles `FormStringField` only.
 
-Reject settles every pending ask of the session;
-without feedback, the turn is interrupted once the step's tools settle. Outside a demonstration,
-pass a `Message` with every Reject, as opencode's own client does; a Reject without one has side
-effects on [background jobs](#-waiting-for-a-turn-to-end). The recipe below rejects without one
-to show the interrupt. This recipe answers what
-is still pending and treats a sibling its Reject already settled as done, as upstream's client
-does, but tolerates typed not-found only after its own earlier Reject in that session: a
-genuinely new ask after that Reject is still pending, so its reply succeeds and never needs the
-tolerance. Pass an empty `replies` list to record successful and absorbed replies.
+`Reject` can settle several pending asks for the [same session and source message](requests.md#session-permissions).
+Keep answering asks from other messages. To decline a tool call and give the model feedback,
+send a nonempty `Message` with `Reject`. This example omits `Message` to show how a rejection
+can [stop the turn](#-waiting-for-a-turn-to-end). An empty string has the same effect as omitting it.
+
+An ask already in the event stream may have been settled by the time you reply. This example
+accepts `PermissionNotFoundError` only after it has successfully rejected a request in that
+session. The error tells you the request is no longer pending, not which reply settled it.
+Pass an empty `replies` list to record successful and absorbed replies.
 
 ```csharp
 static async Task<IReadOnlyList<IEvent>> AnswerAsksAsync(
@@ -162,8 +162,7 @@ static async Task<IReadOnlyList<IEvent>> AnswerAsksAsync(
                 catch (OpenCodeApiException error) when (error.Error is PermissionNotFoundError
                     && rejectedSessions.Contains(created.Session.Id))
                 {
-                    // Reject settles every pending ask of the session; like upstream's client,
-                    // a sibling it settled answers not found.
+                    // An earlier Reject may have settled this ask from the same message.
                     replies.Add((ask.Data.Id, "absorbed"));
                 }
                 break;
@@ -220,12 +219,13 @@ The event bus is the alternative, and it is where those asks arrive.
 A session's turn ends with exactly one of three events: `SessionExecutionSucceeded`,
 `SessionExecutionFailed`, or `SessionExecutionInterrupted`. The server publishes one each time the
 session goes from working to idle, however many prompts it worked through. The samples here stop
-on any `SessionExecutionInterrupted`, including one whose `Reason` is `Shutdown`. That interrupt means
-the server is stopping, and the server resumes the turn after it restarts, with a new
-`SessionExecutionStarted`. One exception at opencode v2.4.3: a Reject without a `Message` also ends
-the turn with `Shutdown` while the server keeps running, and that turn resumes after a later
-restart (open upstream as [anomalyco/opencode#54180](https://github.com/anomalyco/opencode/issues/54180)). The bus [reconnects](#-a-live-bus-that-reconnects) by itself once the
-server is back, so to follow the resumed turn keep reading under your own deadline.
+on any `SessionExecutionInterrupted`, including one whose `Reason` is `Shutdown`. The server
+normally resumes that turn after it restarts, with a new `SessionExecutionStarted`. It stops
+retrying after repeated interruptions. The bus [reconnects](#-a-live-bus-that-reconnects) by
+itself once the server is back, so to follow the resumed turn keep reading under your own deadline.
+
+When a `Reject` without feedback stops a turn, opencode now reports `User` as the interruption
+reason. It can stop other tools in the same step. The server does not resume that turn on restart.
 
 Match the three on their wire `Type`, not on their .NET type. A turn-end event whose payload has
 drifted from its declared shape arrives as `UnknownEvent`, so a typed match would never see it and
@@ -279,12 +279,12 @@ through the three execution events only. A loop that waits for either of them ne
 A turn's end, and `client.Experimental.WaitForSessionAsync`, cover one session only, not the
 background jobs its prompt started, such as a subagent's. `client.Experimental.ListJobsAsync`
 lists those, filtered by `SessionId` and, with `Descendants`, their children's too. A listed job
-is not necessarily still running: read its `Status`, and `Time.Completed` once it has ended. At
-opencode v2.4.3, a background subagent rejected without a `Message` stays listed as `cancelled`
-until the server restarts, and its parent is never told
-(open upstream as [anomalyco/opencode#54180](https://github.com/anomalyco/opencode/issues/54180); the
-subagent case was reported as [#64032](https://github.com/anomalyco/opencode/issues/64032)), so a wait for
-every listed job to disappear never ends.
+is not necessarily still running: read its `Status`, and `Time.Completed` once it has ended.
+
+If a rejection without feedback stops a background subagent, the server tries to notify its
+parent. The child's interruption event can arrive before the cancellation report reaches the
+parent's inbox. If you also need the parent's response, keep listening under your own deadline.
+Delivery can fail or be delayed until the server restarts.
 
 ### ✍️ Streaming an answer as it arrives
 
@@ -615,14 +615,15 @@ them. The marker is a transition boundary, not a durable event to save as the ne
 > **📎 A note on guarantees**: what the log delivers depends on how the server was started.
 > Persistence is a server option that is off unless the process starting the server turned it on,
 > and the log reads its events back from that persisted store — the live part of `Follow = True`
-> included. A server without persistence answers a replay and a follow alike with the marker alone.
+> included. With no stored events, both replay and follow start with the marker alone.
 >
 > **The distributed `opencode` CLI starts its server without event persistence and exposes no switch
 > for it** — no serve flag, no environment variable, no configuration key. Observed on
-> `@opencode/cli@2.0.15`, and confirmed at the pin (`v2.4.3`). So `ReadSessionLogAsync` against a CLI-started server is not an error and
-> not empty: with `Follow` unset or `False` it is one `log.synced` frame and the end of the stream,
-> and with `Follow = True` it is the same single marker and then nothing, however many durable
-> changes the session goes through while you listen. The marker's wire `seq` (normally
+> `@opencode/cli@2.0.15` and confirmed in the CLI source at the pin (`v2.6.4`).
+> For a session used only with that CLI, `ReadSessionLogAsync` returns one `log.synced`
+> frame and ends when `Follow` is unset or `False`. With `Follow = True` it returns the same
+> marker and then waits without delivering new events, even as the session changes.
+> The marker's wire `seq` (normally
 > `EventLogSynced.Seq`) is the session's current aggregate sequence, which moves with every durable
 > change although nothing is stored. An unknown marker keeps it in `Payload`; handle an absent or
 > unusable value. That is the signature to look for — a marker, and no durable events ahead of it or

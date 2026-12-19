@@ -1,6 +1,6 @@
 # 📝 Requests
 
-Date: 2026-12-12
+Date: 2026-12-19
 
 Every operation that sends anything takes one request record. They are plain immutable records you
 fill with an object initializer — with one twist worth knowing before you write your first `PATCH`:
@@ -410,7 +410,7 @@ Data that does not match your type, or that your metadata reads as null, throws
 
 Most generated members say no more than "Gets the action value", because the pinned API document
 describes no more. Some members need more than their types to use correctly. Where a rule below
-comes from upstream's implementation at the pin (`v2.4.3`) rather than from the pinned contract,
+comes from upstream's implementation at the pin (`v2.6.4`) rather than from the pinned contract,
 it says so.
 
 ### Session model
@@ -419,11 +419,13 @@ it says so.
 implements it at the pin, a session you create with `CreateSessionAsync` records
 `SessionCreateRequest.Model`. Without one it records none, even when its agent configures one, so a
 null `Model` is normal: the server picks the model at each turn, as
-[Choosing a model](getting-started.md#choosing-a-model) describes. A new subagent session records
-the model the subagent call names, else its agent's, else its parent's, when one of them is set. A
-fork or an import copies the recorded model, and `SwitchModelAsync` sets it later. To read the model
-that ran, use `SessionMessageAssistant.Model`: each assistant message that `EnumerateMessagesAsync`
-yields records the model it ran on.
+[Choosing a model](getting-started.md#choosing-a-model) describes.
+
+A new subagent session records the model the subagent call names, else its agent's, else its
+parent's, when one of them is set. If it inherits an OpenAI model from its parent, it drops the
+`persistent` variant. A fork or an import copies the recorded model, and `SwitchModelAsync` sets
+it later. To see which model ran, read `SessionMessageAssistant.Model` on each assistant message
+that `EnumerateMessagesAsync` yields.
 
 ### Session permissions
 
@@ -472,15 +474,21 @@ Listing permission requests or forms for a directory boots that location, includ
 How the server evaluates, as upstream implements it at the pin:
 
 - `Action` and `Resource` are wildcard patterns — `*` matches any run of characters, `?` one
-  character — and the **last** matching rule wins. When no rule matches, the rule evaluator yields
+  character — and the **last** matching rule wins. An `Allow` for `artifact_publish` must name
+  that action explicitly. When no rule matches, the rule evaluator yields
   `Ask`; saved grants and permission hooks can still change the final effect, and for unattended
   work an otherwise-`Ask` result is allowed only when the unattended rules allow every resource,
   and denied otherwise.
 - The session's rules come after its agent's rules, so a session rule overrides an agent rule for
   the same match. A `Deny` from those rules wins over any saved grant.
-- Replying `Always` to a request created with `Save` stores a standing grant for the `Save`
-  resources in the session's project. Replying `Reject` also rejects every other pending request
-  of the same session.
+- Managed policy can deny a tool call, require approval even if a rule allows it, or prevent the
+  server from saving or using a grant. A required approval is denied when nobody is present.
+- Offer `Always` only when the pending request has a nonempty `Save` list. The server saves a
+  project grant for those resources. If `Save` is missing or empty, `Always` still allows this
+  request and the reply event still says `Always`, but the server saves no grant and does not
+  reevaluate other requests.
+- `Reject` also rejects other pending requests in the same session with the same `Source?.MessageId`.
+  Two missing message IDs match. Requests from a different message remain pending.
 
 ### Worktree paths
 
@@ -514,11 +522,11 @@ worktree has its own pitfalls — see
 
 ### File-system entry paths
 
-`ListEntriesAsync` paths are relative to the requested location, use the server OS's native
-separators, and directories carry a trailing native separator. `FindEntriesAsync` paths join their
-segments with `/`, but a directory entry may end with the server OS's separator (`/`, or `\` on a
-Windows server), so trim either separator before comparing paths. Files carry no trailing
-separator. These formats come from upstream's implementation at the pin.
+`ListEntriesAsync` returns paths relative to the location, even when you list a subdirectory.
+It uses the location's native separators. `FindEntriesAsync` joins segments with `/`. Both
+append a native separator to directory entries (`/`, or `\` on Windows). Remove that final
+separator only for directories: a backslash can be part of a Unix filename. These formats
+come from upstream's implementation at the pin.
 
 ### Timestamps
 
@@ -526,10 +534,11 @@ The time members whose XML states a unit are milliseconds since the Unix epoch. 
 members are also epoch milliseconds as upstream's writers produce them at the pin: event `Created`,
 `ProjectTime` members, integration attempt `Created` and `Expires`, `CredentialOAuth.Expires`,
 `SessionStepStartedData.Started`, and `SessionRetryScheduledData.At`. Each keeps its generated type
-(`double` or `long`, as the schema declares).
+(`double` or `long`, as the schema declares). A `CredentialOAuth.Expires` value of `0` means
+the issuer supplied no lifetime.
 
 `VoiceWebSocketTransport.ExpiresAt` is provider-specific in upstream's implementation at the pin
-(for Gemini it is seconds).
+(Gemini and direct WebSocket connections use seconds).
 `PersistentPtyHandoff.ExpiresAt` is milliseconds since the Unix epoch, as upstream's daemon writes
 it at the pin.
 
@@ -547,11 +556,17 @@ var shell = await client.Shells.CreateShellAsync(new ShellCreateRequest
 });
 ```
 
-Inside an automation's code action (`AutomationCodeActionInput`), a shell tool call stops at its
-timeout: the server stops the command and the call fails. There an unset or zero timeout takes the
-server's default, not none. The same call in an ordinary session turn moves to the background when
-its timeout runs out instead. A fixed shell action (`AutomationShellActionInput`) runs its command
-without a timeout.
+The shell **tool** has different rules. In an ordinary session, a foreground command moves to
+the background when its wait expires. A positive timeout on a nonpersistent background command
+stops it.
+In Code Mode, a command never moves to the background on timeout. With `codemode_shell_timeout`
+enabled, an omitted or zero timeout means ten minutes. The maximum is two hours.
+Expiry stops the command and fails the call. With the flag off, there is no Code Mode shell timer.
+
+An automation can also set a **run** timeout as a duration such as `"10 minutes"`. For a code
+action (`AutomationCodeActionInput`) it limits the program, independently of any shell timer.
+For a fixed shell action (`AutomationShellActionInput`) it includes launch time and stops the
+command on expiry. Neither action has a run limit by default.
 
 ---
 
