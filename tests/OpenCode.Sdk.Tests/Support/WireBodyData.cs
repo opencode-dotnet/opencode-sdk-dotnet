@@ -73,6 +73,8 @@ internal static class WireBodyData
 
     public const string InvalidRequestError = "{\"_tag\":\"InvalidRequestError\",\"message\":\"bad\"}";
 
+    public const string SkillLoadError = "{\"_tag\":\"SkillLoadError\",\"skill\":\"skill_9\",\"message\":\"load failed\"}";
+
     public const string StreamTestBodyOpen = "{\"value\":\"open\"}";
 
     public const string ShellNotFoundError = "{\"_tag\":\"ShellNotFoundError\",\"id\":\"sh_9\",\"message\":\"gone\"}";

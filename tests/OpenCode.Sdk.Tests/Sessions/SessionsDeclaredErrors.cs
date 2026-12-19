@@ -36,6 +36,14 @@ public static class SessionsDeclaredErrors
         static async (client, options) => await client.Sessions.GetSessionClient("ses_100")
             .GetDiffAsync(new SessionDiffRequest { From = "msg_9" }, options));
 
+    private static readonly DeclaredErrorDoor GenerateTextDoor = new(
+        nameof(SessionClient.GenerateTextAsync),
+        "session.generate",
+        "post",
+        "/api/session/{sessionID}/generate",
+        static async (client, options) => await client.Sessions.GetSessionClient("ses_9").GenerateTextAsync(
+            new SessionGenerateRequest { Prompt = "Summarize the session", }, options));
+
     private static readonly DeclaredErrorDoor GetDiffDefaultDoor = new(
         nameof(SessionClient.GetDiffAsync),
         "session.diff",
@@ -284,6 +292,22 @@ public static class SessionsDeclaredErrors
             "MessageNotFoundError",
             typeof(MessageNotFoundError),
             "#/paths/~1api~1session~1{sessionID}~1diff/get/responses/404/content/application~1json/schema/anyOf/0"),
+        static () => new(
+            "session.generate:400:InvalidRequestError",
+            GenerateTextDoor,
+            HttpStatusCode.BadRequest,
+            WireBodyData.InvalidRequestError,
+            "InvalidRequestError",
+            typeof(InvalidRequestError),
+            "#/paths/~1api~1session~1{sessionID}~1generate/post/responses/400/content/application~1json/schema"),
+        static () => new(
+            "session.generate:502:SkillLoadError",
+            GenerateTextDoor,
+            HttpStatusCode.BadGateway,
+            WireBodyData.SkillLoadError,
+            "SkillLoadError",
+            typeof(SkillLoadError),
+            "#/paths/~1api~1session~1{sessionID}~1generate/post/responses/502/content/application~1json/schema"),
     ];
 
     public static IEnumerable<Func<DeclaredErrorCase>> Rows2() =>
