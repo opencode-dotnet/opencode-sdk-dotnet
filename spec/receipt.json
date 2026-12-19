@@ -1179,6 +1179,26 @@
         {
           "text": "name: event.type === \u0022session.tool.input.started\u0022 ? event.data.name : (current?.name ?? \u0022tool\u0022),",
           "matched": true
+        },
+        {
+          "text": "input.client.session.inbox.cancel({ sessionID: input.sessionID, inboxID: messageID })",
+          "matched": true
+        },
+        {
+          "text": "const turns = run.background ? recorded : recorded.slice(0, 1)",
+          "matched": true
+        },
+        {
+          "text": "cursor ? { sessionID, limit: 200, cursor } : { sessionID, limit: 200, order: \u0022desc\u0022 }",
+          "matched": true
+        },
+        {
+          "text": "if (printed.has(id) \u0026\u0026 (previous === part.text || !part.text.startsWith(previous))) return",
+          "matched": true
+        },
+        {
+          "text": "const ordinal = ordinals[item.type]\u002B\u002B",
+          "matched": true
         }
       ]
     },
@@ -1321,6 +1341,14 @@
         {
           "text": "const rootID = resolveRoot(sessionID)",
           "matched": true
+        },
+        {
+          "text": "if (pending.some((item) =\u003E item.type === \u0022compaction\u0022))",
+          "matched": true
+        },
+        {
+          "text": "if (!observed.has(item.id) \u0026\u0026 !messageIndex.get(input.sessionID)?.has(item.id)) admitLocal(item)",
+          "matched": true
         }
       ]
     },
@@ -1414,6 +1442,98 @@
       "anchors": [
         {
           "text": "export function inferServerURL(value: string)",
+          "matched": true
+        }
+      ]
+    },
+    {
+      "path": "packages/client/src/promise/client.ts",
+      "sha256": "c620e44cd671a0e9d92aa6c32f531c6f740dfb26e54285dca07f5f851c899f43",
+      "anchors": [
+        {
+          "text": "SharedEvents.make((signal, onActivity) =\u003E raw.event.subscribe(undefined, { signal, onActivity }))",
+          "matched": true
+        }
+      ]
+    },
+    {
+      "path": "packages/server/src/handlers/rpc.ts",
+      "sha256": "d812442f494b689b219ceafff2ac4bc7d881d1da3e3dc8da1fcf5fe2147c7219",
+      "anchors": [
+        {
+          "text": "return output === undefined ? {} : { output }",
+          "matched": true
+        },
+        {
+          "text": "error.type === \u0022rpc.invalid_output\u0022 || error.type === \u0022rpc.internal\u0022",
+          "matched": true
+        }
+      ]
+    },
+    {
+      "path": "packages/schema/src/rpc.ts",
+      "sha256": "fffadf4392a8c9076e2422d4215904068b075390dd5f56372ed70dc0e0abb387",
+      "anchors": [
+        {
+          "text": "readonly methods: Readonly\u003CRecord\u003Cstring, Method\u003E\u003E \u0026 { readonly events?: never }",
+          "matched": true
+        }
+      ]
+    },
+    {
+      "path": "packages/server/src/handlers/message.ts",
+      "sha256": "c8e0a165e4ed083ce25f06e679c9322665ceba6f79aee45f6fd5f5cbc4ed8d4f",
+      "anchors": [
+        {
+          "text": "HttpServerResponse.schemaJson(SessionMediaMessagesResponse)(page(messages))",
+          "matched": true
+        }
+      ]
+    },
+    {
+      "path": "packages/server/src/handlers/session.ts",
+      "sha256": "3a6db14a2a0add38b3f53d22d6ca1260fd34a68a4d79ce83c4363d90941b8eb4",
+      "anchors": [
+        {
+          "text": "HttpServerResponse.schemaJson(SessionMediaInboxResponse)",
+          "matched": true
+        },
+        {
+          "text": "HttpServerResponse.schemaJson(SessionMediaMessageResponse)({ data: message })",
+          "matched": true
+        }
+      ]
+    },
+    {
+      "path": "packages/server/src/handlers/machine.ts",
+      "sha256": "1fbce5d32419a541d54edfa044400a1fddda6a39e43af4cfa2347a0e7a78ff62",
+      "anchors": [
+        {
+          "text": "new URLSearchParams({ path: text, [MACHINE_FILE_TICKET_QUERY]: issued.ticket })",
+          "matched": true
+        },
+        {
+          "text": "if (ticket \u0026\u0026 !ServerAuth.verifyFileTicket(ticket, text, auth))",
+          "matched": true
+        }
+      ]
+    },
+    {
+      "path": "packages/core/src/session/inbox.ts",
+      "sha256": "3c2cc4b7fcc53f244cd9817325a4006a1c1386fbbda906a6950895eb120711bc",
+      "anchors": [
+        {
+          "text": "if (item.type === \u0022compaction\u0022) return item",
+          "matched": true
+        }
+      ]
+    },
+    {
+      "path": "packages/desktop/apps/desktop/src/session/pages/shown.rs",
+      "sha256": "e3357f432cf863f65c4f589329b7e58922dce59cfb8b6861f67d7c887b758273",
+      "anchors": [
+        {
+          "text": "| \u0022session.compaction.ended\u0022",
           "matched": true
         }
       ]
