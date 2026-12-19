@@ -457,7 +457,7 @@ public sealed class SecretMemberPrintingTests
         await Assert.That(((UnknownVoiceTransport)value).Payload.GetProperty("session").GetProperty("token").GetString()).IsEqualTo(token);
         using var expected = JsonDocument.Parse(json);
         using var written = JsonDocument.Parse(JsonSerializer.Serialize(value, OpenCodeJsonContext.Default.IVoiceTransport));
-        await Assert.That(JsonElement.DeepEquals(expected.RootElement, written.RootElement)).IsTrue();
+        await Assert.That(written.RootElement).IsEqualTo(expected.RootElement, EqualityComparer<JsonElement>.Create(JsonElement.DeepEquals));
     }
 
     [Test]
@@ -478,7 +478,7 @@ public sealed class SecretMemberPrintingTests
         var formatter = ConfigInfoFormatter.FromUnknown(document.RootElement);
 
         await Assert.That(formatter.ToString()).IsEqualTo("ConfigInfoFormatter { Kind = Unknown, Unknown = [REDACTED] }");
-        await Assert.That(JsonElement.DeepEquals(formatter.Unknown, document.RootElement)).IsTrue();
+        await Assert.That(formatter.Unknown).IsEqualTo(document.RootElement, EqualityComparer<JsonElement>.Create(JsonElement.DeepEquals));
     }
 
     [Test]
@@ -489,7 +489,7 @@ public sealed class SecretMemberPrintingTests
         var lsp = ConfigInfoLsp.FromUnknown(document.RootElement);
 
         await Assert.That(lsp.ToString()).IsEqualTo("ConfigInfoLsp { Kind = Unknown, Unknown = [REDACTED] }");
-        await Assert.That(JsonElement.DeepEquals(lsp.Unknown, document.RootElement)).IsTrue();
+        await Assert.That(lsp.Unknown).IsEqualTo(document.RootElement, EqualityComparer<JsonElement>.Create(JsonElement.DeepEquals));
     }
 
     [Test]
@@ -500,7 +500,7 @@ public sealed class SecretMemberPrintingTests
         var entry = ConfigLspEntry.FromUnknown(document.RootElement);
 
         await Assert.That(entry.ToString()).IsEqualTo("ConfigLspEntry { Kind = Unknown, Unknown = [REDACTED] }");
-        await Assert.That(JsonElement.DeepEquals(entry.Unknown, document.RootElement)).IsTrue();
+        await Assert.That(entry.Unknown).IsEqualTo(document.RootElement, EqualityComparer<JsonElement>.Create(JsonElement.DeepEquals));
     }
 
     [Test]
