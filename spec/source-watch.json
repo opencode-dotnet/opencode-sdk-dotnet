@@ -26,6 +26,14 @@
             "type": "contains",
             "text": "Effect.raceFirst(drain, read)"
           }
+        },
+        {
+          "owner": "opencode-sdk-dotnet",
+          "behavior": "With a keepalive configured, the single writer writes the keepalive frame whenever the outbound queue yields nothing within the interval. It goes through the same writer, so queue order holds and nothing follows the close frame.",
+          "anchor": {
+            "type": "contains",
+            "text": "Effect.map(Option.getOrElse(() =\u003E keepalive.frame)),"
+          }
         }
       ]
     },
@@ -116,7 +124,7 @@
           "behavior": "The retained replay buffer is capped, exited sessions stay observable until they are removed, and attach replays from the requested cursor.",
           "anchor": {
             "type": "contains",
-            "text": "const BUFFER_LIMIT = 1024 * 1024 * 2"
+            "text": "session.buffer = session.buffer.slice(session.buffer.length - BUFFER_LIMIT)"
           }
         }
       ]
@@ -159,6 +167,52 @@
           "anchor": {
             "type": "contains",
             "text": "new Socket.CloseEvent(4404"
+          }
+        },
+        {
+          "owner": "opencode-sdk-dotnet",
+          "behavior": "The persistent-PTY shutdown handler first runs the handoff endpoint\u0027s reset and then shuts the daemon and its terminals down; together they are the client\u0027s fallback shutdown after a failed handoff.",
+          "anchor": {
+            "type": "contains",
+            "text": "yield* pty.shutdown().pipe(mapUnavailable)"
+          }
+        },
+        {
+          "owner": "opencode-sdk-dotnet",
+          "behavior": "The persistent connect socket sends the text frame {\u0022type\u0022:\u0022keepalive\u0022} whenever it has written nothing for 20 seconds, so that a reverse proxy does not drop an idle terminal; upstream\u0027s clients ignore it as an unknown text message. The normal PTY door sends no keepalive. A persistent-terminal reader must not treat the frame as output or as a protocol failure.",
+          "anchor": {
+            "type": "contains",
+            "text": "keepalive: { frame: JSON.stringify({ type: \u0022keepalive\u0022 }), interval: \u002220 seconds\u0022 },"
+          }
+        },
+        {
+          "owner": "opencode-sdk-dotnet",
+          "behavior": "A persistent terminal created without a command asks the session\u0027s location (the request\u0027s location when the session is not found) to select a shell with config priority (#72231). A failure other than an interruption leaves the command unset; the server then uses its environment shell selection ($SHELL, then platform fallbacks) and sends the selected program to the daemon. An interruption propagates.",
+          "anchor": {
+            "type": "contains",
+            "text": "(yield* configuredShell(locations, session?.location ?? requestRef(ctx.request))),"
+          }
+        }
+      ]
+    },
+    {
+      "path": "packages/server/src/handlers/persistent-pty-handoff.ts",
+      "sha256": "4a500061ab9c250d9a08096ee899fb48cc275db86a1ffe2bb16d207d2cfba7ad",
+      "behaviors": [
+        {
+          "owner": "opencode-sdk-dotnet",
+          "behavior": "The persistent-PTY handoff endpoint shares one run among concurrent requests until the handoff signal\u0027s TTL, so a client retry does not prepare a second ticket. A failed or abandoned run resets: it clears the handoff signal, discards the saved Code Mode scripts on a best-effort basis (a failed discard is ignored), and a later request starts over. The same reset is one part of the client\u0027s fallback shutdown (see packages/server/src/handlers/persistent-pty.ts). The SDK\u0027s handoff door (ServicePtyHandoff) sends one ticket request per prepare and, when it fails and no other caller has published a fresh sidecar, falls back to that shutdown.",
+          "anchor": {
+            "type": "contains",
+            "text": "const [handoff, invalidated] = yield* Effect.cachedInvalidateWithTTL(run, ServerHandoff.TTL)"
+          }
+        },
+        {
+          "owner": "opencode-sdk-dotnet",
+          "behavior": "By default the endpoint gives the daemon\u0027s ticket preparation one second when Code Mode had scripts to save, and no cap otherwise; a timeout the server\u0027s wiring passes replaces that default, and null disables the cap. This is the server\u0027s default only; the client\u0027s request budget is separate (packages/client/src/pty-handoff.ts floors its handoff request at 3,000 ms, #68168).",
+          "anchor": {
+            "type": "contains",
+            "text": "const timeout = input.timeout === undefined ? (preparedScripts === true ? PTY_TIMEOUT : null) : input.timeout"
           }
         }
       ]
@@ -253,7 +307,7 @@
       "behaviors": [
         {
           "owner": "opencode-sdk-dotnet",
-          "behavior": "The CLI package bin map names \u0022opencode\u0022 as the installed command and keeps \u0022opencode2\u0022 as a transitional alias of the same launcher, so the shipped launcher default resolves \u0022opencode\u0022 from PATH. The CLI depends on the opencode-pty package (\u0060@opencode/pty\u0060) at 0.6.0.",
+          "behavior": "The CLI package bin map names \u0022opencode\u0022 as the installed command and keeps \u0022opencode2\u0022 as a transitional alias of the same launcher, so the shipped launcher default resolves \u0022opencode\u0022 from PATH.",
           "anchor": {
             "type": "contains",
             "text": "\u0022opencode\u0022: \u0022./bin/opencode.cjs\u0022"
@@ -267,10 +321,18 @@
       "behaviors": [
         {
           "owner": "opencode-sdk-dotnet",
-          "behavior": "The opencode-pty daemon dependency is pinned at 0.6.0, which takes its runtime directory and name as arguments instead of OPENCODE_PTY_RUNTIME_DIR; the daemon protocol the server\u0027s persistent-PTY service speaks is version 9.",
+          "behavior": "The opencode-pty daemon dependency is pinned at 0.6.1, which takes its runtime directory and name as arguments instead of OPENCODE_PTY_RUNTIME_DIR; the daemon protocol the server\u0027s persistent-PTY service speaks is version 9. Unlike the published 0.6.0, on non-Windows platforms 0.6.1 keeps the cached terminal metadata that list and get return when a terminal\u0027s actor stops during a foreground refresh (#65123). Windows pipe children start suspended; the daemon attempts to assign them to its job object before resuming them and can continue without a job. Later pipe spawns reclaim the workers and pipes of finished pipe commands.",
           "anchor": {
             "type": "contains",
-            "text": "\u0022@opencode/pty\u0022: \u00220.6.0\u0022"
+            "text": "\u0022@opencode/pty\u0022: \u00220.6.1\u0022"
+          }
+        },
+        {
+          "owner": "opencode-sdk-dotnet",
+          "behavior": "The #config-host import resolves to src/config/host.bun.ts under the bun condition and to src/config/host.ts otherwise (the Node build). The SDK\u0027s test harness runs the pinned server from source under the pinned Bun (setup-pinned-server), so host.bun.ts decides the Windows directory that roots the system configuration directory and the macOS user whose managed-preference plist loads; config/discovery.ts cannot see a change to this mapping.",
+          "anchor": {
+            "type": "contains",
+            "text": "\u0022bun\u0022: \u0022./src/config/host.bun.ts\u0022"
           }
         }
       ]
@@ -281,10 +343,48 @@
       "behaviors": [
         {
           "owner": "opencode-sdk-dotnet",
-          "behavior": "Once the server reports ready, a ticketed PTY, persistent-PTY or client-MCP connect is admitted without credentials. A cross-site or same-site browser request to /api that is a navigation or carries a disallowed Origin, artifact views excepted, receives a 403 ForbiddenError before any credential check. Uncredentialed or wrongly credentialed requests above the API layer receive a 401 whose JSON body is the UnauthorizedError the document declares, with the Basic challenge only for requests that are not browser fetches. While the server is not ready, GET /api/info is answered by the process layer under Basic auth with the version, pid, urls (the bound connection URLs, plus the remote-access URL while a service\u0027s tunnel is attached), and paths.tmp body at 500 when failed or 503 when starting or stopping, the latter two with retry-after: 1; once ready the request reaches the API group\u0027s server.info handler, which answers at 200 with the same members plus an optional hostname (os.hostname()) and capabilities.persistentPty.",
+          "behavior": "Once the server reports ready, a ticketed GET of a PTY, persistent-PTY or client-MCP connect, or a ticketed GET or HEAD of a machine file read, is admitted without credentials; a request whose path the process layer will not parse raw (a leading //, a dot segment, or ; # or \\ before the query) gets no ticket admission. A cross-site or same-site browser request to /api that is a navigation or carries a disallowed Origin, artifact views excepted, receives a 403 ForbiddenError before any credential check. Uncredentialed or wrongly credentialed requests above the API layer receive a 401 whose JSON body is the UnauthorizedError the document declares, with the Basic challenge only for requests that are not browser fetches. While the server is not ready, GET /api/info is answered by the process layer under Basic auth with the version, pid, urls (the bound connection URLs, plus the remote-access URL while a service\u0027s tunnel is attached), and paths.tmp body at 500 when failed or 503 when starting or stopping, the latter two with retry-after: 1; once ready the request reaches the API group\u0027s server.info handler, which answers at 200 with the same members plus an optional hostname (os.hostname()) and capabilities.persistentPty.",
           "anchor": {
             "type": "contains",
-            "text": "!hasPtyConnectTicketURL(url)"
+            "text": "(hasPtyConnectTicketURL(url) ||"
+          }
+        },
+        {
+          "owner": "opencode-sdk-dotnet",
+          "behavior": "GET /api/event is gzip-compressed (Z_SYNC_FLUSH, Cache-Control: no-transform kept) only when the request\u0027s Accept-Encoding names gzip with a quality above 0; \u0022*\u0022 or br alone, or no Accept-Encoding, leaves the event stream uncompressed, with Vary: Accept-Encoding added. A client that sends no Accept-Encoding reads plain text/event-stream.",
+          "anchor": {
+            "type": "contains",
+            "text": "if (!acceptsExplicitGzip(request.headers[\u0022accept-encoding\u0022])) {"
+          }
+        },
+        {
+          "owner": "opencode-sdk-dotnet",
+          "behavior": "The server sets keepAliveTimeout to 60,000 ms and headersTimeout to 65,000 ms. Its HTTP/1.1 keep-alive response to GET /api/info advertises Keep-Alive: timeout=60. When the hint changes, recheck TransportParityLiveTests and re-derive TransportPolicy.ConnectionIdleMilliseconds for the SDK-owned transport against the upstream client\u0027s idle threshold.",
+          "anchor": {
+            "type": "contains",
+            "text": "server.keepAliveTimeout = 60_000"
+          }
+        },
+        {
+          "owner": "opencode-sdk-dotnet",
+          "behavior": "In acceptsExplicitGzip, a request without an Accept-Encoding header never selects the gzip event stream; with one, only an explicit gzip member with a quality above 0 does, and a malformed member disables it.",
+          "anchor": {
+            "type": "contains",
+            "text": "if (header === undefined) return false"
+          }
+        }
+      ]
+    },
+    {
+      "path": "packages/server/src/middleware/etag.ts",
+      "sha256": "9da4f5b962dbf065433b2e776b275f368ade8b66145ebd03a3a5ca47cadc5031",
+      "behaviors": [
+        {
+          "owner": "opencode-sdk-dotnet",
+          "behavior": "Eligible JSON GET and HEAD responses of the cacheable catalog paths (/api/config, /api/config/shell, /api/model, /api/provider, /api/agent, /api/skill, /api/project, /api/location) carry a weak ETag and Vary without any request validator; a request whose If-None-Match matches gets 304 Not Modified. The SDK sends no If-None-Match by default, but a caller-supplied header can surface a 304 to the transport.",
+          "anchor": {
+            "type": "contains",
+            "text": "if (matchesIfNoneMatch(request.headers[\u0022if-none-match\u0022], etag)) {"
           }
         }
       ]
@@ -345,10 +445,24 @@
       "behaviors": [
         {
           "owner": "opencode-sdk-dotnet",
-          "behavior": "The ripgrep version upstream downloads on demand. CI provisions that exact version with pinned digests so an offline simulated server never has to reach the network for it, so a moved constant must be reviewed with the refresh rather than discovered as a failing filesystem live test.",
+          "behavior": "How the server resolves rg. A source run, which is how CI runs the server, takes the first rg on PATH without checking its version, then OPENCODE_RIPGREP_PATH, then a copy it downloaded before for the pinned version, and otherwise downloads that version and checks it against the pinned hash from release.ts; a release build that embeds rg installs its embedded copy after the PATH and OPENCODE_RIPGREP_PATH checks instead of downloading. CI provisions the pinned version on PATH, so the PATH-first order keeps an offline simulated server off the network, and an older rg on PATH would still win silently.",
           "anchor": {
             "type": "contains",
-            "text": "const VERSION = \u002215.1.0\u0022"
+            "text": "const system = yield* Effect.sync(() =\u003E which(executable))"
+          }
+        }
+      ]
+    },
+    {
+      "path": "packages/core/src/ripgrep/release.ts",
+      "sha256": "45208ff0450bc4e620c4bc003265fe0845c646870f7136acf2f35b2be8aa0cce",
+      "behaviors": [
+        {
+          "owner": "opencode-sdk-dotnet",
+          "behavior": "The ripgrep version upstream pins, with a SHA-256 per release asset. CI provisions that exact version with the pinned digests, so a moved constant or digest must be reviewed with the refresh rather than discovered as a failing filesystem live test. Which rg the server runs is decided in binary.ts.",
+          "anchor": {
+            "type": "contains",
+            "text": "export const VERSION = \u002216.0.0\u0022"
           }
         }
       ]
@@ -415,7 +529,7 @@
       "behaviors": [
         {
           "owner": "opencode-sdk-dotnet",
-          "behavior": "In stdio mode the serve command prints exactly one JSON line carrying the bound url to stdout after full boot and exits when stdin reaches EOF, which is the readiness line ServerReadyLine parses and the lease OpenCodeServer releases. In service mode it changes into the user home (which ServerIsolation\u0027s isolated home relies on), returns at once when a compatible incumbent already answers, and, when the bind finds the port in use, spends up to 15 seconds re-checking for a recognized incumbent and retrying the bind every 100 milliseconds: a recognized incumbent makes it exit 0 as the loser, and a freed port makes it the service. That exit 0 is the exit the Ensure election reads as a lost race and answers by doubling its spawn delay; a loser that exited non-zero would fail every multi-contender Ensure. On Windows, a service run from a package-manager or curl install first holds a second hard link to its own image under the cache directory, so an installer can replace the binary while the daemon runs; the pid and start time the stop door identifies it by are unchanged, and a daemon the stop door ends hard leaves that link for the next service start to sweep. An OPENCODE_PTY_HANDOFF that does not decode is logged and ignored, so the server starts with fresh persistent terminals instead of failing. In service mode with remote access configured, it attaches the remote-access tunnel in the background after binding; a tunnel failure is logged and changes neither the readiness line nor the exit status. In service mode it re-applies the saved service-config env over process.env, except XDG_STATE_HOME.",
+          "behavior": "In stdio mode the serve command prints exactly one JSON line carrying the bound url to stdout after full boot and exits when stdin reaches EOF, which is the readiness line ServerReadyLine parses and the lease OpenCodeServer releases. In service mode it changes into the user home (which ServerIsolation\u0027s isolated home relies on), returns at once when a compatible incumbent already answers, and, when the bind finds the port in use, spends up to 15 seconds re-checking for a recognized incumbent and retrying the bind every 100 milliseconds: a recognized incumbent makes it exit 0 as the loser, and a freed port makes it the service. That exit 0 is the exit the Ensure election reads as a lost race and answers by doubling its spawn delay; a loser that exited non-zero would fail every multi-contender Ensure. On Windows, a service run from a package-manager or curl install first holds a second hard link to its own image under the cache directory, so an installer can replace the binary while the daemon runs; the pid and start time the stop door identifies it by are unchanged, and a daemon the stop door ends hard leaves that link for the next service start to sweep. An OPENCODE_PTY_HANDOFF that does not decode is logged and ignored, so the server starts with fresh persistent terminals instead of failing. In service mode with remote access configured, it attaches the remote-access tunnel in the background after binding, unless managed policy denies experimental.server.pair, which it logs and then starts no tunnel; a tunnel failure is logged and changes neither the readiness line nor the exit status. In service mode it re-applies the saved service-config env over process.env, except XDG_STATE_HOME.",
           "anchor": {
             "type": "contains",
             "text": "JSON.stringify({ url })"
@@ -546,6 +660,22 @@
             "type": "contains",
             "text": ".text(request.payload)"
           }
+        },
+        {
+          "owner": "opencode-sdk-dotnet",
+          "behavior": "experimental.generate.transcription awaits the complete transcription and only then answers with a JSON body { data }, so no response headers arrive until the result is ready.",
+          "anchor": {
+            "type": "contains",
+            "text": "return { data: yield* generate.transcription(request.payload).pipe(Effect.mapError(generateError)) }"
+          }
+        },
+        {
+          "owner": "opencode-sdk-dotnet",
+          "behavior": "experimental.generate.speech returns a streamed response after the first audio chunk or an end of stream without audio. It sets cache-control: no-store and derives Content-Type from the format (mp3 if omitted, application/octet-stream for an unmapped format). The stream includes the first chunk if present, then the remaining audio.",
+          "anchor": {
+            "type": "contains",
+            "text": "return HttpServerResponse.stream(audio.stream, {"
+          }
         }
       ]
     },
@@ -597,10 +727,10 @@
       "behaviors": [
         {
           "owner": "opencode-sdk-dotnet",
-          "behavior": "The first-party client\u0027s event connection fails an attempt whose first event is not server.connected or that has not delivered it within 2 seconds, aborts a connected stream that stays silent for the idle timeout (45 seconds by default), treats every other error as a drop too, waits 1 second before reconnecting unless a resync forced the reconnect or the first failed attempt\u0027s reconnect hook resolved a new server, retries forever, and resubscribes without a Last-Event-ID, so it never asks the server to replay missed events. The SDK\u0027s event.subscribe reconnect mirrors this loop\u0027s connect bound, idle window, delay and retry rules, not its status, resync, reconnect hook or page-lifecycle handling, and adds a one-minute give-up.",
+          "behavior": "The first-party client\u0027s event connection fails an attempt whose first event is not server.connected or that has not delivered it within 2 seconds, aborts a connected stream that stays silent for the idle timeout (45 seconds by default), treats every other error as a drop too, waits the reconnectDelay option (1 second by default) before reconnecting unless a resync forced the reconnect or the first failed attempt\u0027s reconnect hook resolved a new server, restarts its attempt count after a connection that lived at least that delay, retries forever, and resubscribes without a Last-Event-ID, so it never asks the server to replay missed events. The SDK\u0027s event.subscribe reconnect mirrors this loop\u0027s connect bound, idle window, default delay, attempt reset and retry-forever rules and reports its own connection state; it does not take upstream\u0027s status store, resync, reconnect hook, page-lifecycle handling or a configurable delay.",
           "anchor": {
             "type": "contains",
-            "text": "const reconnectDelay = 1_000"
+            "text": "const defaultReconnectDelay = 1_000"
           }
         }
       ]
@@ -614,7 +744,49 @@
           "behavior": "The first-party shared event feed opens one source per client lazily and fans it out to independent subscriptions: a subscription opens nothing until its first read, and a pre-aborted one opens no source; a types filter is matched locally and always lets server.connected through; a late subscriber receives the latest cached server.connected but no earlier business event; each subscription queues at most 4,096 selected events, and the next one ends only that subscription with an overflow error and drops its backlog; a source failure or completion ends every subscription after the events it already queued, and a subscription whose signal has aborted ends at its next read, before any queued event or completion; and the last subscription to leave aborts the source. SubscribeOptions takes types, signal and onActivity, no headers. EventsClient\u0027s shared feed mirrors this model, with the divergences ADR-0041 records.",
           "anchor": {
             "type": "contains",
-            "text": "const capacity = 4_096"
+            "text": "if (queued.length === capacity) {"
+          }
+        }
+      ]
+    },
+    {
+      "path": "packages/client/src/promise/rpc.ts",
+      "sha256": "51ff52259d1416e9b0c2e02aa4ae04de3b587c391110eb3fab10b6758d2de339",
+      "behaviors": [
+        {
+          "owner": "opencode-sdk-dotnet",
+          "behavior": "The Promise client\u0027s RPC facade reads each RPC event as one more subscription on the shared event feed and selects that event\u0027s rpc.{id}.{name} type, which it formats itself, at the feed (#68027, [2.4.6]), so unrelated events never fill its queue; the feed still admits server.connected, which the facade skips. It yields only that type without a client-side transform, throws for an event name the definition lacks, and ends quietly once its signal aborts. EventsClientRpcExtensions.SubscribeAsync (RpcEventReader) mirrors the one shared feed and the RPC-only output, but still selects after the queue, so unrelated events count against its 4,096-event queue; selection at the feed is a refresh runtime item.",
+          "anchor": {
+            "type": "contains",
+            "text": "for await (const published of events.subscribe({ signal, types: [type] })) {"
+          }
+        }
+      ]
+    },
+    {
+      "path": "packages/client/src/effect/rpc.ts",
+      "sha256": "5b9db8d9254a60cc720f95a397515b4bcdc2473ed2edb904ee4eedecc1a49073",
+      "behaviors": [
+        {
+          "owner": "opencode-sdk-dotnet",
+          "behavior": "The Effect client\u0027s RPC facade selects the same single rpc.{id}.{name} type at the shared feed before its queue (#68027, [2.4.6]), fails the stream for an event name the definition lacks, and decodes each event\u0027s data with that event\u0027s schema. RpcEventReader mirrors the typed decode (data that does not match is an OpenCodeTransportException) and selects after the queue; selection at the feed is a refresh runtime item.",
+          "anchor": {
+            "type": "contains",
+            "text": "return subscribe({ types: [type] }).pipe("
+          }
+        }
+      ]
+    },
+    {
+      "path": "packages/client/src/rpc-runtime.ts",
+      "sha256": "b6ec0e16ab4061acc410c50c21e5a4c99e6155e834fdf6423b2d5305f3ff7f41",
+      "behaviors": [
+        {
+          "owner": "opencode-sdk-dotnet",
+          "behavior": "RpcRuntime.eventType builds an RPC event\u0027s wire type as rpc.{definition id}.{event name}, the string the Effect facade selects and matches. RpcEventDefinition builds the same string and RpcEventReader matches it ordinally.",
+          "anchor": {
+            "type": "contains",
+            "text": "return \u0060rpc.${definition.id}.${name}\u0060"
           }
         }
       ]
@@ -657,6 +829,14 @@
           "anchor": {
             "type": "contains",
             "text": "export const SessionsQuery = Schema.Struct({"
+          }
+        },
+        {
+          "owner": "opencode-sdk-dotnet",
+          "behavior": "The experimental context-usage read decodes topItems from the query text as an integer from 1 to 50 (NumberFromString with isInt, isGreaterThanOrEqualTo(1) and isLessThanOrEqualTo(50)), which its int query type mirrors; the bounds stay the server\u0027s to enforce (ADR-0037).",
+          "anchor": {
+            "type": "contains",
+            "text": "topItems: Schema.optional("
           }
         }
       ]
@@ -728,6 +908,22 @@
             "type": "contains",
             "text": "export type Info = {"
           }
+        },
+        {
+          "owner": "opencode-sdk-dotnet",
+          "behavior": "After SIGTERM or SIGINT a service has 10,000 ms (shutdownDeadline) to tear down. A teardown that overruns it is reported with what is still pending, and the process exits with code 1 after the log allowance (packages/cli/src/shutdown-deadline.ts); a teardown that finishes in time exits without waiting, and a second signal during teardown reports and exits at once. The stop poll in packages/client/src/service-timing.ts derives its budget from this value and the allowance.",
+          "anchor": {
+            "type": "contains",
+            "text": "export const shutdownDeadline = 10_000"
+          }
+        },
+        {
+          "owner": "opencode-sdk-dotnet",
+          "behavior": "shutdownLogFlush, 1,500 ms, is the allowance after an expired shutdown deadline for the file logger to flush before the forced exit; it is not spent on a shutdown that finishes in time. The stop poll budget adds it to the deadline.",
+          "anchor": {
+            "type": "contains",
+            "text": "export const shutdownLogFlush = 1_500"
+          }
         }
       ]
     },
@@ -756,6 +952,14 @@
             "type": "contains",
             "text": "export async function clear(file: string)"
           }
+        },
+        {
+          "owner": "opencode-sdk-dotnet",
+          "behavior": "prepare\u0027s handoff request waits at least 3,000 ms (HANDOFF_TIMEOUT) whatever shorter timeout its caller passes (#68168, [2.4.6]); the persistent-terminal shutdown after a failed handoff keeps the caller\u0027s timeout. The SDK\u0027s handoff door (ServicePtyHandoff) gives the ticket request the caller\u0027s timeout; the floor on that request only is a refresh runtime item.",
+          "anchor": {
+            "type": "contains",
+            "text": ".handoff({ signal: AbortSignal.timeout(Math.max(timeout, HANDOFF_TIMEOUT)) })"
+          }
         }
       ]
     },
@@ -779,10 +983,26 @@
       "behaviors": [
         {
           "owner": "opencode-sdk-dotnet",
-          "behavior": "The client\u0027s timing constants: a 2-second info request timeout, the 25 ms poll spacing, the spawn delays, and the stop poll ServiceTiming.Default mirrors value for value, plus the 120-second promiseTimeout that bounds the ensure loop by wall clock, which Ensure reads at its own pin.",
+          "behavior": "The client\u0027s timing constants: a 2-second info request timeout, the 25 ms poll spacing, and the spawn delays, which ServiceTiming.Default mirrors value for value, plus the 120-second promiseTimeout that bounds the ensure loop by wall clock, which Ensure reads at its own pin.",
           "anchor": {
             "type": "contains",
             "text": "requestTimeout: 2_000,"
+          }
+        },
+        {
+          "owner": "opencode-sdk-dotnet",
+          "behavior": "The stop poll checks immediately, then every 50 ms (stopPollInterval), the interval the shutdown budget is divided by; ServiceTiming.Default mirrors it.",
+          "anchor": {
+            "type": "contains",
+            "text": "const stopPollInterval = 50"
+          }
+        },
+        {
+          "owner": "opencode-sdk-dotnet",
+          "behavior": "Each termination rung (SIGTERM, then SIGKILL) permits up to ceil((shutdownDeadline \u002B shutdownLogFlush) / stopPollInterval) retries after its initial check: 230 at v2.6.4 (10,000 ms \u002B 1,500 ms from packages/client/src/service.ts, 50 ms apart), about 11.5 seconds, so before SIGKILL a stopping service gets its whole shutdown deadline plus the log allowance that follows an overrun (#69720). ServiceTiming.Default must mirror this budget.",
+          "anchor": {
+            "type": "contains",
+            "text": "stopPollAttempts: Math.ceil((shutdownDeadline \u002B shutdownLogFlush) / stopPollInterval),"
           }
         }
       ]
@@ -961,7 +1181,7 @@
       "behaviors": [
         {
           "owner": "opencode-sdk-dotnet",
-          "behavior": "Upstream\u0027s end-to-end service smoke asserts that the daemon it built writes a registration carrying the service identity (id, version, pid); it is a check on the daemon\u0027s output, not a client rule, and the SDK\u0027s reader still admits a registration without an id, as the client\u0027s own Info schema does.",
+          "behavior": "Upstream\u0027s end-to-end service smoke asserts that the daemon it built writes a registration carrying the service identity (an id and a password, with a pid that matches the server\u0027s own info; it does not check the version); it is a check on the daemon\u0027s output, not a client rule, and the SDK\u0027s reader still admits a registration without an id, as the client\u0027s own Info schema does.",
           "anchor": {
             "type": "contains",
             "text": "Registration is missing service identity"
@@ -1031,10 +1251,42 @@
       "behaviors": [
         {
           "owner": "opencode-sdk-dotnet",
-          "behavior": "A contender is spawned detached and hidden (windowsHide) with stdin and stdout ignored, stderr piped, and the parent environment overlaid; stderr is retained as an 8 KiB tail, error and close are observed, the child is unref\u0027d, and release drops the listener without signalling. The Ensure door\u0027s spawn seam ports that contract, windowsHide included. contenderPool keeps at most two attempts alive and recruits none while a failure is held; it keeps the first startup failure and reports it once no attempt is alive; a clean exit doubles the spawn delay up to its maximum and an answering service resets it; eviction releases the stopped pid\u0027s and finished attempts, drops the failure, and restarts the spawn clock; an unanswered registration waits one spawn delay before an attempt competes.",
+          "behavior": "A contender is spawned detached and hidden (windowsHide) with stdin and stdout ignored, stderr piped, and the parent environment with APPIMAGE, APPDIR, ARGV0 and OWD removed before the caller\u0027s explicit overlay, so a caller can still set them (#67594, [2.4.4]); the child is unref\u0027d, and release drops the listener without signalling. The Ensure door\u0027s spawn seam ports the spawn options, windowsHide included; the AppImage strip is a refresh runtime item. contenderPool keeps at most two attempts alive and recruits none while a failure is held; it keeps the first startup failure and reports it once no attempt is alive; a clean exit doubles the spawn delay up to its maximum and an answering service resets it; eviction releases the stopped pid\u0027s and finished attempts, drops the failure, and restarts the spawn clock; an unanswered registration waits one spawn delay before an attempt competes.",
           "anchor": {
             "type": "contains",
-            "text": "detached: true,"
+            "text": "env: { ...process.env, ...appImageEnv, ...env },"
+          }
+        },
+        {
+          "owner": "opencode-sdk-dotnet",
+          "behavior": "stderr is retained as an 8 KiB tail and a spawn error is observed; a contender counts as finished at a spawn error, at close, or 100 ms after exit, whichever comes first (#68281, [2.4.5]), because a process the server started can inherit stderr and hold it open after the server exits. The SDK\u0027s contender still waits for stderr end of file; the post-exit bound is a refresh runtime item.",
+          "anchor": {
+            "type": "contains",
+            "text": "return contender.error() !== undefined || contender.exited()"
+          }
+        },
+        {
+          "owner": "opencode-sdk-dotnet",
+          "behavior": "A contender terminated by SIGILL gets an unsupported-CPU hint, with a troubleshooting link, appended to its startup error message (\u0022Server process terminated by SIGILL. If this happens on every start, ...\u0022).",
+          "anchor": {
+            "type": "contains",
+            "text": "contender.child.signalCode === \u0022SIGILL\u0022 ? unsupportedCpuHint : \u0022\u0022"
+          }
+        },
+        {
+          "owner": "opencode-sdk-dotnet",
+          "behavior": "A contender that exits with the nonzero code 0xC000001D (STATUS_ILLEGAL_INSTRUCTION, the Windows form of SIGILL) gets the same unsupported-CPU hint as one terminated by SIGILL; other failing exit codes and signals get the startup error message without the hint.",
+          "anchor": {
+            "type": "contains",
+            "text": "const windowsIllegalInstruction = 0xc000001d"
+          }
+        },
+        {
+          "owner": "opencode-sdk-dotnet",
+          "behavior": "The startup error for a contender that exited with code 0xC000001D appends the unsupported-CPU hint to \u0022Server process exited with code ...\u0022; any other nonzero exit code gets the message without it, and exit code 0 produces no startup error.",
+          "anchor": {
+            "type": "contains",
+            "text": "contender.child.exitCode === windowsIllegalInstruction ? unsupportedCpuHint : \u0022\u0022"
           }
         }
       ]
@@ -1204,6 +1456,14 @@
             "type": "contains",
             "text": "an unanswered registration gets one spawn delay before an attempt competes"
           }
+        },
+        {
+          "owner": "opencode-sdk-dotnet",
+          "behavior": "Upstream\u0027s regression check for a descendant that inherits the contender\u0027s stderr and keeps it open: on non-Windows the contender is not finished at exit (on Windows the descendant does not keep the inherited stderr handle open, so the attempt may finish at exit, #69571); it is finished one drain delay later, and the pool reports the startup failure with its exit code and stderr tail (#68281, [2.4.5]).",
+          "anchor": {
+            "type": "contains",
+            "text": "reports a startup failure while a descendant keeps stderr open"
+          }
         }
       ]
     },
@@ -1217,6 +1477,20 @@
           "anchor": {
             "type": "contains",
             "text": "a version mismatch replaces the service, handing off terminals only when it is ready"
+          }
+        }
+      ]
+    },
+    {
+      "path": "packages/protocol/src/groups/blob.ts",
+      "sha256": "b974369a7e2d5abf254c6c7b5043594b62dd5b60867ea9cecb5d08ce43f4263f",
+      "behaviors": [
+        {
+          "owner": "opencode-sdk-dotnet",
+          "behavior": "The experimental blob list decodes limit from the query text as a positive integer, which its int query type mirrors (ADR-0037).",
+          "anchor": {
+            "type": "contains",
+            "text": "limit: Schema.NumberFromString.pipe(Schema.decodeTo(PositiveInt), Schema.optional)"
           }
         }
       ]
@@ -1313,10 +1587,26 @@
         },
         {
           "owner": "opencode-agents-ai",
-          "behavior": "After the turn ends, the run waits for the background jobs this prompt started (descendants included) before it finishes.",
+          "behavior": "After the turn ends, the run waits for the background jobs this prompt started in its session and its descendants, except persistent shell jobs, which outlive the turn by design.",
           "anchor": {
             "type": "contains",
-            "text": ".list({ sessionID: input.sessionID, descendants: true })"
+            "text": "(job) =\u003E job.time.started \u003E= since \u0026\u0026 !(job.kind === \u0022shell\u0022 \u0026\u0026 job.persistent === true),"
+          }
+        },
+        {
+          "owner": "opencode-agents-ai",
+          "behavior": "When no started job is left, the run keeps waiting only while a tracked job session has queued inbox work or is active; an active session the run does not track does not hold the wait.",
+          "anchor": {
+            "type": "contains",
+            "text": "return Object.keys(active).some((sessionID) =\u003E state.jobSessions.has(sessionID)) ? running : undefined"
+          }
+        },
+        {
+          "owner": "opencode-agents-ai",
+          "behavior": "CLI exit only (the run command\u0027s process, not library or server policy): before the process exits, the run quietly cancels the persistent shell jobs this prompt started (job.cancel with quiet: true); a failed list or cancel is ignored.",
+          "anchor": {
+            "type": "contains",
+            "text": ".map((job) =\u003E input.client.experimental.job.cancel({ id: job.id, quiet: true }).catch(() =\u003E {})),"
           }
         },
         {
@@ -1357,10 +1647,18 @@
       "behaviors": [
         {
           "owner": "opencode-agents-ai",
-          "behavior": "A reject settles every other pending request of the same session.",
+          "behavior": "A reject settles, with the same reply and feedback, every other pending request whose sessionID and source message ID both equal the rejected request\u0027s (two absent message IDs also match); a request from another step of the same session stays pending (packages/core/test/permission.test.ts).",
           "anchor": {
             "type": "contains",
-            "text": "// Feedback applies to the whole batch, so parallel asks don\u0027t end the step."
+            "text": "if (item.request.source?.messageID !== existing.request.source?.messageID) continue"
+          }
+        },
+        {
+          "owner": "opencode-sdk-dotnet",
+          "behavior": "An always reply saves only the save targets of the server\u0027s stored request, and only when it has any; the reply carries no targets of its own. A managed policy that denies saving leaves save off the request. HQ must offer Allow always only for a request with nonempty save targets.",
+          "anchor": {
+            "type": "contains",
+            "text": "if (input.reply === \u0022always\u0022 \u0026\u0026 existing.request.save?.length) {"
           }
         }
       ]
@@ -1571,6 +1869,124 @@
           "anchor": {
             "type": "contains",
             "text": "(token) =\u003E token.trim().toLowerCase() === MEDIA_URI_CAPABILITY,"
+          }
+        }
+      ]
+    },
+    {
+      "path": "packages/core/src/config/discovery.ts",
+      "sha256": "37d5eb5e7b1d34187706f0ea97204c36e3aa4c8c54a2b7d1663ec7068c0a8af5",
+      "behaviors": [
+        {
+          "owner": "opencode-sdk-dotnet",
+          "behavior": "The pinned server\u0027s Windows system configuration directory is ProgramData\\opencode on the root of the Windows directory\u0027s drive (the Bun build reads the system drive; the Node build assumes C:), never %ProgramData%, so no environment variable the launching process sets moves it. It loads as managed settings that override every source the SDK\u0027s test isolation map sets; under default platform discovery the Windows Group Policy registry value, when present, overrides it in turn. The SDK\u0027s test isolation (ServerIsolation, SystemConfigurationSources) depends on where this directory is, so a move must be reviewed with the refresh.",
+          "anchor": {
+            "type": "contains",
+            "text": "path.win32.parse(windowsDirectory()).root, \u0022ProgramData\u0022, \u0022opencode\u0022"
+          }
+        },
+        {
+          "owner": "opencode-sdk-dotnet",
+          "behavior": "On macOS the pinned server loads the per-user managed-preference plist under /Library/Managed Preferences/\u003Cuser\u003E/ only when the user name is one path segment: an empty name, . or .., or a name holding / or NUL leaves only the machine plist, the first present one winning. The user name comes from #config-host (host.bun.ts under Bun). The SDK test harness (SystemConfigurationSources) must check the same managed-preference candidates before an owned launch.",
+          "anchor": {
+            "type": "contains",
+            "text": "if (!user || user === \u0022.\u0022 || user === \u0022..\u0022 || /[/\\0]/.test(user)) return [machine]"
+          }
+        },
+        {
+          "owner": "opencode-sdk-dotnet",
+          "behavior": "On Windows the pinned server also loads managed config from the Config string value of the Group Policy registry key HKLM\\SOFTWARE\\Policies\\opencode (64-bit view) when global discovery is enabled and system discovery uses its default (a custom system directory replaces platform discovery). It overrides the Windows system directory, as the first applicable macOS managed-preferences plist does on macOS. The SDK test harness (SystemConfigurationSources) must check this value before an owned Windows launch.",
+          "anchor": {
+            "type": "contains",
+            "text": "registry: platformManaged \u0026\u0026 process.platform === \u0022win32\u0022,"
+          }
+        }
+      ]
+    },
+    {
+      "path": "packages/core/src/config/host.bun.ts",
+      "sha256": "d406f3c8f352b62e49210c04f33246ca275c4fafd98ad1e4c625fdef3d62609c",
+      "behaviors": [
+        {
+          "owner": "opencode-sdk-dotnet",
+          "behavior": "Under Bun the Windows directory that roots the system configuration directory comes from the kernel (GetSystemWindowsDirectoryW), not from %SystemRoot% or %windir%, so the launching process cannot move it.",
+          "anchor": {
+            "type": "contains",
+            "text": "kernel32.symbols.GetSystemWindowsDirectoryW(buffer, buffer.length)"
+          }
+        },
+        {
+          "owner": "opencode-sdk-dotnet",
+          "behavior": "Under Bun on macOS the user whose per-user managed-preference plist loads is the effective user from the user database (getpwuid), not $USER, which Bun\u0027s os.userInfo() returns; config/discovery.ts decides whether that name may name a plist. The SDK\u0027s harness refusal (SystemConfigurationSources) checks the per-user plist under Environment.UserName.",
+          "anchor": {
+            "type": "contains",
+            "text": "libc.symbols.getpwuid(process.geteuid!())"
+          }
+        },
+        {
+          "owner": "opencode-sdk-dotnet",
+          "behavior": "Under Bun on Windows the managed registry config is the Config value of HKLM\\SOFTWARE\\Policies\\opencode, read through advapi32 RegGetValueW with RRF_RT_REG_SZ in the 64-bit registry view whatever the process bitness. The flag accepts a REG_SZ value and, since RRF_NOEXPAND is not passed, also a REG_EXPAND_SZ value, which Windows returns with its environment references expanded. On the size query ERROR_FILE_NOT_FOUND means no policy, success proceeds to the data read, and any other status throws; a data read with a nonzero status throws.",
+          "anchor": {
+            "type": "contains",
+            "text": "const flags = RRF_RT_REG_SZ | RRF_SUBKEY_WOW6464KEY"
+          }
+        }
+      ]
+    },
+    {
+      "path": "packages/core/src/config/host.ts",
+      "sha256": "aa912114f30a5055043f7abcad06dddb62db462b993ae1a91de7d95b0c7527e2",
+      "behaviors": [
+        {
+          "owner": "opencode-sdk-dotnet",
+          "behavior": "In the default build (Node; the SDK\u0027s harness runs the Bun build instead) the Windows directory that roots the system configuration directory is assumed to be C:\\Windows rather than read from the environment, so that build reads C:\\ProgramData\\opencode whatever the launching process sets. Its user name comes from os.userInfo().",
+          "anchor": {
+            "type": "contains",
+            "text": "export const windowsDirectory = () =\u003E \u0022C:\\\\Windows\u0022"
+          }
+        },
+        {
+          "owner": "opencode-sdk-dotnet",
+          "behavior": "In the default build (Node) the same Config value is read with System32\\reg.exe query in the 64-bit view (/reg:64) under a 10-second timeout; reg.exe exit code 1 means no policy, and output without a Config REG_SZ line throws, so unlike the Bun build a REG_EXPAND_SZ value is refused there.",
+          "anchor": {
+            "type": "contains",
+            "text": "\u0022/v\u0022, \u0022Config\u0022, \u0022/reg:64\u0022]"
+          }
+        }
+      ]
+    },
+    {
+      "path": "packages/core/src/config.ts",
+      "sha256": "076c04db0b2bb19591ff0dbd04c5d3b678b76f0a36fdaf5b8f92ae02fcdfbff6",
+      "behaviors": [
+        {
+          "owner": "opencode-sdk-dotnet",
+          "behavior": "Managed settings load last, so they override every other config source, in this order: the system configuration directory, then the macOS managed preferences, then the Windows Group Policy registry value, each overriding the one before (the macOS and Windows sources never apply together). Managed policies split off in reverse source order and evaluate first, so they take precedence. The SDK test isolation must treat all three as sources that override what it sets.",
+          "anchor": {
+            "type": "contains",
+            "text": "...(sources.registry ? yield* loadRegistry(references).pipe(Effect.orDie) : []),"
+          }
+        },
+        {
+          "owner": "opencode-sdk-dotnet",
+          "behavior": "A failed Group Policy registry read is logged as a warning and the server loads config without it. A value that is read goes through config variable substitution, with the system configuration directory as its base, before it is parsed.",
+          "anchor": {
+            "type": "contains",
+            "text": "Effect.logWarning(\u0022failed to read managed registry config\u0022, {"
+          }
+        }
+      ]
+    },
+    {
+      "path": "packages/cli/src/services/service-urls.ts",
+      "sha256": "d769b9dee0f3554fd8fe70005184072bf8c1891eafccc2cfff8b9edaed60b7cb",
+      "behaviors": [
+        {
+          "owner": "opencode-sdk-dotnet",
+          "behavior": "The CLI gives a --server value without :// the https scheme, or http for a loopback host (localhost, a .localhost name, ::1 or 127.x), and refuses any scheme other than http or https. The SDK\u0027s explicit endpoint takes an absolute Uri and infers no scheme, so its CLI --server parity covers absolute URLs only.",
+          "anchor": {
+            "type": "contains",
+            "text": "export function inferServerURL(value: string)"
           }
         }
       ]
