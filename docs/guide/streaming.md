@@ -619,7 +619,7 @@ them. The marker is a transition boundary, not a durable event to save as the ne
 >
 > **The distributed `opencode` CLI starts its server without event persistence and exposes no switch
 > for it** — no serve flag, no environment variable, no configuration key. Observed on
-> `@opencode/cli@2.0.15` and confirmed in the CLI source at the pin (`v2.6.4`).
+> `@opencode/cli@2.0.15` and confirmed in the CLI source at the pin (`v2.6.5`).
 > For a session used only with that CLI, `ReadSessionLogAsync` returns one `log.synced`
 > frame and ends when `Follow` is unset or `False`. With `Follow = True` it returns the same
 > marker and then waits without delivering new events, even as the session changes.

@@ -112,7 +112,7 @@ internal static class SystemConfigurationSources
 
         if (platform == OSPlatform.Windows)
         {
-            // Upstream v2.6.4 reads HKLM only (packages/core/src/config/discovery.ts:69,155-165
+            // Upstream v2.6.5 reads HKLM only (packages/core/src/config/discovery.ts:69,155-165
             // and packages/core/src/config/host.bun.ts:26-50).
             // The probe uses RegGetValueW, not RegistryKey.OpenSubKey, which collapses other failures
             // into null as well as a missing key.
