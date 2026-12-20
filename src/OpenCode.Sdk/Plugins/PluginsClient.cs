@@ -48,7 +48,7 @@ public class PluginsClient
     }
 
     /// <summary>
-    /// Read plugin GUI manifest. Read an active plugin&apos;s Psychoscript `./gui-experimental` manifest descriptor (`directory`, `manifest`, `revision`, and `options`). Fails with not found when no active plugin has the id or the plugin exports no supported `./gui-experimental` manifest.
+    /// Read plugin GUI manifest. Read an active plugin&apos;s Psychoscript `./gui-experimental` manifest descriptor (`directory`, `manifest`, `revision`, and `options`). Pass `include=files` to also return the folder&apos;s UTF-8 source and asset files for web and remote clients. Fails with not found when no active plugin has the id or the plugin exports no supported `./gui-experimental` manifest.
     /// </summary>
     /// <param name = "request">The request shaping the query; its required members have no server default.</param>
     /// <param name = "requestOptions">The per-call options.</param>

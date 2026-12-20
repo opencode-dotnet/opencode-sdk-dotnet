@@ -532,6 +532,8 @@ PersistentPtyUpdatedData owner=PersistentPtys reached-by=Events
 PluginCheckRequest owner=Plugins reached-by=Plugins
 PluginFeatures owner=Plugins reached-by=Plugins
 PluginGuiBundle owner=Plugins reached-by=Plugins
+PluginGuiFile owner=Plugins reached-by=Plugins
+PluginGuiRequestInclude owner=Plugins reached-by=Plugins
 PluginInfo owner=Plugins reached-by=Plugins
 PluginNotFoundError owner=Plugins reached-by=Plugins
 PluginSourceBuiltin owner=Plugins reached-by=Plugins

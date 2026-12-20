@@ -32,4 +32,18 @@ public sealed record PluginGuiBundle
     /// </summary>
     [JsonPropertyName("options")]
     public required IReadOnlyDictionary<string, JsonElement> Options { get; init; }
+
+    /// <summary>
+    /// Gets the files value.
+    /// </summary>
+    [JsonPropertyName("files")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<PluginGuiFile>? Files { get; init; }
+
+    /// <summary>
+    /// Gets the files error value.
+    /// </summary>
+    [JsonPropertyName("filesError")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? FilesError { get; init; }
 }

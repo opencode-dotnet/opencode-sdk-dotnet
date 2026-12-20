@@ -1197,6 +1197,7 @@
 /Plugins/Internal/OpenCodeRoutes.Plugins.cs linguist-generated
 /Plugins/Internal/PluginCheckResponseAdapter.cs linguist-generated
 /Plugins/Internal/PluginCheckResponseEnvelope.cs linguist-generated
+/Plugins/Internal/PluginGuiRequestIncludeJsonConverter.cs linguist-generated
 /Plugins/Internal/PluginGuiResponseAdapter.cs linguist-generated
 /Plugins/Internal/PluginGuiResponseEnvelope.cs linguist-generated
 /Plugins/Internal/PluginListResponseAdapter.cs linguist-generated
@@ -1211,6 +1212,8 @@
 /Plugins/Models/IPluginState.cs linguist-generated
 /Plugins/Models/PluginFeatures.cs linguist-generated
 /Plugins/Models/PluginGuiBundle.cs linguist-generated
+/Plugins/Models/PluginGuiFile.cs linguist-generated
+/Plugins/Models/PluginGuiRequestInclude.cs linguist-generated
 /Plugins/Models/PluginInfo.cs linguist-generated
 /Plugins/Models/PluginNotFoundError.cs linguist-generated
 /Plugins/Models/PluginSourceBuiltin.cs linguist-generated

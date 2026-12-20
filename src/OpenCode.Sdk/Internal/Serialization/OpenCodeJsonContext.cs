@@ -592,6 +592,8 @@ namespace OpenCode.Sdk.Internal;
 [JsonSerializable(typeof(PluginCheckResponseEnvelope))]
 [JsonSerializable(typeof(PluginFeatures))]
 [JsonSerializable(typeof(PluginGuiBundle))]
+[JsonSerializable(typeof(PluginGuiFile))]
+[JsonSerializable(typeof(PluginGuiRequestInclude))]
 [JsonSerializable(typeof(PluginGuiResponseEnvelope))]
 [JsonSerializable(typeof(PluginInfo))]
 [JsonSerializable(typeof(PluginListResponseEnvelope))]

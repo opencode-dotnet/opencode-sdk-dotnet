@@ -3325,6 +3325,11 @@
       "reason": "A plugin id; upstream's client takes a string."
     },
     {
+      "operationId": "plugin.gui",
+      "parameter": "revision",
+      "reason": "An opaque GUI revision the server returned in `PluginGuiBundle.Revision` for `include=files`; upstream's client takes a string."
+    },
+    {
       "operationId": "experimental.artifacts.list",
       "parameter": "sessionID",
       "reason": "A session ID; upstream's client takes a string."
