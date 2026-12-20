@@ -18,8 +18,8 @@ Nightly builds of `master` are on
 
 ### 🔌 Protocol changes
 
-- The SDK pins opencode `2.6.5`, where it pinned `2.4.3`. `OpenCodeServer.ResolveAsync`
-  compares an explicit server's version with `2.6.5` when reporting a version mismatch.
+- The SDK pins opencode `2.6.6`, where it pinned `2.4.3`. `OpenCodeServer.ResolveAsync`
+  compares an explicit server's version with `2.6.6` when reporting a version mismatch.
 - `UpdateConfigAsync` waits for the calling location's reload attempt. A `204` confirms the
   write even if the reload failed. Use `GetConfigAsync` to check the loaded configuration.
 - **Breaking:** `ExperimentalBlobResponse` holds the blob's metadata in `Blob`, an `IBlobInfo`, in

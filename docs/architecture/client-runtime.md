@@ -74,10 +74,10 @@ upstream's behaviour. Each one is listed, with its reason, in the section it con
     `src/http/HTTPContext.rs:333-342` and `:1605-1643`).
   - The native desktop client (`ureq`) sets fixed idle limits of its own. It reuses an idle
     connection for at most 30 s for reads and 4 s for writes
-    (`packages/desktop/crates/opencode-kit/src/client/http.rs:51-59`, applied at `:129-133` and
-    `:644-645` at the pin). A `GET` or `HEAD` whose first attempt fails with a stale-socket error
+    (`packages/desktop/crates/opencode-kit/src/client/http.rs:89-97`, applied at `:167-171` and
+    `:685-686` at the pin). A `GET` or `HEAD` whose first attempt fails with a stale-socket error
     is retried once on a fresh socket, only before response headers arrive and only when no timeout
-    is set or its timeout still has time left (`:76-105`, called at `:277-287`).
+    is set or its timeout still has time left (`:114-143`, called at `:315-325`).
 
   The .NET handlers and the SDK's setting:
   - **.NET Framework**: the SDK applies the value as `ServicePoint.MaxIdleTime`. `HttpWebResponse`
@@ -805,7 +805,7 @@ resolves the message's network window from those carried traits.
   extension over the generated `RpcClient.CallAsync`, so a mocking `RpcClient` drives it. The
   input is serialized with the method's input metadata, null included: a null input sends
   `"input": null`, as upstream's `JSON.stringify` keeps a null input
-  (`packages/client/src/promise/generated/client.ts:2273`, `:376-381`). A typed call has no
+  (`packages/client/src/promise/generated/client.ts:3003`, `:376-381`). A typed call has no
   omitted input; upstream omits only an `undefined` input, which a typed .NET call cannot
   express. `location` is the operation's `location[directory]` query, upstream's
   `options.location`; `OpenCodeRequestOptions.Location` stays the header channel. `NoThrow` is
@@ -829,7 +829,7 @@ resolves the message's network window from those carried traits.
   nothing upstream accepts, so it is not a divergence (the lead's ruling, 2026-11-15). Every other failure propagates unchanged, as the same instance:
   other declared errors, an error body that did not parse, transport failures and
   cancellation. Upstream's facade tests only the body's `_tag`
-  (`packages/client/src/promise/generated/types.ts:3250-3260`); the raw door reads tags by
+  (`packages/client/src/promise/generated/types.ts:3254-3264`); the raw door reads tags by
   status ([Error channels](#error-channels)), so an RPC-tagged body on another declared status
   arrives as `UnknownOpenCodeError` and propagates as an `OpenCodeApiException`.
 - `client.Events.SubscribeAsync(rpcEvent, cancellationToken)` is one more subscription on the

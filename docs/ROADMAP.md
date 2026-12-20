@@ -53,12 +53,12 @@ accepted OpenAPI snapshot and rides one hand-written transport runtime.
   change must pass before it is called done.
 - **Terminal lifetime** — consumer cancellation, send deadlines, local viewport ordering, and shared
   cleanup are implemented. `architecture/client-runtime.md` and ADR-0023 own the contract.
-- **Upstream refreshes** — the accepted pin follows upstream's release tags, now `v2.6.5`, with no
+- **Upstream refreshes** — the accepted pin follows upstream's release tags, now `v2.6.6`, with no
   compatibility layer between them, and the CHANGELOG lists what each refresh changes. Three restore
   patches apply: the artifact and skill-file `location` query style
   ([anomalyco/opencode#60960](https://github.com/anomalyco/opencode/issues/60960)) and the user-file
   media attachment ([anomalyco/opencode#64246](https://github.com/anomalyco/opencode/issues/64246)).
-  Upstream's `v2.6.5` document still links the SSE payloads, so their patch stays retired
+  Upstream's `v2.6.6` document still links the SSE payloads, so their patch stays retired
   ([#56](https://github.com/opencode-dotnet/opencode-sdk-dotnet/issues/56)). CI checks generated
   output and tests the pin on Windows (`net472`, `net10.0`, `net11.0`) and Linux and macOS
   (`net10.0`, `net11.0`). The refresh procedure separately verifies the receipt.
