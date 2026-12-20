@@ -29,6 +29,7 @@ internal static class QueryRequestEmitter
     private static GeneratedSource EmitQueryRequest(OperationPlan operation, GeneratedNamespacePlan namespaces)
     {
         var queryRequest = operation.QueryRequest!;
+        var declared = queryRequest.Properties.Where(static property => !property.IsInherited).ToArray();
         var declaration = SyntaxFactory.RecordDeclaration(SyntaxFactory.Token(SyntaxKind.RecordKeyword), queryRequest.TypeName)
             .AddAttributeLists(ExperimentalAttributeSyntax.Emit(operation.ExperimentalDiagnostic))
             .WithModifiers(SyntaxFactory.TokenList(
@@ -36,11 +37,10 @@ internal static class QueryRequestEmitter
                 SyntaxFactory.Token(SyntaxKind.SealedKeyword)))
             .WithOpenBraceToken(SyntaxFactory.Token(SyntaxKind.OpenBraceToken))
             .WithCloseBraceToken(SyntaxFactory.Token(SyntaxKind.CloseBraceToken))
-            .WithMembers(SyntaxFactory.List<MemberDeclarationSyntax>(
+            .WithMembers(SyntaxFactory.List(
             [
-                .. queryRequest.Properties
-                    .Where(static property => !property.IsInherited)
-                    .Select(static property => EmitProperty(property)),
+                .. declared.Select(static property => EmitProperty(property)),
+                .. EmitRedactingToString(queryRequest.TypeName, declared),
             ]))
             .WithLeadingTrivia(DocumentationSyntax.Documentation(RequestDocumentation(operation)));
         if (queryRequest.DerivesFromListRequest)
@@ -50,10 +50,14 @@ internal static class QueryRequestEmitter
         }
 
         // Every other query kind is a spine type in the client namespace; only a generated
-        // enum lives with the models.
-        var usings = queryRequest.Properties.Any(static property => property.Kind is QueryValueKind.Enum or QueryValueKind.EnumList)
-            ? new[] { namespaces.Models, }
-            : [];
+        // enum lives with the models. A masked member prints through the runtime's record printer.
+        string[] usings =
+        [
+            .. queryRequest.Properties.Any(static property => property.Kind is QueryValueKind.Enum or QueryValueKind.EnumList)
+                ? [namespaces.Models]
+                : Array.Empty<string>(),
+            .. declared.Any(static property => property.IsRedacted) ? [namespaces.Internal] : Array.Empty<string>(),
+        ];
         declaration = DocumentationSyntax.DocumentedType(declaration, queryRequest.Documentation);
         var unit = EmissionSyntax.CompilationUnit(namespaces.Public, usings, [declaration]);
         return EmissionSyntax.CreateSource(
@@ -105,6 +109,26 @@ internal static class QueryRequestEmitter
 
     private static TypeSyntax EnumType(QueryPropertyPlan property) => TypeSyntaxEmitter.EmitNamed(property.EnumTypeName
         ?? throw new InvalidOperationException($"Query property '{property.PropertyName}' has no enum type name."));
+
+    /// <summary>
+    /// A record with a masked query property prints itself (ADR-0028): its declared members in
+    /// order, the masked ones through <c>RecordPrinter.Redact</c>, whatever their value kind. It
+    /// overrides ToString rather than declaring PrintMembers, which a sealed record with no record
+    /// base may only declare private (CS8879).
+    /// </summary>
+    private static IEnumerable<MemberDeclarationSyntax> EmitRedactingToString(string typeName, IReadOnlyList<QueryPropertyPlan> declared)
+    {
+        if (!declared.Any(static property => property.IsRedacted))
+        {
+            yield break;
+        }
+
+        yield return RecordPrinterSyntax.ToStringOverride(
+            RecordPrinterSyntax.Format(typeName, declared.Select(static property => RecordPrinterSyntax.Member(
+                property.PropertyName,
+                property.IsRedacted ? RecordPrinterSyntax.Redact(SyntaxFactory.IdentifierName(property.PropertyName)) : null))),
+            "Prints the record's members with its secret members masked.");
+    }
 
     private static string RequestDocumentation(OperationPlan operation)
     {
