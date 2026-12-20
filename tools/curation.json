@@ -1423,7 +1423,7 @@
       "reason": "Describe the upstream route group exposed by this family.",
       "sources": [
         {
-          "location": "packages/protocol/src/groups/plugin.ts:78",
+          "location": "packages/protocol/src/groups/plugin.ts:81",
           "excerpt": "      description: \"Experimental plugin routes.\","
         }
       ]
@@ -1436,7 +1436,7 @@
       "reason": "Describe the upstream route group exposed by this family.",
       "sources": [
         {
-          "location": "packages/protocol/src/groups/plugin.ts:78",
+          "location": "packages/protocol/src/groups/plugin.ts:81",
           "excerpt": "      description: \"Experimental plugin routes.\","
         }
       ]
