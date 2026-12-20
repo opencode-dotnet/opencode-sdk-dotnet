@@ -1,6 +1,6 @@
 # 📝 Requests
 
-Date: 2026-12-19
+Date: 2026-12-20
 
 Every operation that sends anything takes one request record. They are plain immutable records you
 fill with an object initializer — with one twist worth knowing before you write your first `PATCH`:
@@ -433,9 +433,23 @@ null `Model` is normal: the server picks the model at each turn, as
 A new subagent session records the model the call names, else its agent's, else its parent's,
 when one of them is set. If the parent uses an OpenAI model with the `persistent` variant,
 the subagent tool drops that variant when inheriting the model. A Code Mode `agent()` child
-keeps it. A fork or an import copies the recorded model, and `SwitchModelAsync` sets it later.
+keeps it. A command that runs as a subagent records the command's model, else its agent's (the
+command's agent, or the parent's agent when the command names none), else the parent's. A new
+child session an automation creates records the model the automation names, else its subagent's,
+else the model of the session that created the automation. Neither drops the `persistent` variant. A fork
+or an import copies the recorded model, and `SwitchModelAsync` sets it later.
 To see which model ran, read `SessionMessageAssistant.Model` on each assistant message that
 `EnumerateMessagesAsync` yields.
+
+### Provider chunk timeout
+
+`ProviderSettings.ChunkTimeout` and `ConfigProviderSettings.ChunkTimeout` set how long the server
+waits for data from the model provider; `false` disables the limit. They are the server's timers
+toward the provider. Neither is the SDK's connection-pool idle timeout or a network timeout of an
+SDK call. As upstream implements it at the pin, an HTTP model request waits up to 900,000 ms
+(15 minutes) between response chunks when the setting is unset. A session turn sent to a model
+whose transport is `websocket` uses the same setting as the socket's idle timeout, and falls back
+to 30 minutes when it is unset.
 
 ### Session permissions
 

@@ -94,6 +94,15 @@ Nightly builds of `master` are on
   cancellation token sets the total deadline. There is no network inactivity window unless you
   set one for the call. If you do, the call fails if the send or a buffered body read stalls for
   that long.
+- The requests guide says which model a command that runs as a subagent records, and which model
+  a new child session an automation creates records. A new section explains `ChunkTimeout`: how long the server
+  waits for the model provider, which is 900,000 ms for HTTP and 30 minutes for a session WebSocket
+  when the setting is unset. It is not an SDK timeout.
+- The errors guide corrects its advice for a refused worktree remove. For an existing managed
+  directory whose repository is missing, an unforced remove answers `ForceRequired` `true` and
+  deletes nothing. On Windows, a retry after a partial removal can require force when the directory
+  remains but the server can no longer find its repository. A successful forced discard removes the
+  directory and its inventory row.
 
 ## [2.1.1] - 2026-12-03
 

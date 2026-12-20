@@ -1,6 +1,6 @@
 # 🧱 Errors and responses
 
-Date: 2026-12-19
+Date: 2026-12-20
 
 Every one-shot call of a client family answers with a **response envelope** that carries the same four members no
 matter which operation produced it, and every failure is either a typed API error you can branch on
@@ -207,30 +207,34 @@ sent without an `Authorization` header is the same signal.
 
 ### When a worktree remove is refused
 
-`WorktreesClient.RemoveWorktreeAsync` answering 400 `WorktreeError` did not finish the removal:
-the worktree is still in the inventory, so re-list before treating a removal as done. A refusal can
-still have removed part of the worktree. `Data.ForceRequired` says which kind of refusal it was:
+`WorktreesClient.RemoveWorktreeAsync` answering 400 `WorktreeError` means the removal did not
+complete. Re-list to see whether the worktree is still recorded, and check the directory for a
+partial removal. With the built-in git strategy, `Data.ForceRequired` is the server's force advice:
 
 | `ForceRequired` | What it means | What helps |
 |---|---|---|
-| `true` | The worktree carries changes git will not discard, and git refused before it deleted anything | Retry with `Force = true` |
-| `false` | The server ran `git worktree remove` and git failed part way. Git does not roll back, so the worktree's files and its git metadata can already be gone while the directory and the inventory row remain | Read `Data.Message` — it is git's own stderr — and see below |
-| `null` | The server refused before it ran git — or, after a partial removal, found no git worktree left at the directory (`Worktree directory unavailable`) | Fix the request; after a partial removal, recover as below |
+| `true` | The server recognized a dirty-worktree message from git, or it refused an unforced removal because it could not find the repository: the project checkout is gone, or no git repository is discoverable from the worktree's directory. In the latter case it did not attempt deletion | Check `Data.Message` and inspect the directory. Retry with `Force = true` only once you know the worktree holds nothing you need: a forced removal discards its changes, and when the repository is missing it deletes the whole directory recursively and then drops the inventory row |
+| `false` | Git exited unsuccessfully without a recognized dirty-worktree message. The removal may have been partial: git does not roll back, so the worktree's files and its git metadata can already be gone while the directory and the inventory row remain | Inspect the directory, the inventory and `Data.Message` (git's stderr, else its stdout, else `Git failed`), and see below |
+| `null` | The server supplied no force advice. The directory may be unavailable (`Worktree directory unavailable`), running git may have failed, or a forced cleanup may have failed | Check `Data.Message` and the directory; if you deleted the directory yourself, refresh the inventory as below |
 
-The `false` arm is the surprising one. Observed on Windows on `@opencode/cli@2.0.15`; the current pin keeps the same location lifetime and the same `git worktree remove` path:
+The `false` arm is the surprising one. Observed on Windows on `@opencode/cli@2.0.15`; the current pin keeps the same `git worktree remove` path:
 `Data.Message` is git's `error: failed to delete '<dir>': Permission denied`, and the directory is
-left empty. The process that holds it is the server's own. The server keeps a location alive for
-every directory it has served — one request addressed to the worktree, for example through a
-client whose `Location` names it, is enough — and when the opencode configuration enables a local
-(stdio) MCP server, that location runs it with the worktree as its working directory. Removing the
-worktree does not release its location, and on Windows a process's working directory cannot be
-deleted. `Force` deletes the same directory, so it cannot help, and a retry answers
-`Worktree directory unavailable` with `ForceRequired` `null`, because no git worktree is left
-there.
+left empty. The process that holds it is the server's own. The server can cache a location after
+one request addressed to the worktree, for example through a client whose `Location` names it,
+and may evict it later if idle eviction is enabled. When the opencode configuration enables a local (stdio)
+MCP server without its own `cwd`, that location runs it with the worktree as its working
+directory. Removing the worktree does not release its location, and on Windows a process's
+working directory cannot be deleted. `Force` deletes the same directory, so it cannot help while
+that process holds it. For a managed directory that still exists, an unforced retry returns
+`ForceRequired` `true` if the project checkout is gone or the server cannot discover a repository.
+Discovery also searches parent directories. If it finds a repository, the server tries
+`git worktree remove` again; if that fails, inspect `Data.Message` before retrying.
 
-To prevent it, evict the worktree's location before you remove the worktree. Eviction is
-upstream's debug route (`DELETE /api/debug/location`); it shuts the location down, its MCP servers
-included:
+To prevent it, finish the work that uses the worktree, then evict its location before you remove
+the worktree. Eviction is upstream's debug route (`DELETE /api/debug/location`): it removes the
+location from the server's cache and signals shutdown. A request still running there can keep its
+local MCP process alive after eviction returns, so on Windows wait until no process holds the
+directory before you remove the worktree:
 
 ```csharp
 await client.Debug.EvictLocationAsync(new DebugLocationEvictRequest
@@ -246,25 +250,32 @@ await client.Worktrees.RemoveWorktreeAsync(new WorktreeRemoveRequest
 });
 ```
 
-Two other ways avoid the holder: give each local MCP server an absolute `cwd` in the opencode
-configuration, so none runs inside a worktree, or stop the server — disposing the `OpenCodeServer`
+Two other ways avoid the holder: give each local MCP server an absolute `cwd` outside all worktrees
+in the opencode configuration, so none runs inside one, or stop the server — disposing the `OpenCodeServer`
 you started ends every location it holds.
 
-To recover a partial removal, evict the location, delete the leftover directory yourself, then
-refresh the inventory, which drops a row whose directory is gone:
+To recover a partial removal, evict the location, re-list the worktrees and inspect the
+directory; keep anything you need. If the directory is gone, refresh the inventory, which drops a
+row whose directory is gone. If it remains and the server reports a missing repository, retry with
+`Force = true` only if the whole directory is disposable: the server deletes it recursively and
+drops the row once that succeeds. If the server still finds a repository and the removal fails
+again, read `Data.Message` before you retry. You can instead delete a confirmed empty leftover on
+the server's file system, then refresh the inventory. This example assumes `worktree` names that
+same directory on the client:
 
 ```csharp
 await client.Debug.EvictLocationAsync(new DebugLocationEvictRequest
 {
     Location = new LocationSelector { Directory = worktree },
 });
-Directory.Delete(worktree, recursive: true);
+Directory.Delete(worktree, recursive: false);
 await client.Worktrees.RefreshWorktreesAsync(new WorktreeRefreshRequest { ProjectId = projectId });
 ```
 
-All of this is one build's observed behaviour, not a contract: the declared answers stay 204 / 400
-/ 401. Linux and macOS let a process's working directory be deleted, so this refusal is not
-expected there.
+The holder is one build's observed behaviour, and the rest is upstream's implementation at the
+pin, not a contract. The operation declares 204, 400, 401 and 404 (`ProjectNotFoundError` for an
+unknown project). Linux and macOS let a process's working directory be deleted, so the holder's
+refusal is not expected there.
 
 ## 🔍 Guarded payload accessors
 
