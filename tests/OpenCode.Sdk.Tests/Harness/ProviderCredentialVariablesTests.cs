@@ -71,6 +71,9 @@ public sealed class ProviderCredentialVariablesTests
                      "ANTHROPIC_API_KEY", "OPENAI_API_KEY", "AWS_SECRET_ACCESS_KEY",
                      "SNOWFLAKE_CORTEX_TOKEN", "EXA_API_KEY", "FIRECRAWL_API_KEY", "PARALLEL_API_KEY", "TAVILY_API_KEY", "TINYFISH_API_KEY",
                      "CF_AIG_TOKEN", "VERCEL_OIDC_TOKEN", "CLOUDFLARE_WORKERS_AI_TOKEN",
+                     "BIFROST_API_KEY", "BIFROST_BASE_URL", "KONG_API_KEY", "KONG_BASE_URL",
+                     "LITELLM_API_KEY", "LITELLM_PROXY_API_KEY", "LITELLM_BASE_URL", "LITELLM_PROXY_URL",
+                     "PORTKEY_API_KEY", "PORTKEY_BASE_URL",
                      "GOOGLE_VERTEX_API_KEY", "MODAL_PROXY_TOKEN", "AICORE_SERVICE_KEY",
                      "GOOGLE_VERTEX_PROJECT", "GOOGLE_CLOUD_PROJECT", "GCP_PROJECT", "GCLOUD_PROJECT",
                      "GOOGLE_APPLICATION_CREDENTIALS", "CLOUDSDK_CONFIG", "AZURE_CONFIG_DIR",
@@ -88,8 +91,8 @@ public sealed class ProviderCredentialVariablesTests
     /// <summary>
     /// Fails when the pin gains an env method the scrub would not remove, read with a parser of
     /// its own rather than the scan's. A method whose names are not a literal list is computed;
-    /// the pin has two, the catalog's and the web search registration's, whose names are the
-    /// catalog's or literals the scan reads, and a new one fails here until it is read. A method's names are the property that
+    /// the catalog supplies its own names, and web search and the four gateways supply literals
+    /// the scan reads. A new one fails here until it is reviewed. A method's names are the property that
     /// follows its type, so a method whose next property is anything else fails here rather than
     /// letting the parser read some later, unrelated list.
     /// </summary>
@@ -109,10 +112,10 @@ public sealed class ProviderCredentialVariablesTests
             unpaired.AddRange(Enumerable.Repeat(FileSystem.Path.GetFileName(file), methods.Unpaired));
         }
 
-        string[] expectedComputed = ["models-dev.ts", "provider.ts"];
+        string[] expectedComputed = ["models-dev.ts", "provider.ts", "bifrost.ts", "kong.ts", "litellm.ts", "portkey.ts"];
         await Assert.That(unpaired).IsEmpty();
         // Only membership and cardinality matter, not order.
-        await Assert.That(computed).IsEquivalentTo(expectedComputed, CollectionOrdering.Any);
+        await Assert.That(computed).IsEquivalentTo(expectedComputed, CollectionOrdering.Any).Because(string.Join(", ", computed));
         await Assert.That(declared).Contains("SNOWFLAKE_CORTEX_PAT");
         await Assert.That(declared.Where(name => !credentials.Names.Contains(name))).IsEmpty();
     }
@@ -210,8 +213,9 @@ public sealed class ProviderCredentialVariablesTests
 
     /// <summary>
     /// The scan sees a literal index and a member read; an index computed at run time names
-    /// nothing it can see. The pin has one, Bedrock walking its own list of AWS chain literals,
-    /// which the scan and the <c>AWS_</c> prefix both cover. A new one fails here until it is read.
+    /// nothing it can see. Bedrock walks the AWS chain and the gateways use literal URL variables
+    /// (LiteLLM walks a list). The other gateway and discovery reads walk the provider's configured
+    /// env list, which the isolated test documents do not supply. Check each file, index and count.
     /// </summary>
     [Test]
     public async Task PinnedSourceFiles_Should_Read_A_Computed_Variable_Name_Only_Where_It_Is_Covered(CancellationToken cancellationToken)
@@ -226,14 +230,27 @@ public sealed class ProviderCredentialVariablesTests
             {
                 if (source.AsSpan(read + ComputedRead.Length).TrimStart() is not ['"', ..])
                 {
-                    computed.Add(FileSystem.Path.GetFileName(file));
+                    var expression = source.AsSpan(read);
+                    var end = expression.IndexOf(']');
+                    computed.Add(FileSystem.Path.GetFileName(file) + ": " + expression[..(end + 1)].ToString());
                 }
             }
         }
 
-        string[] expected = ["amazon-bedrock.ts"];
-        // Only membership and cardinality matter; this expected collection has one item.
-        await Assert.That(computed).IsEquivalentTo(expected, CollectionOrdering.Any);
+        string[] expected =
+        [
+            "amazon-bedrock.ts: process.env[name]",
+            .. Enumerable.Repeat("bifrost.ts: process.env[baseURLEnv]", 3),
+            "bifrost.ts: process.env[name]",
+            "discovery.ts: process.env[name]",
+            .. Enumerable.Repeat("kong.ts: process.env[baseURLEnv]", 3),
+            "kong.ts: process.env[name]",
+            .. Enumerable.Repeat("litellm.ts: process.env[name]", 4),
+            .. Enumerable.Repeat("portkey.ts: process.env[baseURLEnv]", 2),
+            "portkey.ts: process.env[name]",
+        ];
+        computed.Sort(StringComparer.Ordinal);
+        await Assert.That(computed).IsEquivalentTo(expected, CollectionOrdering.Matching).Because(string.Join(", ", computed));
     }
 
     [Test]
