@@ -597,6 +597,47 @@ action (`AutomationCodeActionInput`) it limits the program, independently of any
 For a fixed shell action (`AutomationShellActionInput`) it includes launch time and stops the
 command on expiry. Neither action has a run limit by default.
 
+### Plugin GUI files
+
+`GetGuiAsync` with `Include = PluginGuiRequestInclude.Files` also returns the files of the plugin's
+`Directory` that its GUI loads, as UTF-8 text sorted by path. Each `PluginGuiFile.Path` is relative
+to `Directory` and uses `/` on every platform. As upstream implements it at the pin, the server keeps
+`plugin.toml`, `.js`, `.jsx`, `.ts`, `.tsx`, `.json`, `.html`, `.css` and `.wgsl` files, and `.svg`
+files under `icons/` at most two folders deep. It skips type declarations (`.d.ts`), folders whose
+name starts with `.`, `node_modules` and `target`, links that lead outside `Directory`, files that
+are not valid UTF-8, and files it cannot read. It reads folders at most 15 levels below `Directory`
+and does not report the deeper ones it skips.
+
+The server returns no files when the folder exceeds a limit: 512 files, 2 MiB in one file, or
+16 MiB in total. `FilesError` then names the limit, for example
+`plugin folder exceeds 512 file limit`. A plugin whose directory no longer exists returns an
+empty list.
+
+With `Include`, `Revision` covers the files too. Check `FilesError` first: the server reports an
+exceeded limit whatever revision you sent, and that response's `Revision` does not cover any files.
+Otherwise, when `Files` is set, it holds the current files; an empty list is a valid set. Keep that set with its
+`Revision`, and send the revision back in a later request: when nothing changed, the bundle comes
+back with that revision and `Files` null, so keep the files you have. The SDK treats the revision as
+opaque text:
+
+```csharp
+// Use the ID of an active plugin that has a GUI.
+var request = new PluginGuiRequest { Id = "acme.gui", Include = PluginGuiRequestInclude.Files };
+IReadOnlyList<PluginGuiFile>? files = null;
+string? revision = null;
+
+// Run this whenever you need the files; it downloads them only when they changed.
+var gui = (await client.Plugins.GetGuiAsync(request with { Revision = revision })).Gui;
+if (gui.FilesError is { } error)
+{
+    Console.WriteLine(error); // The folder exceeds a limit, and no files came back.
+}
+else if (gui.Files is { } current)
+{
+    (files, revision) = (current, gui.Revision);
+}
+```
+
 ---
 
 Next: [errors and responses](errors-and-responses.md) for what comes back, or

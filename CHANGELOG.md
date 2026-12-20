@@ -58,7 +58,9 @@ Nightly builds of `master` are on
 - **Breaking:** `PluginGuiBundle.Code` is removed: the bundle no longer carries the plugin's
   inline code. It describes the GUI plugin through two required absolute paths on the server:
   `Directory`, the directory that contains `plugin.toml`, and `Manifest`, the path of that file.
-  Reading those files needs access to the server's file system. An initializer sets both.
+  An initializer sets both. To read the plugin's files without access to the server's file system,
+  request them with `PluginGuiRequestInclude.Files` (see the
+  [requests guide](docs/guide/requests.md#plugin-gui-files)).
 - **Breaking:** `IJobInfo` gains `Progress` (`JobProgress?`), so a class outside the SDK that
   implements `IJobInfo` must add it. Code that only reads jobs is unaffected.
 - **Breaking:** object initializers must set the new required members `ArtifactContent.Omitted` and
@@ -74,6 +76,10 @@ Nightly builds of `master` are on
   content `Stream` first and the optional `ExperimentalBlobCreateRequest` after it.
 - The event stream adds `EnvSecretUpdated`, `SessionAssetAdded`, `SessionAssetUpdated`,
   `SessionAssetRemoved` and `SessionToolDurable`.
+- `PluginsClient.GetGuiAsync` can return the GUI plugin's files. `PluginGuiRequest` gains
+  `Include` (`PluginGuiRequestInclude.Files` asks for them) and `Revision`. `PluginGuiBundle` gains
+  `Files` (each a `PluginGuiFile` with a `Path` relative to `Directory` and its UTF-8 `Content`)
+  and `FilesError`. Without `Include`, the server returns the descriptor without files.
 - `TranscribeAudioAsync` has no implicit network window; an explicit per-call `NetworkTimeout` still
   applies. `GenerateSpeechAsync` uses the ordinary send and renewable per-read windows.
 
@@ -103,6 +109,8 @@ Nightly builds of `master` are on
   deletes nothing. On Windows, a retry after a partial removal can require force when the directory
   remains but the server can no longer find its repository. A successful forced discard removes the
   directory and its inventory row.
+- The [requests guide](docs/guide/requests.md#plugin-gui-files) explains plugin GUI files: which
+  files come back, the limits, and how `Revision` saves a second download.
 
 ## [2.1.1] - 2026-12-03
 
