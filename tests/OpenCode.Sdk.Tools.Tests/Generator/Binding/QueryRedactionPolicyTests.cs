@@ -15,6 +15,7 @@ public sealed class QueryRedactionPolicyTests
     private const string MachineFileRead = "experimental.machine.file.read";
     private const string WidgetList = "widget.list";
     private const string Ticket = "ticket";
+    private const string PathWireName = "path";
     private const string AbsentOperationProblem = "the operation no longer exists in the document; remove this row";
     private const string UnselectedOperationProblem = "curated operation is not selected by the current profile";
     private const string RidesBodyProblem = "the query parameter rides the request body model, whose printed form this row does not change";
@@ -37,6 +38,28 @@ public sealed class QueryRedactionPolicyTests
     }
 
     [Test]
+    public async Task Bind_Should_Mask_Only_The_Named_Operation_Among_Those_Sharing_The_Wire_Name()
+    {
+        var plan = (await PinnedBindingAsync(MachineFileRead, PathWireName))();
+
+        var properties = plan.Clients.SelectMany(static client => client.Operations)
+            .SelectMany(static operation => (operation.QueryRequest?.Properties ?? [])
+                .Select(property => (operation.OperationId, property.WireName, property.IsRedacted)))
+            .ToArray();
+        await Assert.That(properties.Where(static property => property.WireName == PathWireName)
+                .Select(static property => $"{property.OperationId}:{property.WireName}:{property.IsRedacted}"))
+            .IsEquivalentTo(
+            [
+                "experimental.machine.file.ticket:path:False", "experimental.artifacts.view:path:False", "experimental.skill.file:path:False",
+                "experimental.machine.file.list:path:False", "experimental.machine.file.read:path:True", "experimental.fs.write:path:False",
+                "fs.list:path:False", "fs.read:path:False",
+            ], CollectionOrdering.Matching);
+        await Assert.That(properties.Where(static property => property.IsRedacted)
+                .Select(static property => $"{property.OperationId}:{property.WireName}"))
+            .IsEquivalentTo(["experimental.machine.file.read:path"], CollectionOrdering.Matching);
+    }
+
+    [Test]
     [Arguments("experimental.machine.file.gone", AbsentOperationProblem)]
     [Arguments("pty.connect", UnselectedOperationProblem)]
     public async Task Bind_Should_Refuse_A_Row_For_An_Operation_Outside_The_Selection(string operationId, string problem) =>
@@ -46,7 +69,7 @@ public sealed class QueryRedactionPolicyTests
     [Arguments(MachineFileRead, "missing")]
     [Arguments("session.get", "sessionID")]
     [Arguments("pty.connect.token", "x-opencode-ticket")]
-    [Arguments("experimental.skill.file", "path")]
+    [Arguments("experimental.skill.file", PathWireName)]
     public async Task Bind_Should_Refuse_A_Row_Naming_No_Query_Parameter(string operationId, string parameter) =>
         await AssertRefusedAsync(operationId, parameter, $"the operation has no query parameter '{parameter}'; remove this row");
 
