@@ -314,8 +314,8 @@ reported upstream rather than repaired from private implementation knowledge (AD
   one such emitted property.
 - Only literals used to dispatch a union become constants or get-only properties. A prefix-tagged
   arm's discriminator is not a literal: it stays a required string property, proven on read to
-  carry the prefix. Other fixed values remain ordinary primitives so a representable server value
-  is preserved rather than revalidated locally (ADR-0004, ADR-0014).
+  carry the prefix. Other fixed values in model properties remain ordinary primitives so a
+  representable server value is preserved rather than revalidated locally (ADR-0004, ADR-0014).
 - An envelope payload is accepted when its ingested schema binds to a supported type plan: named
   models, lists, dictionaries, inline objects promoted under deterministic operation-scoped
   names (reasoned naming rows override), and represented-nullable payloads — distinguished
@@ -489,11 +489,12 @@ materializable.
   all. Generated response adapters project page items, the opaque next cursor, and the continuation
   request into one hand-written traversal core. Method names, descriptions, and upstream source do
   not independently confer pagination semantics (ADR-0013, ADR-0017).
-- A query parameter binds by shape: a required parameter becomes a `required`, non-nullable request
-  property and makes the request itself a required method and route argument; an optional parameter
-  binds nullable and is omitted from the wire when unset, whether or not its schema admits JSON
-  null. A query member's description is the parameter's own, then the parameter schema's, then its
-  resolved target's, so an optional parameter documents itself the same with or without a null arm.
+- A query parameter binds by shape. For a supported query shape, a required parameter becomes a
+  `required`, non-nullable request property and makes the request itself a required method and
+  route argument; an optional parameter binds nullable and is omitted from the wire when unset,
+  whether or not its schema admits JSON null. A query member's description is the parameter's own,
+  then the parameter schema's, then its resolved target's, so an optional parameter documents itself
+  the same with or without a null arm.
   A plain string binds as the integer its `queryParameterTypes` row names, where upstream's server
   decodes it as a number and upstream's generated client takes one, or as a string under a
   reason-bearing `stringQueryParameters` row; a plain string with neither row fails generation, and
@@ -502,11 +503,13 @@ materializable.
   The spine's own value sets (list order, the parent-session filter) and the optional deep-object
   location selector, plain or null-wrapped, bind their spine types. The exact true/false text binds
   `bool?` for an optional parameter and `bool` for a required one, and the route builder writes
-  lowercase `true` or `false`; an unset optional is omitted. Any other string enum becomes a
-  generated extensible enum whose spelling the route builder writes as given, refusing a default
-  value; a value-or-list of such an enum binds a read-only list of it, written as one key per
-  element as upstream's client writes an array, and nothing for an unset or empty list; every other
-  query shape refuses by name.
+  lowercase `true` or `false`; an unset optional is omitted. Any other supported string enum
+  becomes a generated extensible enum. The route builder writes its spelling as given and refuses a
+  default value with no spelling. A value-or-list of such an enum binds a read-only list, written as
+  one key per element and nothing for an unset or empty list. A single-value string `enum` binds
+  this way only as the query parameter's own inline, unformatted `type: string` schema. A `const`,
+  a reference to that single-value schema, a wrapper around it, or a list of it does not qualify
+  for this rule. Every other unsupported query shape refuses by name.
 - The SSE engine remains hand-written runtime behavior; generated stream methods bind their route,
   payload, frame, declared failure event, typed cause, and statuses from the pin. Cause models,
   converters, array metadata, and adapter metadata pass through the same emitted registry and
