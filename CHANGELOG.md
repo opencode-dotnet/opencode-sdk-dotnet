@@ -43,13 +43,15 @@ Nightly builds of `master` are on
 - **Breaking:** the parameter of `ExperimentalClient.GetBlobAsync` is named `blobId`. Before:
   `GetBlobAsync(id: blobId)`. After: `GetBlobAsync(blobId: blobId)`, or the positional call.
 - **Breaking:** `ExperimentalConfigUpdateRequest.Shell` is an `Optional<string?>` and no longer
-  required. Leaving it unset keeps the stored shell; `null` clears it. Assignments such as
-  `Shell = "bash"` still compile. Before: `string? shell = request.Shell;`. After:
+  required. Leaving it unset keeps the stored shell. Assignments such as `Shell = "bash"` still
+  compile. Before: `string? shell = request.Shell;`. After:
   `string? shell = request.Shell.IsSet ? request.Shell.Value : null;`. `Shell = default` used to
-  send `null` and clear the shell; it now leaves `shell` out, so write
-  `Shell = Optional<string?>.Null` to clear it. The request passed to `UpdateConfigAsync` is
-  optional, and an omitted request sends an empty update; an override takes an
-  `ExperimentalConfigUpdateRequest?` and treats null that way.
+  send `null` and clear the shell; it now omits `shell` and keeps the stored value. To clear it in
+  the highest-precedence global document, assign `null`, `Optional<string?>.Null` or a `string?`
+  variable holding null. `UpdateConfigAsync()` and `UpdateConfigAsync(null)` both send `{}`; an
+  explicit null request used to throw `ArgumentNullException`. Overrides must accept
+  `ExperimentalConfigUpdateRequest?` and handle null. The request also accepts `Agents` and
+  `Experimental` (`McpApps`, `EnvSecrets`).
 - **Breaking:** `ConfigInfoExperimental.McpSkills` and `RecommendedApi` are removed, because
   opencode 2.6.4 no longer has these flags. Nothing replaces them: remove their reads and
   initializer assignments.

@@ -70,9 +70,16 @@ The operation returns 204; use `GetAsync` to observe the resulting session. What
 null does is the server's decision. The SDK preserves the wire distinction and does not promise
 that null always clears a value.
 
-The experimental config update differs: `ExperimentalConfigUpdateRequest.Shell` is a
-**required nullable string**, so callers must supply a shell value or null. There is no omitted
-shell state. A null removes the persisted shell preference; its 204 response has no read-back body.
+The experimental config update follows the same three states. `ExperimentalConfigUpdateRequest.Shell`
+is an `Optional<string?>`: leave it out to keep the stored shell, assign `null` or
+`Optional<string?>.Null` to remove it from the highest-precedence global configuration document,
+and assign a path to set it there. Every member of the request is
+optional, so `UpdateConfigAsync()` and `UpdateConfigAsync(null)` send an empty JSON object, `{}`,
+which keeps the stored shell. A `null` request used to throw `ArgumentNullException`. The 204
+response has no read-back body.
+
+`Shell = default` now omits `shell` and keeps the stored shell, where it used to clear it. To clear
+the shell, write `null`, `Optional<string?>.Null` or a `string?` variable that holds null.
 
 The rule is keyed on the schema, not on the direction of one call: a schema a request body reaches
 carries the wrapper everywhere it is used. A response-only property is untouched and stays an
