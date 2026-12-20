@@ -230,7 +230,7 @@ internal sealed record GenerationCuration
         }
     }
 
-    /// <summary>Masks on query parameters' printed values, keyed by operation and wire name (ADR-0028).</summary>
+    /// <summary>Masks on query parameters' printed values, keyed by operation and wire name.</summary>
     [JsonPropertyName("redactedQueryParameters")]
     public required IReadOnlyList<RedactedQueryParameterCuration> RedactedQueryParameters
     {

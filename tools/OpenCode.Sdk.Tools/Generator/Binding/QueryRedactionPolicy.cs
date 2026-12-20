@@ -4,9 +4,9 @@ namespace OpenCode.Sdk.Tools.Generator.Binding;
 
 /// <summary>
 /// A redactedQueryParameters row masks one property of a standalone, non-derived query record in
-/// its <c>ToString()</c> only (ADR-0028). A record that rides the request body prints through the
-/// body model, and a <c>ListRequest</c> record through the hand-written base, so the bind refuses
-/// a row on either. The rows' operation and parameter checks run before the bind, in
+/// its <c>ToString()</c> only. A record that rides the request body prints through the body model,
+/// and a <c>ListRequest</c> record through the hand-written base, so the bind refuses a row on
+/// either. The rows' operation and parameter checks run before the bind, in
 /// <see cref="QueryParameterCurationValidator"/>; a row whose target is not bound finds nothing
 /// here, because an earlier refusal or the operation's own refusal already fails the bind.
 /// </summary>

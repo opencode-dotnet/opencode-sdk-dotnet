@@ -119,10 +119,10 @@ internal static class QueryRequestEmitter
         ?? throw new InvalidOperationException($"Query property '{property.PropertyName}' has no enum type name."));
 
     /// <summary>
-    /// A record with a masked query property prints itself (ADR-0028): its declared members in
-    /// order, the masked ones through <c>RecordPrinter.Redact</c>, whatever their value kind. It
-    /// overrides ToString rather than declaring PrintMembers, which a sealed record with no record
-    /// base may only declare private (CS8879).
+    /// A record with a masked query property prints itself: its declared members in order, the
+    /// masked ones through <c>RecordPrinter.Redact</c>, whatever their value kind. It overrides
+    /// ToString rather than declaring PrintMembers, which a sealed record with no record base may
+    /// only declare private (CS8879).
     /// </summary>
     private static IEnumerable<MemberDeclarationSyntax> EmitRedactingToString(string typeName, IReadOnlyList<QueryPropertyPlan> declared,
         NameSyntax? printer)
