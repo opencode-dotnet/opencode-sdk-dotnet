@@ -229,4 +229,16 @@ internal sealed record GenerationCuration
             field = Array.AsReadOnly([.. value]);
         }
     }
+
+    /// <summary>Masks on query parameters' printed values, keyed by operation and wire name (ADR-0028).</summary>
+    [JsonPropertyName("redactedQueryParameters")]
+    public required IReadOnlyList<RedactedQueryParameterCuration> RedactedQueryParameters
+    {
+        get;
+        init
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            field = Array.AsReadOnly([.. value]);
+        }
+    }
 }

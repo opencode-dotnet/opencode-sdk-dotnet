@@ -31,6 +31,7 @@ public sealed class CurationRowContractTests
         ["SessionAreas"] = ["sessionAreas[0] curation names no area"],
         ["QueryParameterTypes"] = ["queryParameterTypes[0] curation names no operationId", "queryParameterTypes[0] curation names no parameter"],
         ["StringQueryParameters"] = ["stringQueryParameters[0] curation names no operationId", "stringQueryParameters[0] curation names no parameter"],
+        ["RedactedQueryParameters"] = ["redactedQueryParameters[0] curation names no operationId", "redactedQueryParameters[0] curation names no parameter"],
     };
 
     public static IEnumerable<object[]> RegisteredRows() => CurationRowContract.RegisteredProperties.Select<string, object[]>(static property =>
@@ -56,6 +57,7 @@ public sealed class CurationRowContractTests
             "SessionAreas" => [property, "session area curation must declare a reason", "session area curation is duplicated", "Area", "subject", "sessionAreas[0]", KeyProblems[property]],
             "QueryParameterTypes" => [property, "query parameter type curation must declare a reason", "query parameter type curation is duplicated", "OperationId,Parameter", "subject:parameter", "queryParameterTypes[0]", KeyProblems[property]],
             "StringQueryParameters" => [property, "string query parameter curation must declare a reason", "string query parameter curation is duplicated", "OperationId,Parameter", "subject:parameter", "stringQueryParameters[0]", KeyProblems[property]],
+            "RedactedQueryParameters" => [property, "redacted query parameter curation must declare a reason", "redacted query parameter curation is duplicated", "OperationId,Parameter", "subject:parameter", "redactedQueryParameters[0]", KeyProblems[property]],
             _ => throw new InvalidOperationException("Missing contract arrangement: " + property),
         });
 
@@ -139,6 +141,8 @@ public sealed class CurationRowContractTests
     [Arguments("Descriptions", "Type", null)]
     [Arguments("Descriptions", "Member", null, "")]
     [Arguments("Descriptions", "Member", null, "SUBJECT")]
+    [Arguments("RedactedQueryParameters", "OperationId", null)]
+    [Arguments("RedactedQueryParameters", "Parameter", null)]
     public async Task Validate_Should_Use_The_Registered_Key_Comparer(string propertyName, string key, string? problem, string secondValue = "SUBJECT")
     {
         var first = ContractRow(propertyName);

@@ -60,6 +60,8 @@ internal static class CurationRowContract
             [("operationId", static row => row.OperationId), ("parameter", static row => row.Parameter)], static row => row.OperationId + ":" + row.Parameter),
         [nameof(GenerationCuration.StringQueryParameters)] = new RowRegistration<StringQueryParameterCuration>("stringQueryParameters", "string query parameter",
             [("operationId", static row => row.OperationId), ("parameter", static row => row.Parameter)], static row => row.OperationId + ":" + row.Parameter),
+        [nameof(GenerationCuration.RedactedQueryParameters)] = new RowRegistration<RedactedQueryParameterCuration>("redactedQueryParameters", "redacted query parameter",
+            [("operationId", static row => row.OperationId), ("parameter", static row => row.Parameter)], static row => row.OperationId + ":" + row.Parameter),
     };
 
     internal static IEnumerable<string> RegisteredProperties => Registry.Keys;
@@ -132,6 +134,7 @@ internal static class CurationRowContract
             Validate(nameof(curation.Declined), curation.Declined, errors),
             Validate(nameof(curation.QueryParameterTypes), curation.QueryParameterTypes, errors),
             Validate(nameof(curation.StringQueryParameters), curation.StringQueryParameters, errors),
+            Validate(nameof(curation.RedactedQueryParameters), curation.RedactedQueryParameters, errors),
         ];
         if (safe.Contains(false))
         {

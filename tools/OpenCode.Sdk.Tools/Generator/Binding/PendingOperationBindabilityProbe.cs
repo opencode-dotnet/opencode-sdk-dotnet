@@ -146,5 +146,6 @@ internal sealed class PendingOperationBindabilityProbe(ISpecBinder binder)
             SessionAreas = [],
             QueryParameterTypes = [],
             StringQueryParameters = [],
+            RedactedQueryParameters = [],
         };
 }

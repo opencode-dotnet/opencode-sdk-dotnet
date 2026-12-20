@@ -3410,6 +3410,7 @@
       "reason": "A session ID (Session.ID) the blob is made in; upstream's client takes a string."
     }
   ],
+  "redactedQueryParameters": [],
   "schemaNames": [
     {
       "schema": "Config.Model.Reasoning#/anyOf/supported=false",
