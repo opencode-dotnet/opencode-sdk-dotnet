@@ -9,6 +9,14 @@ Nightly builds of `master` are on
 [GitHub Packages](docs/guide/getting-started.md#nightly-builds-github-packages) as nightlies of the next version,
 `{version}-nightly.{yyyyMMdd}.g{shortSha}`.
 
+## [2.2.0] - 2026-12-20
+
+**`2.2.0` pins opencode `2.6.6`, up from `2.4.3`.** This minor release adds 22 experimental
+operations, including blob storage, machine files, speech and transcription. Remote clients can
+now request a plugin's GUI files. The generated API follows the new protocol, including the
+**breaking** changes below. In particular, `GetBlobAsync` now returns metadata. To download the
+bytes, use `GetBlobContentAsync`.
+
 ### 🔒 Security
 
 - On `net472` and `netstandard2.0`, the `System.Text.Json` dependency floor moves from `10.0.15` to `10.0.16`, which fixes two denial-of-service advisories: [GHSA-jhxf-6qff-p2jg](https://github.com/advisories/GHSA-jhxf-6qff-p2jg) (CVE-2026-128145: validating crafted JSON input can consume excessive CPU) and [GHSA-mr7c-36pq-2g89](https://github.com/advisories/GHSA-mr7c-36pq-2g89) (CVE-2026-136570: unbounded caching of JSON property names can exhaust memory). `Microsoft.Bcl.AsyncInterfaces` moves from `10.0.15` to `10.0.16` with it, the floor `System.Text.Json` `10.0.16` requires. On `net10.0` and `net11.0`, the SDK uses the runtime's `System.Text.Json` by default: update the runtime to .NET `10.0.16` or `11.0.1`, or a later patch, rebuild and redeploy self-contained apps with a patched runtime, and, if your app references `System.Text.Json` separately, update that package to a patched version too.
@@ -53,7 +61,7 @@ Nightly builds of `master` are on
   `ExperimentalConfigUpdateRequest?` and handle null. The request also accepts `Agents` and
   `Experimental` (`McpApps`, `EnvSecrets`).
 - **Breaking:** `ConfigInfoExperimental.McpSkills` and `RecommendedApi` are removed, because
-  opencode 2.6.4 no longer has these flags. Nothing replaces them: remove their reads and
+  opencode 2.6.6 no longer has these flags. Nothing replaces them: remove their reads and
   initializer assignments.
 - **Breaking:** `PluginGuiBundle.Code` is removed: the bundle no longer carries the plugin's
   inline code. It describes the GUI plugin through two required absolute paths on the server:
@@ -76,6 +84,22 @@ Nightly builds of `master` are on
   content `Stream` first and the optional `ExperimentalBlobCreateRequest` after it.
 - The event stream adds `EnvSecretUpdated`, `SessionAssetAdded`, `SessionAssetUpdated`,
   `SessionAssetRemoved` and `SessionToolDurable`.
+- `SessionGenerateRequest` accepts `Files` and `Skills`. Assistant messages, completed compactions,
+  step-start events and compaction-end events can report the `CredentialId` used.
+- `ConfigInfo.Identities` is a dictionary of `IConfigInfoIdentities` values (`ConfigIdentityCommand`,
+  `ConfigIdentityOidc` or `UnknownConfigInfoIdentities`). `ConfigProvider` and `McpRemoteConfig`
+  can name an `Identity`. `ProviderInfo.Experimental` and `ConnectionCredentialInfo.Experimental`
+  can report that identity, and `IntegrationInfo.Experimental` can report connection status.
+- `ConfigProvider.Discovery` specifies the gateway discovery format and optional path.
+  `ConfigInfoExperimental.MachineRelays` can report a list or a boolean. `MachineInviteReachIroh`
+  can list `Relays`, and `MachineStatusOnline` can report the machine's `Version`.
+- `ModelInfo.Realtime` and `ConfigModel.Realtime` describe transports and authentication.
+  `ModelInfoExperimental` adds `DefaultVariant` and `Promotion` (a factor and an end time).
+  `ModelType` gains `Speech`.
+- `ExperimentalArtifactsCreateRequest` and `ArtifactInfo` expose `Visibility` (`Local`, `Private`
+  or `Public`). `ArtifactCapability` adds `Blob`, `Cron`, `Kv` and `Spa`.
+- `ExperimentalAutomationCreateRequest` accepts `State` and `Timeout`. `AutomationInfo` can
+  report `Running` and `Timeout`, and `AutomationTargetSubagent` can specify a `Model`.
 - `PluginsClient.GetGuiAsync` can return the GUI plugin's files. `PluginGuiRequest` gains
   `Include` (`PluginGuiRequestInclude.Files` asks for them) and `Revision`. `PluginGuiBundle` gains
   `Files` (each a `PluginGuiFile` with a `Path` relative to `Directory` and its UTF-8 `Content`)
@@ -89,7 +113,7 @@ Nightly builds of `master` are on
   server behavior: `Reject` settles pending requests in the same session with the same source
   message ID, and `Always` saves a grant only when `Save` is nonempty.
 - The [streaming guide](docs/guide/streaming.md#-waiting-for-a-turn-to-end) explains what happens
-  when a permission `Reject` without feedback stops a turn. In opencode `2.6.4` the server reports
+  when a permission `Reject` without feedback stops a turn. In opencode `2.6.6` the server reports
   `User` instead of `Shutdown` and no longer resumes that turn on restart. For a background
   subagent, the cancellation report can reach the parent after the child's interruption event.
 - The requests guide says what `SessionInfo.Model` records, when it is null, and that
@@ -2523,6 +2547,7 @@ migration to perform, because no earlier version was ever published.
 - **Pre-1.0 API.** The public surface is locked by a reviewed baseline, but it may still move
   before `1.0.0`. Breaking changes will be called out here with impact and migration path.
 
+[2.2.0]: https://github.com/opencode-dotnet/opencode-sdk-dotnet/releases/tag/v2.2.0
 [2.1.1]: https://github.com/opencode-dotnet/opencode-sdk-dotnet/releases/tag/v2.1.1
 [2.1.0]: https://github.com/opencode-dotnet/opencode-sdk-dotnet/releases/tag/v2.1.0
 [2.0.1]: https://github.com/opencode-dotnet/opencode-sdk-dotnet/releases/tag/v2.0.1
