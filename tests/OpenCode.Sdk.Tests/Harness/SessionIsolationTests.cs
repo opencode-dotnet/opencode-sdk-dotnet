@@ -51,7 +51,7 @@ public sealed class SessionIsolationTests
         // Creating the run root creates this parent too. Its presence with no children shows the
         // attempt reached root creation and removed the new root during rollback.
         var parent = fileSystem.Path.Combine(fileSystem.Path.GetTempPath(), "session-roots");
-        await Assert.That(fileSystem.Directory.Exists(parent)).IsFalse();
+        await Assert.That(parent).Satisfies(path => !fileSystem.Directory.Exists(path));
         var location = new TestRunRootLocation(fileSystem, parent);
         var publishedRoot = SessionIsolation.Root;
         var appliedNames = SessionIsolation.AppliedNames.ToArray();
@@ -68,7 +68,7 @@ public sealed class SessionIsolationTests
         await Assert.That(refusal?.Message).IsEqualTo(
             $"Machine-wide opencode configuration '{source}' is present. Run the suite on a clean, isolated host.");
         await Assert.That(returnedRoot).IsNull();
-        await Assert.That(fileSystem.Directory.Exists(parent)).IsTrue();
+        await Assert.That(parent).Satisfies(fileSystem.Directory.Exists);
         await Assert.That(fileSystem.Directory.GetDirectories(parent)).IsEmpty();
         await Assert.That(SessionIsolation.Root).IsEqualTo(publishedRoot);
         await Assert.That(SessionIsolation.AppliedNames).IsEquivalentTo(appliedNames, CollectionOrdering.Any);
