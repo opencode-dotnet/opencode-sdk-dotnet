@@ -18,14 +18,14 @@ public sealed record ConfigProviderSettings
     public ConfigProviderSettingsTimeout? Timeout { get; init; }
 
     /// <summary>
-    /// Time for response headers, in milliseconds; false disables it. The server default is 300,000 ms.
+    /// Time for HTTP response headers in milliseconds; false disables it. If the provider leaves it unset, the fallback is 600,000 ms for model families starting with gemini or deepseek and 300,000 ms otherwise.
     /// </summary>
     [JsonPropertyName("headerTimeout")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public ConfigProviderSettingsHeaderTimeout? HeaderTimeout { get; init; }
 
     /// <summary>
-    /// Time between streamed response chunks in milliseconds; false disables it. The server default is 900,000 ms.
+    /// Time between streamed HTTP response chunks or without session WebSocket data, in milliseconds; false disables the limit. If unset, the HTTP fallback is 900,000 ms.
     /// </summary>
     [JsonPropertyName("chunkTimeout")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

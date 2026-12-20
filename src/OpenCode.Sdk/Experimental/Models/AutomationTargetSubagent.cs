@@ -14,4 +14,11 @@ public sealed record AutomationTargetSubagent
     /// </summary>
     [JsonPropertyName("subagent")]
     public required string Subagent { get; init; }
+
+    /// <summary>
+    /// A model written &quot;providerID/modelID&quot;, or &quot;providerID/modelID#variant&quot; to include a variant.
+    /// </summary>
+    [JsonPropertyName("model")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Model { get; init; }
 }

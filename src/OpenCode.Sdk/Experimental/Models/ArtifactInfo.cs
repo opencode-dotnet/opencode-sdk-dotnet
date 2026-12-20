@@ -47,6 +47,13 @@ public sealed record ArtifactInfo
     public required string Url { get; init; }
 
     /// <summary>
+    /// Gets the visibility value.
+    /// </summary>
+    [JsonPropertyName("visibility")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ArtifactVisibility? Visibility { get; init; }
+
+    /// <summary>
     /// Gets the time value.
     /// </summary>
     [JsonPropertyName("time")]

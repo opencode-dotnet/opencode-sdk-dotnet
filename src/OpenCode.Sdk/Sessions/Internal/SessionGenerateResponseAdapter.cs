@@ -9,6 +9,7 @@ internal sealed class SessionGenerateResponseAdapter : ResponseAdapter<SessionGe
     private static readonly string[] Status400Tags = ["InvalidRequestError"];
     private static readonly string[] Status401Tags = ["UnauthorizedError"];
     private static readonly string[] Status404Tags = ["LocationNotFoundError", "SessionNotFoundError"];
+    private static readonly string[] Status502Tags = ["SkillLoadError"];
     private static readonly string[] Status503Tags = ["ServiceUnavailableError"];
     private SessionGenerateResponseAdapter()
     {
@@ -29,6 +30,7 @@ internal sealed class SessionGenerateResponseAdapter : ResponseAdapter<SessionGe
         400 => StatusVerdict.DeclaredError,
         401 => StatusVerdict.DeclaredError,
         404 => StatusVerdict.DeclaredError,
+        502 => StatusVerdict.DeclaredError,
         503 => StatusVerdict.DeclaredError,
         _ => StatusVerdict.UndeclaredError
     };
@@ -57,6 +59,7 @@ internal sealed class SessionGenerateResponseAdapter : ResponseAdapter<SessionGe
             400 => new SessionGenerateResponse(status, ReadTolerantError(rawBody, Status400Tags), rawBody),
             401 => new SessionGenerateResponse(status, ReadTolerantError(rawBody, Status401Tags), rawBody),
             404 => new SessionGenerateResponse(status, ReadTolerantError(rawBody, Status404Tags), rawBody),
+            502 => new SessionGenerateResponse(status, ReadTolerantError(rawBody, Status502Tags), rawBody),
             503 => new SessionGenerateResponse(status, ReadTolerantError(rawBody, Status503Tags), rawBody),
             _ => new SessionGenerateResponse(status, ReadTolerantError(rawBody, null), rawBody)
         };

@@ -41,6 +41,8 @@ internal static partial class OpenCodeRoutes
             var query = new QueryStringBuilder();
             query.AddLocation("location", request.Location);
             query.AddText("id", request.Id);
+            query.AddText("include", ToWireValue(request.Include));
+            query.AddText("revision", request.Revision);
             return path + query.Value;
         }
 
@@ -80,4 +82,9 @@ internal static partial class OpenCodeRoutes
             return path + query.Value;
         }
     }
+
+    /// <summary>
+    /// Spells one &apos;PluginGuiRequestInclude&apos; value the way the wire query expects it.
+    /// </summary>
+    private static string? ToWireValue(PluginGuiRequestInclude? value) => value is not { } member ? null : member.Equals(default) ? throw new ArgumentException("A default PluginGuiRequestInclude has no wire value.", nameof(value)) : member.ToString();
 }

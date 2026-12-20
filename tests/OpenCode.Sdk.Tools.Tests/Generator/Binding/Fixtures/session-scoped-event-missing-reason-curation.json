@@ -23,5 +23,6 @@
   "modelOwners": [],
   "sessionAreas": [],
   "queryParameterTypes": [],
-  "stringQueryParameters": []
+  "stringQueryParameters": [],
+  "redactedQueryParameters": []
 }

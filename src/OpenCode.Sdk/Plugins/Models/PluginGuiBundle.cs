@@ -10,10 +10,16 @@ namespace OpenCode.Sdk.Models;
 public sealed record PluginGuiBundle
 {
     /// <summary>
-    /// Gets the code value.
+    /// Gets the directory value.
     /// </summary>
-    [JsonPropertyName("code")]
-    public required string Code { get; init; }
+    [JsonPropertyName("directory")]
+    public required string Directory { get; init; }
+
+    /// <summary>
+    /// Gets the manifest value.
+    /// </summary>
+    [JsonPropertyName("manifest")]
+    public required string Manifest { get; init; }
 
     /// <summary>
     /// Gets the revision value.
@@ -26,4 +32,18 @@ public sealed record PluginGuiBundle
     /// </summary>
     [JsonPropertyName("options")]
     public required IReadOnlyDictionary<string, JsonElement> Options { get; init; }
+
+    /// <summary>
+    /// Gets the files value.
+    /// </summary>
+    [JsonPropertyName("files")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<PluginGuiFile>? Files { get; init; }
+
+    /// <summary>
+    /// Gets the files error value.
+    /// </summary>
+    [JsonPropertyName("filesError")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? FilesError { get; init; }
 }

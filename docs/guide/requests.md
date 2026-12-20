@@ -1,6 +1,6 @@
 # 📝 Requests
 
-Date: 2026-12-12
+Date: 2026-12-20
 
 Every operation that sends anything takes one request record. They are plain immutable records you
 fill with an object initializer — with one twist worth knowing before you write your first `PATCH`:
@@ -70,9 +70,16 @@ The operation returns 204; use `GetAsync` to observe the resulting session. What
 null does is the server's decision. The SDK preserves the wire distinction and does not promise
 that null always clears a value.
 
-The experimental config update differs: `ExperimentalConfigUpdateRequest.Shell` is a
-**required nullable string**, so callers must supply a shell value or null. There is no omitted
-shell state. A null removes the persisted shell preference; its 204 response has no read-back body.
+The experimental config update follows the same three states. `ExperimentalConfigUpdateRequest.Shell`
+is an `Optional<string?>`: leave it out to keep the stored shell, assign `null` or
+`Optional<string?>.Null` to remove it from the highest-precedence global configuration document,
+and assign a path to set it there. Every member of the request is
+optional, so `UpdateConfigAsync()` and `UpdateConfigAsync(null)` send an empty JSON object, `{}`,
+which keeps the stored shell. A `null` request used to throw `ArgumentNullException`. The 204
+response has no read-back body.
+
+`Shell = default` now omits `shell` and keeps the stored shell, where it used to clear it. To clear
+the shell, write `null`, `Optional<string?>.Null` or a `string?` variable that holds null.
 
 The rule is keyed on the schema, not on the direction of one call: a schema a request body reaches
 carries the wrapper everywhere it is used. A response-only property is untouched and stays an
@@ -241,8 +248,9 @@ for the per-call `InlineMedia` opt-out.
 
 A call fails with `OpenCodeTransportException` when the network makes no progress for a while:
 no response headers, or no new bytes of the body. That window is 100 seconds by default. Change it
-for the whole client, or for one call. On the durable session event stream a per-call
-`NetworkTimeout` overrides the client value only while opening it; once open, it stays open until
+for the whole client, or for one call. `client.Experimental.GenerateSpeechAsync` uses the ordinary
+window for response headers and each buffered read of the audio. On the durable session event stream
+a per-call `NetworkTimeout` overrides the client value only while opening it; once open, it stays open until
 you stop reading, the server ends it, or it fails. Automatic cursor traversals apply the window separately to every page request,
 not to the whole walk. The event bus refuses a per-call `NetworkTimeout`, including
 `Timeout.InfiniteTimeSpan`: it has windows of its own, set apart from this one, and
@@ -261,7 +269,7 @@ var sessions = await client.Sessions.ListSessionsAsync(requestOptions: new OpenC
 });
 ```
 
-Eight calls answer only when work ends, so they wait with no window at all and your
+These calls answer only when work ends, so they wait with no window at all and your
 cancellation token is their deadline:
 
 - `client.Experimental.WaitForSessionAsync`, which waits for a session to go idle;
@@ -271,6 +279,7 @@ cancellation token is their deadline:
   text generation;
 - `client.Experimental.GenerateImagesAsync` and `client.Experimental.GenerateDecisionsAsync`, which
   wait for image and decision generation;
+- `client.Experimental.TranscribeAudioAsync`, which waits for the transcript;
 - `client.Rpc.CallAsync`, which waits for the plugin's method to return.
 
 The client-wide value does not reach them; a per-call value does:
@@ -410,7 +419,7 @@ Data that does not match your type, or that your metadata reads as null, throws
 
 Most generated members say no more than "Gets the action value", because the pinned API document
 describes no more. Some members need more than their types to use correctly. Where a rule below
-comes from upstream's implementation at the pin (`v2.4.3`) rather than from the pinned contract,
+comes from upstream's implementation at the pin (`v2.6.6`) rather than from the pinned contract,
 it says so.
 
 ### Session model
@@ -419,11 +428,28 @@ it says so.
 implements it at the pin, a session you create with `CreateSessionAsync` records
 `SessionCreateRequest.Model`. Without one it records none, even when its agent configures one, so a
 null `Model` is normal: the server picks the model at each turn, as
-[Choosing a model](getting-started.md#choosing-a-model) describes. A new subagent session records
-the model the subagent call names, else its agent's, else its parent's, when one of them is set. A
-fork or an import copies the recorded model, and `SwitchModelAsync` sets it later. To read the model
-that ran, use `SessionMessageAssistant.Model`: each assistant message that `EnumerateMessagesAsync`
-yields records the model it ran on.
+[Choosing a model](getting-started.md#choosing-a-model) describes.
+
+A new subagent session records the model the call names, else its agent's, else its parent's,
+when one of them is set. If the parent uses an OpenAI model with the `persistent` variant,
+the subagent tool drops that variant when inheriting the model. A Code Mode `agent()` child
+keeps it. A command that runs as a subagent records the command's model, else its agent's (the
+command's agent, or the parent's agent when the command names none), else the parent's. A new
+child session an automation creates records the model the automation names, else its subagent's,
+else the model of the session that created the automation. Neither drops the `persistent` variant. A fork
+or an import copies the recorded model, and `SwitchModelAsync` sets it later.
+To see which model ran, read `SessionMessageAssistant.Model` on each assistant message that
+`EnumerateMessagesAsync` yields.
+
+### Provider chunk timeout
+
+`ProviderSettings.ChunkTimeout` and `ConfigProviderSettings.ChunkTimeout` set how long the server
+waits for data from the model provider; `false` disables the limit. They are the server's timers
+toward the provider. Neither is the SDK's connection-pool idle timeout or a network timeout of an
+SDK call. As upstream implements it at the pin, an HTTP model request waits up to 900,000 ms
+(15 minutes) between response chunks when the setting is unset. A session turn sent to a model
+whose transport is `websocket` uses the same setting as the socket's idle timeout, and falls back
+to 30 minutes when it is unset.
 
 ### Session permissions
 
@@ -472,15 +498,21 @@ Listing permission requests or forms for a directory boots that location, includ
 How the server evaluates, as upstream implements it at the pin:
 
 - `Action` and `Resource` are wildcard patterns — `*` matches any run of characters, `?` one
-  character — and the **last** matching rule wins. When no rule matches, the rule evaluator yields
+  character — and the **last** matching rule wins. An `Allow` for `artifact_publish` must name
+  that action explicitly. When no rule matches, the rule evaluator yields
   `Ask`; saved grants and permission hooks can still change the final effect, and for unattended
   work an otherwise-`Ask` result is allowed only when the unattended rules allow every resource,
   and denied otherwise.
 - The session's rules come after its agent's rules, so a session rule overrides an agent rule for
   the same match. A `Deny` from those rules wins over any saved grant.
-- Replying `Always` to a request created with `Save` stores a standing grant for the `Save`
-  resources in the session's project. Replying `Reject` also rejects every other pending request
-  of the same session.
+- Managed policy can deny a tool call, require approval even if a rule allows it, or prevent the
+  server from saving or using a grant. A required approval is denied when nobody is present.
+- Offer `Always` only when the pending request has a nonempty `Save` list. The server saves a
+  project grant for those resources. If `Save` is missing or empty, `Always` still allows this
+  request and the reply event still says `Always`, but the server saves no grant and does not
+  reevaluate other requests.
+- `Reject` also rejects other pending requests in the same session with the same `Source?.MessageId`.
+  Two missing message IDs match. Requests from a different message remain pending.
 
 ### Worktree paths
 
@@ -514,11 +546,11 @@ worktree has its own pitfalls — see
 
 ### File-system entry paths
 
-`ListEntriesAsync` paths are relative to the requested location, use the server OS's native
-separators, and directories carry a trailing native separator. `FindEntriesAsync` paths join their
-segments with `/`, but a directory entry may end with the server OS's separator (`/`, or `\` on a
-Windows server), so trim either separator before comparing paths. Files carry no trailing
-separator. These formats come from upstream's implementation at the pin.
+`ListEntriesAsync` returns paths relative to the location, even when you list a subdirectory.
+It uses the location's native separators. `FindEntriesAsync` joins segments with `/`. Both
+append a native separator to directory entries (`/`, or `\` on Windows). Remove that final
+separator only for directories: a backslash can be part of a Unix filename. These formats
+come from upstream's implementation at the pin.
 
 ### Timestamps
 
@@ -526,10 +558,11 @@ The time members whose XML states a unit are milliseconds since the Unix epoch. 
 members are also epoch milliseconds as upstream's writers produce them at the pin: event `Created`,
 `ProjectTime` members, integration attempt `Created` and `Expires`, `CredentialOAuth.Expires`,
 `SessionStepStartedData.Started`, and `SessionRetryScheduledData.At`. Each keeps its generated type
-(`double` or `long`, as the schema declares).
+(`double` or `long`, as the schema declares). A `CredentialOAuth.Expires` value of `0` means
+no expiry time is recorded. It does not tell you whether the credential is usable.
 
 `VoiceWebSocketTransport.ExpiresAt` is provider-specific in upstream's implementation at the pin
-(for Gemini it is seconds).
+(Gemini and direct WebSocket connections use seconds).
 `PersistentPtyHandoff.ExpiresAt` is milliseconds since the Unix epoch, as upstream's daemon writes
 it at the pin.
 
@@ -547,11 +580,63 @@ var shell = await client.Shells.CreateShellAsync(new ShellCreateRequest
 });
 ```
 
-Inside an automation's code action (`AutomationCodeActionInput`), a shell tool call stops at its
-timeout: the server stops the command and the call fails. There an unset or zero timeout takes the
-server's default, not none. The same call in an ordinary session turn moves to the background when
-its timeout runs out instead. A fixed shell action (`AutomationShellActionInput`) runs its command
-without a timeout.
+The shell **tool** has different rules. In an ordinary session, a foreground command moves to
+the background when its wait expires. A positive timeout on a nonpersistent background command
+stops it.
+
+In Code Mode, a nonpersistent command stops on timeout and the tool call fails. With
+`codemode_shell_timeout` enabled, an omitted or zero timeout means ten minutes. The maximum
+is two hours. With the flag off, there is no Code Mode shell timer.
+
+With `subagent_join` enabled, a shell tool call marked persistent runs in the background
+without a timeout in both ordinary sessions and Code Mode. Automations cannot start a
+persistent shell.
+
+An automation can also set a **run** timeout as a duration such as `"10 minutes"`. For a code
+action (`AutomationCodeActionInput`) it limits the program, independently of any shell timer.
+For a fixed shell action (`AutomationShellActionInput`) it includes launch time and stops the
+command on expiry. Neither action has a run limit by default.
+
+### Plugin GUI files
+
+`GetGuiAsync` with `Include = PluginGuiRequestInclude.Files` also returns the files of the plugin's
+`Directory` that its GUI loads, as UTF-8 text sorted by path. Each `PluginGuiFile.Path` is relative
+to `Directory` and uses `/` on every platform. As upstream implements it at the pin, the server keeps
+`plugin.toml`, `.js`, `.jsx`, `.ts`, `.tsx`, `.json`, `.html`, `.css` and `.wgsl` files, and `.svg`
+files under `icons/` at most two folders deep. It skips type declarations (`.d.ts`), folders whose
+name starts with `.`, `node_modules` and `target`, links that lead outside `Directory`, files that
+are not valid UTF-8, and files it cannot read. It reads folders at most 15 levels below `Directory`
+and does not report the deeper ones it skips.
+
+The server returns no files when the folder exceeds a limit: 512 files, 2 MiB in one file, or
+16 MiB in total. `FilesError` then names the limit, for example
+`plugin folder exceeds 512 file limit`. A plugin whose directory no longer exists returns an
+empty list.
+
+With `Include`, `Revision` covers the files too. Check `FilesError` first: the server reports an
+exceeded limit whatever revision you sent, and that response's `Revision` does not cover any files.
+Otherwise, when `Files` is set, it holds the current files; an empty list is a valid set. Keep that set with its
+`Revision`, and send the revision back in a later request: when nothing changed, the bundle comes
+back with that revision and `Files` null, so keep the files you have. The SDK treats the revision as
+opaque text:
+
+```csharp
+// Use the ID of an active plugin that has a GUI.
+var request = new PluginGuiRequest { Id = "acme.gui", Include = PluginGuiRequestInclude.Files };
+IReadOnlyList<PluginGuiFile>? files = null;
+string? revision = null;
+
+// Run this whenever you need the files; it downloads them only when they changed.
+var gui = (await client.Plugins.GetGuiAsync(request with { Revision = revision })).Gui;
+if (gui.FilesError is { } error)
+{
+    Console.WriteLine(error); // The folder exceeds a limit, and no files came back.
+}
+else if (gui.Files is { } current)
+{
+    (files, revision) = (current, gui.Revision);
+}
+```
 
 ---
 

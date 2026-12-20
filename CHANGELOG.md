@@ -12,9 +12,86 @@ Nightly builds of `master` are on
 ### 🔒 Security
 
 - On `net472` and `netstandard2.0`, the `System.Text.Json` dependency floor moves from `10.0.15` to `10.0.16`, which fixes two denial-of-service advisories: [GHSA-jhxf-6qff-p2jg](https://github.com/advisories/GHSA-jhxf-6qff-p2jg) (CVE-2026-128145: validating crafted JSON input can consume excessive CPU) and [GHSA-mr7c-36pq-2g89](https://github.com/advisories/GHSA-mr7c-36pq-2g89) (CVE-2026-136570: unbounded caching of JSON property names can exhaust memory). `Microsoft.Bcl.AsyncInterfaces` moves from `10.0.15` to `10.0.16` with it, the floor `System.Text.Json` `10.0.16` requires. On `net10.0` and `net11.0`, the SDK uses the runtime's `System.Text.Json` by default: update the runtime to .NET `10.0.16` or `11.0.1`, or a later patch, rebuild and redeploy self-contained apps with a patched runtime, and, if your app references `System.Text.Json` separately, update that package to a patched version too.
+- Generated connect-token and handoff records now mask tickets in `ToString()` while preserving their wire values.
+- Generated secret-set requests, machine file tickets and OAuth completion requests now mask the secret value, the ticket-bearing read URL and the authorization code in `ToString()` while preserving their wire values.
+- The generated machine-file read request now masks its ticket in `ToString()`; the ticket still travels in the request URL's query string.
+
+### 🔌 Protocol changes
+
+- The SDK pins opencode `2.6.6`, where it pinned `2.4.3`. `OpenCodeServer.ResolveAsync`
+  compares an explicit server's version with `2.6.6` when reporting a version mismatch.
+- `UpdateConfigAsync` waits for the calling location's reload attempt. A `204` confirms the
+  write even if the reload failed. Use `GetConfigAsync` to check the loaded configuration.
+- **Breaking:** `ExperimentalBlobResponse` holds the blob's metadata in `Blob`, an `IBlobInfo`, in
+  place of `Content` and `ContentType`; `GetBlobContentAsync` returns the bytes and their content
+  type. Before: `var bytes = (await client.Experimental.GetBlobAsync(id)).Content;`. After:
+  `var bytes = (await client.Experimental.GetBlobContentAsync(id)).Content;`.
+- **Breaking:** `BlobInfo` is removed. Blob metadata is the `IBlobInfo` union, whose arms are
+  `BlobImage`, `BlobAudio`, `BlobFile`, `BlobVideo` and `UnknownBlobInfo`, and
+  `GenerateVideoCompleted.Blobs` is an `IReadOnlyList<IBlobInfo>`. `IBlobInfo` exposes `Bytes`, `Id`
+  and `Mime` as nullable members, which `UnknownBlobInfo` leaves null. Before:
+  `foreach (var blob in completed.Blobs) Console.WriteLine(blob.Id);`. After:
+  `foreach (var blob in completed.Blobs) if (blob.Id is { } id) Console.WriteLine(id);`. Construct a
+  concrete arm, and read an arm's own members from that arm.
+- **Breaking:** `ExperimentalClient.CancelJobAsync` takes an optional `ExperimentalJobCancelRequest`
+  (its `Quiet` flag) before the request options. A call that passes an `OpenCodeRequestOptions`
+  by position no longer compiles; pass it by name. `CancelJobAsync(id, null)` still compiles and
+  sends no flag. Before: `CancelJobAsync(id, options, ct)`. After:
+  `CancelJobAsync(id, requestOptions: options, cancellationToken: ct)`. A subclass overrides the new
+  signature. A delegate of the old three-parameter shape binds a lambda that forwards by name:
+  `(id, options, ct) => client.Experimental.CancelJobAsync(id, requestOptions: options, cancellationToken: ct)`.
+- **Breaking:** the parameter of `ExperimentalClient.GetBlobAsync` is named `blobId`. Before:
+  `GetBlobAsync(id: blobId)`. After: `GetBlobAsync(blobId: blobId)`, or the positional call.
+- **Breaking:** `ExperimentalConfigUpdateRequest.Shell` is an `Optional<string?>` and no longer
+  required. Leaving it unset keeps the stored shell. Assignments such as `Shell = "bash"` still
+  compile. Before: `string? shell = request.Shell;`. After:
+  `string? shell = request.Shell.IsSet ? request.Shell.Value : null;`. `Shell = default` used to
+  send `null` and clear the shell; it now omits `shell` and keeps the stored value. To clear it in
+  the highest-precedence global document, assign `null`, `Optional<string?>.Null` or a `string?`
+  variable holding null. `UpdateConfigAsync()` and `UpdateConfigAsync(null)` both send `{}`; an
+  explicit null request used to throw `ArgumentNullException`. Overrides must accept
+  `ExperimentalConfigUpdateRequest?` and handle null. The request also accepts `Agents` and
+  `Experimental` (`McpApps`, `EnvSecrets`).
+- **Breaking:** `ConfigInfoExperimental.McpSkills` and `RecommendedApi` are removed, because
+  opencode 2.6.4 no longer has these flags. Nothing replaces them: remove their reads and
+  initializer assignments.
+- **Breaking:** `PluginGuiBundle.Code` is removed: the bundle no longer carries the plugin's
+  inline code. It describes the GUI plugin through two required absolute paths on the server:
+  `Directory`, the directory that contains `plugin.toml`, and `Manifest`, the path of that file.
+  An initializer sets both. To read the plugin's files without access to the server's file system,
+  request them with `PluginGuiRequestInclude.Files` (see the
+  [requests guide](docs/guide/requests.md#plugin-gui-files)).
+- **Breaking:** `IJobInfo` gains `Progress` (`JobProgress?`), so a class outside the SDK that
+  implements `IJobInfo` must add it. Code that only reads jobs is unaffected.
+- **Breaking:** object initializers must set the new required members `ArtifactContent.Omitted` and
+  `Source`, and `ArtifactProvider.Audiences` and `DefaultAudience`.
+- `ExperimentalClient` adds secrets (`ListSecretsAsync`, `SetSecretAsync`, `RemoveSecretAsync`), the
+  blob store (`CreateBlobAsync`, `ListBlobsAsync`, `GetBlobContentAsync`, `UpdateBlobAsync`,
+  `RemoveBlobAsync`), machine files (`ListMachineFilesAsync`, `CreateMachineFileTicketAsync`,
+  `ReadMachineFileAsync`), `UpdateMachineWorkerAsync`, MCP apps (`CallMcpAppToolAsync`,
+  `ReadMcpAppResourceAsync`), speech and transcription (`GenerateSpeechAsync`,
+  `TranscribeAudioAsync`), `CreateScratchLocationAsync`, `ListSessionAssetsAsync`,
+  `GetSessionContextRawAsync`, `GetSessionContextUsageAsync`, `RunAutomationAsync` and
+  `UpdateAutomationAsync`. All of them are experimental (`OPENCODE001`). `CreateBlobAsync` takes the
+  content `Stream` first and the optional `ExperimentalBlobCreateRequest` after it.
+- The event stream adds `EnvSecretUpdated`, `SessionAssetAdded`, `SessionAssetUpdated`,
+  `SessionAssetRemoved` and `SessionToolDurable`.
+- `PluginsClient.GetGuiAsync` can return the GUI plugin's files. `PluginGuiRequest` gains
+  `Include` (`PluginGuiRequestInclude.Files` asks for them) and `Revision`. `PluginGuiBundle` gains
+  `Files` (each a `PluginGuiFile` with a `Path` relative to `Directory` and its UTF-8 `Content`)
+  and `FilesError`. Without `Include`, the server returns the descriptor without files.
+- `TranscribeAudioAsync` has no implicit network window; an explicit per-call `NetworkTimeout` still
+  applies. `GenerateSpeechAsync` uses the ordinary send and renewable per-read windows.
 
 ### 📚 Documentation
 
+- The [permissions guide](docs/guide/requests.md#session-permissions) corrects two examples of
+  server behavior: `Reject` settles pending requests in the same session with the same source
+  message ID, and `Always` saves a grant only when `Save` is nonempty.
+- The [streaming guide](docs/guide/streaming.md#-waiting-for-a-turn-to-end) explains what happens
+  when a permission `Reject` without feedback stops a turn. In opencode `2.6.4` the server reports
+  `User` instead of `Shutdown` and no longer resumes that turn on restart. For a background
+  subagent, the cancellation report can reach the parent after the child's interruption event.
 - The requests guide says what `SessionInfo.Model` records, when it is null, and that
   `SessionMessageAssistant.Model` holds the model an assistant message ran on. The XML documentation
   for `SessionInfo.Model` now explains the order in which a new subagent session chooses its model.
@@ -23,6 +100,17 @@ Nightly builds of `master` are on
   cancellation token sets the total deadline. There is no network inactivity window unless you
   set one for the call. If you do, the call fails if the send or a buffered body read stalls for
   that long.
+- The requests guide says which model a command that runs as a subagent records, and which model
+  a new child session an automation creates records. A new section explains `ChunkTimeout`: how long the server
+  waits for the model provider, which is 900,000 ms for HTTP and 30 minutes for a session WebSocket
+  when the setting is unset. It is not an SDK timeout.
+- The errors guide corrects its advice for a refused worktree remove. For an existing managed
+  directory whose repository is missing, an unforced remove answers `ForceRequired` `true` and
+  deletes nothing. On Windows, a retry after a partial removal can require force when the directory
+  remains but the server can no longer find its repository. A successful forced discard removes the
+  directory and its inventory row.
+- The [requests guide](docs/guide/requests.md#plugin-gui-files) explains plugin GUI files: which
+  files come back, the limits, and how `Revision` saves a second download.
 
 ## [2.1.1] - 2026-12-03
 

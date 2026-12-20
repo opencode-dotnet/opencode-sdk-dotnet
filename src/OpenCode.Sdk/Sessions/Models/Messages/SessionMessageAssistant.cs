@@ -47,6 +47,13 @@ public sealed record SessionMessageAssistant : ISessionMessageInfo
     public required ModelRef Model { get; init; }
 
     /// <summary>
+    /// Gets the credential id value.
+    /// </summary>
+    [JsonPropertyName("credentialID")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? CredentialId { get; init; }
+
+    /// <summary>
     /// Assistant output parts: text, reasoning and tool calls.
     /// </summary>
     [JsonPropertyName("content")]

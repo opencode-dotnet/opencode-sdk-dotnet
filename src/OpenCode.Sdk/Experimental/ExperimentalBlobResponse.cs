@@ -6,12 +6,12 @@ using OpenCode.Sdk.Models;
 
 namespace OpenCode.Sdk;
 /// <summary>
-/// The response of &apos;experimental.blob.get&apos; (GET /api/experimental/blob/{id}).
+/// The response of &apos;experimental.blob.get&apos; (GET /api/experimental/blob/{blobID}).
 /// </summary>
 [Experimental("OPENCODE001", UrlFormat = "https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/experimental.md#opencode001")]
 public sealed record ExperimentalBlobResponse : OpenCodeResponse
 {
-    private readonly ReadOnlyMemory<byte>? _content;
+    private readonly IBlobInfo? _blob;
     /// <summary>
     /// Initializes a success instance of the &apos;ExperimentalBlobResponse&apos; envelope.
     /// </summary>
@@ -29,16 +29,13 @@ public sealed record ExperimentalBlobResponse : OpenCodeResponse
         IsError = true;
         Error = error;
         RawBody = rawBody;
+        Blob = null!;
     }
 
     /// <summary>
-    /// Gets the Content payload; guarded on the error path.
+    /// Gets the Blob payload; guarded on the error path.
     /// </summary>
-    public required ReadOnlyMemory<byte> Content { get => _content ?? throw new InvalidOperationException("The response is an error; check IsError before accessing Content."); init => _content = value; }
-    /// <summary>
-    /// Gets the Content-Type the server declared for the bytes, or null when it declared none or the response is an error.
-    /// </summary>
-    public string? ContentType { get; init; }
+    public required IBlobInfo Blob { get => _blob ?? throw new InvalidOperationException("The response is an error; check IsError before accessing Blob."); init => _blob = value; }
 
     /// <summary>
     /// Prints the shared metadata and appends the payload only when it is present.
@@ -47,7 +44,7 @@ public sealed record ExperimentalBlobResponse : OpenCodeResponse
     {
         ArgumentNullException.ThrowIfNull(builder);
         var printed = base.PrintMembers(builder);
-        if (_content is null)
+        if (_blob is null)
         {
             return printed;
         }
@@ -57,8 +54,7 @@ public sealed record ExperimentalBlobResponse : OpenCodeResponse
             _ = builder.Append(", ");
         }
 
-        _ = builder.Append("Content = ").Append(_content);
-        _ = builder.Append(", ContentType = ").Append(ContentType);
+        _ = builder.Append("Blob = ").Append(_blob);
         return true;
     }
 }

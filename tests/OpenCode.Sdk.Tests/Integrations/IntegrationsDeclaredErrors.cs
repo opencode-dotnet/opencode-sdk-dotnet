@@ -12,7 +12,8 @@ public static class IntegrationsDeclaredErrors
         "integration.get",
         "get",
         "/api/integration/{integrationID}",
-        static async (client, options) => await client.Integrations.GetIntegrationClient("int_1").GetAsync(requestOptions: options));
+        static async (client, options) => await client.Integrations.GetIntegrationClient("int_1").GetAsync(requestOptions: options),
+        RequestPath: "/api/integration/int_1");
 
     private static readonly DeclaredErrorDoor ConnectWithKeyDoor = new(
         nameof(IntegrationClient.ConnectWithKeyAsync),
@@ -20,7 +21,8 @@ public static class IntegrationsDeclaredErrors
         "post",
         "/api/integration/{integrationID}/connect/key",
         static async (client, options) => await client.Integrations.GetIntegrationClient("int_1").ConnectWithKeyAsync(
-            new IntegrationConnectKeyRequest { Key = "sk-test" }, options));
+            new IntegrationConnectKeyRequest { Key = "sk-test" }, options),
+        RequestPath: "/api/integration/int_1/connect/key");
 
     private static readonly DeclaredErrorDoor BeginOAuthConnectionDoor = new(
         nameof(IntegrationClient.BeginOAuthConnectionAsync),
@@ -28,7 +30,8 @@ public static class IntegrationsDeclaredErrors
         "post",
         "/api/integration/{integrationID}/connect/oauth",
         static async (client, options) => await client.Integrations.GetIntegrationClient("int_1").BeginOAuthConnectionAsync(
-            new IntegrationOAuthConnectRequest { MethodId = "github" }, options));
+            new IntegrationOAuthConnectRequest { MethodId = "github" }, options),
+        RequestPath: "/api/integration/int_1/connect/oauth");
 
     private static readonly DeclaredErrorDoor ListIntegrationsDoor = new(
         nameof(IntegrationsClient.ListIntegrationsAsync),

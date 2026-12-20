@@ -5,4 +5,5 @@ public sealed record DeclaredErrorDoor(
     string OperationId,
     string HttpMethod,
     string Path,
-    Func<OpenCodeClient, OpenCodeRequestOptions?, Task<OpenCodeResponse>> Invoke);
+    Func<OpenCodeClient, OpenCodeRequestOptions?, Task<OpenCodeResponse>> Invoke,
+    string? RequestPath = null);

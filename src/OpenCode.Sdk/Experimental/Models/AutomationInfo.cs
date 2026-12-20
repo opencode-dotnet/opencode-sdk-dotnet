@@ -107,6 +107,20 @@ public sealed record AutomationInfo
     public string? LastOutput { get; init; }
 
     /// <summary>
+    /// A duration such as &quot;90 seconds&quot;, &quot;5 minutes&quot; or &quot;2 hours&quot;.
+    /// </summary>
+    [JsonPropertyName("timeout")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Timeout { get; init; }
+
+    /// <summary>
+    /// Gets the running value.
+    /// </summary>
+    [JsonPropertyName("running")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? Running { get; init; }
+
+    /// <summary>
     /// Gets the state value.
     /// </summary>
     [JsonPropertyName("state")]

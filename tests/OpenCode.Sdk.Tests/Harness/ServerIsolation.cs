@@ -1,4 +1,5 @@
 using System.IO.Abstractions;
+using OpenCode.Sdk.Tests.Harness.Abstractions;
 
 namespace OpenCode.Sdk.Tests.Harness;
 
@@ -10,12 +11,12 @@ namespace OpenCode.Sdk.Tests.Harness;
 /// and the temp root (<c>global-roots.ts:17</c>) - and the two variables that would otherwise
 /// redirect state to the developer's real files are pinned explicitly rather than left to
 /// inheritance (<c>OPENCODE_CONFIG_DIR</c> replaces the whole config root, <c>global.ts:79</c>;
-/// <c>OPENCODE_DB</c> replaces the database path, <c>database-path.ts:6</c>). The config seed is
-/// empty (upstream's hermetic posture), project configuration discovery is off, so nothing above a
-/// location reaches the server, and the models catalog fetch is off: with both, no unregistered
-/// outbound network rides the suite. A child inherits everything else from the runner, so this map
-/// is the isolation boundary: a variable that can steer a server at the developer's data belongs
-/// here, set, not merely absent. Every owned launch takes this one map over its own run root, so no
+/// <c>OPENCODE_DB</c> replaces the database path, <c>database-path.ts:6</c>). The map disables
+/// project configuration discovery and model catalog fetching. <see cref="ServerConfigSeed"/>
+/// separately removes the plugins that look for models on the developer's machine.
+/// A child inherits everything else from the runner, so this map is the isolation boundary:
+/// a variable that can steer a server at the developer's data belongs here, set, not merely absent.
+/// Every owned launch takes this one map over its own run root, so no
 /// launch path carries a weaker boundary than another. The one test whose subject is project
 /// configuration takes <see cref="ForProjectConfiguration"/>, the same map with discovery on.
 /// </summary>
@@ -27,12 +28,13 @@ internal static class ServerIsolation
     /// <summary>Builds the isolation boundary for one server over its run root.</summary>
     /// <param name="fileSystem">The filesystem the run root is prepared and later checked through.</param>
     /// <param name="runRoot">The per-run root every global directory is redirected into.</param>
+    /// <param name="probeRegistry">The metadata probe to substitute for the host probe, if any.</param>
     /// <returns>The environment to launch with and the check the ready server must pass.</returns>
-    public static IsolationBoundary For(IFileSystem fileSystem, string runRoot)
+    public static IsolationBoundary For(IFileSystem fileSystem, string runRoot, IRegistryValueProbe? probeRegistry = null)
     {
         ArgumentNullException.ThrowIfNull(fileSystem);
         ArgumentException.ThrowIfNullOrWhiteSpace(runRoot);
-        SystemConfigurationSources.RefuseUnmovable(fileSystem);
+        SystemConfigurationSources.RefuseUnmovable(fileSystem, probeRegistry);
 
         var home = PrepareHome(fileSystem, runRoot);
 
@@ -56,7 +58,7 @@ internal static class ServerIsolation
             // <config>/opencode/ and the daemon that reads it agree by construction.
             ["OPENCODE_CONFIG_DIR"] = fileSystem.Path.Combine(runRoot, "config", "opencode"),
             ["OPENCODE_DB"] = fileSystem.Path.Combine(runRoot, "data", "opencode.db"),
-            ["OPENCODE_CONFIG_CONTENT"] = "{}",
+            ["OPENCODE_CONFIG_CONTENT"] = new ServerConfigSeed().Render(),
 
             // An inherited explicit config file is a config source of its own that the seed above
             // does not replace (packages/cli/src/server-process.ts:119). Empty is absent at the
@@ -109,10 +111,12 @@ internal static class ServerIsolation
     /// </summary>
     /// <param name="fileSystem">The filesystem the run root is prepared and later checked through.</param>
     /// <param name="runRoot">The per-run root every global directory is redirected into.</param>
+    /// <param name="probeRegistry">The metadata probe to substitute for the host probe, if any.</param>
     /// <returns>The environment to launch with and the check the ready server must pass.</returns>
-    public static IsolationBoundary ForProjectConfiguration(IFileSystem fileSystem, string runRoot)
+    public static IsolationBoundary ForProjectConfiguration(
+        IFileSystem fileSystem, string runRoot, IRegistryValueProbe? probeRegistry = null)
     {
-        var isolation = For(fileSystem, runRoot);
+        var isolation = For(fileSystem, runRoot, probeRegistry);
         isolation.Environment[ProjectConfigurationSwitch] = "0";
         return isolation;
     }
@@ -137,8 +141,7 @@ internal static class ServerIsolation
     /// <summary>
     /// Moves what Windows reads outside HOME. os.homedir() reads USERPROFILE there, and
     /// os.tmpdir() reads TEMP and TMP; upstream's own suite redirects all three
-    /// (packages/core/script/test.ts:34). The machine-wide configuration directory follows
-    /// ProgramData (<see cref="SystemConfigurationSources"/>).
+    /// (packages/core/script/test.ts:34). ProgramData is redirected for environment hygiene only.
     /// </summary>
     private static void MoveWindowsProfile(
         IFileSystem fileSystem, Dictionary<string, string> environment, string runRoot, string home, string temporary)
@@ -158,9 +161,8 @@ internal static class ServerIsolation
         environment["APPDATA"] = roaming;
         environment["LOCALAPPDATA"] = local;
 
-        // The system directory is ProgramData\opencode (packages/core/src/config/discovery.ts:30),
-        // loaded as managed settings that outrank every source above. A ProgramData of the
-        // server's own, kept empty, leaves it absent.
+        // At the pin, the Bun host's system configuration directory ignores this variable.
+        // SystemConfigurationSources checks the real machine path before preparing the run root.
         var programData = SystemConfigurationSources.ProgramDataFor(fileSystem, runRoot);
         _ = fileSystem.Directory.CreateDirectory(programData);
         environment["ProgramData"] = programData;

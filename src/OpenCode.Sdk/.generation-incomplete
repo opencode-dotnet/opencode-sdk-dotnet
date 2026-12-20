@@ -1,5 +1,5 @@
 Generation is complete at the declared coverage; packages may be published.
-Selected operations: 189
+Selected operations: 211
 Pending operations: 0
 Declined operations: 1
 Transport-owned operations: 5
@@ -31,7 +31,14 @@ Selected:
 - experimental.automation.list
 - experimental.automation.pause
 - experimental.automation.resume
+- experimental.automation.run
+- experimental.automation.update
+- experimental.blob.content
+- experimental.blob.create
 - experimental.blob.get
+- experimental.blob.list
+- experimental.blob.remove
+- experimental.blob.update
 - experimental.config.update
 - experimental.flag.get
 - experimental.fs.unwatch
@@ -39,16 +46,25 @@ Selected:
 - experimental.fs.write
 - experimental.generate.decisions
 - experimental.generate.image
+- experimental.generate.speech
 - experimental.generate.text
+- experimental.generate.transcription
 - experimental.generate.video.create
 - experimental.generate.video.get
 - experimental.integration.wellknown.add
 - experimental.job.cancel
 - experimental.job.list
+- experimental.location.scratch
 - experimental.machine.add
+- experimental.machine.file.list
+- experimental.machine.file.read
+- experimental.machine.file.ticket
 - experimental.machine.list
 - experimental.machine.remove
+- experimental.machine.update
 - experimental.mcp.add
+- experimental.mcp.app.call
+- experimental.mcp.app.resource
 - experimental.mcp.client.token
 - experimental.mcp.connect
 - experimental.mcp.disconnect
@@ -74,6 +90,12 @@ Selected:
 - experimental.push.session.remove
 - experimental.push.session.set
 - experimental.push.settings.set
+- experimental.secret.list
+- experimental.secret.remove
+- experimental.secret.set
+- experimental.session.asset
+- experimental.session.contextRaw
+- experimental.session.contextUsage
 - experimental.session.export
 - experimental.session.import
 - experimental.session.instructions.entry.list

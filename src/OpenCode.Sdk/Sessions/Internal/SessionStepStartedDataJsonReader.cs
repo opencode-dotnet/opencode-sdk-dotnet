@@ -14,7 +14,8 @@ internal static class SessionStepStartedDataJsonReader
         public string? value2;
         public ModelRef? value3;
         public string? value4;
-        public long value5;
+        public string? value5;
+        public long value6;
         public ulong present0;
     }
 
@@ -80,6 +81,11 @@ internal static class SessionStepStartedDataJsonReader
             return ReadModel(ref reader, ref state, options);
         }
 
+        if (reader.ValueTextEquals("credentialID"u8))
+        {
+            return ReadCredentialId(ref reader, ref state, options);
+        }
+
         if (reader.ValueTextEquals("snapshot"u8))
         {
             return ReadSnapshot(ref reader, ref state, options);
@@ -110,8 +116,9 @@ internal static class SessionStepStartedDataJsonReader
             AssistantMessageId = state.value1!,
             Agent = state.value2!,
             Model = state.value3!,
-            Snapshot = state.value4,
-            Started = state.value5
+            CredentialId = state.value4,
+            Snapshot = state.value5,
+            Started = state.value6
         };
     }
 
@@ -167,10 +174,17 @@ internal static class SessionStepStartedDataJsonReader
         return true;
     }
 
-    private static bool ReadSnapshot(ref Utf8JsonReader reader, ref State state, JsonSerializerOptions _)
+    private static bool ReadCredentialId(ref Utf8JsonReader reader, ref State state, JsonSerializerOptions _)
     {
         AdvanceToValue(ref reader);
         state.value4 = reader.TokenType == JsonTokenType.Null ? default : reader.GetString();
+        return true;
+    }
+
+    private static bool ReadSnapshot(ref Utf8JsonReader reader, ref State state, JsonSerializerOptions _)
+    {
+        AdvanceToValue(ref reader);
+        state.value5 = reader.TokenType == JsonTokenType.Null ? default : reader.GetString();
         return true;
     }
 
@@ -182,7 +196,7 @@ internal static class SessionStepStartedDataJsonReader
             throw new JsonException("A non-nullable member was null.");
         }
 
-        state.value5 = reader.GetInt64();
+        state.value6 = reader.GetInt64();
         state.present0 |= 16UL;
         return true;
     }

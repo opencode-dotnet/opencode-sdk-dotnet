@@ -45,5 +45,12 @@ public sealed record JobCodeMode : IJobInfo
     [JsonPropertyName("time")]
     public required JobTime Time { get; init; }
 
+    /// <summary>
+    /// Gets the progress value.
+    /// </summary>
+    [JsonPropertyName("progress")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public JobProgress? Progress { get; init; }
+
     JobStatus? IJobInfo.Status => Status;
 }

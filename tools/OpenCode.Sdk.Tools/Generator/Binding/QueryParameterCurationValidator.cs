@@ -4,11 +4,13 @@ using OpenCode.Sdk.Tools.Generator.Ingestion.Models;
 namespace OpenCode.Sdk.Tools.Generator.Binding;
 
 /// <summary>
-/// Validates the two query-parameter classification sections against the document. A row must
-/// name a query parameter of a selected operation that the document still projects as a plain
-/// string; a row whose parameter is gone, or that the document now declares as a number, is
-/// refused so it retires instead of outliving its reason (ADR-0037). That every plain-string
-/// parameter has a row is the binder's refusal, not this check's.
+/// Validates the two query-parameter classification sections and the query mask section against
+/// the document. A classification row must name a query parameter of a selected operation that the
+/// document still projects as a plain string; a row whose parameter is gone, or that the document
+/// now declares as a number, is refused so it retires instead of outliving its reason (ADR-0037).
+/// That every plain-string parameter has a row is the binder's refusal, not this check's. A mask
+/// row must name a query parameter of a selected operation, of any type; its record checks run
+/// after the bind, in <see cref="QueryRedactionPolicy"/>.
 /// </summary>
 internal static class QueryParameterCurationValidator
 {
@@ -44,6 +46,11 @@ internal static class QueryParameterCurationValidator
 
             ValidateSubject(context, row.OperationId, row.Parameter, subject);
         }
+
+        foreach (var row in curation.RedactedQueryParameters)
+        {
+            _ = FindQueryParameter(context, row.OperationId, row.Parameter, row.OperationId + ":" + row.Parameter);
+        }
     }
 
     private static void ValidateTypedRow(QueryParameterTypeCuration row, string subject, BindingErrorCollector errors)
@@ -64,19 +71,9 @@ internal static class QueryParameterCurationValidator
     private static void ValidateSubject(QueryParameterValidationContext context, string operationId, string parameterName, string subject)
     {
         var errors = context.Errors;
-        if (!context.Operations.TryGetValue(operationId, out var operation))
-        {
-            errors.Add(BindingErrorCategory.Curation, subject, context.DocumentIds.Contains(operationId)
-                ? "curated operation is not selected by the current profile"
-                : "the operation no longer exists in the document; remove this row");
-            return;
-        }
-
-        var parameter = operation.Parameters.FirstOrDefault(candidate => candidate.Location is SpecParameterLocation.Query
-                                                                        && string.Equals(candidate.Name, parameterName, StringComparison.Ordinal));
+        var parameter = FindQueryParameter(context, operationId, parameterName, subject);
         if (parameter is null)
         {
-            errors.Add(BindingErrorCategory.Curation, subject, $"the operation has no query parameter '{parameterName}'; remove this row");
             return;
         }
 
@@ -93,6 +90,26 @@ internal static class QueryParameterCurationValidator
                     $"query parameter '{parameterName}' is no longer a plain string; remove this row");
                 return;
         }
+    }
+
+    private static SpecParameter? FindQueryParameter(QueryParameterValidationContext context, string operationId, string parameterName, string subject)
+    {
+        if (!context.Operations.TryGetValue(operationId, out var operation))
+        {
+            context.Errors.Add(BindingErrorCategory.Curation, subject, context.DocumentIds.Contains(operationId)
+                ? "curated operation is not selected by the current profile"
+                : "the operation no longer exists in the document; remove this row");
+            return null;
+        }
+
+        var parameter = operation.Parameters.FirstOrDefault(candidate => candidate.Location is SpecParameterLocation.Query
+                                                                        && string.Equals(candidate.Name, parameterName, StringComparison.Ordinal));
+        if (parameter is null)
+        {
+            context.Errors.Add(BindingErrorCategory.Curation, subject, $"the operation has no query parameter '{parameterName}'; remove this row");
+        }
+
+        return parameter;
     }
 
     /// <summary>Follows references and one nullable wrapper to the value a query parameter carries, as the binder does.</summary>

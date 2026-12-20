@@ -38,4 +38,11 @@ public sealed record ConnectionCredentialInfo : IConnectionInfo
     [JsonPropertyName("status")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public ConnectionStatus? Status { get; init; }
+
+    /// <summary>
+    /// Gets the experimental value.
+    /// </summary>
+    [JsonPropertyName("experimental")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ConnectionCredentialInfoExperimental? Experimental { get; init; }
 }

@@ -14,4 +14,11 @@ public sealed record ConfigVideoGenerateOptions
     [JsonPropertyName("model")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public ConfigModelSelection? Model { get; init; }
+
+    /// <summary>
+    /// Gets the duration value.
+    /// </summary>
+    [JsonPropertyName("duration")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public long? Duration { get; init; }
 }

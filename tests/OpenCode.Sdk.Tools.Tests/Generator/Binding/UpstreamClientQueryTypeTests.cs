@@ -34,6 +34,8 @@ public sealed class UpstreamClientQueryTypeTests
         ["Session.ListCursor"] = false,
         // The artifact provider id brand; the document names the same string component Artifact.ProviderIDEncoded.
         ["Artifact.ProviderID"] = false,
+        // The blob list cursor brand; the document names the same string component Blob.ListCursor.
+        ["BlobStore.ListCursor"] = false,
     };
 
     [Test]

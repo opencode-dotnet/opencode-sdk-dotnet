@@ -17,13 +17,13 @@ public sealed record AutomationCodeActionInput : IAutomationActionInput
     public string Type => "code";
 
     /// <summary>
-    /// Code Mode JavaScript run on each trigger with no model (32 KB output cap). Call tools statically as tools.&lt;ns&gt;.&lt;tool&gt;(...) or tools[&quot;ns-name&quot;].tool(...); each is authorized once at creation to run unattended. A shell command still running at its timeout is stopped and the call throws; it never moves to the background. Receives input = { state, now, runs, args } (also globals): state starts null, now is epoch ms, runs counts earlier runs. Event triggers also receive input.event = { id, timestamp, data }; data follows the event type&apos;s payloadSchema. Return nothing, or { state?, done?, send? }. JSON state is kept for the next run; done: true stops. lastOutput shows the delivery target and any logs. Return at most one send per run. { send: { prompt } } steers the creating session; { send: { prompt, to: { subagent } } } starts a permitted child that does not report back. No session IDs. Omit send to stay quiet. A rejected send commits neither state nor done. Example code string: if (runs &lt; 2) return; return { done: true, send: { prompt: &quot;Three checks elapsed. Review the build.&quot; } }
+    /// Code Mode JavaScript run on each trigger with no model (32 KB output cap). Call tools statically as tools.&lt;ns&gt;.&lt;tool&gt;(...) or tools[&quot;ns-name&quot;].tool(...); each is authorized once at creation to run unattended. A shell command still running at its timeout is stopped and the call throws; it never moves to the background. Receives input = { state, now, runs, args } (also globals): state starts null, now is epoch ms, runs counts earlier runs. Event triggers also receive input.event = { id, timestamp, data }; data follows the event type&apos;s payloadSchema. Return nothing, or { state?, done?, send? }. JSON state is kept for the next run; done: true stops. lastOutput shows the delivery target and any logs. Return at most one send per run. { send: { prompt } } steers the creating session; { send: { prompt, to: { subagent, model? } } } starts a permitted child that does not report back, where model &quot;providerID/modelID&quot; (or &quot;providerID/modelID#variant&quot;) picks the child&apos;s model. No session IDs. Omit send to stay quiet. A rejected send commits neither state nor done. Example code string: if (runs &lt; 2) return; return { done: true, send: { prompt: &quot;Three checks elapsed. Review the build.&quot; } }
     /// </summary>
     [JsonPropertyName("code")]
     public required string Code { get; init; }
 
     /// <summary>
-    /// Gets the args value.
+    /// JSON passed to every run as input.args.
     /// </summary>
     [JsonPropertyName("args")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

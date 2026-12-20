@@ -48,4 +48,10 @@ public interface IJobInfo
     /// </summary>
     [JsonPropertyName("time")]
     public JobTime? Time { get; }
+
+    /// <summary>
+    /// Gets the progress value. Every declared variant carries it; the value is null when the payload is an unrecognized variant preserved as UnknownJobInfo.
+    /// </summary>
+    [JsonPropertyName("progress")]
+    public JobProgress? Progress { get; }
 }

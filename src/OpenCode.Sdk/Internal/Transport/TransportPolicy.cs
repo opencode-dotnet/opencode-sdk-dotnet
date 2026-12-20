@@ -18,11 +18,11 @@ internal sealed class TransportPolicy : PipelinePolicy, IDisposable
     internal const int ConnectionLifetimeMilliseconds = 120_000;
 
     /// <summary>
-    /// How long an idle pooled connection may wait for reuse: the pinned server's
-    /// <c>Keep-Alive: timeout=5</c> hint minus the 2-second threshold upstream's client takes off it
-    /// (undici's <c>keepAliveTimeoutThreshold</c>), so a socket the server is about to close is
-    /// never picked up for a request. Modern handlers already stop at the hint minus one second;
-    /// .NET Framework ignores the hint, so there this is the only limit below the server's close.
+    /// How long an idle pooled connection may wait for reuse: the SDK's current pooled-connection
+    /// idle timeout on its owned transport, where the handler honors the setting. It is not derived
+    /// from the pinned server's HTTP/1.1 <c>Keep-Alive</c> hint; a live test pins that hint, so a
+    /// change to it asks for a review of this value. On .NET Framework the value is applied as
+    /// <c>ServicePoint.MaxIdleTime</c>.
     /// </summary>
     internal const int ConnectionIdleMilliseconds = 3_000;
 

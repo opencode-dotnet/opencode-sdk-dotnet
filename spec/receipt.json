@@ -1,9 +1,9 @@
 {
   "schemaVersion": 3,
-  "releaseTag": "v2.4.3",
-  "upstreamCommit": "4e517ca4987fd57daffef1b47dd16c31c165b114",
-  "rawDocumentSha256": "bc555d388c3f484b42544a012652fdd915fba1b00309881570ae176f09b1e6da",
-  "generatedBaselineSha256": "bc555d388c3f484b42544a012652fdd915fba1b00309881570ae176f09b1e6da",
+  "releaseTag": "v2.6.6",
+  "upstreamCommit": "bd15a6c20e7fc1af357e209f5627f184e644c40c",
+  "rawDocumentSha256": "458da206a07101287c03e91483975be77ec89a9e9f94634d89a7921eed5d1c04",
+  "generatedBaselineSha256": "458da206a07101287c03e91483975be77ec89a9e9f94634d89a7921eed5d1c04",
   "patches": [
     {
       "manifest": "002-restore-artifact-location-style.json",
@@ -11,7 +11,7 @@
       "preimages": [
         {
           "path": "packages/protocol/src/groups/artifact.ts",
-          "sha256": "06d3fc552eebdec7950baeb9f00a38f67951be52978b6ed49c035c6314cbd16a"
+          "sha256": "aebd132e7b3e4d220e79c2c82bf91031300e289dde8f976f8e2b1128aded162c"
         }
       ]
     },
@@ -25,7 +25,7 @@
         },
         {
           "path": "packages/schema/src/session-message.ts",
-          "sha256": "1cafab6ff1e94b1c7749056dc26d32166bd81afde71d0524bc713c8714604e52"
+          "sha256": "64a721ddd3a88928a49e02b68b31c3a4bb8100c46bbc510e794e51d6d802b360"
         }
       ]
     },
@@ -40,18 +40,18 @@
       ]
     }
   ],
-  "normalizedDocumentSha256": "ecd1a8611122e0f8157fd8191eb0d22a1c1885c7565c0811f52c852d5892b5cf",
+  "normalizedDocumentSha256": "fb39c477ac101b48460fea519525e081ac76f6a82686bfad48d10f5a7f01d8dc",
   "normalizedDocumentPath": null,
-  "operationSetDigest": "47c2e0080d325d2405c3a28a89f64f573197ce523a1a2e264a4a63ee0449e190",
-  "operationCount": 195,
+  "operationSetDigest": "66ae81d84dd55ce4e0b63da9c81d6723862428db0359e723e6c3d648be5c687a",
+  "operationCount": 217,
   "addedOperations": [],
   "removedOperations": [],
-  "componentCount": 564,
+  "componentCount": 637,
   "contentSchemaCount": 2,
   "watchedSources": [
     {
       "path": "packages/server/src/handlers/pty.ts",
-      "sha256": "c2db771140e693ed1404033bdcef7b604d3c52d22abe14e99ec2c3af9f29cb55",
+      "sha256": "f5d4446b6ee23ceed2e667306dd0fea8c64d2d70cfb524bcde257a48bf1a1c68",
       "anchors": [
         {
           "text": "new Socket.CloseEvent(4404",
@@ -61,17 +61,21 @@
     },
     {
       "path": "packages/server/src/handlers/pty-socket.ts",
-      "sha256": "c56d86e1d739c3c8d4768a27dc6fbfc2d0868770a6de586c4e4fb3e70aff32ef",
+      "sha256": "ed7422c0cbc772ac503056d84364ee37530970a57fb5cae314b330f123366ae3",
       "anchors": [
         {
           "text": "Effect.raceFirst(drain, read)",
+          "matched": true
+        },
+        {
+          "text": "Effect.map(Option.getOrElse(() =\u003E keepalive.frame)),",
           "matched": true
         }
       ]
     },
     {
       "path": "packages/server/src/middleware/authorization.ts",
-      "sha256": "3b473ad52349e70bba607d57e2dee9c796325d3776ef00105c78544b975a9973",
+      "sha256": "5195975b4646b3bd365279538549bcdabcfa2c73e6078a6750881ae7e954a283",
       "anchors": [
         {
           "text": "route.route.path === PTY_CONNECT_PATH ||",
@@ -125,17 +129,17 @@
     },
     {
       "path": "packages/core/src/pty.ts",
-      "sha256": "ad276d8922eb3b3917022793d80d70e7b00cf825819c4138e6711f229156dff9",
+      "sha256": "cc5bd4b38f7694d2ea80ace4c499dde0cf30d7f6ee499082dfb08b2539d12058",
       "anchors": [
         {
-          "text": "const BUFFER_LIMIT = 1024 * 1024 * 2",
+          "text": "session.buffer = session.buffer.slice(session.buffer.length - BUFFER_LIMIT)",
           "matched": true
         }
       ]
     },
     {
       "path": "packages/server/src/routes.ts",
-      "sha256": "1c2f9c0de8969250c747bb12e9520e90627202187fff4592b5f28db71ff771e3",
+      "sha256": "420a33a93db59b26719d1d22d1aa2cf3d5697073a968f0a604e59848faa1fb24",
       "anchors": [
         {
           "text": "PtyTicket.node,",
@@ -155,17 +159,43 @@
     },
     {
       "path": "packages/server/src/handlers/persistent-pty.ts",
-      "sha256": "6b8f75ab38a44c266bbd19daa7ba05c06121fbfec9552996a3dc5fb28de8e1c7",
+      "sha256": "c4f8ae53717128169714023a776eb27d82ecb2cd9dd84929a267732488f84a1a",
       "anchors": [
         {
           "text": "new Socket.CloseEvent(4404",
+          "matched": true
+        },
+        {
+          "text": "yield* pty.shutdown().pipe(mapUnavailable)",
+          "matched": true
+        },
+        {
+          "text": "keepalive: { frame: JSON.stringify({ type: \u0022keepalive\u0022 }), interval: \u002220 seconds\u0022 },",
+          "matched": true
+        },
+        {
+          "text": "(yield* configuredShell(locations, session?.location ?? requestRef(ctx.request))),",
+          "matched": true
+        }
+      ]
+    },
+    {
+      "path": "packages/server/src/handlers/persistent-pty-handoff.ts",
+      "sha256": "4a500061ab9c250d9a08096ee899fb48cc275db86a1ffe2bb16d207d2cfba7ad",
+      "anchors": [
+        {
+          "text": "const [handoff, invalidated] = yield* Effect.cachedInvalidateWithTTL(run, ServerHandoff.TTL)",
+          "matched": true
+        },
+        {
+          "text": "const timeout = input.timeout === undefined ? (preparedScripts === true ? PTY_TIMEOUT : null) : input.timeout",
           "matched": true
         }
       ]
     },
     {
       "path": "packages/core/src/persistent-pty/index.ts",
-      "sha256": "473201f5b02ec459ff97c926bcd9da261fc9aa61e5f877f328844e447386bac5",
+      "sha256": "289aa567f3923d3128eb52431f5a6a2d644b5e0048ea776972d3bc0cc1be37cf",
       "anchors": [
         {
           "text": "PersistentPty.handoff",
@@ -175,7 +205,7 @@
     },
     {
       "path": "packages/core/src/persistent-pty/daemon.ts",
-      "sha256": "b8e60e948b63cc87d8cdbd066472504cdd9900f0c7b50dcf385dcce47b3575f9",
+      "sha256": "1f142c0c210af0d95147361146eea302d77e1198d9bb4d0fc05ce06c96d973ac",
       "anchors": [
         {
           "text": "const ProtocolVersion = 9",
@@ -195,7 +225,7 @@
     },
     {
       "path": "packages/core/src/persistent-pty/binary.bun.ts",
-      "sha256": "701b81e5bccbe154805674c8de3725171fb5c9846260fe5129a88ef5c888277e",
+      "sha256": "6a0a36dd7744e48598e800d7b4c056fa75c2e71656752ee06eeab3da6aa042fb",
       "anchors": [
         {
           "text": "if (process.env.OPENCODE_PTY_BIN) return process.env.OPENCODE_PTY_BIN",
@@ -225,7 +255,7 @@
     },
     {
       "path": "packages/cli/package.json",
-      "sha256": "78c99eea23384d9a66ba0577f6b0f3202f895dc4735371b3daeda0d4a284e221",
+      "sha256": "200a84523f2b774b0d3f580d4403dbc24fd59219138231da375536395699301a",
       "anchors": [
         {
           "text": "\u0022opencode\u0022: \u0022./bin/opencode.cjs\u0022",
@@ -235,27 +265,53 @@
     },
     {
       "path": "packages/core/package.json",
-      "sha256": "3f2eda765fd1d034f8e546ca5daa0bc067b50e6014e1b7c0e6d20206b7f4f182",
+      "sha256": "3a6eed4f61d3fdc37afe9d6e427ec0e8bbda65076ce0d9e9554165da5a891ade",
       "anchors": [
         {
-          "text": "\u0022@opencode/pty\u0022: \u00220.6.0\u0022",
+          "text": "\u0022@opencode/pty\u0022: \u00220.6.1\u0022",
+          "matched": true
+        },
+        {
+          "text": "\u0022bun\u0022: \u0022./src/config/host.bun.ts\u0022",
           "matched": true
         }
       ]
     },
     {
       "path": "packages/server/src/process.ts",
-      "sha256": "237cdb75d56263a37220f7768df379fcda0a9207937ae62fc6d6d6e7f7240d4f",
+      "sha256": "dd0130e0ccabdc6e621aeea25bbb8a0d666cd6a5c244c534ea8e8c9e3fa2b595",
       "anchors": [
         {
-          "text": "!hasPtyConnectTicketURL(url)",
+          "text": "(hasPtyConnectTicketURL(url) ||",
+          "matched": true
+        },
+        {
+          "text": "if (!acceptsExplicitGzip(request.headers[\u0022accept-encoding\u0022])) {",
+          "matched": true
+        },
+        {
+          "text": "server.keepAliveTimeout = 60_000",
+          "matched": true
+        },
+        {
+          "text": "if (header === undefined) return false",
+          "matched": true
+        }
+      ]
+    },
+    {
+      "path": "packages/server/src/middleware/etag.ts",
+      "sha256": "9da4f5b962dbf065433b2e776b275f368ade8b66145ebd03a3a5ca47cadc5031",
+      "anchors": [
+        {
+          "text": "if (matchesIfNoneMatch(request.headers[\u0022if-none-match\u0022], etag)) {",
           "matched": true
         }
       ]
     },
     {
       "path": "packages/server/src/request-site.ts",
-      "sha256": "744157fa1ec1bcf33bccc2fa2aca3b38f16f521bdfa95ea24c208f926f631179",
+      "sha256": "207fa86fbe033879f353d0e92f4b54a92e7277b09208e9c770704942b15bb5e7",
       "anchors": [
         {
           "text": "if (site !== \u0022cross-site\u0022 \u0026\u0026 site !== \u0022same-site\u0022) return false",
@@ -265,7 +321,7 @@
     },
     {
       "path": "packages/server/test/persistent-pty.test.ts",
-      "sha256": "8fd93439ae3f968e76099b80553aa84d2af5252b9859af9b1283d0de06d2a52a",
+      "sha256": "05357c6d0dc3dab699eb8e8612bfc2edb96a1c8d70d0899f0a681b49c7241c0b",
       "anchors": [
         {
           "text": "expect(closed.code).toBe(4404)",
@@ -289,10 +345,20 @@
     },
     {
       "path": "packages/core/src/ripgrep/binary.ts",
-      "sha256": "cb0866ec835b78eb18eb783198b1959a82469fbd7bfd1f21793d743310831755",
+      "sha256": "d265ff3b5f70fc7ebbab5fd5f6e30b6e0fe2892dc4ce8060d0d4f7c87258b129",
       "anchors": [
         {
-          "text": "const VERSION = \u002215.1.0\u0022",
+          "text": "const system = yield* Effect.sync(() =\u003E which(executable))",
+          "matched": true
+        }
+      ]
+    },
+    {
+      "path": "packages/core/src/ripgrep/release.ts",
+      "sha256": "45208ff0450bc4e620c4bc003265fe0845c646870f7136acf2f35b2be8aa0cce",
+      "anchors": [
+        {
+          "text": "export const VERSION = \u002216.0.0\u0022",
           "matched": true
         }
       ]
@@ -319,7 +385,7 @@
     },
     {
       "path": "packages/util/src/cross-spawn-spawner.ts",
-      "sha256": "9d49a2d6bdc06cbe952bbecafaf797c665bd27af333fad0a11ae9c223ebf00ed",
+      "sha256": "3b09d8a2970843b1d642768c96a29e1d0bb6f5ff40d8c9ae666fac55c9ba4480",
       "anchors": [
         {
           "text": "taskkill /pid ${proc.pid} /T /F",
@@ -339,7 +405,7 @@
     },
     {
       "path": "packages/cli/src/server-process.ts",
-      "sha256": "7929d277545b7c92f4652625714f509c62ad29505cd67773159d3847d081cab7",
+      "sha256": "397f567fe018819e650cbea17ce6e245f08b88845d08cd748e5c85f4e740de8c",
       "anchors": [
         {
           "text": "JSON.stringify({ url })",
@@ -349,7 +415,7 @@
     },
     {
       "path": "packages/server/src/auth.ts",
-      "sha256": "d2184b996991631490d7e82c19a7bd3310576c16fa2da2678819cac0a50f55c2",
+      "sha256": "00cc0de5448ef9674118bb3106dfa9f8793c2c9ae0cfc32a0b691f52c52660e6",
       "anchors": [
         {
           "text": "username: \u0022opencode\u0022",
@@ -359,7 +425,7 @@
     },
     {
       "path": "packages/server/src/location.ts",
-      "sha256": "83fce48745caced192c66d20c69669d85d4ada1752625ae13919ec9c73507194",
+      "sha256": "d5b81973cd33999a131058eed5a034392c311e199bd2f9c8a38baf12b22138fe",
       "anchors": [
         {
           "text": "request.headers[\u0022x-opencode-directory\u0022]",
@@ -369,7 +435,7 @@
     },
     {
       "path": "packages/server/src/handlers/model.ts",
-      "sha256": "c620c1aeaf4ec59827a23e48afa2687b069f4c38bdcce677c0e922a634e1611d",
+      "sha256": "fec62a07f6009048fb49324493c875bba90cfcdd709a68b2a80d3325bd71d5eb",
       "anchors": [
         {
           "text": "const models = yield* Model.Service",
@@ -399,7 +465,7 @@
     },
     {
       "path": "packages/server/src/middleware/form-location.ts",
-      "sha256": "b1c7b0a6fec64f100f16be9f3f691d145f870ebab105426dda9f1e701710849b",
+      "sha256": "3569e991e4652b2b8eacf0dae0f8ed6a96593a9d1a89143d292217b592994a78",
       "anchors": [
         {
           "text": "if (route.params.sessionID === \u0022global\u0022) {",
@@ -419,7 +485,7 @@
     },
     {
       "path": "packages/core/src/session/session.ts",
-      "sha256": "3fa79f75d9e68e3a0da7144eee6fda5b08b632bf1122611c15fb79efd3428734",
+      "sha256": "1923408a1978f3ca2fa1a5147025df4c1b895fa8286834b8a1652968807797b6",
       "anchors": [
         {
           "text": "yield* execution.awaitIdle(sessionID)",
@@ -429,20 +495,28 @@
     },
     {
       "path": "packages/server/src/handlers/generate.ts",
-      "sha256": "33d3d960ffe2132440a8692f4c8a466619d6bb5794388e13bd4255f3f4850f35",
+      "sha256": "cdf4583b31338afa95726a80c09fa5618584ece336c9a64b2601aaf8a2980814",
       "anchors": [
         {
           "text": ".text(request.payload)",
+          "matched": true
+        },
+        {
+          "text": "return { data: yield* generate.transcription(request.payload).pipe(Effect.mapError(generateError)) }",
+          "matched": true
+        },
+        {
+          "text": "return HttpServerResponse.stream(audio.stream, {",
           "matched": true
         }
       ]
     },
     {
       "path": "packages/core/src/session/generate.ts",
-      "sha256": "71ca7954a765ae89136865a446a65092b4f48596b0ae6373d1c8aef735453e12",
+      "sha256": "42e9493270a609afef0d3b2ed9a000e24d8436621ce0b2fab0f6082d57e17ca3",
       "anchors": [
         {
-          "text": "const send = llm.generate(prepared.prepared.request, prepared.prepared.options).pipe(ModelRetry.retry)",
+          "text": "const response = yield* llm.generate(prepared.request, prepared.options).pipe(ModelRetry.retry)",
           "matched": true
         }
       ]
@@ -469,10 +543,10 @@
     },
     {
       "path": "packages/client/src/solid/connection.ts",
-      "sha256": "3b93c8ba83bd7b77bfb6901fa27d062f90e65007a8db0694731c0eab21c19d32",
+      "sha256": "47e14ca6aedead67ac913ad48f571b87296832535235949c0615a47c2705aebf",
       "anchors": [
         {
-          "text": "const reconnectDelay = 1_000",
+          "text": "const defaultReconnectDelay = 1_000",
           "matched": true
         }
       ]
@@ -482,14 +556,44 @@
       "sha256": "d44b3b6598d11b17c11f64c9eab2d52a928913fdea606f5489c6f44f248f401e",
       "anchors": [
         {
-          "text": "const capacity = 4_096",
+          "text": "if (queued.length === capacity) {",
+          "matched": true
+        }
+      ]
+    },
+    {
+      "path": "packages/client/src/promise/rpc.ts",
+      "sha256": "c35c040fc063216685c15c8e9fc2b4bdc62cac10cf5e7e1fd43d94a230960225",
+      "anchors": [
+        {
+          "text": "for await (const published of events.subscribe({ signal, types: [type] })) {",
+          "matched": true
+        }
+      ]
+    },
+    {
+      "path": "packages/client/src/effect/rpc.ts",
+      "sha256": "7c53ff627846e9873ff55c7e409151799fc7fd5b872e118d022ddfbdda4b2660",
+      "anchors": [
+        {
+          "text": "return subscribe({ types: [type] }).pipe(",
+          "matched": true
+        }
+      ]
+    },
+    {
+      "path": "packages/client/src/rpc-runtime.ts",
+      "sha256": "d541f0dc920fe615860486368e895a9a6c297e1ab1ac8931b9d7aae6d655a99d",
+      "anchors": [
+        {
+          "text": "return \u0060rpc.${definition.id}.${name}\u0060",
           "matched": true
         }
       ]
     },
     {
       "path": "packages/client/test/shared-events.test.ts",
-      "sha256": "756bafa530dae18400145fbdd45651ad54202403e67730c63c687a416216adaf",
+      "sha256": "c4a5ddb7517a66a205c84b567b9674110203d625b8d20c82eb83375074b2ad4a",
       "anchors": [
         {
           "text": "late consumers receive the latest connection marker but no business event replay",
@@ -499,7 +603,7 @@
     },
     {
       "path": "packages/core/src/bus.ts",
-      "sha256": "f12b7b5d46b5f9fb8344b156e75eef25d34984f380235ec8e489f96c186a221f",
+      "sha256": "d31b23e1d5a30d09d77a15139ab21a339b8b7ebf8f7bcb668b1c4bf656ee1398",
       "anchors": [
         {
           "text": "const persist = options?.persist ?? false",
@@ -509,10 +613,14 @@
     },
     {
       "path": "packages/protocol/src/groups/session.ts",
-      "sha256": "d192f5ed19773f9f85f25161fddf8b738c9fe24dc34e020cb9603df93ad8d757",
+      "sha256": "be754768a1f7cc3401ed2cff985e20bfd5967c47eb4c452857758122705a4412",
       "anchors": [
         {
           "text": "export const SessionsQuery = Schema.Struct({",
+          "matched": true
+        },
+        {
+          "text": "topItems: Schema.optional(",
           "matched": true
         }
       ]
@@ -559,10 +667,18 @@
     },
     {
       "path": "packages/client/src/service.ts",
-      "sha256": "d8818849fcb4e25cb83043b227329c7529ab36a7ddfb2bee844b310d833b3b7b",
+      "sha256": "cecb1da7b45d6e3d2cb4d486f49ed4c7849b617cd1be134368d0eb56a8c1038e",
       "anchors": [
         {
           "text": "export type Info = {",
+          "matched": true
+        },
+        {
+          "text": "export const shutdownDeadline = 10_000",
+          "matched": true
+        },
+        {
+          "text": "export const shutdownLogFlush = 1_500",
           "matched": true
         }
       ]
@@ -579,17 +695,21 @@
     },
     {
       "path": "packages/client/src/pty-handoff.ts",
-      "sha256": "9f4b830dc6de2b2969fddbebcd1f16a51c3833af561f9cfd7304bc9c6c261f94",
+      "sha256": "5de0230d1b93b3f3d31a78a2e8438612baa639a5d186e557866f81c2e19b1e7f",
       "anchors": [
         {
           "text": "export async function clear(file: string)",
+          "matched": true
+        },
+        {
+          "text": ".handoff({ signal: AbortSignal.timeout(Math.max(timeout, HANDOFF_TIMEOUT)) })",
           "matched": true
         }
       ]
     },
     {
       "path": "packages/client/src/effect/service.ts",
-      "sha256": "0f0d244102d26719048dc87a0c219f812dc72613934fbd4dad5966f69e563548",
+      "sha256": "75a60164bceecf95292370a0a08926f80f89d7052de0c1701990e9358ce348e8",
       "anchors": [
         {
           "text": "export const discover = Effect.fn(\u0022service.discover\u0022)",
@@ -599,10 +719,18 @@
     },
     {
       "path": "packages/client/src/service-timing.ts",
-      "sha256": "138404ab009baece27551fdbf5586266d43f7979bff4959adb094dc890a329b3",
+      "sha256": "c6a0aa0e83d7d0406366dea635bd0ca39cf0453d4054055380d8e968dc8aada5",
       "anchors": [
         {
           "text": "requestTimeout: 2_000,",
+          "matched": true
+        },
+        {
+          "text": "const stopPollInterval = 50",
+          "matched": true
+        },
+        {
+          "text": "stopPollAttempts: Math.ceil((shutdownDeadline \u002B shutdownLogFlush) / stopPollInterval),",
           "matched": true
         }
       ]
@@ -619,7 +747,7 @@
     },
     {
       "path": "packages/cli/src/services/service-config.ts",
-      "sha256": "85375534eef98dcf0b355c590551d0e9c07dafa559e38dfd814692a83b267975",
+      "sha256": "8d3ce64672196bdb57375c3f9a4961a90ef5e06972d7e328eac39fc5e3fa6d2a",
       "anchors": [
         {
           "text": "export function filename(channel = OPENCODE_CHANNEL)",
@@ -629,7 +757,7 @@
     },
     {
       "path": "packages/cli/src/services/service-registration.ts",
-      "sha256": "e0ecb1e51322224217985932622bcd427bcbcfe09d9a29c6b21827aa6c022936",
+      "sha256": "56b2d47d26b86ee52b6f3f684b57752ef6bdce756ca877c630d8fb03ff25bba5",
       "anchors": [
         {
           "text": "export const register = Effect.fnUntraced",
@@ -689,7 +817,7 @@
     },
     {
       "path": "packages/protocol/src/groups/server.ts",
-      "sha256": "f6842b51b8cefba55c4247b729e025470c1dadece2a11cb42abb255c281061f8",
+      "sha256": "33f53e72ce297a52f2c6842129c43fa3280b198b98e37be3903e6796e80e5c1c",
       "anchors": [
         {
           "text": "HttpApiEndpoint.get(\u0022server.info\u0022, \u0022/api/info\u0022, {",
@@ -699,7 +827,7 @@
     },
     {
       "path": "packages/client/test/service.test.ts",
-      "sha256": "aded5172753e94f35bc7ca0ebaba1846a006ca825b21b348f660bdbbfa0d2d9d",
+      "sha256": "a1491c0bb122d53bd8fc39c09b2c9b10df5f0e46ae053247018d7d81bbef4d82",
       "anchors": [
         {
           "text": "reuses a compatible registered service",
@@ -709,7 +837,7 @@
     },
     {
       "path": "packages/cli/test/service.test.ts",
-      "sha256": "e47878f337e04188fb9216ca2a1f8e8119d823df287d8efc65fc5b1004f64be0",
+      "sha256": "d5ec093c2277baa8e1318388bdc83505c1a754c39c8072a4089209d9191ce51b",
       "anchors": [
         {
           "text": "service filenames share release channels",
@@ -719,7 +847,7 @@
     },
     {
       "path": "packages/cli/test/server-connection.test.ts",
-      "sha256": "3ca3e5293d250a2ccd6850540cefe4e64d3e6f34e40ecf3cbfa318d75afb0b91",
+      "sha256": "d9449646d9bf9346bc85e20fa11967a738f5d73b5c2ec726a9f1059261927363",
       "anchors": [
         {
           "text": "service options only require a matching version when requested",
@@ -729,7 +857,7 @@
     },
     {
       "path": "packages/cli/script/service-smoke.ts",
-      "sha256": "d5a4adf10eb35f6dfdc59f7a2da3b339634b12aaa774f13e428a481505646495",
+      "sha256": "a1380788ffa3d14e3193911cfff514a94566841b54fc1c20f3e1e2e5276532be",
       "anchors": [
         {
           "text": "Registration is missing service identity",
@@ -769,7 +897,7 @@
     },
     {
       "path": "package.json",
-      "sha256": "a42b2f29314cf1155775272f401efaabc95f337ce914ac235d6ef6cabc7a265a",
+      "sha256": "1b697536b37fda599c0e516278bc428f025942b66db0497a066376e64474fac1",
       "anchors": [
         {
           "text": "\u0022effect\u0022: \u00224.1.0\u0022",
@@ -779,10 +907,26 @@
     },
     {
       "path": "packages/client/src/service-contender.ts",
-      "sha256": "32ee93cca6bdccfde5704700dc8db8754ab7adc1e714e29b06e014a9450bda63",
+      "sha256": "99b7468e4e963cfaa066089ae6a6e01b2af73479e37907282d7fb1795bc885a8",
       "anchors": [
         {
-          "text": "detached: true,",
+          "text": "env: { ...process.env, ...appImageEnv, ...env },",
+          "matched": true
+        },
+        {
+          "text": "return contender.error() !== undefined || contender.exited()",
+          "matched": true
+        },
+        {
+          "text": "contender.child.signalCode === \u0022SIGILL\u0022 ? unsupportedCpuHint : \u0022\u0022",
+          "matched": true
+        },
+        {
+          "text": "const windowsIllegalInstruction = 0xc000001d",
+          "matched": true
+        },
+        {
+          "text": "contender.child.exitCode === windowsIllegalInstruction ? unsupportedCpuHint : \u0022\u0022",
           "matched": true
         }
       ]
@@ -809,7 +953,7 @@
     },
     {
       "path": "packages/cli/src/index.ts",
-      "sha256": "e02ca093f4a78653bbd3877de3ffdc0b53f3deae8e03acebc44271dc9e590750",
+      "sha256": "11ee6891e259f71c16aab50a32b50eb15a75df136a4b05d06afc976f1692202c",
       "anchors": [
         {
           "text": "remember a SIGTERM so the exit code is 143",
@@ -829,7 +973,7 @@
     },
     {
       "path": "packages/client/test/fixture/service.ts",
-      "sha256": "ba4ace2ef20309002024111e224b265ae44cb208bcb10126d029f8ab334ba62e",
+      "sha256": "68d113c6fc9b133fbe1ed8d4e48bda11c5b8e28aeb17a937d92eb627529014ee",
       "anchors": [
         {
           "text": "const [registration, mode, delay] = process.argv.slice(2)",
@@ -839,7 +983,7 @@
     },
     {
       "path": "packages/httpapi-codegen/src/index.ts",
-      "sha256": "22f4b4aa29bef74593bf8007d0848f190e8b00a2361d6330074818a3e847f3ea",
+      "sha256": "103549da637035dbc681af0d3fc7c6637a33a5bc35f9c2de3fbb666cce109fd1",
       "anchors": [
         {
           "text": "function promiseWildcardInput(endpoint: Endpoint)",
@@ -849,7 +993,7 @@
     },
     {
       "path": "packages/server/src/handlers/fs.ts",
-      "sha256": "a5b9a3d92822ec6e2e07bd12b2f2846a8fb2c8338a93466f3e2f18b4591a867f",
+      "sha256": "6618e38fd621c4d39a2462d70f866cbb9ed17a2437085ed93b49debd22069558",
       "anchors": [
         {
           "text": "pathname.slice(13)",
@@ -859,7 +1003,7 @@
     },
     {
       "path": "packages/server/src/content-headers.ts",
-      "sha256": "5355de065a4c231e22668ce6f5006c6cef0efd1cff709a1930e60528fd1678d9",
+      "sha256": "7b8ecf2c86289dcfa3158a03c37a64e0bc24946d369596d9bf6eb90d9f6cd2dd",
       "anchors": [
         {
           "text": "const TEXT_TYPE = \u0022text/plain; charset=utf-8\u0022",
@@ -899,10 +1043,14 @@
     },
     {
       "path": "packages/client/test/service-contender-pool.test.ts",
-      "sha256": "f0c7e1db16cbb3b95f86f4c9bfa6faf51a165c319cfaf6fb737b62a75c8e650e",
+      "sha256": "ce4b0ec4f0ff2d807e3c04906934038c7d66cf61cf665d4d230938fc1f3f4dbd",
       "anchors": [
         {
           "text": "an unanswered registration gets one spawn delay before an attempt competes",
+          "matched": true
+        },
+        {
+          "text": "reports a startup failure while a descendant keeps stderr open",
           "matched": true
         }
       ]
@@ -913,6 +1061,16 @@
       "anchors": [
         {
           "text": "a version mismatch replaces the service, handing off terminals only when it is ready",
+          "matched": true
+        }
+      ]
+    },
+    {
+      "path": "packages/protocol/src/groups/blob.ts",
+      "sha256": "0cd5e9032ffdb92a06c1882ae0f4c04a68ea05a90e69e523694db26adaf0a047",
+      "anchors": [
+        {
+          "text": "limit: Schema.NumberFromString.pipe(Schema.decodeTo(PositiveInt), Schema.optional)",
           "matched": true
         }
       ]
@@ -969,7 +1127,7 @@
     },
     {
       "path": "packages/cli/src/run/noninteractive.ts",
-      "sha256": "21a1dd3539448c9c3641e0f1a309e0843349e91460bd32faa1478bbf430ff96a",
+      "sha256": "47c700890e2dd0dce18581c09974871f4f96fa07d3896379f27f9829a833f4c4",
       "anchors": [
         {
           "text": "(session) =\u003E (session.parentID ? ownsSession(session.parentID) : false)",
@@ -980,7 +1138,15 @@
           "matched": true
         },
         {
-          "text": ".list({ sessionID: input.sessionID, descendants: true })",
+          "text": "(job) =\u003E job.time.started \u003E= since \u0026\u0026 !(job.kind === \u0022shell\u0022 \u0026\u0026 job.persistent === true),",
+          "matched": true
+        },
+        {
+          "text": "return Object.keys(active).some((sessionID) =\u003E state.jobSessions.has(sessionID)) ? running : undefined",
+          "matched": true
+        },
+        {
+          "text": ".map((job) =\u003E input.client.experimental.job.cancel({ id: job.id, quiet: true }).catch(() =\u003E {})),",
           "matched": true
         },
         {
@@ -990,12 +1156,32 @@
         {
           "text": "name: event.type === \u0022session.tool.input.started\u0022 ? event.data.name : (current?.name ?? \u0022tool\u0022),",
           "matched": true
+        },
+        {
+          "text": "input.client.session.inbox.cancel({ sessionID: input.sessionID, inboxID: messageID })",
+          "matched": true
+        },
+        {
+          "text": "const turns = run.background ? recorded : recorded.slice(0, 1)",
+          "matched": true
+        },
+        {
+          "text": "cursor ? { sessionID, limit: 200, cursor } : { sessionID, limit: 200, order: \u0022desc\u0022 }",
+          "matched": true
+        },
+        {
+          "text": "if (printed.has(id) \u0026\u0026 (previous === part.text || !part.text.startsWith(previous))) return",
+          "matched": true
+        },
+        {
+          "text": "const ordinal = ordinals[item.type]\u002B\u002B",
+          "matched": true
         }
       ]
     },
     {
       "path": "packages/core/src/tool/plugin/subagent.ts",
-      "sha256": "611f735e0cedc1708d25e23e2d8af6959d30ec72490a3fd35af130ee20d1b2dc",
+      "sha256": "d466fe1facafb237bc19887284b2d6358962508ad3ff7e51ada4074cd4231477",
       "anchors": [
         {
           "text": "Subagents always run in the background",
@@ -1005,17 +1191,21 @@
     },
     {
       "path": "packages/core/src/permission.ts",
-      "sha256": "37db9961fda58adeeb9d0f386be582728a0f91cce111e09b7931042c473620c5",
+      "sha256": "f76ae4ad46fd053b7bfb73d7a4545f8020486581c88a467e086c2c923552bec4",
       "anchors": [
         {
-          "text": "// Feedback applies to the whole batch, so parallel asks don\u0027t end the step.",
+          "text": "if (item.request.source?.messageID !== existing.request.source?.messageID) continue",
+          "matched": true
+        },
+        {
+          "text": "if (input.reply === \u0022always\u0022 \u0026\u0026 existing.request.save?.length) {",
           "matched": true
         }
       ]
     },
     {
       "path": "packages/core/src/session/runner/llm.ts",
-      "sha256": "279ec6c3c13e4c72af897f7fdd6e651cb745fbf7ba43e9946561b603e3c99582",
+      "sha256": "74962831347b1df2b7a416bd2bb8c774d8c273673f80e6f2555ef9a8d4e93bb2",
       "anchors": [
         {
           "text": "Tool execution interrupted: ${tool.name}",
@@ -1035,7 +1225,7 @@
     },
     {
       "path": "packages/client/src/promise/generated/client.ts",
-      "sha256": "9db9e4fba349b264d01f02ea680fc9331ced9c029cee9cbb14fe439f34780e25",
+      "sha256": "0ddd2c5c3b18787069976af8f1468a09a00737a9df561447cdf07c4c41a4368d",
       "anchors": [
         {
           "text": "for (const [key, value] of new Headers(requestOptions?.headers)) headers.set(key, value)",
@@ -1067,7 +1257,7 @@
     },
     {
       "path": "packages/server/src/handlers/mcp.ts",
-      "sha256": "e89bb87bb69916aaef42a0948ec063a519ffa71c992513af8e8f0a8287e5fee3",
+      "sha256": "b254f74ca5ea531f0087c4ee232da86f6fc519fa19f9bfc7a016661789783e53",
       "anchors": [
         {
           "text": "mcpClient: ctx.query.name,",
@@ -1081,7 +1271,7 @@
     },
     {
       "path": "packages/core/src/mcp/index.ts",
-      "sha256": "b8d9d72bbe0e9ad9e98f3f8e8bc8e79b7dc623a845101bf0a19dbe4e001b2338",
+      "sha256": "3b2457bb047d6e074fa364b8148af9140df59d1215eddff645a8b742d267c13b",
       "anchors": [
         {
           "text": "const FALLBACK_LIST_TIMEOUT = \u00225 seconds\u0022",
@@ -1105,7 +1295,7 @@
     },
     {
       "path": "packages/core/src/tool/runtime.ts",
-      "sha256": "d244c655360e58de89538576cfbf37ea5c08bf28fa3d01193936a07d4c6e33b9",
+      "sha256": "af6a58b1dc74104fbf83d2fb5770bc36ed1769fb845d8200148f98d7429b5dea",
       "anchors": [
         {
           "text": "export const normalizedName = (tool: Pick\u003CTool.Info, \u0022name\u0022\u003E) =\u003E tool.name.replace(",
@@ -1115,7 +1305,7 @@
     },
     {
       "path": "packages/client/src/solid/data.ts",
-      "sha256": "3c1a572e865c9f8b2ba44d3abffebe9554fc07a059ec233ffcca3b03aefdb918",
+      "sha256": "424f92d6a8b01650bab504ac07cd79d0597ad7d2ec8287fdb7cf59e9eb297dc2",
       "anchors": [
         {
           "text": "if (session.parentID) return session.cost",
@@ -1127,6 +1317,14 @@
         },
         {
           "text": "const rootID = resolveRoot(sessionID)",
+          "matched": true
+        },
+        {
+          "text": "if (pending.some((item) =\u003E item.type === \u0022compaction\u0022))",
+          "matched": true
+        },
+        {
+          "text": "if (!observed.has(item.id) \u0026\u0026 !messageIndex.get(input.sessionID)?.has(item.id)) admitLocal(item)",
           "matched": true
         }
       ]
@@ -1147,6 +1345,172 @@
       "anchors": [
         {
           "text": "(token) =\u003E token.trim().toLowerCase() === MEDIA_URI_CAPABILITY,",
+          "matched": true
+        }
+      ]
+    },
+    {
+      "path": "packages/core/src/config/discovery.ts",
+      "sha256": "9724f4fb681c0ad65d412cb80e43e14cc550001975beb17fdf43e49fa0e97fb6",
+      "anchors": [
+        {
+          "text": "path.win32.parse(windowsDirectory()).root, \u0022ProgramData\u0022, \u0022opencode\u0022",
+          "matched": true
+        },
+        {
+          "text": "if (!user || user === \u0022.\u0022 || user === \u0022..\u0022 || /[/\\0]/.test(user)) return [machine]",
+          "matched": true
+        },
+        {
+          "text": "registry: platformManaged \u0026\u0026 process.platform === \u0022win32\u0022,",
+          "matched": true
+        }
+      ]
+    },
+    {
+      "path": "packages/core/src/config/host.bun.ts",
+      "sha256": "b803953545786fabeaa79e7c9db9b9f9cdf22e03f649df7efb9661badae60aa0",
+      "anchors": [
+        {
+          "text": "kernel32.symbols.GetSystemWindowsDirectoryW(buffer, buffer.length)",
+          "matched": true
+        },
+        {
+          "text": "libc.symbols.getpwuid(process.geteuid!())",
+          "matched": true
+        },
+        {
+          "text": "const flags = RRF_RT_REG_SZ | RRF_SUBKEY_WOW6464KEY",
+          "matched": true
+        }
+      ]
+    },
+    {
+      "path": "packages/core/src/config/host.ts",
+      "sha256": "81064e73597b44e84c94e1e71c06ef3f9403f40f4bcce11a25afb6478ac4b382",
+      "anchors": [
+        {
+          "text": "export const windowsDirectory = () =\u003E \u0022C:\\\\Windows\u0022",
+          "matched": true
+        },
+        {
+          "text": "\u0022/v\u0022, \u0022Config\u0022, \u0022/reg:64\u0022]",
+          "matched": true
+        }
+      ]
+    },
+    {
+      "path": "packages/core/src/config.ts",
+      "sha256": "8f3137d9db7bd5de89af0811b3ef9f7dd8a37433bc1ad449ed4b64e4f12c12a3",
+      "anchors": [
+        {
+          "text": "...(sources.registry ? yield* loadRegistry(references).pipe(Effect.orDie) : []),",
+          "matched": true
+        },
+        {
+          "text": "Effect.logWarning(\u0022failed to read managed registry config\u0022, {",
+          "matched": true
+        }
+      ]
+    },
+    {
+      "path": "packages/cli/src/services/service-urls.ts",
+      "sha256": "b3f16512dba6f67efeed3ba85b5fff3e303ca2955ff8d7097c0374c3632eb102",
+      "anchors": [
+        {
+          "text": "export function inferServerURL(value: string)",
+          "matched": true
+        }
+      ]
+    },
+    {
+      "path": "packages/client/src/promise/client.ts",
+      "sha256": "c620e44cd671a0e9d92aa6c32f531c6f740dfb26e54285dca07f5f851c899f43",
+      "anchors": [
+        {
+          "text": "SharedEvents.make((signal, onActivity) =\u003E raw.event.subscribe(undefined, { signal, onActivity }))",
+          "matched": true
+        }
+      ]
+    },
+    {
+      "path": "packages/server/src/handlers/rpc.ts",
+      "sha256": "d812442f494b689b219ceafff2ac4bc7d881d1da3e3dc8da1fcf5fe2147c7219",
+      "anchors": [
+        {
+          "text": "return output === undefined ? {} : { output }",
+          "matched": true
+        },
+        {
+          "text": "error.type === \u0022rpc.invalid_output\u0022 || error.type === \u0022rpc.internal\u0022",
+          "matched": true
+        }
+      ]
+    },
+    {
+      "path": "packages/schema/src/rpc.ts",
+      "sha256": "fffadf4392a8c9076e2422d4215904068b075390dd5f56372ed70dc0e0abb387",
+      "anchors": [
+        {
+          "text": "readonly methods: Readonly\u003CRecord\u003Cstring, Method\u003E\u003E \u0026 { readonly events?: never }",
+          "matched": true
+        }
+      ]
+    },
+    {
+      "path": "packages/server/src/handlers/message.ts",
+      "sha256": "c8e0a165e4ed083ce25f06e679c9322665ceba6f79aee45f6fd5f5cbc4ed8d4f",
+      "anchors": [
+        {
+          "text": "HttpServerResponse.schemaJson(SessionMediaMessagesResponse)(page(messages))",
+          "matched": true
+        }
+      ]
+    },
+    {
+      "path": "packages/server/src/handlers/session.ts",
+      "sha256": "3a6db14a2a0add38b3f53d22d6ca1260fd34a68a4d79ce83c4363d90941b8eb4",
+      "anchors": [
+        {
+          "text": "HttpServerResponse.schemaJson(SessionMediaInboxResponse)",
+          "matched": true
+        },
+        {
+          "text": "HttpServerResponse.schemaJson(SessionMediaMessageResponse)({ data: message })",
+          "matched": true
+        }
+      ]
+    },
+    {
+      "path": "packages/server/src/handlers/machine.ts",
+      "sha256": "1fbce5d32419a541d54edfa044400a1fddda6a39e43af4cfa2347a0e7a78ff62",
+      "anchors": [
+        {
+          "text": "new URLSearchParams({ path: text, [MACHINE_FILE_TICKET_QUERY]: issued.ticket })",
+          "matched": true
+        },
+        {
+          "text": "if (ticket \u0026\u0026 !ServerAuth.verifyFileTicket(ticket, text, auth))",
+          "matched": true
+        }
+      ]
+    },
+    {
+      "path": "packages/core/src/session/inbox.ts",
+      "sha256": "f13996cd15857bd5e4d14cb53d4ffe61cb3ee60e17ddded1a4a57b46e4096c83",
+      "anchors": [
+        {
+          "text": "if (item.type === \u0022compaction\u0022) return yield* coalesced(item)",
+          "matched": true
+        }
+      ]
+    },
+    {
+      "path": "packages/desktop/apps/desktop/src/session/pages/shown.rs",
+      "sha256": "dd3c155cc3d536bc0c778e4e8cb1005dd0ac44189c2dedebee587365e1e74d52",
+      "anchors": [
+        {
+          "text": "| \u0022session.compaction.ended\u0022",
           "matched": true
         }
       ]

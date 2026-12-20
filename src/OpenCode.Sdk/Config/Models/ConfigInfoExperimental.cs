@@ -23,6 +23,13 @@ public sealed record ConfigInfoExperimental
     public bool? CodemodeVm { get; init; }
 
     /// <summary>
+    /// Gets the session tools value.
+    /// </summary>
+    [JsonPropertyName("session_tools")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? SessionTools { get; init; }
+
+    /// <summary>
     /// Gets the all flags value.
     /// </summary>
     [JsonPropertyName("all_flags")]
@@ -44,6 +51,13 @@ public sealed record ConfigInfoExperimental
     public bool? MediaBlob { get; init; }
 
     /// <summary>
+    /// Gets the session asset value.
+    /// </summary>
+    [JsonPropertyName("session_asset")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? SessionAsset { get; init; }
+
+    /// <summary>
     /// Gets the artifacts value.
     /// </summary>
     [JsonPropertyName("artifacts")]
@@ -58,11 +72,11 @@ public sealed record ConfigInfoExperimental
     public bool? ConsoleWatches { get; init; }
 
     /// <summary>
-    /// Gets the recommended api value.
+    /// Gets the model promotions value.
     /// </summary>
-    [JsonPropertyName("recommended_api")]
+    [JsonPropertyName("model_promotions")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public bool? RecommendedApi { get; init; }
+    public bool? ModelPromotions { get; init; }
 
     /// <summary>
     /// Gets the model speeds value.
@@ -77,6 +91,34 @@ public sealed record ConfigInfoExperimental
     [JsonPropertyName("full_codemode")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? FullCodemode { get; init; }
+
+    /// <summary>
+    /// Gets the codemode wait value.
+    /// </summary>
+    [JsonPropertyName("codemode_wait")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? CodemodeWait { get; init; }
+
+    /// <summary>
+    /// Gets the subagent join value.
+    /// </summary>
+    [JsonPropertyName("subagent_join")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? SubagentJoin { get; init; }
+
+    /// <summary>
+    /// Gets the codemode repl value.
+    /// </summary>
+    [JsonPropertyName("codemode_repl")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? CodemodeRepl { get; init; }
+
+    /// <summary>
+    /// Gets the codemode shell timeout value.
+    /// </summary>
+    [JsonPropertyName("codemode_shell_timeout")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? CodemodeShellTimeout { get; init; }
 
     /// <summary>
     /// Gets the codemode agents value.
@@ -114,11 +156,11 @@ public sealed record ConfigInfoExperimental
     public bool? OpencodeApi { get; init; }
 
     /// <summary>
-    /// Gets the MCP skills value.
+    /// Gets the idle compaction value.
     /// </summary>
-    [JsonPropertyName("mcp_skills")]
+    [JsonPropertyName("idle_compaction")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public bool? McpSkills { get; init; }
+    public bool? IdleCompaction { get; init; }
 
     /// <summary>
     /// Gets the compaction jobs value.
@@ -135,11 +177,67 @@ public sealed record ConfigInfoExperimental
     public bool? SqliteFts { get; init; }
 
     /// <summary>
+    /// Gets the portkey value.
+    /// </summary>
+    [JsonPropertyName("portkey")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? Portkey { get; init; }
+
+    /// <summary>
+    /// Gets the bifrost value.
+    /// </summary>
+    [JsonPropertyName("bifrost")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? Bifrost { get; init; }
+
+    /// <summary>
+    /// Gets the identity status value.
+    /// </summary>
+    [JsonPropertyName("identity_status")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? IdentityStatus { get; init; }
+
+    /// <summary>
     /// Gets the browser stream tunnel value.
     /// </summary>
     [JsonPropertyName("browser_stream_tunnel")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? BrowserStreamTunnel { get; init; }
+
+    /// <summary>
+    /// Gets the rich media value.
+    /// </summary>
+    [JsonPropertyName("rich_media")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? RichMedia { get; init; }
+
+    /// <summary>
+    /// Gets the MCP apps value.
+    /// </summary>
+    [JsonPropertyName("mcp_apps")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? McpApps { get; init; }
+
+    /// <summary>
+    /// Gets the no project value.
+    /// </summary>
+    [JsonPropertyName("no_project")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? NoProject { get; init; }
+
+    /// <summary>
+    /// Gets the sidebar multi select value.
+    /// </summary>
+    [JsonPropertyName("sidebar_multi_select")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? SidebarMultiSelect { get; init; }
+
+    /// <summary>
+    /// Gets the env secrets value.
+    /// </summary>
+    [JsonPropertyName("env_secrets")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? EnvSecrets { get; init; }
 
     /// <summary>
     /// Gets the video generate value.
@@ -163,7 +261,7 @@ public sealed record ConfigInfoExperimental
     public ConfigInfoExperimentalImageGenerate? ImageGenerate { get; init; }
 
     /// <summary>
-    /// Maximum subagent nesting depth. Defaults to 1.
+    /// Maximum subagent nesting depth. Defaults to 2.
     /// </summary>
     [JsonPropertyName("subagent_depth")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -175,6 +273,13 @@ public sealed record ConfigInfoExperimental
     [JsonPropertyName("location_idle_timeout")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public ConfigInfoExperimentalLocationIdleTimeout? LocationIdleTimeout { get; init; }
+
+    /// <summary>
+    /// Gets the machine relays value.
+    /// </summary>
+    [JsonPropertyName("machine_relays")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ConfigInfoExperimentalMachineRelays? MachineRelays { get; init; }
 
     /// <summary>
     /// Gets the policies value.

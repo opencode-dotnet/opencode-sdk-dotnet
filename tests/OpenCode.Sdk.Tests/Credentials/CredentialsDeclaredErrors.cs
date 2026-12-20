@@ -32,7 +32,8 @@ public static class CredentialsDeclaredErrors
         "credential.activate",
         "post",
         "/api/credential/{credentialID}/activate",
-        static async (client, options) => await client.Credentials.ActivateCredentialAsync("cred_1", options));
+        static async (client, options) => await client.Credentials.ActivateCredentialAsync("cred_1", options),
+        RequestPath: "/api/credential/cred_1/activate");
 
     public static IEnumerable<Func<DeclaredErrorCase>> Rows() =>
     [

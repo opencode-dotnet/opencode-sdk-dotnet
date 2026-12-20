@@ -9,6 +9,7 @@ internal sealed class ShellCreateResponseAdapter : ResponseAdapter<ShellCreateRe
     private static readonly string[] Status400Tags = ["InvalidRequestError"];
     private static readonly string[] Status401Tags = ["UnauthorizedError"];
     private static readonly string[] Status404Tags = ["LocationNotFoundError"];
+    private static readonly string[] Status503Tags = ["ServiceUnavailableError"];
     private ShellCreateResponseAdapter()
     {
     }
@@ -28,6 +29,7 @@ internal sealed class ShellCreateResponseAdapter : ResponseAdapter<ShellCreateRe
         400 => StatusVerdict.DeclaredError,
         401 => StatusVerdict.DeclaredError,
         404 => StatusVerdict.DeclaredError,
+        503 => StatusVerdict.DeclaredError,
         _ => StatusVerdict.UndeclaredError
     };
     /// <summary>
@@ -47,6 +49,7 @@ internal sealed class ShellCreateResponseAdapter : ResponseAdapter<ShellCreateRe
             400 => new ShellCreateResponse(status, ReadTolerantError(rawBody, Status400Tags), rawBody),
             401 => new ShellCreateResponse(status, ReadTolerantError(rawBody, Status401Tags), rawBody),
             404 => new ShellCreateResponse(status, ReadTolerantError(rawBody, Status404Tags), rawBody),
+            503 => new ShellCreateResponse(status, ReadTolerantError(rawBody, Status503Tags), rawBody),
             _ => new ShellCreateResponse(status, ReadTolerantError(rawBody, null), rawBody)
         };
     }

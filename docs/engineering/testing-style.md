@@ -1,6 +1,6 @@
 # Testing Style — authoring tests
 
-Date: 2026-12-02
+Date: 2026-12-19
 
 Binding authorship style for every test in this repository. `quality-gates.md` owns the
 current assurance posture and completion gates; operational build-out state belongs in
@@ -214,7 +214,7 @@ true; the fixture hands the boundary to the child process it starts.
 - **One environment policy.** `tests/OpenCode.Sdk.Tests/Harness/ServerIsolation.cs` is the only
   place an owned launch
   takes its environment from: the XDG roots, the config root and database, a temp directory
-  (`TMPDIR`, and `TMP` and `TEMP` on Windows), an empty config seed, an emptied explicit config
+  (`TMPDIR`, and `TMP` and `TEMP` on Windows), an isolated config seed, an emptied explicit config
   file, no model-catalog fetch, project configuration discovery off, and a home that exists inside
   the fixture's own run root and gives an interactive shell nothing to ask (a terminal the server
   opens runs the user's own shell there, and zsh meets a home without startup files with a
@@ -244,13 +244,31 @@ true; the fixture hands the boundary to the child process it starts.
   stopped reading one of the variables would do silently. Which server an owned fixture starts
   (`OPENCODE_SDK_TESTS_SERVER_COMMAND`, `OPENCODE_SDK_TESTS_ENDPOINT`) is a separate choice and not
   part of the boundary.
-- **Machine-wide configuration is moved or refused.** The pinned server also reads a system
-  configuration directory and, on macOS, MDM managed-preference plists, and loads them last, as
-  managed settings that override every source the map sets, its empty seed included. On Windows
-  the directory follows `ProgramData`, so the map gives each server an empty `ProgramData` inside
-  its run root. On Linux (`/etc/opencode`) and macOS (`/Library/Application Support/opencode` and
-  the `ai.opencode.managed.plist` files under `/Library/Managed Preferences`) no variable moves
-  them, so `ServerIsolation.For` refuses an owned launch while one exists
+- **Local model discovery is separate from catalog fetching.** Unlike upstream's empty CLI test
+  seed, `ServerConfigSeed` removes the built-in LM Studio, Ollama and vLLM plugins before activation.
+  Otherwise they can poll services on the developer's machine even with `OPENCODE_DISABLE_MODELS_FETCH=1`.
+  The RPC fixture appends its directory to those removals. Its inventory must show the active RPC
+  plugin and none of the three discovery plugins. The consumer workflow's AotCli, Worker and HQ
+  steps and the WSL test recipe read the same `tests/OpenCode.Sdk.Tests/Fixtures/owned-server.json`.
+  Simulation uses its own seed and rejects unregistered destinations through its simulated network.
+  Retire the exclusions when the pinned server no longer probes local services with catalog fetching
+  disabled, after verifying that behavior without the exclusions.
+- **Machine-wide configuration is refused.** The server loads the system directory and the
+  platform-managed sources last, above the map's own configuration. No variable moves these
+  sources. On Windows the Bun host reads `<system drive>\ProgramData\opencode` on the drive of
+  the kernel's Windows directory; the run-root `ProgramData` is hygiene only. On Linux the system
+  directory is `/etc/opencode`; on macOS it is `/Library/Application Support/opencode`, and the
+  server also reads managed-preference plists. `ServerIsolation.For` refuses an owned launch when
+  filesystem metadata finds an entry at a source path or cannot establish it is missing. On
+  Windows it then checks the `Config` value under `HKLM\SOFTWARE\Policies\opencode` in the 64-bit
+  registry view without reading the value data. An absent key or value passes; a present value
+  of any type or any indeterminate status is refused. The server's Bun host reads the value with
+  `RRF_RT_REG_SZ`, which accepts `REG_SZ` and converts `REG_EXPAND_SZ`; refusing every type is a
+  deliberate test-boundary difference. The same refusal runs once at test-session start, when
+  the inherited-environment preflight in `InheritedEnvironment` calls `SessionIsolation.Apply`.
+  The Windows session preflight checks registry metadata only, without reading the value data.
+  A present or indeterminate source (on Windows, including the policy value) fails the whole
+  session before any test runs, including unit tests. Use a clean, isolated host
   (`tests/OpenCode.Sdk.Tests/Harness/SystemConfigurationSources.cs`).
 - **The host's own environment is scrubbed first.** A child inherits whatever the isolation map
   does not set, so `tests/OpenCode.Sdk.Tests/Harness/InheritedEnvironment.cs` runs once per test

@@ -19,14 +19,16 @@ public static class ProjectsDeclaredErrors
         "project.update",
         "patch",
         "/api/project/{projectID}",
-        static async (client, options) => await client.Projects.UpdateProjectAsync("prj_9", requestOptions: options));
+        static async (client, options) => await client.Projects.UpdateProjectAsync("prj_9", requestOptions: options),
+        RequestPath: "/api/project/prj_9");
 
     private static readonly DeclaredErrorDoor UpdateProjectPrj1Door = new(
         nameof(ProjectsClient.UpdateProjectAsync),
         "project.update",
         "patch",
         "/api/project/{projectID}",
-        static async (client, options) => await client.Projects.UpdateProjectAsync("prj_1", requestOptions: options));
+        static async (client, options) => await client.Projects.UpdateProjectAsync("prj_1", requestOptions: options),
+        RequestPath: "/api/project/prj_1");
 
     public static IEnumerable<Func<DeclaredErrorCase>> Rows() =>
     [

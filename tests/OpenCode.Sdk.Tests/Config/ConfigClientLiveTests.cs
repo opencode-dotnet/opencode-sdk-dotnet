@@ -41,14 +41,12 @@ public sealed class ConfigClientLiveTests(SimulatedDriveServerFixture server)
     }
 
     /// <summary>
-    /// <c>experimental.config.update</c> writes the global file and only requests a reload
-    /// (debounced, asynchronous) that publishes <c>config.updated</c> once the loaded entries
-    /// change, and <c>config.get</c> answers the loaded configuration. So each write is checked in
-    /// the file at once, and its read-back waits for that event, never for a clock, reading again
-    /// after each one until the write shows. This is the only test that writes the shared server's
-    /// configuration, and it ends only once the loaded state is back at its start: a write that
-    /// returns the file to the loaded state inside the debounce publishes nothing, so a second
-    /// writer that left a reload pending would starve the next one's event.
+    /// <c>experimental.config.update</c> waits for the calling location's reload attempt but
+    /// logs reload failures without failing the write. Subscribe before writing because
+    /// <c>config.updated</c> can arrive before the response. Check the file after each write
+    /// and read the loaded configuration after each event until it reflects the change.
+    /// This is the only writer to the shared server's configuration. Verify the clear in both
+    /// places before finishing: a reload that finds no change publishes no event.
     /// </summary>
     [Test]
     [Timeout(180_000)]

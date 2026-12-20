@@ -6,7 +6,7 @@ using OpenCode.Sdk.Internal;
 
 namespace OpenCode.Sdk.Models;
 /// <summary>
-/// Represents the timeout setting&apos;s alternatives. Time between streamed response chunks in milliseconds; false disables it. The server default is 900,000 ms.
+/// Represents the timeout setting&apos;s alternatives. Time between streamed HTTP response chunks or without session WebSocket data, in milliseconds; false disables the limit. If unset, the HTTP fallback is 900,000 ms.
 /// </summary>
 [JsonConverter(typeof(ProviderSettingsChunkTimeoutJsonConverter))]
 public sealed record ProviderSettingsChunkTimeout

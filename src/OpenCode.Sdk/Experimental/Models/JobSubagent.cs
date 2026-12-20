@@ -46,6 +46,13 @@ public sealed record JobSubagent : IJobInfo
     public required JobTime Time { get; init; }
 
     /// <summary>
+    /// Gets the progress value.
+    /// </summary>
+    [JsonPropertyName("progress")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public JobProgress? Progress { get; init; }
+
+    /// <summary>
     /// Gets the child session id value.
     /// </summary>
     [JsonPropertyName("childSessionID")]

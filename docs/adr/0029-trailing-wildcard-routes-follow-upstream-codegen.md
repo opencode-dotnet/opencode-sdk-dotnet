@@ -23,8 +23,10 @@ the document states directly, so its binding needs no second artifact: a raw-byt
 binary envelope that carries the buffered bytes as `Content` and the server's `Content-Type` as
 `ContentType` — the server serves the file's MIME type, which upstream's client drops — while the
 error statuses keep their JSON bodies and typed errors. The same spelling as a required request
-body (`experimental.fs.write`) binds as the caller's `Stream`, sent unbuffered after a standalone
-query record, because the query cannot ride a body that is not a model.
+body (`experimental.fs.write`) binds as the caller's `Stream`, sent unbuffered beside a standalone
+query record, because the query cannot ride a body that is not a model; the stream follows a record
+that has a required member and precedes an optional one, because C# requires required parameters to
+precede optional parameters.
 
 ## Considered options
 

@@ -14,15 +14,16 @@ internal static class SessionMessageAssistantJsonReader
         public SessionMessageAssistantTime? value2;
         public string? value3;
         public ModelRef? value4;
-        public IReadOnlyList<ISessionMessageAssistantContent>? value5;
-        public SessionMessageAssistantSnapshot? value6;
-        public SessionMessageAssistantFinish? value7;
-        public string? value8;
-        public IReadOnlyDictionary<string, JsonElement>? value9;
-        public double? value10;
-        public TokenUsageInfo? value11;
-        public SessionStructuredError? value12;
-        public SessionMessageAssistantRetry? value13;
+        public string? value5;
+        public IReadOnlyList<ISessionMessageAssistantContent>? value6;
+        public SessionMessageAssistantSnapshot? value7;
+        public SessionMessageAssistantFinish? value8;
+        public string? value9;
+        public IReadOnlyDictionary<string, JsonElement>? value10;
+        public double? value11;
+        public TokenUsageInfo? value12;
+        public SessionStructuredError? value13;
+        public SessionMessageAssistantRetry? value14;
         public ulong present0;
     }
 
@@ -93,6 +94,11 @@ internal static class SessionMessageAssistantJsonReader
             return ReadModel(ref reader, ref state, options);
         }
 
+        if (reader.ValueTextEquals("credentialID"u8))
+        {
+            return ReadCredentialId(ref reader, ref state, options);
+        }
+
         if (reader.ValueTextEquals("content"u8))
         {
             return ReadContent(ref reader, ref state, options);
@@ -123,16 +129,16 @@ internal static class SessionMessageAssistantJsonReader
             return ReadCost(ref reader, ref state, options);
         }
 
-        if (reader.ValueTextEquals("tokens"u8))
-        {
-            return ReadTokens(ref reader, ref state, options);
-        }
-
         return false;
     }
 
     private static bool TryReadGroup1(ref Utf8JsonReader reader, ref State state, JsonSerializerOptions options)
     {
+        if (reader.ValueTextEquals("tokens"u8))
+        {
+            return ReadTokens(ref reader, ref state, options);
+        }
+
         if (reader.ValueTextEquals("error"u8))
         {
             return ReadError(ref reader, ref state, options);
@@ -164,15 +170,16 @@ internal static class SessionMessageAssistantJsonReader
             Time = state.value2!,
             Agent = state.value3!,
             Model = state.value4!,
-            Content = state.value5!,
-            Snapshot = state.value6,
-            Finish = state.value7,
-            RawFinish = state.value8,
-            Native = state.value9,
-            Cost = state.value10,
-            Tokens = state.value11,
-            Error = state.value12,
-            Retry = state.value13
+            CredentialId = state.value5,
+            Content = state.value6!,
+            Snapshot = state.value7,
+            Finish = state.value8,
+            RawFinish = state.value9,
+            Native = state.value10,
+            Cost = state.value11,
+            Tokens = state.value12,
+            Error = state.value13,
+            Retry = state.value14
         };
     }
 
@@ -235,6 +242,13 @@ internal static class SessionMessageAssistantJsonReader
         return true;
     }
 
+    private static bool ReadCredentialId(ref Utf8JsonReader reader, ref State state, JsonSerializerOptions _)
+    {
+        AdvanceToValue(ref reader);
+        state.value5 = reader.TokenType == JsonTokenType.Null ? default : reader.GetString();
+        return true;
+    }
+
     private static bool ReadContent(ref Utf8JsonReader reader, ref State state, JsonSerializerOptions options)
     {
         AdvanceToValue(ref reader);
@@ -243,7 +257,7 @@ internal static class SessionMessageAssistantJsonReader
             throw new JsonException("A non-nullable member was null.");
         }
 
-        state.value5 = UnionMemberReader.Read<IReadOnlyList<ISessionMessageAssistantContent>>(ref reader, options);
+        state.value6 = UnionMemberReader.Read<IReadOnlyList<ISessionMessageAssistantContent>>(ref reader, options);
         state.present0 |= 16UL;
         return true;
     }
@@ -251,56 +265,56 @@ internal static class SessionMessageAssistantJsonReader
     private static bool ReadSnapshot(ref Utf8JsonReader reader, ref State state, JsonSerializerOptions options)
     {
         AdvanceToValue(ref reader);
-        state.value6 = reader.TokenType == JsonTokenType.Null ? default : UnionMemberReader.Read<SessionMessageAssistantSnapshot?>(ref reader, options);
+        state.value7 = reader.TokenType == JsonTokenType.Null ? default : UnionMemberReader.Read<SessionMessageAssistantSnapshot?>(ref reader, options);
         return true;
     }
 
     private static bool ReadFinish(ref Utf8JsonReader reader, ref State state, JsonSerializerOptions options)
     {
         AdvanceToValue(ref reader);
-        state.value7 = reader.TokenType == JsonTokenType.Null ? default : UnionMemberReader.Read<SessionMessageAssistantFinish?>(ref reader, options);
+        state.value8 = reader.TokenType == JsonTokenType.Null ? default : UnionMemberReader.Read<SessionMessageAssistantFinish?>(ref reader, options);
         return true;
     }
 
     private static bool ReadRawFinish(ref Utf8JsonReader reader, ref State state, JsonSerializerOptions _)
     {
         AdvanceToValue(ref reader);
-        state.value8 = reader.TokenType == JsonTokenType.Null ? default : reader.GetString();
+        state.value9 = reader.TokenType == JsonTokenType.Null ? default : reader.GetString();
         return true;
     }
 
     private static bool ReadNative(ref Utf8JsonReader reader, ref State state, JsonSerializerOptions options)
     {
         AdvanceToValue(ref reader);
-        state.value9 = reader.TokenType == JsonTokenType.Null ? default : UnionMemberReader.Read<IReadOnlyDictionary<string, JsonElement>?>(ref reader, options);
+        state.value10 = reader.TokenType == JsonTokenType.Null ? default : UnionMemberReader.Read<IReadOnlyDictionary<string, JsonElement>?>(ref reader, options);
         return true;
     }
 
     private static bool ReadCost(ref Utf8JsonReader reader, ref State state, JsonSerializerOptions _)
     {
         AdvanceToValue(ref reader);
-        state.value10 = reader.TokenType == JsonTokenType.Null ? default(double?) : reader.GetDouble();
+        state.value11 = reader.TokenType == JsonTokenType.Null ? default(double?) : reader.GetDouble();
         return true;
     }
 
     private static bool ReadTokens(ref Utf8JsonReader reader, ref State state, JsonSerializerOptions options)
     {
         AdvanceToValue(ref reader);
-        state.value11 = reader.TokenType == JsonTokenType.Null ? default : TokenUsageInfoJsonReader.Read(ref reader, options);
+        state.value12 = reader.TokenType == JsonTokenType.Null ? default : TokenUsageInfoJsonReader.Read(ref reader, options);
         return true;
     }
 
     private static bool ReadError(ref Utf8JsonReader reader, ref State state, JsonSerializerOptions options)
     {
         AdvanceToValue(ref reader);
-        state.value12 = reader.TokenType == JsonTokenType.Null ? default : UnionMemberReader.Read<SessionStructuredError?>(ref reader, options);
+        state.value13 = reader.TokenType == JsonTokenType.Null ? default : UnionMemberReader.Read<SessionStructuredError?>(ref reader, options);
         return true;
     }
 
     private static bool ReadRetry(ref Utf8JsonReader reader, ref State state, JsonSerializerOptions options)
     {
         AdvanceToValue(ref reader);
-        state.value13 = reader.TokenType == JsonTokenType.Null ? default : UnionMemberReader.Read<SessionMessageAssistantRetry?>(ref reader, options);
+        state.value14 = reader.TokenType == JsonTokenType.Null ? default : UnionMemberReader.Read<SessionMessageAssistantRetry?>(ref reader, options);
         return true;
     }
 }

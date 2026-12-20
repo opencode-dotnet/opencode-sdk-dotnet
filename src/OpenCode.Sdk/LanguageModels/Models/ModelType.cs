@@ -54,6 +54,10 @@ public readonly struct ModelType : IEquatable<ModelType>
         /// The &apos;transcription&apos; wire spelling.
         /// </summary>
         public const string Transcription = "transcription";
+        /// <summary>
+        /// The &apos;speech&apos; wire spelling.
+        /// </summary>
+        public const string Speech = "speech";
     }
 
     /// <summary>
@@ -85,13 +89,17 @@ public readonly struct ModelType : IEquatable<ModelType>
     /// </summary>
     public static ModelType Transcription { get; } = new(Values.Transcription);
     /// <summary>
+    /// Gets the &apos;speech&apos; wire value.
+    /// </summary>
+    public static ModelType Speech { get; } = new(Values.Speech);
+    /// <summary>
     /// Gets the wire spelling, or an empty string for a default value, which has none; match it against Values.
     /// </summary>
     public string Value => _value ?? string.Empty;
     /// <summary>
     /// Gets whether the value is one the pinned server defines; a newer SDK can know a value this one does not.
     /// </summary>
-    public bool IsKnown => _value is Values.Chat or Values.Decision or Values.Image or Values.Video or Values.Realtime or Values.Embedding or Values.Transcription;
+    public bool IsKnown => _value is Values.Chat or Values.Decision or Values.Image or Values.Video or Values.Realtime or Values.Embedding or Values.Transcription or Values.Speech;
 
     /// <summary>
     /// Compares two values&apos; wire spellings ordinally.

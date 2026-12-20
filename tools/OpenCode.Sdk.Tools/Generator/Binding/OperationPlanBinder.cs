@@ -36,7 +36,7 @@ internal static class OperationPlanBinder
 
         var clients = ExperimentalClientPolicy.Apply(AssembleClients(bound), errors);
         CheckMemberCollisions(clients, errors);
-        return clients;
+        return QueryRedactionPolicy.Apply(clients, curation.RedactedQueryParameters, errors);
     }
 
     private static List<ClientPlan> AssembleClients(List<BoundOperation> bound)

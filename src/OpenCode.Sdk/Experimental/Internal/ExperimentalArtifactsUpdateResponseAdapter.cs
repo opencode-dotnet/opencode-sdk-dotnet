@@ -9,7 +9,7 @@ internal sealed class ExperimentalArtifactsUpdateResponseAdapter : ResponseAdapt
     private static readonly string[] Status400Tags = ["InvalidRequestError"];
     private static readonly string[] Status401Tags = ["UnauthorizedError"];
     private static readonly string[] Status403Tags = ["ForbiddenError"];
-    private static readonly string[] Status404Tags = ["ArtifactNotFoundError", "LocationNotFoundError", "SessionNotFoundError"];
+    private static readonly string[] Status404Tags = ["ArtifactNotFoundError", "LocationNotFoundError", "ProviderNotFoundError", "SessionNotFoundError"];
     private static readonly string[] Status503Tags = ["ServiceUnavailableError"];
     private ExperimentalArtifactsUpdateResponseAdapter()
     {

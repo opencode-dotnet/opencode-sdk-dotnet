@@ -21,4 +21,7 @@ internal sealed record QueryPropertyPlan
 
     /// <summary>Gets a value indicating whether the property is inherited from the <c>ListRequest</c> base.</summary>
     public required bool IsInherited { get; init; }
+
+    /// <summary>Gets whether the record's printed form masks this value: a redactedQueryParameters row names it.</summary>
+    public bool IsRedacted { get; init; }
 }

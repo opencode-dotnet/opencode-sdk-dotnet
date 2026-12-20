@@ -70,6 +70,13 @@ public sealed record ModelInfo
     public string? Package { get; init; }
 
     /// <summary>
+    /// Gets the realtime value.
+    /// </summary>
+    [JsonPropertyName("realtime")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ModelRealtime? Realtime { get; init; }
+
+    /// <summary>
     /// Gets the settings value.
     /// </summary>
     [JsonPropertyName("settings")]
@@ -142,5 +149,5 @@ public sealed record ModelInfo
     /// <summary>
     /// Prints the record&apos;s members with its secret members masked.
     /// </summary>
-    public override string ToString() => RecordPrinter.Format(nameof(ModelInfo), ("Id", Id), ("ModelId", ModelId), ("ProviderId", ProviderId), ("Canonical", Canonical), ("Type", Type), ("Family", Family), ("Name", Name), ("Compatibility", Compatibility), ("Package", Package), ("Settings", Settings), ("Headers", RecordPrinter.Redact(Headers)), ("Body", Body), ("Capabilities", Capabilities), ("Variants", Variants), ("Experimental", Experimental), ("Time", Time), ("Cost", Cost), ("Status", Status), ("Enabled", Enabled), ("Limit", Limit));
+    public override string ToString() => RecordPrinter.Format(nameof(ModelInfo), ("Id", Id), ("ModelId", ModelId), ("ProviderId", ProviderId), ("Canonical", Canonical), ("Type", Type), ("Family", Family), ("Name", Name), ("Compatibility", Compatibility), ("Package", Package), ("Realtime", Realtime), ("Settings", Settings), ("Headers", RecordPrinter.Redact(Headers)), ("Body", Body), ("Capabilities", Capabilities), ("Variants", Variants), ("Experimental", Experimental), ("Time", Time), ("Cost", Cost), ("Status", Status), ("Enabled", Enabled), ("Limit", Limit));
 }

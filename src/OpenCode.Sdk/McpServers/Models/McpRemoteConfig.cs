@@ -36,6 +36,13 @@ public sealed record McpRemoteConfig : IMcpServerConfig
     public McpRemoteConfigOAuth? OAuth { get; init; }
 
     /// <summary>
+    /// Gets the identity value.
+    /// </summary>
+    [JsonPropertyName("identity")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Identity { get; init; }
+
+    /// <summary>
     /// Gets the disabled value.
     /// </summary>
     [JsonPropertyName("disabled")]
@@ -73,5 +80,5 @@ public sealed record McpRemoteConfig : IMcpServerConfig
     /// <summary>
     /// Prints the record&apos;s members with its secret members masked.
     /// </summary>
-    public override string ToString() => RecordPrinter.Format(nameof(McpRemoteConfig), ("Type", Type), ("Url", Url), ("Headers", RecordPrinter.Redact(Headers)), ("OAuth", OAuth), ("Disabled", Disabled), ("Codemode", Codemode), ("Timeout", Timeout), ("Protocol", Protocol), ("Pool", Pool));
+    public override string ToString() => RecordPrinter.Format(nameof(McpRemoteConfig), ("Type", Type), ("Url", Url), ("Headers", RecordPrinter.Redact(Headers)), ("OAuth", OAuth), ("Identity", Identity), ("Disabled", Disabled), ("Codemode", Codemode), ("Timeout", Timeout), ("Protocol", Protocol), ("Pool", Pool));
 }

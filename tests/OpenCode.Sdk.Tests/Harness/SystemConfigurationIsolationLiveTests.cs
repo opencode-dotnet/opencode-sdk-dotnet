@@ -5,10 +5,9 @@ using Testably.Abstractions;
 namespace OpenCode.Sdk.Tests.Harness;
 
 /// <summary>
-/// The machine-wide configuration an owned server reads, which loads as managed settings above
-/// every source the isolation sets. On Windows its directory follows <c>ProgramData</c>, and each
-/// owned server takes an empty one inside its run root; on Linux and macOS no variable moves it,
-/// and an owned launch refuses to start while one exists, which the isolation's unit tests prove.
+/// The Windows Bun host uses the machine's system drive for managed configuration at the pin.
+/// The run-root <c>ProgramData</c> remains environment hygiene; the harness checks the real
+/// machine path before launching.
 /// </summary>
 [NotInParallel(ParallelConstraintKeys.ServerProcess)]
 public sealed class SystemConfigurationIsolationLiveTests
@@ -16,22 +15,23 @@ public sealed class SystemConfigurationIsolationLiveTests
     private readonly RealFileSystem _fileSystem = new();
 
     /// <summary>
-    /// A configuration document seeded under the run root's own <c>ProgramData</c> reaches the
-    /// server as a loaded source, so the server took its system directory from the variable the
-    /// isolation sets, not from the machine's <c>%ProgramData%\opencode</c>.
+    /// The same launch reports the isolated global document and leaves out the document in the
+    /// run-root <c>ProgramData</c>. The global document shows that the listing can report seeded files.
     /// </summary>
     [Test]
     [Timeout(240_000)]
-    public async Task GetConfigAsync_Should_Load_The_System_Directory_From_The_Servers_Own_ProgramData(CancellationToken cancellationToken)
+    public async Task GetConfigAsync_Should_List_The_Global_Document_Without_Reading_Relocated_ProgramData(CancellationToken cancellationToken)
     {
         if (!OperatingSystem.IsWindows())
         {
-            BranchReport.Print("POSIX — no variable moves the system directory; an owned launch refuses one that exists");
+            BranchReport.Print("POSIX — ProgramData is a Windows environment variable");
             return;
         }
 
         using var runRoot = new TestRunRoot(_fileSystem);
-        var seeded = await SeedSystemDocumentAsync(runRoot, cancellationToken);
+        var global = await SeedDocumentAsync(_fileSystem.Path.Combine(runRoot.Path, "config", "opencode"), cancellationToken);
+        var relocated = await SeedDocumentAsync(
+            _fileSystem.Path.Combine(SystemConfigurationSources.ProgramDataFor(_fileSystem, runRoot.Path), "opencode"), cancellationToken);
         await using var server = await new PinnedServerLaunch(_fileSystem).StartAsync(runRoot, cancellationToken: cancellationToken);
         using var workspace = new TestWorkspace(_fileSystem, runRoot.Path);
         using var client = server.CreateClient(options => options.Location = new LocationSelector { Directory = workspace.Path });
@@ -41,15 +41,14 @@ public sealed class SystemConfigurationIsolationLiveTests
         await Assert.That(response.Status).IsEqualTo(200);
         var documents = response.Config.OfType<ConfigDocument>().Select(static document => document.Path).OfType<string>().ToList();
         Console.WriteLine("system-config-isolation: documents " + string.Join(", ", documents));
-        await Assert.That(documents).Contains(path => string.Equals(path, seeded, StringComparison.OrdinalIgnoreCase));
+        await Assert.That(documents).Contains(path => string.Equals(path, global, StringComparison.OrdinalIgnoreCase));
+        await Assert.That(documents).DoesNotContain(path => string.Equals(path, relocated, StringComparison.OrdinalIgnoreCase));
     }
 
-    /// <summary>Writes an empty configuration document where the server's system directory resolves.</summary>
-    private async Task<string> SeedSystemDocumentAsync(TestRunRoot runRoot, CancellationToken cancellationToken)
+    private async Task<string> SeedDocumentAsync(string directory, CancellationToken cancellationToken)
     {
-        var system = _fileSystem.Path.Combine(SystemConfigurationSources.ProgramDataFor(_fileSystem, runRoot.Path), "opencode");
-        _ = _fileSystem.Directory.CreateDirectory(system);
-        var document = _fileSystem.Path.Combine(system, "opencode.json");
+        _ = _fileSystem.Directory.CreateDirectory(directory);
+        var document = _fileSystem.Path.Combine(directory, "opencode.json");
 #if NET
         await _fileSystem.File.WriteAllTextAsync(document, "{}", cancellationToken);
 #else

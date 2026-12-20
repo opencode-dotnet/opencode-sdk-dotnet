@@ -1,6 +1,6 @@
 # Generated ToString masks secret members
 
-Date: 2026-09-23
+Date: 2026-12-20
 
 A generated model is a C# record, and a record's compiler-synthesized `ToString()` prints every
 public member. Logging a configuration, a request, or a union that holds one therefore wrote its
@@ -39,6 +39,11 @@ spacing, an absent value empty — so the masked value is the only difference. I
 declare that hook only privately (CS8879), where IDE0051 cannot see the synthesized caller and the
 generator's format pass strips it; structural unions override `ToString()` for the same reason.
 
+A query mask is keyed by operation ID and wire parameter name, independently of the parameter's type
+classification. A supported type change can retire a plain-string classification without retiring
+the credential. The mask applies only to the standalone query record's `ToString()`; the request URI
+and wire value are unchanged.
+
 ## Considered options
 
 - A name heuristic alone, with no upstream floor — rejected: the heuristic is the wall, not the
@@ -59,7 +64,12 @@ generator's format pass strips it; structural unions override `ToString()` for t
   formatter and LSP-server environments, the terminal-create environments, and the session
   environment. A record prints a dictionary's type name today, so those map rows change the
   printed text only from the map's type name to `[REDACTED]`; they keep the value out if printing
-  ever changes.
+  ever changes. Rows also mask the single-use connection ticket and the persistent-terminal handoff
+  ticket, leaving their expiration fields visible. Further rows mask the value a secret-set request
+  stores, the machine file ticket's read URL, which can carry the ticket (its expiry stays visible),
+  and an OAuth completion's code, which can carry an authorization code. A `redactedQueryParameters`
+  row masks the machine-file read request's `ticket`, which authorizes the read without the usual
+  credentials; its `path` stays visible.
 - Every open `AdditionalProperties` bag must be decided by a `redactedOpenMembers` row, and the bind
   refuses an undecided one, as the secret-name wall refuses an undecided member; an open bag has no
   wire name for the floor or the wall to match. Bags whose rest keys upstream reads as AI SDK

@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Globalization;
+using System.Text.Json;
 using OpenCode.Sdk.Internal;
 using OpenCode.Sdk.Tests.Support;
 
@@ -160,7 +161,7 @@ public sealed class InheritedEnvironmentTests
             await Assert.That(SessionIsolation.AppliedNames).Contains(name);
         }
 
-        await Assert.That(Environment.GetEnvironmentVariable("OPENCODE_CONFIG_CONTENT")).IsEqualTo("{}");
+        await AssertIsolatedSeedAsync(Environment.GetEnvironmentVariable("OPENCODE_CONFIG_CONTENT"));
         await Assert.That(Environment.GetEnvironmentVariable("OPENCODE_DISABLE_MODELS_FETCH")).IsEqualTo("1");
         await Assert.That(Environment.GetEnvironmentVariable(ServerIsolation.ProjectConfigurationSwitch)).IsEqualTo("1");
         await Assert.That(SessionIsolation.AppliedNames).Contains(ServerIsolation.ProjectConfigurationSwitch);
@@ -188,7 +189,7 @@ public sealed class InheritedEnvironmentTests
             await Assert.That(await ChildSeesAsync(name, cancellationToken)).StartsWith(root!);
         }
 
-        await Assert.That((await ChildSeesAsync("OPENCODE_CONFIG_CONTENT", cancellationToken)).TrimEnd()).IsEqualTo("{}");
+        await AssertIsolatedSeedAsync(await ChildSeesAsync("OPENCODE_CONFIG_CONTENT", cancellationToken));
         await Assert.That((await ChildSeesAsync(ServerIsolation.ProjectConfigurationSwitch, cancellationToken)).TrimEnd()).IsEqualTo("1");
     }
 
@@ -287,6 +288,17 @@ public sealed class InheritedEnvironmentTests
                 _ = TestProcessTreeKill.TryKill(process);
             }
         }
+    }
+
+    private static async Task AssertIsolatedSeedAsync(string? content)
+    {
+        await Assert.That(content).IsNotNull();
+        using var seed = JsonDocument.Parse(content!);
+        await Assert.That(seed.RootElement.EnumerateObject().Select(static entry => entry.Name).ToArray())
+            .IsEquivalentTo(["plugins"], CollectionOrdering.Matching);
+        var plugins = seed.RootElement.GetProperty("plugins").EnumerateArray().Select(static item => item.GetString()).ToArray();
+        string?[] expected = ["-opencode.provider.lmstudio", "-opencode.provider.ollama", "-opencode.provider.vllm"];
+        await Assert.That(plugins).IsEquivalentTo(expected, CollectionOrdering.Matching);
     }
 
     /// <summary>Echoes one variable from a child shell, the way a fixture's server would read it.</summary>

@@ -114,6 +114,86 @@ jobs:
           "version=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
           Write-Host "Distributed build under test: @opencode/cli@$version (from $source)."
 
+      # SystemConfigurationSources owns the rule. Bun source and @opencode/cli (Bun compile) use
+      # the Bun host's kernel drive; @opencode/cli-node (Node SEA) hardcodes C: and is not used here.
+      # Install runs `opencode --version` in npm postinstall, so check before it executes the binary.
+      - name: Refuse a machine-wide opencode configuration
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+
+          function Assert-MachineConfigurationAbsent {
+            param(
+              [string]$path,
+              [scriptblock]$probe = { param($path) [IO.File]::GetAttributes($path) }
+            )
+            try {
+              $null = & $probe $path
+            }
+            catch {
+              $failure = $_.Exception
+              # RuntimeException includes the MethodInvocationException from .NET calls.
+              while ($failure -is [System.Management.Automation.RuntimeException] -and $null -ne $failure.InnerException) {
+                $failure = $failure.InnerException
+              }
+              if ($failure -is [IO.FileNotFoundException] -or $failure -is [IO.DirectoryNotFoundException]) {
+                return
+              }
+              throw ("Machine-wide opencode configuration '$path' is indeterminate: " +
+                "$($failure.GetType().Name): $($failure.Message). Use a clean, isolated host.")
+            }
+            throw "Machine-wide opencode configuration '$path' is present. Use a clean, isolated host."
+          }
+
+          if ($IsWindows) {
+            $windowsDirectory = [Environment]::SystemDirectory
+            if ($windowsDirectory -cnotmatch '^[A-Za-z]:\\') {
+              throw "The Windows system directory '$windowsDirectory' is indeterminate: expected a drive-rooted path. Use a clean, isolated host."
+            }
+            $path = [IO.Path]::Combine([IO.Path]::GetPathRoot($windowsDirectory), 'ProgramData\opencode')
+          }
+          elseif ($IsLinux) {
+            $path = '/etc/opencode'
+          }
+          else {
+            throw "This preflight knows Windows and Linux only."
+          }
+          Assert-MachineConfigurationAbsent $path
+
+          if ($IsWindows) {
+            Add-Type -TypeDefinition @'
+          using System;
+          using System.Runtime.InteropServices;
+
+          public static class OpencodePolicyNativeMethods
+          {
+              private const uint RrfRtAny = 0x0000ffff;
+              private const uint RrfNoExpand = 0x10000000;
+              private const uint RrfSubkeyWow6464Key = 0x00010000;
+              private static readonly IntPtr LocalMachineHive = new IntPtr(unchecked((int)0x80000002));
+
+              public static int ProbeValue(string subKey, string valueName) =>
+                  RegGetValueW(LocalMachineHive, subKey, valueName, RrfRtAny | RrfNoExpand | RrfSubkeyWow6464Key, IntPtr.Zero, IntPtr.Zero, out _);
+
+              [DllImport("advapi32", CharSet = CharSet.Unicode, ExactSpelling = true)]
+              [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+              private static extern int RegGetValueW(
+                  IntPtr hive, string subKey, string valueName, uint flags, IntPtr type, IntPtr data, out uint dataSize);
+          }
+          '@
+            $subKey = 'SOFTWARE\Policies\opencode'
+            $valueName = 'Config'
+            $policyValue = "HKLM\$subKey\$valueName"
+            $status = [OpencodePolicyNativeMethods]::ProbeValue($subKey, $valueName)
+            if ($status -eq 0) {
+              throw "Machine-wide opencode configuration '$policyValue' is present. Use a clean, isolated host."
+            }
+            if ($status -ne 2) {
+              throw ("Machine-wide opencode configuration '$policyValue' is indeterminate: " +
+                "RegGetValueW returned status $status. Use a clean, isolated host.")
+            }
+          }
+
       - name: Install the distributed build
         shell: pwsh
         env:
@@ -205,6 +285,15 @@ jobs:
 
       # The playground apps, as a consumer builds and runs them, against the distributed build. Each
       # starts or reaches its own isolated server and needs no model.
+      - name: Read the test server's local discovery exclusions for the playgrounds
+        id: playground
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $config = Get-Content -Raw tests/OpenCode.Sdk.Tests/Fixtures/owned-server.json | ConvertFrom-Json -AsHashtable
+          if (-not $config.plugins) { throw "The owned server configuration has no plugin rules." }
+          "config=$($config | ConvertTo-Json -Compress)" >> $env:GITHUB_OUTPUT
+
       - name: Playground AotCli publishes natively and inspects a repository
         shell: pwsh
         env:
@@ -212,6 +301,7 @@ jobs:
           XDG_DATA_HOME: ${{ runner.temp }}/consumer-leg-aotcli/data
           XDG_STATE_HOME: ${{ runner.temp }}/consumer-leg-aotcli/state
           XDG_CACHE_HOME: ${{ runner.temp }}/consumer-leg-aotcli/cache
+          OPENCODE_CONFIG_CONTENT: ${{ steps.playground.outputs.config }}
           OPENCODE_DISABLE_MODELS_FETCH: "1"
         run: |
           $ErrorActionPreference = "Stop"
@@ -247,6 +337,7 @@ jobs:
           XDG_DATA_HOME: ${{ runner.temp }}/consumer-leg-worker/data
           XDG_STATE_HOME: ${{ runner.temp }}/consumer-leg-worker/state
           XDG_CACHE_HOME: ${{ runner.temp }}/consumer-leg-worker/cache
+          OPENCODE_CONFIG_CONTENT: ${{ steps.playground.outputs.config }}
           OPENCODE_DISABLE_MODELS_FETCH: "1"
         run: |
           $ErrorActionPreference = "Stop"
@@ -283,6 +374,7 @@ jobs:
           XDG_DATA_HOME: ${{ runner.temp }}/consumer-leg-hq/data
           XDG_STATE_HOME: ${{ runner.temp }}/consumer-leg-hq/state
           XDG_CACHE_HOME: ${{ runner.temp }}/consumer-leg-hq/cache
+          OPENCODE_CONFIG_CONTENT: ${{ steps.playground.outputs.config }}
           OPENCODE_DISABLE_MODELS_FETCH: "1"
         run: |
           $ErrorActionPreference = "Stop"

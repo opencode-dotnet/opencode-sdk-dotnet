@@ -101,6 +101,7 @@ internal static class BindingScenarioData
         "SessionAreas" => new SessionAreaCuration { Area = "subject", Matches = ["Subject"], Reason = "Scenario model area." },
         "QueryParameterTypes" => QueryParameterType("subject", "parameter", "int"),
         "StringQueryParameters" => StringQueryParameter("subject", "parameter"),
+        "RedactedQueryParameters" => RedactedQueryParameter("subject", "parameter"),
         _ => throw new InvalidOperationException("Unknown scenario row: " + property),
     };
 
@@ -172,7 +173,8 @@ internal static class BindingScenarioData
         IReadOnlyList<SessionAreaCuration>? sessionAreas = null,
         SessionScopedEventCuration? sessionScopedEvent = null,
         IReadOnlyList<QueryParameterTypeCuration>? queryParameterTypes = null,
-        IReadOnlyList<StringQueryParameterCuration>? stringQueryParameters = null) =>
+        IReadOnlyList<StringQueryParameterCuration>? stringQueryParameters = null,
+        IReadOnlyList<RedactedQueryParameterCuration>? redactedQueryParameters = null) =>
         new()
         {
             Groups = groups,
@@ -195,6 +197,7 @@ internal static class BindingScenarioData
             SessionScopedEvent = sessionScopedEvent,
             QueryParameterTypes = queryParameterTypes ?? [],
             StringQueryParameters = stringQueryParameters ?? [],
+            RedactedQueryParameters = redactedQueryParameters ?? [],
         };
 
     public static EnvelopePayloadNameCuration EnvelopePayloadName(string operationId, string name,
@@ -232,6 +235,45 @@ internal static class BindingScenarioData
             Parameter = parameter,
             Reason = reason,
         };
+
+    public static RedactedQueryParameterCuration RedactedQueryParameter(string operationId, string parameter,
+        string reason = "Scenario: the parameter carries a credential.") =>
+        new()
+        {
+            OperationId = operationId,
+            Parameter = parameter,
+            Reason = reason,
+        };
+
+    /// <summary>A flat GET querying a required path, an optional ticket retyped to the true/false enum, and an asked-for recordPrinter.</summary>
+    public static SpecScenario TicketQueryScenario(bool withRecordPrinter = false) => SpecScenario.Define(spec => spec
+        .WithSchema("WidgetInfo", static schema => schema.Type("object").Property("id", static property => property.Type("string"), required: true))
+        .WithSchema("WidgetBadRequestError", static schema => schema.Type("object")
+            .Property("_tag", static property => property.Type("string").Enum("WidgetBadRequestError"), required: true)
+            .Property("message", static property => property.Type("string"), required: true))
+        .WithOperation("widget.list", path: "/api/widget", configure: operation =>
+        {
+            _ = operation.Parameter("path", "query", static schema => schema.Type("string"), required: true)
+                .Parameter("ticket", "query", static schema => schema.Type("string").Enum("true", "false"));
+            if (withRecordPrinter)
+            {
+                _ = operation.Parameter("recordPrinter", "query", static schema => schema.Type("string"));
+            }
+
+            _ = operation.Response(200, "application/json", static schema => schema.Ref("WidgetInfo"))
+                .Response(400, "application/json", static schema => schema.Ref("WidgetBadRequestError"));
+        }));
+
+    /// <summary>The ticket scenario's curation: the path, and the recordPrinter when asked, stay strings; the ticket is masked.</summary>
+    public static GenerationCuration TicketQueryCuration(bool keepTicketStringRow, bool withRecordPrinter = false) =>
+        Curation(Groups("widget", ClientGroup("Widgets", null, null)),
+            stringQueryParameters:
+            [
+                StringQueryParameter("widget.list", "path"),
+                .. keepTicketStringRow ? [StringQueryParameter("widget.list", "ticket")] : Array.Empty<StringQueryParameterCuration>(),
+                .. withRecordPrinter ? [StringQueryParameter("widget.list", "recordPrinter")] : Array.Empty<StringQueryParameterCuration>(),
+            ],
+            redactedQueryParameters: [RedactedQueryParameter("widget.list", "ticket")]);
 
     public static ModelOwnerCuration Owner(string match, string owner,
         string reason = "The model carries no family prefix; the row places it with the family that owns its operations.") =>

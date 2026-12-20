@@ -223,6 +223,10 @@ public readonly struct EventType : IEquatable<EventType>
         /// </summary>
         public const string SessionToolCalled = "session.tool.called";
         /// <summary>
+        /// The &apos;session.tool.durable&apos; wire spelling.
+        /// </summary>
+        public const string SessionToolDurable = "session.tool.durable";
+        /// <summary>
         /// The &apos;session.tool.progress&apos; wire spelling.
         /// </summary>
         public const string SessionToolProgress = "session.tool.progress";
@@ -378,6 +382,22 @@ public readonly struct EventType : IEquatable<EventType>
         /// The &apos;artifact.updated&apos; wire spelling.
         /// </summary>
         public const string ArtifactUpdated = "artifact.updated";
+        /// <summary>
+        /// The &apos;session.asset.added&apos; wire spelling.
+        /// </summary>
+        public const string SessionAssetAdded = "session.asset.added";
+        /// <summary>
+        /// The &apos;session.asset.updated&apos; wire spelling.
+        /// </summary>
+        public const string SessionAssetUpdated = "session.asset.updated";
+        /// <summary>
+        /// The &apos;session.asset.removed&apos; wire spelling.
+        /// </summary>
+        public const string SessionAssetRemoved = "session.asset.removed";
+        /// <summary>
+        /// The &apos;env_secret.updated&apos; wire spelling.
+        /// </summary>
+        public const string EnvSecretUpdated = "env_secret.updated";
         /// <summary>
         /// The &apos;session.status&apos; wire spelling.
         /// </summary>
@@ -625,6 +645,10 @@ public readonly struct EventType : IEquatable<EventType>
     /// </summary>
     public static EventType SessionToolCalled { get; } = new(Values.SessionToolCalled);
     /// <summary>
+    /// Gets the &apos;session.tool.durable&apos; wire value.
+    /// </summary>
+    public static EventType SessionToolDurable { get; } = new(Values.SessionToolDurable);
+    /// <summary>
     /// Gets the &apos;session.tool.progress&apos; wire value.
     /// </summary>
     public static EventType SessionToolProgress { get; } = new(Values.SessionToolProgress);
@@ -781,6 +805,22 @@ public readonly struct EventType : IEquatable<EventType>
     /// </summary>
     public static EventType ArtifactUpdated { get; } = new(Values.ArtifactUpdated);
     /// <summary>
+    /// Gets the &apos;session.asset.added&apos; wire value.
+    /// </summary>
+    public static EventType SessionAssetAdded { get; } = new(Values.SessionAssetAdded);
+    /// <summary>
+    /// Gets the &apos;session.asset.updated&apos; wire value.
+    /// </summary>
+    public static EventType SessionAssetUpdated { get; } = new(Values.SessionAssetUpdated);
+    /// <summary>
+    /// Gets the &apos;session.asset.removed&apos; wire value.
+    /// </summary>
+    public static EventType SessionAssetRemoved { get; } = new(Values.SessionAssetRemoved);
+    /// <summary>
+    /// Gets the &apos;env_secret.updated&apos; wire value.
+    /// </summary>
+    public static EventType EnvSecretUpdated { get; } = new(Values.EnvSecretUpdated);
+    /// <summary>
     /// Gets the &apos;session.status&apos; wire value.
     /// </summary>
     public static EventType SessionStatus { get; } = new(Values.SessionStatus);
@@ -835,7 +875,7 @@ public readonly struct EventType : IEquatable<EventType>
     /// <summary>
     /// Gets whether the value is one the pinned server defines; a newer SDK can know a value this one does not.
     /// </summary>
-    public bool IsKnown => _value is Values.LocationShutdown or Values.ModelsDevRefreshed or Values.CredentialUpdated or Values.CredentialSwitched or Values.IntegrationUpdated or Values.ProviderUpdated or Values.ModelUpdated or Values.AgentUpdated or Values.SessionCreated or Values.SessionAgentSelected or Values.SessionModelSelected or Values.SessionMoved or Values.SessionRenamed or Values.SessionMetadataUpdated or Values.SessionPermissions or Values.SessionViewed or Values.SessionArchived or Values.SessionUnarchived or Values.SessionUsageUpdated or Values.SessionDeleted or Values.SessionForked or Values.SessionInboxDelivered or Values.SessionInboxEnqueued or Values.SessionInboxCancelled or Values.SessionInboxDeliveryChanged or Values.SessionExecutionStarted or Values.SessionExecutionSucceeded or Values.SessionExecutionFailed or Values.SessionExecutionInterrupted or Values.SessionInstructionsUpdated or Values.SessionSynthetic or Values.SessionSkillActivated or Values.SessionShellStarted or Values.SessionShellEnded or Values.SessionStepStarted or Values.SessionStepFirstToken or Values.SessionStepStreamed or Values.SessionStepEnded or Values.SessionStepFailed or Values.SessionTextStarted or Values.SessionTextDelta or Values.SessionTextEnded or Values.SessionReasoningStarted or Values.SessionReasoningDelta or Values.SessionReasoningEnded or Values.SessionToolInputStarted or Values.SessionToolInputDelta or Values.SessionToolInputEnded or Values.SessionToolCalled or Values.SessionToolProgress or Values.SessionToolSuccess or Values.SessionToolFailed or Values.SessionRetryScheduled or Values.SessionCompactionStarted or Values.SessionCompactionDelta or Values.SessionCompactionEnded or Values.SessionCompactionFailed or Values.SessionRevertStaged or Values.SessionRevertCleared or Values.SessionRevertCommitted or Values.FilesystemChanged or Values.ReferenceUpdated or Values.PermissionAsked or Values.PermissionReplied or Values.PluginUpdated or Values.ProjectUpdated or Values.WorktreeUpdated or Values.WorktreeResolved or Values.CommandUpdated or Values.ConfigUpdated or Values.SkillUpdated or Values.PtyCreated or Values.PtyUpdated or Values.PtyExited or Values.PtyDeleted or Values.PersistentPtyAdded or Values.PersistentPtyRemoved or Values.PersistentPtyUpdated or Values.ShellCreated or Values.ShellExited or Values.ShellDeleted or Values.ExperimentalJobUpdated or Values.FormCreated or Values.FormReplied or Values.FormCancelled or Values.WebsearchUpdated or Values.ExperimentalPushUpdated or Values.ArtifactUpdated or Values.SessionStatus or Values.SessionIdle or Values.TuiPromptAppend or Values.TuiCommandExecute or Values.TuiToastShow or Values.TuiSessionSelect or Values.InstallationUpdated or Values.InstallationUpdateAvailable or Values.VcsBranchUpdated or Values.McpStatusChanged or Values.McpResourcesChanged or Values.ExperimentalMcpEvent;
+    public bool IsKnown => _value is Values.LocationShutdown or Values.ModelsDevRefreshed or Values.CredentialUpdated or Values.CredentialSwitched or Values.IntegrationUpdated or Values.ProviderUpdated or Values.ModelUpdated or Values.AgentUpdated or Values.SessionCreated or Values.SessionAgentSelected or Values.SessionModelSelected or Values.SessionMoved or Values.SessionRenamed or Values.SessionMetadataUpdated or Values.SessionPermissions or Values.SessionViewed or Values.SessionArchived or Values.SessionUnarchived or Values.SessionUsageUpdated or Values.SessionDeleted or Values.SessionForked or Values.SessionInboxDelivered or Values.SessionInboxEnqueued or Values.SessionInboxCancelled or Values.SessionInboxDeliveryChanged or Values.SessionExecutionStarted or Values.SessionExecutionSucceeded or Values.SessionExecutionFailed or Values.SessionExecutionInterrupted or Values.SessionInstructionsUpdated or Values.SessionSynthetic or Values.SessionSkillActivated or Values.SessionShellStarted or Values.SessionShellEnded or Values.SessionStepStarted or Values.SessionStepFirstToken or Values.SessionStepStreamed or Values.SessionStepEnded or Values.SessionStepFailed or Values.SessionTextStarted or Values.SessionTextDelta or Values.SessionTextEnded or Values.SessionReasoningStarted or Values.SessionReasoningDelta or Values.SessionReasoningEnded or Values.SessionToolInputStarted or Values.SessionToolInputDelta or Values.SessionToolInputEnded or Values.SessionToolCalled or Values.SessionToolDurable or Values.SessionToolProgress or Values.SessionToolSuccess or Values.SessionToolFailed or Values.SessionRetryScheduled or Values.SessionCompactionStarted or Values.SessionCompactionDelta or Values.SessionCompactionEnded or Values.SessionCompactionFailed or Values.SessionRevertStaged or Values.SessionRevertCleared or Values.SessionRevertCommitted or Values.FilesystemChanged or Values.ReferenceUpdated or Values.PermissionAsked or Values.PermissionReplied or Values.PluginUpdated or Values.ProjectUpdated or Values.WorktreeUpdated or Values.WorktreeResolved or Values.CommandUpdated or Values.ConfigUpdated or Values.SkillUpdated or Values.PtyCreated or Values.PtyUpdated or Values.PtyExited or Values.PtyDeleted or Values.PersistentPtyAdded or Values.PersistentPtyRemoved or Values.PersistentPtyUpdated or Values.ShellCreated or Values.ShellExited or Values.ShellDeleted or Values.ExperimentalJobUpdated or Values.FormCreated or Values.FormReplied or Values.FormCancelled or Values.WebsearchUpdated or Values.ExperimentalPushUpdated or Values.ArtifactUpdated or Values.SessionAssetAdded or Values.SessionAssetUpdated or Values.SessionAssetRemoved or Values.EnvSecretUpdated or Values.SessionStatus or Values.SessionIdle or Values.TuiPromptAppend or Values.TuiCommandExecute or Values.TuiToastShow or Values.TuiSessionSelect or Values.InstallationUpdated or Values.InstallationUpdateAvailable or Values.VcsBranchUpdated or Values.McpStatusChanged or Values.McpResourcesChanged or Values.ExperimentalMcpEvent;
 
     /// <summary>
     /// Compares two values&apos; wire spellings ordinally.

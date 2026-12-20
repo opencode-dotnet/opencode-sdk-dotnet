@@ -1,12 +1,16 @@
 # Developing on Windows
 
-Date: 2026-11-17
+Date: 2026-12-19
 
 Operational guidance for a Windows workstation. Everything here is about the developer's machine;
 the test suite's own isolation rules live in `testing-style.md` and the gates in `quality-gates.md`.
 A fresh worktree is prepared as `quality-gates.md` describes before its first gate; a workstation
 keeps one Bun, and when that is not the pinned one the gate runs with the Bun mismatch switch that
 `quality-gates.md` describes.
+
+The Windows test host must have no `Config` value under `HKLM\SOFTWARE\Policies\opencode` in
+the 64-bit registry view. A present value, or any status other than not-found, fails every test
+session at start, including unit-only runs. See [the test isolation rules](testing-style.md#6-owned-servers-are-hermetic).
 
 A server started by hand, for example to check HQ, inherits the shell's environment, and isolated
 XDG roots don't change that: a provider variable such as `AWS_PROFILE` makes a cold server pick
@@ -58,17 +62,19 @@ so the two installs clobber each other's daemon binary.
 4. Serve from `packages/cli` with a fresh `/tmp/ocsdk` tree and a fixed password. The clean child
    environment drops inherited config/database and provider selectors; the isolation rules are in
    [testing-style.md](testing-style.md#6-owned-servers-are-hermetic). The server also reads
-   `/etc/opencode`; if it exists, move it aside first.
+   `/etc/opencode`; use a clean, isolated host without machine-wide opencode configuration.
    ```sh
    cd ~/repos/opencode-sdk-dotnet/external/opencode/packages/cli
    rm -rf /tmp/ocsdk
    mkdir -p /tmp/ocsdk/{data,cache,config,state,home,tmp}
    touch /tmp/ocsdk/home/.zshrc
+   seed=$(cat ~/repos/opencode-sdk-dotnet/tests/OpenCode.Sdk.Tests/Fixtures/owned-server.json) &&
    env -i PATH="$PATH" HOME=/tmp/ocsdk/home OPENCODE_TEST_HOME=/tmp/ocsdk/home \
    XDG_DATA_HOME=/tmp/ocsdk/data XDG_CACHE_HOME=/tmp/ocsdk/cache \
    XDG_CONFIG_HOME=/tmp/ocsdk/config XDG_STATE_HOME=/tmp/ocsdk/state \
    TMPDIR=/tmp/ocsdk/tmp OPENCODE_DISABLE_PROJECT_CONFIG=1 \
-   OPENCODE_CONFIG_CONTENT='{}' OPENCODE_DISABLE_MODELS_FETCH=1 OPENCODE_PASSWORD='<pw>' \
+   OPENCODE_CONFIG_CONTENT="$seed" \
+   OPENCODE_DISABLE_MODELS_FETCH=1 OPENCODE_PASSWORD='<pw>' \
      bun src/index.ts serve --port 4097
    ```
 5. On Windows, point the fixture at it and run the persistent PTY legs:

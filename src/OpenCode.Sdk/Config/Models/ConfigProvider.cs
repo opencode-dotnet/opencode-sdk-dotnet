@@ -67,6 +67,20 @@ public sealed record ConfigProvider
     public IReadOnlyDictionary<string, JsonElement>? Body { get; init; }
 
     /// <summary>
+    /// Gets the identity value.
+    /// </summary>
+    [JsonPropertyName("identity")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Identity { get; init; }
+
+    /// <summary>
+    /// Gets the discovery value.
+    /// </summary>
+    [JsonPropertyName("discovery")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ConfigProviderDiscovery? Discovery { get; init; }
+
+    /// <summary>
     /// Gets the models value.
     /// </summary>
     [JsonPropertyName("models")]
@@ -76,5 +90,5 @@ public sealed record ConfigProvider
     /// <summary>
     /// Prints the record&apos;s members with its secret members masked.
     /// </summary>
-    public override string ToString() => RecordPrinter.Format(nameof(ConfigProvider), ("Canonical", Canonical), ("Name", Name), ("Env", Env), ("Package", Package), ("Compatibility", Compatibility), ("Settings", Settings), ("Headers", RecordPrinter.Redact(Headers)), ("Body", Body), ("Models", Models));
+    public override string ToString() => RecordPrinter.Format(nameof(ConfigProvider), ("Canonical", Canonical), ("Name", Name), ("Env", Env), ("Package", Package), ("Compatibility", Compatibility), ("Settings", Settings), ("Headers", RecordPrinter.Redact(Headers)), ("Body", Body), ("Identity", Identity), ("Discovery", Discovery), ("Models", Models));
 }

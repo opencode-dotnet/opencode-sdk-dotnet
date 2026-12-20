@@ -77,7 +77,14 @@ public sealed record ProviderInfo
     public IReadOnlyDictionary<string, JsonElement>? Body { get; init; }
 
     /// <summary>
+    /// Gets the experimental value.
+    /// </summary>
+    [JsonPropertyName("experimental")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ProviderInfoExperimental? Experimental { get; init; }
+
+    /// <summary>
     /// Prints the record&apos;s members with its secret members masked.
     /// </summary>
-    public override string ToString() => RecordPrinter.Format(nameof(ProviderInfo), ("Id", Id), ("Canonical", Canonical), ("IntegrationId", IntegrationId), ("Name", Name), ("Activation", Activation), ("Package", Package), ("Compatibility", Compatibility), ("Settings", Settings), ("Headers", RecordPrinter.Redact(Headers)), ("Body", Body));
+    public override string ToString() => RecordPrinter.Format(nameof(ProviderInfo), ("Id", Id), ("Canonical", Canonical), ("IntegrationId", IntegrationId), ("Name", Name), ("Activation", Activation), ("Package", Package), ("Compatibility", Compatibility), ("Settings", Settings), ("Headers", RecordPrinter.Redact(Headers)), ("Body", Body), ("Experimental", Experimental));
 }

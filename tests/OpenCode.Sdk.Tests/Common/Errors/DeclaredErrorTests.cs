@@ -67,6 +67,7 @@ public sealed class DeclaredErrorTests
 
         var exception = await Assert.That(async () => _ = await row.Door.Invoke(scenario.Client, null))
             .Throws<OpenCodeApiException>();
+        await AssertSingleRequestRouteAsync(scenario, row.Door);
 
         await Assert.That(exception!.Status).IsEqualTo((int)row.Status);
         await Assert.That(exception.Error?.GetType()).IsEqualTo(row.ErrorType);
@@ -81,6 +82,7 @@ public sealed class DeclaredErrorTests
             row.WireBodyFixture is { } fixture ? new FixtureLoader().LoadJson(fixture) : row.WireBody);
 
         var response = await row.Door.Invoke(scenario.Client, OpenCodeRequestOptions.NoThrow);
+        await AssertSingleRequestRouteAsync(scenario, row.Door);
 
         await Assert.That(response.IsError).IsTrue();
         await Assert.That(response.Status).IsEqualTo((int)row.Status);
@@ -111,6 +113,13 @@ public sealed class DeclaredErrorTests
         var tags = component.GetProperty("properties").GetProperty("_tag").GetProperty("enum");
         await Assert.That(tags.GetArrayLength()).IsEqualTo(1);
         await Assert.That(tags[0].GetString()).IsEqualTo(row.Tag);
+    }
+
+    private static async Task AssertSingleRequestRouteAsync(ContractScenario scenario, DeclaredErrorDoor door)
+    {
+        var request = scenario.Requests.Single();
+        await Assert.That(request.Method.Method).IsEqualTo(door.HttpMethod.ToUpperInvariant());
+        await Assert.That(request.RequestUri!.AbsolutePath).IsEqualTo(door.RequestPath ?? door.Path);
     }
 
     private static JsonElement ResolvePointer(JsonElement root, string pointer)

@@ -8,7 +8,7 @@ namespace OpenCode.Sdk.Tests.Plugins;
 /// <summary>
 /// The update probes' inventory-only arms against a forced-owned server: no target (200), no
 /// targets to update (204), and a target outside the inventory (400). The fixture's configuration
-/// is owned and package-free by construction - an empty config seed over an isolated config root,
+/// is owned and package-free by construction - the fixture adds only its local RPC plugin,
 /// even when other tests attach to an external endpoint - and every test also proves its
 /// inventory carries no package source before it calls, so none of these calls can reach a
 /// registry.
@@ -16,9 +16,9 @@ namespace OpenCode.Sdk.Tests.Plugins;
 /// <remarks>
 /// Deliberately not covered, because they reach the real npm registry, which no test may touch
 /// (ADR-0022): <c>plugin.check</c>'s <c>outdated</c> flag needs a package-sourced plugin whose
-/// version pacote resolves online (<c>packages/server/src/handlers/plugin.ts:29-46</c> with
+/// version pacote resolves online (<c>packages/server/src/handlers/plugin.ts:32-49</c> with
 /// <c>packages/util/src/npm.ts:374-375</c>, <c>preferOnline</c>, at the pin), and
-/// <c>plugin.update</c>'s 503 <c>ServiceUnavailableError</c> (<c>handlers/plugin.ts:79</c>) needs
+/// <c>plugin.update</c>'s 503 <c>ServiceUnavailableError</c> (<c>handlers/plugin.ts:82</c>) needs
 /// such a package's update to fail. The pin has no switch to stub that resolution, so those arms
 /// are unreachable deterministically and are named here rather than skipped.
 /// </remarks>
