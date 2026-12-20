@@ -1,0 +1,11 @@
+{
+  "directory": "/p/acme",
+  "manifest": "/p/acme/plugin.toml",
+  "revision": "r2",
+  "options": {},
+  "files": [
+    { "path": "ui/b.js", "content": "export const b = 1" },
+    { "path": "a.css", "content": "a { color: red }" },
+    { "path": "plugin.toml", "content": "name = \"acme\"" }
+  ]
+}

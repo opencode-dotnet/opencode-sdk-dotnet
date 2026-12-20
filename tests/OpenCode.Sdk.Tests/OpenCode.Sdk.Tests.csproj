@@ -99,6 +99,7 @@
     <EmbeddedResource Include="Hosting/BackgroundService/Fixtures/registration-dev-prerelease.json" LogicalName="OpenCode.Sdk.Tests.Fixtures.BackgroundService.registration-dev-prerelease.json" />
     <EmbeddedResource Include="Hosting/BackgroundService/Registration/Fixtures/registration-passworded-twin.json" LogicalName="OpenCode.Sdk.Tests.Fixtures.BackgroundService.registration-passworded-twin.json" />
     <EmbeddedResource Include="LanguageModels/Fixtures/one-plugin-list.json" LogicalName="OpenCode.Sdk.Tests.Fixtures.LanguageModels.one-plugin-list.json" />
+    <EmbeddedResource Include="Plugins/Fixtures/gui-files-unsorted.json" LogicalName="OpenCode.Sdk.Tests.Fixtures.Plugins.gui-files-unsorted.json" />
     <EmbeddedResource Include="PersistentPtys/Fixtures/attached-*.json" LogicalName="OpenCode.Sdk.Tests.Fixtures.PersistentPtys.%(Filename)%(Extension)" />
     <EmbeddedResource Include="PersistentPtys/Fixtures/feature-unsupported-error.json" LogicalName="OpenCode.Sdk.Tests.Fixtures.PersistentPtys.feature-unsupported-error.json" />
     <EmbeddedResource Include="Worktrees/Fixtures/worktree-error.json" LogicalName="OpenCode.Sdk.Tests.Fixtures.Worktrees.worktree-error.json" />
