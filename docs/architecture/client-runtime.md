@@ -1,6 +1,6 @@
 # Client Runtime Architecture
 
-Date: 2026-12-19
+Date: 2026-12-20
 
 Canonical current rules for client construction, transport ownership, API errors, streams, and the
 local server launcher. Protocol and generated-model rules live in
@@ -57,9 +57,12 @@ upstream's behaviour. Each one is listed, with its reason, in the section it con
   the pin) and advertises the HTTP/1.1 hint `Keep-Alive: timeout=60`
   (`packages/server/test/process.test.ts:371-408` at the pin). The SDK configures its owned
   transport's pooled-connection idle timeout as 3 seconds where the handler honors the setting.
-  That value is the SDK's current behaviour; it is not derived from the hint. The SDK's live test
-  pins the exact header on the uncredentialed response, which is a `401` from the SDK-owned test
-  server, so a pin refresh that changes the hint asks for a review of the value. Upstream's
+  That value is the SDK's current behaviour; it is not derived from the hint. Reads and writes
+  share the pool. Keeping a short idle timeout preserves the margin for writes to servers that
+  advertise a 5-second idle timeout, at the cost of reconnecting sooner on relayed links. Revisit
+  it if the server's hint changes or the transport can set a separate write limit. The SDK's live
+  test pins the exact header on the uncredentialed response, which is a `401` from the SDK-owned
+  test server, so a pin refresh that changes the hint asks for a review of the value. Upstream's
   first-party clients bound idle reuse by different mechanisms:
   - The JS client sets no idle limit of its own and uses the runtime's `fetch`; a `fetch` or agent
     the caller supplies can behave differently. By default undici, the `fetch` under Node, sets its

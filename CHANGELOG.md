@@ -72,6 +72,8 @@ Nightly builds of `master` are on
   content `Stream` first and the optional `ExperimentalBlobCreateRequest` after it.
 - The event stream adds `EnvSecretUpdated`, `SessionAssetAdded`, `SessionAssetUpdated`,
   `SessionAssetRemoved` and `SessionToolDurable`.
+- `TranscribeAudioAsync` has no implicit network window; an explicit per-call `NetworkTimeout` still
+  applies. `GenerateSpeechAsync` uses the ordinary send and renewable per-read windows.
 
 ### 📚 Documentation
 
