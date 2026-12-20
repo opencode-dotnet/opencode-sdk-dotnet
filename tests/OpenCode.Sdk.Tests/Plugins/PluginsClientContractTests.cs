@@ -25,12 +25,7 @@ public sealed class PluginsClientContractTests
         using var scenario = ContractScenario.Responding(
             HttpStatusCode.OK, WireBodyData.LocationEnvelope(PluginGuiData.BaseBundle));
 
-        _ = await scenario.Client.Plugins.GetGuiAsync(new PluginGuiRequest
-        {
-            Id = PluginGuiData.PluginId,
-            Include = PluginGuiRequestInclude.Files,
-            Revision = PluginGuiData.Revision,
-        });
+        _ = await scenario.Client.Plugins.GetGuiAsync(FilesRequest() with { Revision = PluginGuiData.Revision });
 
         await Assert.That(scenario.Requests.Single().RequestUri!.AbsoluteUri).IsEqualTo(PluginGuiData.FilesUri);
     }
@@ -41,11 +36,7 @@ public sealed class PluginsClientContractTests
         var bundle = new FixtureLoader().LoadJson(PluginGuiData.UnsortedFilesFixture);
         using var scenario = ContractScenario.Responding(HttpStatusCode.OK, WireBodyData.LocationEnvelope(bundle));
 
-        var response = await scenario.Client.Plugins.GetGuiAsync(new PluginGuiRequest
-        {
-            Id = PluginGuiData.PluginId,
-            Include = PluginGuiRequestInclude.Files,
-        });
+        var response = await scenario.Client.Plugins.GetGuiAsync(FilesRequest());
 
         var files = response.Gui.Files!;
         await Assert.That(files.Count).IsEqualTo(3);
@@ -66,11 +57,7 @@ public sealed class PluginsClientContractTests
     {
         using var scenario = ContractScenario.Responding(HttpStatusCode.OK, WireBodyData.LocationEnvelope(bundle));
 
-        var response = await scenario.Client.Plugins.GetGuiAsync(new PluginGuiRequest
-        {
-            Id = PluginGuiData.PluginId,
-            Include = PluginGuiRequestInclude.Files,
-        });
+        var response = await scenario.Client.Plugins.GetGuiAsync(FilesRequest());
 
         await Assert.That(response.Gui.Files).IsNull();
         await Assert.That(response.Gui.FilesError).IsEqualTo(filesError);
@@ -82,14 +69,16 @@ public sealed class PluginsClientContractTests
         using var scenario = ContractScenario.Responding(
             HttpStatusCode.OK, WireBodyData.LocationEnvelope(PluginGuiData.EmptyFilesBundle));
 
-        var response = await scenario.Client.Plugins.GetGuiAsync(new PluginGuiRequest
-        {
-            Id = PluginGuiData.PluginId,
-            Include = PluginGuiRequestInclude.Files,
-        });
+        var response = await scenario.Client.Plugins.GetGuiAsync(FilesRequest());
 
         await Assert.That(response.Gui.Files).IsNotNull();
         await Assert.That(response.Gui.Files!.Count).IsEqualTo(0);
         await Assert.That(response.Gui.FilesError).IsNull();
     }
+
+    private static PluginGuiRequest FilesRequest() => new()
+    {
+        Id = PluginGuiData.PluginId,
+        Include = PluginGuiRequestInclude.Files,
+    };
 }
