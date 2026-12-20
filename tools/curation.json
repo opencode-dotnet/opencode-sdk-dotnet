@@ -9,7 +9,7 @@
         { "location": "packages/server/src/handlers/session.ts:156", "excerpt": "                model: ctx.payload.model," },
         { "location": "packages/core/src/tool/plugin/subagent.ts:156", "excerpt": "                parent.model?.providerID === \"openai\" && parent.model.variant === \"persistent\"" },
         { "location": "packages/core/src/tool/plugin/subagent.ts:159", "excerpt": "              const model = override ?? agent.model ?? inherited" },
-        { "location": "packages/core/src/tool/plugin/codemode-agents.ts:396", "excerpt": "          input.model === undefined ? (info.model ?? parent.model) : yield* resolveModelRef(models, input.model)" }
+        { "location": "packages/core/src/tool/plugin/codemode-agents.ts:403", "excerpt": "          input.model === undefined ? (info.model ?? parent.model) : yield* resolveModelRef(models, input.model)" }
       ]
     },
     {
