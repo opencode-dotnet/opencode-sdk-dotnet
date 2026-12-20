@@ -1,6 +1,7 @@
 using OpenCode.Sdk.Tools.Generator.Ingestion.Models;
 using OpenCode.Sdk.Tools.Tests.Generator.Ingestion.Support;
 using OpenCode.Sdk.Tools.Tests.Support;
+using TUnit.Assertions.Enums;
 
 namespace OpenCode.Sdk.Tools.Tests.Generator.Ingestion.Projection;
 
@@ -259,4 +260,83 @@ public sealed class OperationProjectorTests
         await Assert.That(result.Operations[0].Responses[0].StatusCode).IsEqualTo(200);
         await Assert.That(result.Operations[0].Responses[1].StatusCode).IsEqualTo(404);
     }
+
+    [Test]
+    public async Task Project_Should_Promote_The_Plugin_Gui_Include_Query_Enum()
+    {
+        var host = new OperationProjectionTestHost();
+        var scenario = SpecScenario.Define(static spec => spec
+            .WithRawTopLevelFromFixture("paths", "plugin-gui-query.json")
+            .WithSchema("Plugin.ID", static schema => schema.Type("string")));
+
+        var result = await host.ProjectAsync(scenario);
+
+        var parameters = result.Operations[0].Parameters;
+        await Assert.That(parameters[2].Schema).IsEqualTo(new RefNode { Target = "op:plugin.gui#/parameters/2/schema" });
+        await Assert.That(result.Schemas["op:plugin.gui#/parameters/2/schema"]).IsTypeOf<EnumNode>();
+        var promoted = (EnumNode)result.Schemas["op:plugin.gui#/parameters/2/schema"];
+        await Assert.That(promoted.Values).IsEquivalentTo(["files"], CollectionOrdering.Matching);
+        await Assert.That(promoted.Format).IsNull();
+        await Assert.That(parameters[3].Schema).IsEqualTo(new PrimitiveNode { Kind = PrimitiveKind.String });
+    }
+
+    /// <summary>
+    /// Each row changes one fact of the plain query string enum of one value, so the parameter keeps the
+    /// literal (or the wrapper, or the reference) the schema projector made of it, and the operation owns
+    /// no promoted schema.
+    /// </summary>
+    [Test]
+    [Arguments("header")]
+    [Arguments("const")]
+    [Arguments("formatted")]
+    [Arguments("boolean")]
+    [Arguments("number")]
+    [Arguments("nullable")]
+    [Arguments("wrapped")]
+    [Arguments("referenced")]
+    public async Task Project_Should_Keep_A_One_Value_Enum_A_Literal_Outside_A_Plain_Query_String_Enum(string shape)
+    {
+        var location = shape == "header" ? "header" : "query";
+        var schema = shape == "header" ? OneValueQueryShapes.Plain : OneValueQueryShapes.Outside(shape);
+        var host = new OperationProjectionTestHost();
+        var scenario = SpecScenario.Define(spec => spec
+            .WithSchema(OneValueQueryShapes.Component, OneValueQueryShapes.Plain)
+            .WithOperation("search.list", configure: operation => operation.Parameter("include", location, schema)));
+
+        var result = await host.ProjectAsync(scenario);
+
+        await Assert.That(result.Operations[0].Parameters[0].Schema).IsEqualTo(OutsideProjection(shape));
+        await Assert.That(result.Schemas[OneValueQueryShapes.Component]).IsEqualTo(OneValueLiteral());
+        await Assert.That(result.Schemas.Keys.Where(static key => key.StartsWith("op:search.list#", StringComparison.Ordinal))).IsEmpty();
+    }
+
+    [Test]
+    public async Task Project_Should_Keep_A_One_Value_String_Enum_Request_Body_Property_A_Literal()
+    {
+        var host = new OperationProjectionTestHost();
+        var scenario = SpecScenario.Define(static spec => spec.WithOperation("search.create", method: "post", configure: static operation => operation
+            .RequestBody("application/json", static schema => schema.Type("object").Property("include", OneValueQueryShapes.Plain, required: true), required: true)));
+
+        var result = await host.ProjectAsync(scenario);
+
+        var body = (RefNode)result.Operations[0].RequestBody!.Schema;
+        var properties = ((ObjectNode)result.Schemas[body.Target]).Properties;
+        await Assert.That(properties.Select(static property => property.Name)).IsEquivalentTo(["include"], CollectionOrdering.Matching);
+        await Assert.That(properties[0].Schema).IsEqualTo(OneValueLiteral());
+    }
+
+    private static SchemaNode OutsideProjection(string shape) => shape switch
+    {
+        "header" or "wrapped" => OneValueLiteral(),
+        "const" => OneValueLiteral() with { Dialect = LiteralDialect.Const },
+        "formatted" => OneValueLiteral() with { Format = "token" },
+        "boolean" => new LiteralNode { Kind = LiteralKind.Boolean, Value = "true", Dialect = LiteralDialect.SingleValueEnum },
+        "number" => new LiteralNode { Kind = LiteralKind.Number, Value = "3", Dialect = LiteralDialect.SingleValueEnum },
+        "nullable" => new NullableNode { Inner = OneValueLiteral() },
+        "referenced" => new RefNode { Target = OneValueQueryShapes.Component },
+        _ => throw new ArgumentOutOfRangeException(nameof(shape), shape, "Unknown one-value row."),
+    };
+
+    private static LiteralNode OneValueLiteral() =>
+        new() { Kind = LiteralKind.String, Value = "files", Dialect = LiteralDialect.SingleValueEnum };
 }

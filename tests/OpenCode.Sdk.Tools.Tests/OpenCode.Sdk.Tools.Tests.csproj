@@ -138,6 +138,7 @@
     <EmbeddedResource Include="Generator/Ingestion/Fixtures/envelope-data.json" LogicalName="OpenCode.Sdk.Tools.Tests.Fixtures.envelope-data.json" />
     <EmbeddedResource Include="Generator/Ingestion/Fixtures/envelope-single-key.json" LogicalName="OpenCode.Sdk.Tools.Tests.Fixtures.envelope-single-key.json" />
     <EmbeddedResource Include="Generator/Ingestion/Fixtures/path-level-parameters.json" LogicalName="OpenCode.Sdk.Tools.Tests.Fixtures.path-level-parameters.json" />
+    <EmbeddedResource Include="Generator/Ingestion/Fixtures/plugin-gui-query.json" LogicalName="OpenCode.Sdk.Tools.Tests.Fixtures.plugin-gui-query.json" />
     <EmbeddedResource Include="Generator/Ingestion/Fixtures/special-number.json" LogicalName="OpenCode.Sdk.Tools.Tests.Fixtures.special-number.json" />
     <None Include="../../spec/openapi.json"
           Link="Fixtures/openapi.json"

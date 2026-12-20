@@ -175,6 +175,51 @@ public sealed class QueryRequestFacetBinderTests
     }
 
     [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task Bind_Should_Bind_A_One_Value_Inline_Query_Enum_To_A_Generated_Enum(bool required)
+    {
+        var document = await IngestIncludeAsync(static schema => schema.Type("string").Enum("full-text"), required);
+
+        var plan = new BindingTestHost().Bind(document, Selection("widget.list"), Curation(Groups("widget", RootGroup())));
+
+        var property = plan.Clients.SelectMany(static client => client.Operations).Single().QueryRequest!.Properties.Single();
+        await Assert.That(property.WireName).IsEqualTo("include");
+        await Assert.That(property.PropertyName).IsEqualTo("Include");
+        await Assert.That(property.Kind).IsEqualTo(QueryValueKind.Enum);
+        await Assert.That(property.EnumTypeName).IsEqualTo("WidgetListRequestInclude");
+        await Assert.That(property.IsRequired).IsEqualTo(required);
+        var model = plan.Models.OfType<EnumModelPlan>().Single();
+        await Assert.That(model.Name).IsEqualTo("WidgetListRequestInclude");
+        await Assert.That(model.Values.Select(static value => (value.Name, value.WireValue)))
+            .IsEquivalentTo([("FullText", "full-text")], CollectionOrdering.Matching);
+    }
+
+    /// <summary>
+    /// Each row changes one fact of the plain query string enum of one value, so the parameter stays a
+    /// literal the query facet has no shape for, and the refusal stands.
+    /// </summary>
+    [Test]
+    [Arguments("const")]
+    [Arguments("formatted")]
+    [Arguments("boolean")]
+    [Arguments("number")]
+    [Arguments("nullable")]
+    [Arguments("wrapped")]
+    [Arguments("referenced")]
+    public async Task Bind_Should_Refuse_A_One_Value_Query_Parameter_Outside_The_Plain_String_Enum(string shape)
+    {
+        var document = await IngestIncludeAsync(OneValueQueryShapes.Outside(shape),
+            schemas: shape == "referenced" ? static spec => spec.WithSchema(OneValueQueryShapes.Component, OneValueQueryShapes.Plain) : null);
+
+        var exception = Assert.Throws<BindingException>(() => new BindingTestHost().Bind(document,
+            Selection("widget.list"), Curation(Groups("widget", RootGroup()))));
+        await Assert.That(exception.Errors).IsEquivalentTo([
+            new BindingError(BindingErrorCategory.Operation, "widget.list", "query parameter 'include' has an unsupported schema shape"),
+        ], CollectionOrdering.Matching);
+    }
+
+    [Test]
     public async Task Bind_Should_Distinguish_An_Absent_Query_From_A_Refused_Query()
     {
         var absent = new QueryRequestFacetBinder(await CreateContextAsync(static _ => { })).Bind();
@@ -187,6 +232,16 @@ public sealed class QueryRequestFacetBinderTests
             new BindingError(BindingErrorCategory.Operation, "widget.list", "query parameter 'bad' has an unsupported schema shape"),
         ], CollectionOrdering.Matching);
     }
+
+    private static Task<SpecDocument> IngestIncludeAsync(Action<SchemaBuilder> include, bool required = false,
+        Action<SpecDocumentBuilder>? schemas = null) =>
+        BindingTestHost.IngestAsync(SpecScenario.Define(spec =>
+        {
+            schemas?.Invoke(spec);
+            spec.WithOperation("widget.list", configure: operation => operation
+                .WithoutResponse(200).Response(204)
+                .Parameter("include", "query", include, required: required));
+        }));
 
     private static async Task<OperationFacetContext> CreateContextAsync(Action<OperationBuilder> configure,
         Action<SpecDocumentBuilder>? configureSchemas = null, IReadOnlyDictionary<string, string>? typeNames = null)

@@ -62,13 +62,7 @@ internal sealed class ParameterProjector
                 state.Errors.Add(location, $"duplicate parameter '{parameter.Name}' in '{parameter.In.Value.ToString().ToLowerInvariant()}'");
             }
 
-            if (parameter.Schema is null)
-            {
-                state.Errors.Add(location, "parameter schema is required");
-                continue;
-            }
-
-            var schema = _schemaProjector.Project(parameter.Schema, root, GraphKeyBuilder.Append(pointer, "schema"), state);
+            var schema = ProjectSchema(parameter, root, pointer, state);
             if (schema is null || state.Errors.Count != errorCount)
             {
                 continue;
@@ -94,5 +88,24 @@ internal sealed class ParameterProjector
         }
 
         return Array.AsReadOnly([.. projected]);
+    }
+
+    /// <summary>
+    /// Projects a parameter's own schema at its pointer. A query literal the enum policy admits is registered
+    /// there as an enum, at the key an inline query enum of several values gets.
+    /// </summary>
+    private SchemaNode? ProjectSchema(IOpenApiParameter parameter, string root, string pointer, ProjectionState state)
+    {
+        if (parameter.Schema is not { } declared)
+        {
+            state.Errors.Add(string.Concat(root, pointer), "parameter schema is required");
+            return null;
+        }
+
+        var schemaPointer = GraphKeyBuilder.Append(pointer, "schema");
+        var schema = _schemaProjector.Project(declared, root, schemaPointer, state);
+        return QueryLiteralEnumPolicy.ToEnum(parameter, schema) is { } promoted
+            ? state.Register(promoted, root, schemaPointer, string.Concat(root, schemaPointer))
+            : schema;
     }
 }

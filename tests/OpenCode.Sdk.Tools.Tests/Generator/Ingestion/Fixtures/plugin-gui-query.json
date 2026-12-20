@@ -1,0 +1,68 @@
+{
+  "/api/plugin/gui": {
+    "get": {
+      "tags": ["plugin"],
+      "operationId": "plugin.gui",
+      "parameters": [
+        {
+          "name": "location",
+          "in": "query",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "directory": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Absolute path of the directory."
+              }
+            },
+            "additionalProperties": false
+          },
+          "required": false,
+          "style": "deepObject",
+          "explode": true,
+          "description": "Location to run the request in, sent as location[directory]. Omit to use the server's default location."
+        },
+        {
+          "name": "id",
+          "in": "query",
+          "schema": {
+            "$ref": "#/components/schemas/Plugin.ID"
+          },
+          "required": true
+        },
+        {
+          "name": "include",
+          "in": "query",
+          "schema": {
+            "type": "string",
+            "enum": ["files"]
+          },
+          "required": false
+        },
+        {
+          "name": "revision",
+          "in": "query",
+          "schema": {
+            "type": "string"
+          },
+          "required": false
+        }
+      ],
+      "security": [],
+      "responses": {
+        "200": {
+          "description": "Success"
+        }
+      },
+      "description": "Read an active plugin's Psychoscript `./gui-experimental` manifest descriptor (`directory`, `manifest`, `revision`, and `options`). Pass `include=files` to also return the folder's UTF-8 source and asset files for web and remote clients. Fails with not found when no active plugin has the id or the plugin exports no supported `./gui-experimental` manifest.",
+      "summary": "Read plugin GUI manifest"
+    }
+  }
+}
