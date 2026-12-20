@@ -245,24 +245,34 @@ internal static class BindingScenarioData
             Reason = reason,
         };
 
-    /// <summary>A flat GET whose query takes a required path and an optional ticket retyped to the true/false string enum.</summary>
-    public static SpecScenario TicketQueryScenario() => SpecScenario.Define(static spec => spec
+    /// <summary>A flat GET querying a required path, an optional ticket retyped to the true/false enum, and an asked-for recordPrinter.</summary>
+    public static SpecScenario TicketQueryScenario(bool withRecordPrinter = false) => SpecScenario.Define(spec => spec
         .WithSchema("WidgetInfo", static schema => schema.Type("object").Property("id", static property => property.Type("string"), required: true))
         .WithSchema("WidgetBadRequestError", static schema => schema.Type("object")
             .Property("_tag", static property => property.Type("string").Enum("WidgetBadRequestError"), required: true)
             .Property("message", static property => property.Type("string"), required: true))
-        .WithOperation("widget.list", path: "/api/widget", configure: static operation => operation
-            .Parameter("path", "query", static schema => schema.Type("string"), required: true)
-            .Parameter("ticket", "query", static schema => schema.Type("string").Enum("true", "false"))
-            .Response(200, "application/json", static schema => schema.Ref("WidgetInfo"))
-            .Response(400, "application/json", static schema => schema.Ref("WidgetBadRequestError"))));
+        .WithOperation("widget.list", path: "/api/widget", configure: operation =>
+        {
+            _ = operation.Parameter("path", "query", static schema => schema.Type("string"), required: true)
+                .Parameter("ticket", "query", static schema => schema.Type("string").Enum("true", "false"));
+            if (withRecordPrinter)
+            {
+                _ = operation.Parameter("recordPrinter", "query", static schema => schema.Type("string"));
+            }
 
-    /// <summary>The ticket scenario's curation: the path stays a string, the ticket is masked.</summary>
-    public static GenerationCuration TicketQueryCuration(bool keepTicketStringRow) =>
+            _ = operation.Response(200, "application/json", static schema => schema.Ref("WidgetInfo"))
+                .Response(400, "application/json", static schema => schema.Ref("WidgetBadRequestError"));
+        }));
+
+    /// <summary>The ticket scenario's curation: the path, and the recordPrinter when asked, stay strings; the ticket is masked.</summary>
+    public static GenerationCuration TicketQueryCuration(bool keepTicketStringRow, bool withRecordPrinter = false) =>
         Curation(Groups("widget", ClientGroup("Widgets", null, null)),
-            stringQueryParameters: keepTicketStringRow
-                ? [StringQueryParameter("widget.list", "path"), StringQueryParameter("widget.list", "ticket")]
-                : [StringQueryParameter("widget.list", "path")],
+            stringQueryParameters:
+            [
+                StringQueryParameter("widget.list", "path"),
+                .. keepTicketStringRow ? [StringQueryParameter("widget.list", "ticket")] : Array.Empty<StringQueryParameterCuration>(),
+                .. withRecordPrinter ? [StringQueryParameter("widget.list", "recordPrinter")] : Array.Empty<StringQueryParameterCuration>(),
+            ],
             redactedQueryParameters: [RedactedQueryParameter("widget.list", "ticket")]);
 
     public static ModelOwnerCuration Owner(string match, string owner,

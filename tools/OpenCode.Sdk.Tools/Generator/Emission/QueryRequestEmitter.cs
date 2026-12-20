@@ -30,6 +30,13 @@ internal static class QueryRequestEmitter
     {
         var queryRequest = operation.QueryRequest!;
         var declared = queryRequest.Properties.Where(static property => !property.IsInherited).ToArray();
+
+        // A declared property named like the runtime printer wins the override's simple-name lookup,
+        // so such a record names the printer in full.
+        var printer = declared.Any(static property =>
+                string.Equals(property.PropertyName, RecordPrinterSyntax.PrinterTypeName, StringComparison.Ordinal))
+            ? SyntaxFactory.ParseName($"global::{namespaces.Internal}.{RecordPrinterSyntax.PrinterTypeName}")
+            : null;
         var declaration = SyntaxFactory.RecordDeclaration(SyntaxFactory.Token(SyntaxKind.RecordKeyword), queryRequest.TypeName)
             .AddAttributeLists(ExperimentalAttributeSyntax.Emit(operation.ExperimentalDiagnostic))
             .WithModifiers(SyntaxFactory.TokenList(
@@ -40,7 +47,7 @@ internal static class QueryRequestEmitter
             .WithMembers(SyntaxFactory.List(
             [
                 .. declared.Select(static property => EmitProperty(property)),
-                .. EmitRedactingToString(queryRequest.TypeName, declared),
+                .. EmitRedactingToString(queryRequest.TypeName, declared, printer),
             ]))
             .WithLeadingTrivia(DocumentationSyntax.Documentation(RequestDocumentation(operation)));
         if (queryRequest.DerivesFromListRequest)
@@ -50,13 +57,14 @@ internal static class QueryRequestEmitter
         }
 
         // Every other query kind is a spine type in the client namespace; only a generated
-        // enum lives with the models. A masked member prints through the runtime's record printer.
+        // enum lives with the models. A masked member prints through the runtime's record printer,
+        // which needs the internal namespace's using unless the record names the printer in full.
         string[] usings =
         [
             .. queryRequest.Properties.Any(static property => property.Kind is QueryValueKind.Enum or QueryValueKind.EnumList)
                 ? [namespaces.Models]
                 : Array.Empty<string>(),
-            .. declared.Any(static property => property.IsRedacted) ? [namespaces.Internal] : Array.Empty<string>(),
+            .. printer is null && declared.Any(static property => property.IsRedacted) ? [namespaces.Internal] : Array.Empty<string>(),
         ];
         declaration = DocumentationSyntax.DocumentedType(declaration, queryRequest.Documentation);
         var unit = EmissionSyntax.CompilationUnit(namespaces.Public, usings, [declaration]);
@@ -116,7 +124,8 @@ internal static class QueryRequestEmitter
     /// overrides ToString rather than declaring PrintMembers, which a sealed record with no record
     /// base may only declare private (CS8879).
     /// </summary>
-    private static IEnumerable<MemberDeclarationSyntax> EmitRedactingToString(string typeName, IReadOnlyList<QueryPropertyPlan> declared)
+    private static IEnumerable<MemberDeclarationSyntax> EmitRedactingToString(string typeName, IReadOnlyList<QueryPropertyPlan> declared,
+        NameSyntax? printer)
     {
         if (!declared.Any(static property => property.IsRedacted))
         {
@@ -124,9 +133,9 @@ internal static class QueryRequestEmitter
         }
 
         yield return RecordPrinterSyntax.ToStringOverride(
-            RecordPrinterSyntax.Format(typeName, declared.Select(static property => RecordPrinterSyntax.Member(
+            RecordPrinterSyntax.Format(typeName, declared.Select(property => RecordPrinterSyntax.Member(
                 property.PropertyName,
-                property.IsRedacted ? RecordPrinterSyntax.Redact(SyntaxFactory.IdentifierName(property.PropertyName)) : null))),
+                property.IsRedacted ? RecordPrinterSyntax.Redact(SyntaxFactory.IdentifierName(property.PropertyName), printer) : null)), printer),
             "Prints the record's members with its secret members masked.");
     }
 

@@ -12,6 +12,9 @@ namespace OpenCode.Sdk.Tools.Generator.Emission;
 /// </summary>
 internal static class RecordPrinterSyntax
 {
+    /// <summary>The runtime printer's simple type name, which the printing calls name unqualified unless given a printer.</summary>
+    public const string PrinterTypeName = "RecordPrinter";
+
     /// <summary><c>public override string ToString() =&gt; &lt;body&gt;;</c> under its summary.</summary>
     /// <param name="body">The expression the override returns.</param>
     /// <param name="summary">The override's XML summary.</param>
@@ -30,10 +33,11 @@ internal static class RecordPrinterSyntax
     /// <summary><c>RecordPrinter.Format(nameof(&lt;typeName&gt;), &lt;members&gt;)</c>.</summary>
     /// <param name="typeName">The printed record's type name.</param>
     /// <param name="members">The printed members in declaration order, from <see cref="Member"/>.</param>
+    /// <param name="printer">The printer's name; null selects the unqualified <see cref="PrinterTypeName"/>.</param>
     /// <returns>The format call.</returns>
-    public static InvocationExpressionSyntax Format(string typeName, IEnumerable<ArgumentSyntax> members) =>
+    public static InvocationExpressionSyntax Format(string typeName, IEnumerable<ArgumentSyntax> members, NameSyntax? printer = null) =>
         EmissionSyntax.Invocation(
-            EmissionSyntax.MemberAccess(SyntaxFactory.IdentifierName("RecordPrinter"), "Format"),
+            EmissionSyntax.MemberAccess(printer ?? SyntaxFactory.IdentifierName(PrinterTypeName), "Format"),
             [SyntaxFactory.Argument(NameOf(typeName)), .. members]);
 
     /// <summary><c>("Name", Name)</c>, or <c>("Name", &lt;value&gt;)</c> when the printed value is not the member itself.</summary>
@@ -49,22 +53,23 @@ internal static class RecordPrinterSyntax
 
     /// <summary><c>RecordPrinter.Redact(&lt;value&gt;)</c>: the marker for a present value, nothing for an absent one.</summary>
     /// <param name="value">The masked value.</param>
+    /// <param name="printer">The printer's name; null selects the unqualified <see cref="PrinterTypeName"/>.</param>
     /// <returns>The redact call.</returns>
-    public static InvocationExpressionSyntax Redact(ExpressionSyntax value) => EmissionSyntax.Invocation(
-        EmissionSyntax.MemberAccess(SyntaxFactory.IdentifierName("RecordPrinter"), "Redact"),
+    public static InvocationExpressionSyntax Redact(ExpressionSyntax value, NameSyntax? printer = null) => EmissionSyntax.Invocation(
+        EmissionSyntax.MemberAccess(printer ?? SyntaxFactory.IdentifierName(PrinterTypeName), "Redact"),
         SyntaxFactory.Argument(value));
 
     /// <summary><c>RecordPrinter.RedactEntries(&lt;value&gt;)</c>: the marker for a collection holding an entry, nothing for an empty one.</summary>
     /// <param name="value">The masked collection.</param>
     /// <returns>The redact call.</returns>
     public static InvocationExpressionSyntax RedactEntries(ExpressionSyntax value) => EmissionSyntax.Invocation(
-        EmissionSyntax.MemberAccess(SyntaxFactory.IdentifierName("RecordPrinter"), "RedactEntries"),
+        EmissionSyntax.MemberAccess(SyntaxFactory.IdentifierName(PrinterTypeName), "RedactEntries"),
         SyntaxFactory.Argument(value));
 
     /// <summary><c>RecordPrinter.Redacted</c>, the marker itself.</summary>
     /// <returns>The marker access.</returns>
     public static MemberAccessExpressionSyntax Redacted() =>
-        EmissionSyntax.MemberAccess(SyntaxFactory.IdentifierName("RecordPrinter"), "Redacted");
+        EmissionSyntax.MemberAccess(SyntaxFactory.IdentifierName(PrinterTypeName), "Redacted");
 
     /// <summary><c>nameof(&lt;typeName&gt;)</c>.</summary>
     /// <param name="typeName">The named type.</param>
