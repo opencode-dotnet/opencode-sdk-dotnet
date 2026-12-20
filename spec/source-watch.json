@@ -303,7 +303,7 @@
     },
     {
       "path": "packages/cli/package.json",
-      "sha256": "508c135b24c3b73da4b956bfb8c48f3acdd3593cdbbefe035e5992abf6fa639c",
+      "sha256": "cdcfaa393098cb47451c749498d0dd6c9096a2c91cf0f4187c1da44cd48bf36b",
       "behaviors": [
         {
           "owner": "opencode-sdk-dotnet",
@@ -317,7 +317,7 @@
     },
     {
       "path": "packages/core/package.json",
-      "sha256": "54150881ce1b4124edef2d176363a22178502375f1182c86d98246cd7253e2c1",
+      "sha256": "54f2a52dcb6d0cb4e72e17781803d65b450b0d58e8e4f0b0bcab388a1dbd8737",
       "behaviors": [
         {
           "owner": "opencode-sdk-dotnet",
@@ -637,7 +637,7 @@
     },
     {
       "path": "packages/core/src/session/session.ts",
-      "sha256": "401e38f4d649dfcbbf890d21f736cd23473ade7320c19581ddb64e2075dc22ff",
+      "sha256": "1923408a1978f3ca2fa1a5147025df4c1b895fa8286834b8a1652968807797b6",
       "behaviors": [
         {
           "owner": "opencode-sdk-dotnet",
@@ -681,7 +681,7 @@
     },
     {
       "path": "packages/core/src/session/generate.ts",
-      "sha256": "69042ba4a067e5ef39ad8d37347e2b9a3db0d5d0092218dac5da4ba908838b39",
+      "sha256": "42e9493270a609afef0d3b2ed9a000e24d8436621ce0b2fab0f6082d57e17ca3",
       "behaviors": [
         {
           "owner": "opencode-sdk-dotnet",
@@ -1233,7 +1233,7 @@
     },
     {
       "path": "package.json",
-      "sha256": "ca812a77a5e729109f632b94e165d1d17af44c8b8095ad534a9ac3d7040406ed",
+      "sha256": "68989a080c547b6303edf11153977c3cc1ed0b0fab1b3f0882810184b4e79aea",
       "behaviors": [
         {
           "owner": "opencode-sdk-dotnet",
@@ -1627,7 +1627,7 @@
         },
         {
           "owner": "opencode-agents-ai",
-          "behavior": "The CLI cancels an admitted but unpromoted inbox item, interrupts the root and sweeps selected jobs. Review the provider's inbox, interrupt and shell-removal actions, not a claim of identical timing: it attempts inbox cancellation after acknowledgment and performs one sweep only after observed delivery.",
+          "behavior": "The CLI cancels an admitted but unpromoted inbox item, interrupts the root and sweeps selected jobs. Review the provider\u0027s inbox, interrupt and shell-removal actions, not a claim of identical timing: it attempts inbox cancellation after acknowledgment and performs one sweep only after observed delivery.",
           "anchor": {
             "type": "contains",
             "text": "input.client.session.inbox.cancel({ sessionID: input.sessionID, inboxID: messageID })"
@@ -1646,15 +1646,15 @@
           "behavior": "The CLI reads newest-first pages of 200, follows the next cursor to the admitted message and reverses the collected tail. The provider uses that boundary and order to recover the original turn.",
           "anchor": {
             "type": "contains",
-            "text": "cursor ? { sessionID, limit: 200, cursor } : { sessionID, limit: 200, order: \"desc\" }"
+            "text": "cursor ? { sessionID, limit: 200, cursor } : { sessionID, limit: 200, order: \u0022desc\u0022 }"
           }
         },
         {
           "owner": "opencode-agents-ai",
-          "behavior": "For a previously printed part, the CLI emits only the suffix of a strict prefix extension. Review the provider's live-to-stored text reconciliation to avoid duplicating or replacing earlier output.",
+          "behavior": "For a previously printed part, the CLI emits only the suffix of a strict prefix extension. Review the provider\u0027s live-to-stored text reconciliation to avoid duplicating or replacing earlier output.",
           "anchor": {
             "type": "contains",
-            "text": "if (printed.has(id) && (previous === part.text || !part.text.startsWith(previous))) return"
+            "text": "if (printed.has(id) \u0026\u0026 (previous === part.text || !part.text.startsWith(previous))) return"
           }
         },
         {
@@ -1662,7 +1662,7 @@
           "behavior": "During reconciliation the CLI visits assistant content in order and counts text and reasoning ordinals independently. The provider uses these ordinals to match live parts but, unlike the CLI, can recover running tool calls.",
           "anchor": {
             "type": "contains",
-            "text": "const ordinal = ordinals[item.type]++"
+            "text": "const ordinal = ordinals[item.type]\u002B\u002B"
           }
         }
       ]
@@ -1705,7 +1705,7 @@
     },
     {
       "path": "packages/core/src/session/runner/llm.ts",
-      "sha256": "25e4b3e89bd55c5436c8c48fcaf19945f6cbb83b704d76735ac71d63a2739713",
+      "sha256": "74962831347b1df2b7a416bd2bb8c774d8c273673f80e6f2555ef9a8d4e93bb2",
       "behaviors": [
         {
           "owner": "opencode-agents-ai",
@@ -1857,7 +1857,7 @@
     },
     {
       "path": "packages/client/src/solid/data.ts",
-      "sha256": "6f77c9d0783f3a5caf09865daa67307edb2f7ccaa7fca76aef0e82c2966ebe52",
+      "sha256": "424f92d6a8b01650bab504ac07cd79d0597ad7d2ec8287fdb7cf59e9eb297dc2",
       "behaviors": [
         {
           "owner": "opencode-sdk-dotnet",
@@ -1885,10 +1885,10 @@
         },
         {
           "owner": "opencode-sdk-dotnet",
-          "behavior": "A listed compaction retires optimistic compactions for that session even when the accepted ID differs. Review HQ's pending rows when a listing races admission.",
+          "behavior": "A listed compaction retires optimistic compactions for that session even when the accepted ID differs. Review HQ\u0027s pending rows when a listing races admission.",
           "anchor": {
             "type": "contains",
-            "text": "if (pending.some((item) => item.type === \"compaction\"))"
+            "text": "if (pending.some((item) =\u003E item.type === \u0022compaction\u0022))"
           }
         },
         {
@@ -1896,7 +1896,7 @@
           "behavior": "A compaction POST reply only admits an ID not observed during that attempt and not already in history. HQ must not resurrect a consumed proposal when the reply arrives after the event.",
           "anchor": {
             "type": "contains",
-            "text": "if (!observed.has(item.id) && !messageIndex.get(input.sessionID)?.has(item.id)) admitLocal(item)"
+            "text": "if (!observed.has(item.id) \u0026\u0026 !messageIndex.get(input.sessionID)?.has(item.id)) admitLocal(item)"
           }
         }
       ]
@@ -2013,7 +2013,7 @@
     },
     {
       "path": "packages/core/src/config.ts",
-      "sha256": "076c04db0b2bb19591ff0dbd04c5d3b678b76f0a36fdaf5b8f92ae02fcdfbff6",
+      "sha256": "8f3137d9db7bd5de89af0811b3ef9f7dd8a37433bc1ad449ed4b64e4f12c12a3",
       "behaviors": [
         {
           "owner": "opencode-sdk-dotnet",
@@ -2056,7 +2056,7 @@
           "behavior": "The Promise client wires one shared feed to the raw event subscription without a request filter, forwarding cancellation and activity. Review SDK connection ownership and subscriber-local filtering if this wiring changes.",
           "anchor": {
             "type": "contains",
-            "text": "SharedEvents.make((signal, onActivity) => raw.event.subscribe(undefined, { signal, onActivity }))"
+            "text": "SharedEvents.make((signal, onActivity) =\u003E raw.event.subscribe(undefined, { signal, onActivity }))"
           }
         }
       ]
@@ -2078,7 +2078,7 @@
           "behavior": "The handler maps invalid output and internal failures to RpcInternalError and other declared failures to RpcError. The typed RPC exception unwraps both error envelopes.",
           "anchor": {
             "type": "contains",
-            "text": "error.type === \"rpc.invalid_output\" || error.type === \"rpc.internal\""
+            "text": "error.type === \u0022rpc.invalid_output\u0022 || error.type === \u0022rpc.internal\u0022"
           }
         }
       ]
@@ -2089,10 +2089,10 @@
       "behaviors": [
         {
           "owner": "opencode-sdk-dotnet",
-          "behavior": "An RPC definition groups methods and events under one ID and reserves events as a method name. Review the SDK's RpcDefinition and typed method and event descriptors against this shape.",
+          "behavior": "An RPC definition groups methods and events under one ID and reserves events as a method name. Review the SDK\u0027s RpcDefinition and typed method and event descriptors against this shape.",
           "anchor": {
             "type": "contains",
-            "text": "readonly methods: Readonly<Record<string, Method>> & { readonly events?: never }"
+            "text": "readonly methods: Readonly\u003CRecord\u003Cstring, Method\u003E\u003E \u0026 { readonly events?: never }"
           }
         }
       ]
@@ -2117,7 +2117,7 @@
       "behaviors": [
         {
           "owner": "opencode-sdk-dotnet",
-          "behavior": "The opted-in inbox listing returns stored attachments through SessionMediaInboxResponse. Review the SDK's inbox attachment union and Restore 003 if this alternative response changes.",
+          "behavior": "The opted-in inbox listing returns stored attachments through SessionMediaInboxResponse. Review the SDK\u0027s inbox attachment union and Restore 003 if this alternative response changes.",
           "anchor": {
             "type": "contains",
             "text": "HttpServerResponse.schemaJson(SessionMediaInboxResponse)"
@@ -2147,38 +2147,38 @@
         },
         {
           "owner": "opencode-sdk-dotnet",
-          "behavior": "An authenticated server checks the supplied ticket against the requested path on file reads. Review the SDK's treatment of the ticket query as a credential if the admission rule changes.",
+          "behavior": "An authenticated server checks the supplied ticket against the requested path on file reads. Review the SDK\u0027s treatment of the ticket query as a credential if the admission rule changes.",
           "anchor": {
             "type": "contains",
-            "text": "if (ticket && !ServerAuth.verifyFileTicket(ticket, text, auth))"
+            "text": "if (ticket \u0026\u0026 !ServerAuth.verifyFileTicket(ticket, text, auth))"
           }
         }
       ]
     },
     {
       "path": "packages/core/src/session/inbox.ts",
-      "sha256": "3c2cc4b7fcc53f244cd9817325a4006a1c1386fbbda906a6950895eb120711bc",
+      "sha256": "f13996cd15857bd5e4d14cb53d4ffe61cb3ee60e17ddded1a4a57b46e4096c83",
       "behaviors": [
         {
           "owner": "opencode-sdk-dotnet",
           "behavior": "Compaction admission can return the first pending compaction in the same session instead of the proposed ID. HQ must reconcile against the returned ID, not assume every click created a new item.",
           "anchor": {
             "type": "contains",
-            "text": "if (item.type === \"compaction\") return yield* coalesced(item)"
+            "text": "if (item.type === \u0022compaction\u0022) return yield* coalesced(item)"
           }
         }
       ]
     },
     {
       "path": "packages/desktop/apps/desktop/src/session/pages/shown.rs",
-      "sha256": "e3357f432cf863f65c4f589329b7e58922dce59cfb8b6861f67d7c887b758273",
+      "sha256": "dd3c155cc3d536bc0c778e4e8cb1005dd0ac44189c2dedebee587365e1e74d52",
       "behaviors": [
         {
           "owner": "opencode-sdk-dotnet",
-          "behavior": "The desktop invalidates history cursors on session.compaction.ended and reloads the routed session without a cursor. Review HQ's authoritative history refresh and stale-page handling when that trigger changes.",
+          "behavior": "The desktop invalidates history cursors on session.compaction.ended and reloads the routed session without a cursor. Review HQ\u0027s authoritative history refresh and stale-page handling when that trigger changes.",
           "anchor": {
             "type": "contains",
-            "text": "| \"session.compaction.ended\""
+            "text": "| \u0022session.compaction.ended\u0022"
           }
         }
       ]

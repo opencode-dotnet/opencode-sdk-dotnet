@@ -1,7 +1,7 @@
 {
   "schemaVersion": 3,
-  "releaseTag": "v2.6.4",
-  "upstreamCommit": "a448ad5c1c124f63b3395a2099a9f19269282247",
+  "releaseTag": "v2.6.5",
+  "upstreamCommit": "224ee6e2b793f63aec5e52a31f3a96ae7349a738",
   "rawDocumentSha256": "b5b8e91eabc016033fc3b0f2af0117a833e4a12fa344f66005b13ff60ca8f52b",
   "generatedBaselineSha256": "b5b8e91eabc016033fc3b0f2af0117a833e4a12fa344f66005b13ff60ca8f52b",
   "patches": [
@@ -44,30 +44,7 @@
   "normalizedDocumentPath": null,
   "operationSetDigest": "66ae81d84dd55ce4e0b63da9c81d6723862428db0359e723e6c3d648be5c687a",
   "operationCount": 217,
-  "addedOperations": [
-    "experimental.automation.run",
-    "experimental.automation.update",
-    "experimental.blob.content",
-    "experimental.blob.create",
-    "experimental.blob.list",
-    "experimental.blob.remove",
-    "experimental.blob.update",
-    "experimental.generate.speech",
-    "experimental.generate.transcription",
-    "experimental.location.scratch",
-    "experimental.machine.file.list",
-    "experimental.machine.file.read",
-    "experimental.machine.file.ticket",
-    "experimental.machine.update",
-    "experimental.mcp.app.call",
-    "experimental.mcp.app.resource",
-    "experimental.secret.list",
-    "experimental.secret.remove",
-    "experimental.secret.set",
-    "experimental.session.asset",
-    "experimental.session.contextRaw",
-    "experimental.session.contextUsage"
-  ],
+  "addedOperations": [],
   "removedOperations": [],
   "componentCount": 636,
   "contentSchemaCount": 2,
@@ -278,7 +255,7 @@
     },
     {
       "path": "packages/cli/package.json",
-      "sha256": "508c135b24c3b73da4b956bfb8c48f3acdd3593cdbbefe035e5992abf6fa639c",
+      "sha256": "cdcfaa393098cb47451c749498d0dd6c9096a2c91cf0f4187c1da44cd48bf36b",
       "anchors": [
         {
           "text": "\u0022opencode\u0022: \u0022./bin/opencode.cjs\u0022",
@@ -288,7 +265,7 @@
     },
     {
       "path": "packages/core/package.json",
-      "sha256": "54150881ce1b4124edef2d176363a22178502375f1182c86d98246cd7253e2c1",
+      "sha256": "54f2a52dcb6d0cb4e72e17781803d65b450b0d58e8e4f0b0bcab388a1dbd8737",
       "anchors": [
         {
           "text": "\u0022@opencode/pty\u0022: \u00220.6.1\u0022",
@@ -508,7 +485,7 @@
     },
     {
       "path": "packages/core/src/session/session.ts",
-      "sha256": "401e38f4d649dfcbbf890d21f736cd23473ade7320c19581ddb64e2075dc22ff",
+      "sha256": "1923408a1978f3ca2fa1a5147025df4c1b895fa8286834b8a1652968807797b6",
       "anchors": [
         {
           "text": "yield* execution.awaitIdle(sessionID)",
@@ -536,10 +513,10 @@
     },
     {
       "path": "packages/core/src/session/generate.ts",
-      "sha256": "69042ba4a067e5ef39ad8d37347e2b9a3db0d5d0092218dac5da4ba908838b39",
+      "sha256": "42e9493270a609afef0d3b2ed9a000e24d8436621ce0b2fab0f6082d57e17ca3",
       "anchors": [
         {
-          "text": "const send = llm.generate(prepared.prepared.request, prepared.prepared.options).pipe(ModelRetry.retry)",
+          "text": "const response = yield* llm.generate(prepared.request, prepared.options).pipe(ModelRetry.retry)",
           "matched": true
         }
       ]
@@ -920,7 +897,7 @@
     },
     {
       "path": "package.json",
-      "sha256": "ca812a77a5e729109f632b94e165d1d17af44c8b8095ad534a9ac3d7040406ed",
+      "sha256": "68989a080c547b6303edf11153977c3cc1ed0b0fab1b3f0882810184b4e79aea",
       "anchors": [
         {
           "text": "\u0022effect\u0022: \u00224.1.0\u0022",
@@ -1228,7 +1205,7 @@
     },
     {
       "path": "packages/core/src/session/runner/llm.ts",
-      "sha256": "25e4b3e89bd55c5436c8c48fcaf19945f6cbb83b704d76735ac71d63a2739713",
+      "sha256": "74962831347b1df2b7a416bd2bb8c774d8c273673f80e6f2555ef9a8d4e93bb2",
       "anchors": [
         {
           "text": "Tool execution interrupted: ${tool.name}",
@@ -1328,7 +1305,7 @@
     },
     {
       "path": "packages/client/src/solid/data.ts",
-      "sha256": "6f77c9d0783f3a5caf09865daa67307edb2f7ccaa7fca76aef0e82c2966ebe52",
+      "sha256": "424f92d6a8b01650bab504ac07cd79d0597ad7d2ec8287fdb7cf59e9eb297dc2",
       "anchors": [
         {
           "text": "if (session.parentID) return session.cost",
@@ -1424,7 +1401,7 @@
     },
     {
       "path": "packages/core/src/config.ts",
-      "sha256": "076c04db0b2bb19591ff0dbd04c5d3b678b76f0a36fdaf5b8f92ae02fcdfbff6",
+      "sha256": "8f3137d9db7bd5de89af0811b3ef9f7dd8a37433bc1ad449ed4b64e4f12c12a3",
       "anchors": [
         {
           "text": "...(sources.registry ? yield* loadRegistry(references).pipe(Effect.orDie) : []),",
@@ -1520,17 +1497,17 @@
     },
     {
       "path": "packages/core/src/session/inbox.ts",
-      "sha256": "3c2cc4b7fcc53f244cd9817325a4006a1c1386fbbda906a6950895eb120711bc",
+      "sha256": "f13996cd15857bd5e4d14cb53d4ffe61cb3ee60e17ddded1a4a57b46e4096c83",
       "anchors": [
         {
-          "text": "if (item.type === \u0022compaction\u0022) return item",
+          "text": "if (item.type === \u0022compaction\u0022) return yield* coalesced(item)",
           "matched": true
         }
       ]
     },
     {
       "path": "packages/desktop/apps/desktop/src/session/pages/shown.rs",
-      "sha256": "e3357f432cf863f65c4f589329b7e58922dce59cfb8b6861f67d7c887b758273",
+      "sha256": "dd3c155cc3d536bc0c778e4e8cb1005dd0ac44189c2dedebee587365e1e74d52",
       "anchors": [
         {
           "text": "| \u0022session.compaction.ended\u0022",
