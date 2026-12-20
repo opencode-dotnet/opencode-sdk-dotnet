@@ -359,7 +359,7 @@
         },
         {
           "owner": "opencode-sdk-dotnet",
-          "behavior": "The server sets keepAliveTimeout to 60,000 ms and headersTimeout to 65,000 ms. Its HTTP/1.1 keep-alive response to GET /api/info advertises Keep-Alive: timeout=60. When the hint changes, recheck TransportParityLiveTests and re-derive TransportPolicy.ConnectionIdleMilliseconds for the SDK-owned transport against the upstream client\u0027s idle threshold.",
+          "behavior": "The server sets keepAliveTimeout to 60,000 ms and headersTimeout to 65,000 ms. Its HTTP/1.1 keep-alive response to GET /api/info advertises Keep-Alive: timeout=60. When the hint changes, recheck TransportParityLiveTests and review the SDK-owned pool\u0027s idle cap against first-party client behavior.",
           "anchor": {
             "type": "contains",
             "text": "server.keepAliveTimeout = 60_000"
@@ -688,7 +688,7 @@
           "behavior": "session.generate returns the whole generation in one body, so it sends no response headers until the model finishes; the SDK\u0027s network timeout leaves it unbounded unless a call sets a window.",
           "anchor": {
             "type": "contains",
-            "text": "const send = llm.generate(prepared.prepared.request, prepared.prepared.options).pipe(ModelRetry.retry)"
+            "text": "const response = yield* llm.generate(prepared.request, prepared.options).pipe(ModelRetry.retry)"
           }
         }
       ]
@@ -2164,7 +2164,7 @@
           "behavior": "Compaction admission can return the first pending compaction in the same session instead of the proposed ID. HQ must reconcile against the returned ID, not assume every click created a new item.",
           "anchor": {
             "type": "contains",
-            "text": "if (item.type === \"compaction\") return item"
+            "text": "if (item.type === \"compaction\") return yield* coalesced(item)"
           }
         }
       ]
