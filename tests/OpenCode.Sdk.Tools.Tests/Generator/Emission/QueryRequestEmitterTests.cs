@@ -88,7 +88,7 @@ public sealed class QueryRequestEmitterTests
     ];
 
     /// <summary>The ticket scenario's request record: bound, emitted, compiled with the SDK core, and constructed with its path set.</summary>
-    private static async Task<(IReadOnlyList<GeneratedSource> Sources, object Request)> TicketRequestAsync(bool withRecordPrinter)
+    private static async Task<TicketRequestProbe> TicketRequestAsync(bool withRecordPrinter)
     {
         var document = await BindingTestHost.IngestAsync(TicketQueryScenario(withRecordPrinter));
         var plan = new BindingTestHost().Bind(document, Selection("widget.list"),
@@ -98,6 +98,9 @@ public sealed class QueryRequestEmitterTests
         var request = Activator.CreateInstance(assembly.GetType("OpenCode.Sdk.WidgetListRequest", throwOnError: true)!)
             ?? throw new InvalidOperationException("WidgetListRequest constructed null.");
         request.GetType().GetProperty("Path")!.SetValue(request, "docs/a.txt");
-        return (sources, request);
+        return new TicketRequestProbe(sources, request);
     }
+
+    /// <summary>The ticket scenario's emitted sources and its constructed request record.</summary>
+    private sealed record TicketRequestProbe(IReadOnlyList<GeneratedSource> Sources, object Request);
 }
