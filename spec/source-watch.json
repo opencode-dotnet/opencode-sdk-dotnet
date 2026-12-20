@@ -303,7 +303,7 @@
     },
     {
       "path": "packages/cli/package.json",
-      "sha256": "cdcfaa393098cb47451c749498d0dd6c9096a2c91cf0f4187c1da44cd48bf36b",
+      "sha256": "200a84523f2b774b0d3f580d4403dbc24fd59219138231da375536395699301a",
       "behaviors": [
         {
           "owner": "opencode-sdk-dotnet",
@@ -317,7 +317,7 @@
     },
     {
       "path": "packages/core/package.json",
-      "sha256": "54f2a52dcb6d0cb4e72e17781803d65b450b0d58e8e4f0b0bcab388a1dbd8737",
+      "sha256": "3a6eed4f61d3fdc37afe9d6e427ec0e8bbda65076ce0d9e9554165da5a891ade",
       "behaviors": [
         {
           "owner": "opencode-sdk-dotnet",
@@ -1233,7 +1233,7 @@
     },
     {
       "path": "package.json",
-      "sha256": "68989a080c547b6303edf11153977c3cc1ed0b0fab1b3f0882810184b4e79aea",
+      "sha256": "1b697536b37fda599c0e516278bc428f025942b66db0497a066376e64474fac1",
       "behaviors": [
         {
           "owner": "opencode-sdk-dotnet",
@@ -1733,7 +1733,7 @@
     },
     {
       "path": "packages/client/src/promise/generated/client.ts",
-      "sha256": "72376ad6f7375c39109b6ff057216247f2d84b4b1dd40a9f904f3ec129f12664",
+      "sha256": "0ddd2c5c3b18787069976af8f1468a09a00737a9df561447cdf07c4c41a4368d",
       "behaviors": [
         {
           "owner": "opencode-sdk-dotnet",

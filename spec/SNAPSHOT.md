@@ -13,13 +13,13 @@ their hash-pinned manifests.
 | Fact | Value |
 |---|---|
 | Upstream file | `packages/protocol/openapi.json` |
-| Upstream release tag | `v2.6.5` |
-| Commit | `224ee6e2b793f63aec5e52a31f3a96ae7349a738` |
-| Upstream product channel | npm `@opencode/cli@latest` (channel `latest`); this tag published as `2.6.5`, installing the `opencode` command (plus the transitional `opencode2` alias) |
+| Upstream release tag | `v2.6.6` |
+| Commit | `bd15a6c20e7fc1af357e209f5627f184e644c40c` |
+| Upstream product channel | npm `@opencode/cli@latest` (channel `latest`); this tag published as `2.6.6`, installing the `opencode` command (plus the transitional `opencode2` alias) |
 
 Upstream publishes from the `@opencode/cli` npm scope on the `latest` channel, versioned as
-semver release tags (`v2.0.0`…). This pin is the release tag `v2.6.5`, so
-`npm install -g @opencode/cli@2.6.5` installs a server built from exactly this commit; later
+semver release tags (`v2.0.0`…). This pin is the release tag `v2.6.6`, so
+`npm install -g @opencode/cli@2.6.6` installs a server built from exactly this commit; later
 releases usually work but are not what this repository tests. `beta` and `dev` tags still exist
 upstream but are not the release channel. The former `@opencode-ai/cli` scope is frozen: its
 `next` and `latest` tags stopped at `0.0.0-beta-17823` (published 2026-08-21) and the scope

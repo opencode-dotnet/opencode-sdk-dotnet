@@ -1,9 +1,9 @@
 {
   "schemaVersion": 3,
-  "releaseTag": "v2.6.5",
-  "upstreamCommit": "224ee6e2b793f63aec5e52a31f3a96ae7349a738",
-  "rawDocumentSha256": "b5b8e91eabc016033fc3b0f2af0117a833e4a12fa344f66005b13ff60ca8f52b",
-  "generatedBaselineSha256": "b5b8e91eabc016033fc3b0f2af0117a833e4a12fa344f66005b13ff60ca8f52b",
+  "releaseTag": "v2.6.6",
+  "upstreamCommit": "bd15a6c20e7fc1af357e209f5627f184e644c40c",
+  "rawDocumentSha256": "458da206a07101287c03e91483975be77ec89a9e9f94634d89a7921eed5d1c04",
+  "generatedBaselineSha256": "458da206a07101287c03e91483975be77ec89a9e9f94634d89a7921eed5d1c04",
   "patches": [
     {
       "manifest": "002-restore-artifact-location-style.json",
@@ -40,13 +40,13 @@
       ]
     }
   ],
-  "normalizedDocumentSha256": "2d50fa328a9520d55e6ffd5e02eaa0a96acd70a949ed06a70ef4c120b35ac9e4",
+  "normalizedDocumentSha256": "fb39c477ac101b48460fea519525e081ac76f6a82686bfad48d10f5a7f01d8dc",
   "normalizedDocumentPath": null,
   "operationSetDigest": "66ae81d84dd55ce4e0b63da9c81d6723862428db0359e723e6c3d648be5c687a",
   "operationCount": 217,
   "addedOperations": [],
   "removedOperations": [],
-  "componentCount": 636,
+  "componentCount": 637,
   "contentSchemaCount": 2,
   "watchedSources": [
     {
@@ -255,7 +255,7 @@
     },
     {
       "path": "packages/cli/package.json",
-      "sha256": "cdcfaa393098cb47451c749498d0dd6c9096a2c91cf0f4187c1da44cd48bf36b",
+      "sha256": "200a84523f2b774b0d3f580d4403dbc24fd59219138231da375536395699301a",
       "anchors": [
         {
           "text": "\u0022opencode\u0022: \u0022./bin/opencode.cjs\u0022",
@@ -265,7 +265,7 @@
     },
     {
       "path": "packages/core/package.json",
-      "sha256": "54f2a52dcb6d0cb4e72e17781803d65b450b0d58e8e4f0b0bcab388a1dbd8737",
+      "sha256": "3a6eed4f61d3fdc37afe9d6e427ec0e8bbda65076ce0d9e9554165da5a891ade",
       "anchors": [
         {
           "text": "\u0022@opencode/pty\u0022: \u00220.6.1\u0022",
@@ -897,7 +897,7 @@
     },
     {
       "path": "package.json",
-      "sha256": "68989a080c547b6303edf11153977c3cc1ed0b0fab1b3f0882810184b4e79aea",
+      "sha256": "1b697536b37fda599c0e516278bc428f025942b66db0497a066376e64474fac1",
       "anchors": [
         {
           "text": "\u0022effect\u0022: \u00224.1.0\u0022",
@@ -1225,7 +1225,7 @@
     },
     {
       "path": "packages/client/src/promise/generated/client.ts",
-      "sha256": "72376ad6f7375c39109b6ff057216247f2d84b4b1dd40a9f904f3ec129f12664",
+      "sha256": "0ddd2c5c3b18787069976af8f1468a09a00737a9df561447cdf07c4c41a4368d",
       "anchors": [
         {
           "text": "for (const [key, value] of new Headers(requestOptions?.headers)) headers.set(key, value)",
