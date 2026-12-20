@@ -237,7 +237,9 @@ ticket in its query string. The same ticket, sent as `ExperimentalMachineFileRea
 authorizes `ReadMachineFileAsync` for that path without the usual credentials. Exclude the ticket
 from HTTP logs and traces. Printing the response or `response.MachineFileTicket` (their
 `ToString()`) shows `Url = [REDACTED]` and keeps `Expires` visible; only the display changes, and
-`response.MachineFileTicket.Url` still holds the ticket.
+`response.MachineFileTicket.Url` retains the original URL, which contains a ticket only when the
+server requires one. Printing `ExperimentalMachineFileReadRequest` shows `Ticket = [REDACTED]` when
+a ticket is present and leaves the slot empty otherwise.
 
 ## OPENCODE002
 

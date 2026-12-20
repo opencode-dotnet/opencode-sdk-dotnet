@@ -1,6 +1,6 @@
 # Protocol and Generation Architecture
 
-Date: 2026-12-12
+Date: 2026-12-20
 
 Canonical current rules for the protocol surface, generator, generated models, and runtime
 materialization boundary. ADRs record why these decisions were made; dated research records the
@@ -307,7 +307,11 @@ reported upstream rather than repaired from private implementation knowledge (AD
   an undecided one;
   a member whose wire name carries one of upstream's secret-marker words refuses the bind until a
   `redactedMembers` or `secretLookingNames` row decides it; a union whose known arms reach a masked
-  member at any depth prints its unknown arm's preserved payload as `[REDACTED]` (ADR-0028).
+  member at any depth prints its unknown arm's preserved payload as `[REDACTED]` (ADR-0028). A
+  reasoned `redactedQueryParameters` row, keyed by operation ID and wire parameter name, masks one
+  property of a standalone, non-derived query record in `ToString()` only. It prints a present value
+  as `[REDACTED]` and an absent value empty. The bind rejects a row that does not identify exactly
+  one such emitted property.
 - Only literals used to dispatch a union become constants or get-only properties. A prefix-tagged
   arm's discriminator is not a literal: it stays a required string property, proven on read to
   carry the prefix. Other fixed values remain ordinary primitives so a representable server value

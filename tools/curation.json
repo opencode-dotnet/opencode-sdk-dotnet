@@ -3410,7 +3410,13 @@
       "reason": "A session ID (Session.ID) the blob is made in; upstream's client takes a string."
     }
   ],
-  "redactedQueryParameters": [],
+  "redactedQueryParameters": [
+    {
+      "operationId": "experimental.machine.file.read",
+      "parameter": "ticket",
+      "reason": "A ticket from experimental.machine.file.ticket authorizes the read without the usual credentials (packages/protocol/src/groups/machine.ts:85); it travels in the URL query, so only the request record's printed form is masked."
+    }
+  ],
   "schemaNames": [
     {
       "schema": "Config.Model.Reasoning#/anyOf/supported=false",

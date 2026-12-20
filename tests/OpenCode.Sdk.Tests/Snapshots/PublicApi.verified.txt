@@ -753,6 +753,7 @@ namespace OpenCode.Sdk
         public ExperimentalMachineFileReadRequest() { }
         public required string Path { get; init; }
         public string? Ticket { get; init; }
+        public override string ToString() { }
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
