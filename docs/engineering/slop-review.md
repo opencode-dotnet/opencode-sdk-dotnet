@@ -155,7 +155,7 @@ catches. Each item is pass, fail or not applicable, and a fail names its reason.
 - **T6. Assert the contract,** not implementation detail.
 - **T7. The event decides, never the clock** (`testing-style.md` §6).
 - **T8. The case is reachable** through the public contract or the wire format.
-- **T9. String-shaping code has boundary cases:** separators at both ends, and escape characters
+- **T9. Tests of string-shaping code cover the boundaries:** separators at both ends, and escape characters
   next to quotes.
 - **T10. It earns its place.** Deleting the test would let a named defect through unnoticed
   (`testing-style.md` §1).
@@ -201,7 +201,7 @@ The preferred order is the code fix, then a narrow per-rule arbitration that nam
 
 ## Gardening
 
-After a wave of work and after every release, one pass over the commits, reverts and review findings:
+After a wave of work, one pass over the commits, reverts and review findings:
 
 1. A mistake that happened twice is a class. Fix the class, not the instance.
 2. Take the highest level that works: remove the second way of doing it, then a type or analyzer,
@@ -212,9 +212,10 @@ After a wave of work and after every release, one pass over the commits, reverts
 5. When a kind of slop keeps coming back, find the instruction that asks for it (a template, a brief,
    a rule here) and fix that too. Deletion alone does not last.
 
-After a release, the pass also covers the tests: how many tests and lines were added since the last
-release, why, and which of them protect nothing that `testing-style.md` §1 names.
+After every release, prune the tests once. Count the tests and lines added since the last release,
+find out why they were added, and delete those that protect nothing `testing-style.md` §1 names.
 
 Before tests are deleted in bulk, two independent readers judge each one, agents from two different
-model families. Only a test that both would delete is a candidate. If it covers product behaviour,
-break that behaviour: when no other check fails, the test stays.
+model families. Only a test that both would delete is a candidate. If it covers something that §1
+protects, break that with all the proposed deletions applied: when no other check fails, the test
+stays.

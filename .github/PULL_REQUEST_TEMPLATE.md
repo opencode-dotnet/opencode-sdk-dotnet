@@ -38,14 +38,13 @@ Provide a clear and concise description of the changes.
 
 **How has this been tested?**
 
-- [ ] Existing tests cover the change, or a test was added or extended
 - [ ] Verified against a real `opencode serve` (say which version below)
 - [ ] Verified on the downlevel targets (`net472` / `netstandard2.0`)
 - [ ] Playground app run (`playground/`)
 
 **New tests:**
 Name each new test and the defect that only it catches, or write "none" and how the change was proven.
-See [`testing-style.md` §1](../docs/engineering/testing-style.md#1-a-test-protects-the-product).
+See [`testing-style.md` §1](https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/engineering/testing-style.md#1-a-test-protects-the-product).
 
 **Test Environment:**
 
@@ -99,7 +98,7 @@ List any new dependencies or version changes.
 - [ ] Multi-target behavior (`netstandard2.0` / `net472` differences)
 - [ ] Cancellation, disposal, and stream lifetime
 - [ ] Security implications (credentials, process lifetime, untrusted server responses)
-- [ ] Tests: a real defect that nothing catches, or a new test that protects nothing
+- [ ] Tests: a real defect that nothing catches, such as a refusal path, or a new test that protects nothing
 - [ ] Documentation completeness
 
 ## 📸 Examples
