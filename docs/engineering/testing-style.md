@@ -14,9 +14,26 @@ as an argument counts as an injected seam.
 A test protects product behaviour or a failure that happened. If nobody can name what would
 break unnoticed without it, do not write it, and delete it where it exists.
 
-Keep a test that catches a product regression, whichever folder it lives in. Test a helper directly
-only if it can silently give a wrong result, such as a gate that could pass without checking
-anything, or has done so before. Otherwise the tests that use the helper fail when it breaks.
+Prove every change, but do not keep every proof as a test. A new test stays only when it catches a
+real defect that nothing else catches: not the compiler, an analyzer, a guard, an approved snapshot
+or another test. "No new test" is a valid result when the pull request says how the change was
+proven. When a test is needed:
+
+- extend an existing test, or add a case to it, before writing a new one;
+- test a behaviour at one layer, the cheapest one that shows the defect.
+
+The last test for a distinct failure in one of these always stays:
+
+- the public API and the wire contract;
+- secrets;
+- process behaviour, cancellation and the release of resources;
+- a refusal of the generator, because `generate --verify` accepts whatever today's generator writes;
+- rare data that a consumer can receive, such as an unknown enum value or union case.
+
+Keep a test that alone catches a product regression, whichever folder it lives in. Test a helper
+directly only if it can silently give a wrong result, such as a gate that could pass without
+checking anything, or has done so before. Otherwise the tests that use the helper fail when it
+breaks.
 `TestInfrastructureBudgetTests` caps the lines under `Harness/`, `Support/` and `Shared/`. A pull
 request that raises the ceiling gives the reason.
 
@@ -415,8 +432,8 @@ true; the fixture hands the boundary to the child process it starts.
 ## 8. Mutation proofs
 
 A change that adds or fixes a critical rule carries one mutation proof per rule. Invert or remove
-the rule in product code, show that a named test fails for the asserted reason, then restore it. A
-proof counts only when:
+the rule in product code, show that a named test or other check fails for the asserted reason, then
+restore it. A proof counts only when:
 
 1. the slice is committed, or the mutated file holds no other uncommitted edit; the restore is by a
    saved copy or `git checkout HEAD --`, and the diff is byte-identical afterwards;

@@ -17,7 +17,7 @@ properties:
 - **removable:** deleting or simplifying it loses no behaviour and no information;
 - **unrequested:** no stated purpose of the change needs it;
 - **out of place:** it ignores an existing API, seam, convention or canon rule;
-- **unproven:** no test would fail if it were wrong, or its author cannot explain it.
+- **unproven:** no check would fail if it were wrong, or its author cannot explain it.
 
 Every line that reaches `master` needs someone who can vouch for it.
 
@@ -79,7 +79,7 @@ is noise.
 |---|---|---|
 | SLOP-T01 | An expected value taken from running our own implementation | H |
 | SLOP-T02 | A test weakened or edited to go green, or production code special-cased for a test | H |
-| SLOP-T03 | A hollow or boolean-collapsed assertion, or an untested branch | M–H |
+| SLOP-T03 | A hollow or boolean-collapsed assertion, or a branch whose defect no check would catch | M–H |
 | SLOP-T04 | Copy-pasted arrange instead of a builder | M |
 | SLOP-T05 | Redundant tests and oversized test classes | M |
 | SLOP-T06 | Asserting implementation detail instead of the contract | L–M |
@@ -155,8 +155,8 @@ catches. Each item is pass, fail or not applicable, and a fail names its reason.
 - **T6. Assert the contract,** not implementation detail.
 - **T7. The event decides, never the clock** (`testing-style.md` §6).
 - **T8. The case is reachable** through the public contract or the wire format.
-- **T9. String-shaping code has boundary cases:** separators at both ends, and escape characters
-  next to quotes.
+- **T9. Tests of string-shaping code cover the boundaries:** separators at both ends, and escape
+  characters next to quotes.
 - **T10. It earns its place.** Deleting the test would let a named defect through unnoticed
   (`testing-style.md` §1).
 
@@ -209,3 +209,13 @@ After a wave of work, one pass over the commits, reverts and review findings:
    for a judgement call, because nothing fails when a contributor skips it.
 3. Show that a new guard fails on the real mistake.
 4. Delete the prose that a guard now enforces.
+5. When a kind of slop keeps coming back, find the instruction that asks for it (a template, a brief,
+   a rule here) and fix that too. Deletion alone does not last.
+
+After every release, prune the tests once. Count the tests and lines added since the last release,
+find out why they were added, and delete those that protect nothing `testing-style.md` §1 names.
+
+Before tests are deleted in bulk, two independent readers judge each one, agents from two different
+model families. Only a test that both would delete is a candidate. If it covers something that §1
+protects, break that with all the proposed deletions applied: when no other check fails, the test
+stays.
