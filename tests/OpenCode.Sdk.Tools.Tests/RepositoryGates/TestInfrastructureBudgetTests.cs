@@ -2,18 +2,17 @@ using OpenCode.Sdk.Tools.Tests.RepositoryGates.Support;
 
 namespace OpenCode.Sdk.Tools.Tests.RepositoryGates;
 
-/// <summary>Caps the lines of code that support tests rather than test the product.</summary>
 [ClassDataSource<TestSourceCorpusSession>(Shared = SharedType.PerTestSession)]
 public sealed class TestInfrastructureBudgetTests(TestSourceCorpusSession session)
 {
-    private const int Ceiling = 37_000;
-    private const int Slack = 300;
+    private const int Ceiling = 38_000;
+    private const int Slack = 500;
 
     [Test]
     public async Task TestInfrastructure_Should_Stay_Within_Its_Line_Budget()
     {
         var lines = session.Corpus.Files
-            .Where(static file => file.Path.Split('/').Any(static folder => folder is "Harness" or "Support"))
+            .Where(static file => file.Path.Split('/').Any(static folder => folder is "Harness" or "Support" or "Shared"))
             .Sum(static file => file.Text.Lines.Count);
 
         await Assert.That(lines).IsLessThanOrEqualTo(Ceiling)

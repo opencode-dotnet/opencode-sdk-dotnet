@@ -86,7 +86,7 @@ is noise.
 | SLOP-T07 | A verdict decided by the clock | M–H |
 | SLOP-T08 | A test for a case the public contract cannot produce | L |
 | SLOP-T09 | Snapshot auto-accept | H |
-| SLOP-T10 | A test of test infrastructure that protects neither product behaviour nor a past failure | M |
+| SLOP-T10 | A test of a test helper that could not silently give a wrong result | M |
 
 ### Prose, configuration and generator
 
@@ -157,8 +157,8 @@ catches. Each item is pass, fail or not applicable, and a fail names its reason.
 - **T8. The case is reachable** through the public contract or the wire format.
 - **T9. String-shaping code has boundary cases:** separators at both ends, and escape characters
   next to quotes.
-- **T10. It earns its place.** Deleting the test would let a named product defect or a past failure
-  through unnoticed (`testing-style.md` §1).
+- **T10. It earns its place.** Deleting the test would let a named defect through unnoticed
+  (`testing-style.md` §1).
 
 ### Prose and configuration
 
@@ -207,5 +207,5 @@ After a wave of work, one pass over the commits, reverts and review findings:
 2. Take the highest level that works: remove the second way of doing it, then a type or analyzer,
    then a guard whose message names the fix, then a test of behaviour. Prose comes last, and only
    for a judgement call, because nothing fails when a contributor skips it.
-3. Show that a new guard fails on the real past mistake.
+3. Show that a new guard fails on the real mistake.
 4. Delete the prose that a guard now enforces.
