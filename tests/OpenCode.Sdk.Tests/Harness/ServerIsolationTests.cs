@@ -35,6 +35,8 @@ public sealed class ServerIsolationTests
             && path.StartsWith(runRoot + fileSystem.Path.DirectorySeparatorChar, StringComparison.Ordinal)).IsTrue();
         _ = environment.TryGetValue(OperatingSystem.IsWindows() ? "USERPROFILE" : "HOME", out var platformHome);
         await Assert.That(platformHome).IsEqualTo(home);
+        await Assert.That(environment["DOTNET_ADD_GLOBAL_TOOLS_TO_PATH"]).IsEqualTo("false");
+        await Assert.That(environment["DOTNET_GENERATE_ASPNET_CERTIFICATE"]).IsEqualTo("false");
     }
 
     /// <summary>

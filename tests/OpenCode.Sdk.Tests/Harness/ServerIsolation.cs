@@ -93,6 +93,9 @@ internal static class ServerIsolation
             // shell/parse.ts:322) and what the tools it spawns read.
             ["OPENCODE_TEST_HOME"] = home,
             ["HOME"] = home,
+            // A nested CLI must not register this disposable profile's tools on the user's PATH.
+            ["DOTNET_ADD_GLOBAL_TOOLS_TO_PATH"] = "false",
+            ["DOTNET_GENERATE_ASPNET_CERTIFICATE"] = "false",
         };
         if (OperatingSystem.IsWindows())
         {

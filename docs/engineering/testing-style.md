@@ -1,6 +1,6 @@
 # Testing Style — authoring tests
 
-Date: 2026-12-19
+Date: 2026-12-21
 
 Binding authorship style for every test in this repository. `quality-gates.md` owns the
 current assurance posture and completion gates; operational build-out state belongs in
@@ -10,6 +10,13 @@ there. For the statics rule, a client, session, terminal or other seam that a te
 as an argument counts as an injected seam.
 
 ## 1. Test infrastructure is a first-class citizen
+
+Tests must not persist changes to user or machine environment variables, registry settings,
+global tools or user certificates. Keep the existing .NET CLI home. A fresh profile can make
+`dotnet` register its tools directory in the Windows user `PATH` even after the directory is
+deleted. When a test must isolate a home, set `DOTNET_ADD_GLOBAL_TOOLS_TO_PATH=false` in the
+final child environment and test the value there. A parent setting does not survive a child
+environment rebuilt from an allowlist.
 
 Test setup is designed, reviewed, and refactored like product code — never accumulated
 as copy-paste arrange blocks. The canonical shape is a scenario, context, and builder,
