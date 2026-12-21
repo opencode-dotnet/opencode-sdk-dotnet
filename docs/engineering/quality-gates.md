@@ -1,6 +1,6 @@
 # Engineering Quality Gates
 
-Date: 2026-11-16
+Date: 2026-12-21
 
 Canonical quality policy for product code, generated output, repository tooling, tests, analyzers,
 performance evidence, and completion claims.
@@ -89,6 +89,11 @@ In practice, a PR whose base has not moved since its green run and which does no
 avoids the second run of its selected jobs. Any missing, malformed or uncertain fact, or a failed
 reuse job, means the normal path-selected CI runs. `Changes` must still succeed; the reuse branch of
 `CI result` accepts only a merge group with all four heavy jobs skipped.
+
+`CliHomeGuardTests` flags new `DOTNET_CLI_HOME` string literals in tracked C# test sources
+for isolation review. Windows CI and the distributed-build consumer leg compare a fingerprint
+of the registry type and unexpanded user `Path` before and after the tests, including on failure.
+The check reports drift without logging or restoring the value.
 
 Before a pull request opens, run the local check from the repository root. It catches failures
 before they cost a CI run. A current handoff may add scope-specific checks but cannot weaken it.
