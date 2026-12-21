@@ -155,8 +155,8 @@ catches. Each item is pass, fail or not applicable, and a fail names its reason.
 - **T6. Assert the contract,** not implementation detail.
 - **T7. The event decides, never the clock** (`testing-style.md` §6).
 - **T8. The case is reachable** through the public contract or the wire format.
-- **T9. Tests of string-shaping code cover the boundaries:** separators at both ends, and escape characters
-  next to quotes.
+- **T9. Tests of string-shaping code cover the boundaries:** separators at both ends, and escape
+  characters next to quotes.
 - **T10. It earns its place.** Deleting the test would let a named defect through unnoticed
   (`testing-style.md` §1).
 

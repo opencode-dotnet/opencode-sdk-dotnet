@@ -30,9 +30,10 @@ The last test for a distinct failure in one of these always stays:
 - a refusal of the generator, because `generate --verify` accepts whatever today's generator writes;
 - rare data that a consumer can receive, such as an unknown enum value or union case.
 
-Keep a test that alone catches a product regression, whichever folder it lives in. Test a helper directly
-only if it can silently give a wrong result, such as a gate that could pass without checking
-anything, or has done so before. Otherwise the tests that use the helper fail when it breaks.
+Keep a test that alone catches a product regression, whichever folder it lives in. Test a helper
+directly only if it can silently give a wrong result, such as a gate that could pass without
+checking anything, or has done so before. Otherwise the tests that use the helper fail when it
+breaks.
 `TestInfrastructureBudgetTests` caps the lines under `Harness/`, `Support/` and `Shared/`. A pull
 request that raises the ceiling gives the reason.
 
