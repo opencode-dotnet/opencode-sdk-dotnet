@@ -1,6 +1,6 @@
 # Slop Review
 
-Date: 2026-11-02
+Date: 2026-12-22
 
 What slop means in this repository, how to recognize it, and the rubric that every change and
 every review applies. It complements `coding-style.md` and `testing-style.md`: they say how to
@@ -86,6 +86,7 @@ is noise.
 | SLOP-T07 | A verdict decided by the clock | M–H |
 | SLOP-T08 | A test for a case the public contract cannot produce | L |
 | SLOP-T09 | Snapshot auto-accept | H |
+| SLOP-T10 | A test of test infrastructure that protects neither product behaviour nor a past failure | M |
 
 ### Prose, configuration and generator
 
@@ -156,6 +157,8 @@ catches. Each item is pass, fail or not applicable, and a fail names its reason.
 - **T8. The case is reachable** through the public contract or the wire format.
 - **T9. String-shaping code has boundary cases:** separators at both ends, and escape characters
   next to quotes.
+- **T10. It earns its place.** Deleting the test would let a named product defect or a past failure
+  through unnoticed (`testing-style.md` §1).
 
 ### Prose and configuration
 
@@ -188,8 +191,21 @@ The preferred order is the code fix, then a narrow per-rule arbitration that nam
 
 ## How review uses this
 
+- Every review also answers "what can be deleted?". A finding that asks for one more guard or test
+  names the realistic failure it prevents.
 - A reviewer judges independently before reading the pull request description, cites catalog IDs
   and rubric items, and flags only what is above a confidence bar.
 - A reviewer from a different model family than the author's reviews every change that a model
   drafted.
 - Every finding the change does not fix gets a record (`workflow.md`, Findings).
+
+## Gardening
+
+After a wave of work, one pass over the commits, reverts and review findings:
+
+1. A mistake that happened twice is a class. Fix the class, not the instance.
+2. Take the highest level that works: remove the second way of doing it, then a type or analyzer,
+   then a guard whose message names the fix, then a test of behaviour. Prose comes last, and only
+   for a judgement call, because nothing fails when a contributor skips it.
+3. Show that a new guard fails on the real past mistake.
+4. Delete the prose that a guard now enforces.
