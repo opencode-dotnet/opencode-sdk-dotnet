@@ -14,6 +14,22 @@ as an argument counts as an injected seam.
 A test protects product behaviour or a failure that happened. If nobody can name what would
 break unnoticed without it, do not write it, and delete it where it exists.
 
+Prove every change, but do not keep every proof as a test. A new test stays only when it catches a
+real defect that nothing else catches: not the compiler, an analyzer, a guard, an approved snapshot
+or another test. "No new test" is a valid result when the pull request says how the change was
+proven. When a test is needed:
+
+- extend an existing test, or add a case to it, before writing a new one;
+- test a behaviour at one layer, the cheapest one that shows the defect.
+
+The last test that protects one of these always stays:
+
+- the public API and the wire contract;
+- secrets;
+- process lifetime, cancellation and the release of resources;
+- a refusal of the generator, because `generate --verify` accepts whatever today's generator writes;
+- rare data that a consumer can receive, such as an unknown enum value or union case.
+
 Keep a test that catches a product regression, whichever folder it lives in. Test a helper directly
 only if it can silently give a wrong result, such as a gate that could pass without checking
 anything, or has done so before. Otherwise the tests that use the helper fail when it breaks.

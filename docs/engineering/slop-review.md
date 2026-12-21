@@ -17,7 +17,7 @@ properties:
 - **removable:** deleting or simplifying it loses no behaviour and no information;
 - **unrequested:** no stated purpose of the change needs it;
 - **out of place:** it ignores an existing API, seam, convention or canon rule;
-- **unproven:** no test would fail if it were wrong, or its author cannot explain it.
+- **unproven:** no check would fail if it were wrong, or its author cannot explain it.
 
 Every line that reaches `master` needs someone who can vouch for it.
 
@@ -79,7 +79,7 @@ is noise.
 |---|---|---|
 | SLOP-T01 | An expected value taken from running our own implementation | H |
 | SLOP-T02 | A test weakened or edited to go green, or production code special-cased for a test | H |
-| SLOP-T03 | A hollow or boolean-collapsed assertion, or an untested branch | M–H |
+| SLOP-T03 | A hollow or boolean-collapsed assertion, or a branch whose defect no check would catch | M–H |
 | SLOP-T04 | Copy-pasted arrange instead of a builder | M |
 | SLOP-T05 | Redundant tests and oversized test classes | M |
 | SLOP-T06 | Asserting implementation detail instead of the contract | L–M |
@@ -201,7 +201,7 @@ The preferred order is the code fix, then a narrow per-rule arbitration that nam
 
 ## Gardening
 
-After a wave of work, one pass over the commits, reverts and review findings:
+After a wave of work and after every release, one pass over the commits, reverts and review findings:
 
 1. A mistake that happened twice is a class. Fix the class, not the instance.
 2. Take the highest level that works: remove the second way of doing it, then a type or analyzer,
@@ -209,3 +209,12 @@ After a wave of work, one pass over the commits, reverts and review findings:
    for a judgement call, because nothing fails when a contributor skips it.
 3. Show that a new guard fails on the real mistake.
 4. Delete the prose that a guard now enforces.
+5. When a kind of slop keeps coming back, find the instruction that asks for it (a template, a brief,
+   a rule here) and fix that too. Deletion alone does not last.
+
+After a release, the pass also covers the tests: how many tests and lines were added since the last
+release, why, and which of them protect nothing that `testing-style.md` §1 names.
+
+Before tests are deleted in bulk, two independent readers judge each one, agents from two different
+model families. Only a test that both would delete is a candidate. If it covers product behaviour,
+break that behaviour: when no other check fails, the test stays.
