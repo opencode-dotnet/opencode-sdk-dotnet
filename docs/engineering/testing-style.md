@@ -1,6 +1,6 @@
 # Testing Style — authoring tests
 
-Date: 2026-12-21
+Date: 2026-12-22
 
 Binding authorship style for every test in this repository. `quality-gates.md` owns the
 current assurance posture and completion gates; operational build-out state belongs in
@@ -9,7 +9,16 @@ applies `coding-style.md` to test code - test infrastructure is code and follows
 there. For the statics rule, a client, session, terminal or other seam that a test helper receives
 as an argument counts as an injected seam.
 
-## 1. Test infrastructure is a first-class citizen
+## 1. A test protects the product
+
+A test protects product behaviour or a failure that happened. If nobody can name what would
+break unnoticed without it, do not write it, and delete it where it exists.
+
+Keep a test that catches a product regression, whichever folder it lives in. Test a helper directly
+only if it can silently give a wrong result, such as a gate that could pass without checking
+anything, or has done so before. Otherwise the tests that use the helper fail when it breaks.
+`TestInfrastructureBudgetTests` caps the lines under `Harness/`, `Support/` and `Shared/`. A pull
+request that raises the ceiling gives the reason.
 
 Tests must not persist changes to user or machine environment variables, registry settings,
 global tools or user certificates. Keep the existing .NET CLI home. A fresh profile can make
@@ -81,7 +90,7 @@ sized to need:
   `tests/OpenCode.Sdk.Tests/Harness/`. Files another test project links, and the
   embedded-fixture loader, stay in `tests/Shared/`, compiled through explicit links. There is no
   separate test-support project.
-- The mirror rule also applies to test infrastructure: `Harness/X.cs` is tested in
+- Where a test helper earns its own test (above), the mirror rule applies: `Harness/X.cs` is tested in
   `Harness/XTests.cs`, and `Support/X.cs` is tested in `Support/XTests.cs`, including the
   `Support/` folder in Tools.Tests. A subject with
   several test files keeps those files beside the subject.
@@ -396,8 +405,8 @@ true; the fixture hands the boundary to the child process it starts.
   (the daemon-absent 503 where the opencode-pty daemon cannot run, the full flow where it can),
   names the branch it took, and both branches assert.
 - Retrying, widening a bound for, or quarantining a flaky test. A flaky test is fixed at its root
-  cause; a test is deleted only with evidence that its subject is gone or that another test proves
-  the same thing.
+  cause; a test is deleted only with evidence that its subject is gone, that another test proves
+  the same thing, or that it protects nothing §1 names.
 - A second filesystem fake, a resurrected retired helper, or infrastructure kept "just
   in case" — deleted code is recoverable from git.
 - Testing library internals (the OpenAPI reader's conformance, TUnit itself, the BCL)
