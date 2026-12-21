@@ -1104,6 +1104,9 @@ An optional caller-created `OpenCodeServerOutput` collector, supplied through th
 retains a bounded tail of both streams, including the first stdout line, for pull snapshots. It
 invokes no caller code on the process readers and survives a failed start. Each snapshot reports
 whether either stream was truncated; the launcher's startup exception tail remains independent.
+A line longer than a stream's character bound keeps its end, and that cut never splits a surrogate
+pair: it moves one code unit later, so a retained line never begins with half a character. The
+stderr tail a startup failure quotes is cut the same way.
 Output finalization is best effort under the existing bounded diagnostic drain and never extends
 process ownership. Disposal keeps collecting while it ends the server, so a server writing during
 its shutdown never blocks on a full pipe, then drains the output inside its bound before the

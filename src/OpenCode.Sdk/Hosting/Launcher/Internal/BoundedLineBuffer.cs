@@ -5,7 +5,9 @@ namespace OpenCode.Sdk.Internal;
 /// <summary>
 /// Retains the newest lines of one output stream under two bounds — a line count and a total
 /// content length — dropping the oldest lines to satisfy both. An oversized single line keeps
-/// its suffix. Any discard, an empty line included, marks the buffer truncated for good: a
+/// its suffix, cut to no more than the content bound and never inside a surrogate pair: a cut
+/// that would split one starts one code unit later, so a retained line never begins with half
+/// a character. Any discard, an empty line included, marks the buffer truncated for good: a
 /// reader is told that evidence was lost even when the lost content was zero characters.
 /// Not thread-safe; the owner serializes access.
 /// </summary>
@@ -37,7 +39,15 @@ internal sealed class BoundedLineBuffer
     {
         if (line.Length > _maximumCharacters)
         {
-            line = line[^_maximumCharacters..];
+            // A low surrogate at the cut is the second half of a character: the suffix starts
+            // after it instead, one code unit shorter than the bound.
+            var start = line.Length - _maximumCharacters;
+            if (char.IsLowSurrogate(line[start]))
+            {
+                start++;
+            }
+
+            line = line[start..];
             Truncated = true;
         }
 
