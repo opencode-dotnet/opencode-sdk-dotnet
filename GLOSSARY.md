@@ -325,7 +325,8 @@ The opencode release that the Accepted snapshot comes from and the SDK is tested
 _Avoid_: supported version (later releases usually work, untested)
 
 **Refresh**:
-Moving the Pin to a newer opencode release through a reviewed Snapshot receipt.
+Updating the Accepted snapshot through a reviewed Snapshot receipt, to a newer opencode release or at
+the same Pin.
 
 **Snapshot recipe**:
 The ordered procedure that produces the accepted document from the exact upstream commit: upstream's
@@ -418,8 +419,8 @@ An explicit, registered runtime exception to the fail-closed default.
 #### Client runtime
 
 **Door**:
-A public member or type through which a caller reaches a server capability. A hand-written door is
-one that the generator does not emit, such as the Launcher or the Client-hosted MCP connection.
+A public entry point of the SDK to an opencode capability, one that starts a server included. A
+hand-written door is one that the generator does not emit.
 
 **Behavior core**:
 The hand-written transport core where all request behavior lives; generated methods only delegate to

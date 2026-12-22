@@ -11,8 +11,8 @@ the live work queue is the project board it links.
 typed API that feels natural in .NET.** `docs/VISION.md` owns this sentence and says when the work is
 done. Every design, plan and brief starts from it.
 
-The MCP server and the Microsoft Agent Framework provider are thin adapters over this SDK and live in
-sibling repositories of the `opencode-dotnet` organization (ADR-0030).
+The MCP server (ADR-0030) and the Microsoft Agent Framework provider are adapters over this SDK and
+live in sibling repositories of the `opencode-dotnet` organization.
 
 ## Universal Rules
 
