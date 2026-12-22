@@ -22,7 +22,8 @@ proven. When a test is needed:
 - extend an existing test, or add a case to it, before writing a new one;
 - test a behaviour at one layer, the cheapest one that shows the defect.
 
-The last test for a distinct failure in one of these always stays:
+The last test for a distinct failure in one of these always stays, unless another enforced check shows
+the same failure:
 
 - the public API and the wire contract;
 - secrets;

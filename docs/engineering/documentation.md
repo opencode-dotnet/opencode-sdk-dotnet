@@ -1,6 +1,6 @@
 # Documentation
 
-Date: 2026-11-15
+Date: 2026-12-22
 
 Canonical rules for documentation ownership, authority, lifecycle, references, and lossless
 maintenance.
@@ -10,6 +10,7 @@ maintenance.
 | Role | Homes | Meaning |
 |---|---|---|
 | Agent entry point | `AGENTS.md` | Universal operating rules and task-to-canon routing only |
+| Vision | `docs/VISION.md` | What the product is, who it is for and when it is done; only the maintainer changes it |
 | Current architecture | `docs/architecture/` | Normative current technical decisions |
 | Current engineering practice | `docs/engineering/` | Normative current authoring, quality, workflow, and documentation rules |
 | Decision rationale | `docs/adr/` | Accepted decision context, trade-offs, consequences, and reversal triggers |
