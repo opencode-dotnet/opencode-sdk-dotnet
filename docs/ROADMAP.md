@@ -11,7 +11,7 @@ for the internal backlog (`engineering/workflow.md`, Findings).
 
 ## Where the SDK is
 
-- **Latest release: 2.2.0**, for opencode **2.6.6**. The CHANGELOG lists what each release changed,
+- **Latest release: 2.2.1**, for opencode **2.6.6**. The CHANGELOG lists what each release changed,
   and `../spec/SNAPSHOT.md` owns the exact pin.
 - **Coverage: 214 of the pinned document's 217 operations are callable**: 211 generated operations
   across 27 client families, and three WebSocket connections behind hand-written doors (PTY,
@@ -21,18 +21,9 @@ for the internal backlog (`engineering/workflow.md`, Findings).
 
 ## Now
 
-**2.2.1: a patch release with behaviour fixes.** It brings fixes that make the SDK behave like
-opencode's own client and that did not reach 2.2.0. No new API.
-
-| Area | What gets better |
-|---|---|
-| Background service | Stopping it leaves the service its whole shutdown time before the process is killed |
-| Background service | When a service is replaced, its running terminals have at least three seconds to move to the new one |
-| Background service | A service started from an AppImage application no longer inherits that AppImage's variables |
-| Background service | A start attempt that has exited is noticed at once, even when a child still holds its output |
-| Background service | When the service cannot start because the processor is too old, the error says so |
-| Persistent terminals | An idle terminal no longer reports the server's keepalive as an unknown frame |
-| RPC | Unrelated events no longer fill the queue of a subscription to one event type |
+**2.2.2: the move to opencode 2.6.7.** It follows opencode's API. Opencode removed three
+experiments, so their members leave the SDK too: the environment secrets operations and a few
+experimental configuration settings. No hand-written behaviour changes.
 
 ## Next
 
