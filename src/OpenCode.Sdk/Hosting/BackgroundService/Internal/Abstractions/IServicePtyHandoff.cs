@@ -13,7 +13,10 @@ internal interface IServicePtyHandoff
     /// </summary>
     /// <param name="registrationFile">The registration path the sidecar sits beside.</param>
     /// <param name="registration">The owner being replaced.</param>
-    /// <param name="timeout">The bound on the handoff HTTP exchange.</param>
+    /// <param name="timeout">
+    /// The caller's request bound. The ticket request waits at least three seconds whatever shorter
+    /// bound this is; the terminal shutdown after a failed request keeps this bound.
+    /// </param>
     /// <param name="cancellationToken">The caller's token.</param>
     /// <returns>A task that completes when the sidecar is published, or when there is nothing to publish.</returns>
     public Task PrepareAsync(

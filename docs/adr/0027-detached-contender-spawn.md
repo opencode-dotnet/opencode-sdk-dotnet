@@ -95,5 +95,4 @@ error as the inner exception.
 - The SDK reaps its own contenders: libuv reaps on `SIGCHLD`, which a library cannot install
   without taking the host's handler, so each contender polls its own exit from the spawn on
   (`waitpid(WNOHANG)` on Unix, `GetExitCodeProcess` on Windows) on a 1 ms to 1 s backoff with no
-  parked thread, and on Unix keeps polling after disposal until the pid is reaped. A contender is
-  finished, in Node's sense of `close`, once its stderr reached its end and its exit was observed.
+  parked thread, and on Unix keeps polling after disposal until the pid is reaped.

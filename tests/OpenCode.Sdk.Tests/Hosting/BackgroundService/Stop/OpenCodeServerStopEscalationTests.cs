@@ -21,8 +21,8 @@ public sealed class OpenCodeServerStopEscalationTests
     private static readonly Uri ClosedEndpoint = new("http://127.0.0.1:1");
     private static readonly TimeSpan ExitBound = TimeSpan.FromSeconds(15);
 
-    /// <summary>The pinned terminate rung: 50 ms × 100 polls, so the kill rung starts after about five seconds.</summary>
-    private static readonly TimeSpan TerminateRungFloor = TimeSpan.FromSeconds(4);
+    /// <summary>The pinned terminate rung: 50 ms × 230 polls, so the kill rung starts after about eleven and a half seconds.</summary>
+    private static readonly TimeSpan TerminateRungFloor = TimeSpan.FromSeconds(11);
 
     [Test]
     [Timeout(120_000)]

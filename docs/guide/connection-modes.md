@@ -1,6 +1,6 @@
 # 🔌 Connection modes
 
-Date: 2026-12-19
+Date: 2026-12-22
 
 There are three ways to get a client bound to a running opencode server: **let the SDK start one**,
 **point it at one you already have**, or **discover the background service the opencode CLI runs
@@ -750,7 +750,8 @@ What it does, in order:
 2. Removes the handoff sidecar by default, or attempts to publish a handoff ticket when
    `Pty = OpenCodeServerStopPtyMode.Handoff`.
 3. Ends the registered process: a request to stop first (`SIGTERM`), a hard kill (`SIGKILL`) if it
-   is still there about five seconds later, then the same wait again. On Windows both rungs are a
+   is still there about eleven and a half seconds later — the service's own shutdown deadline plus
+   the time it allows for flushing its logs — then the same wait again. On Windows both rungs are a
    hard kill, because another process cannot be signalled there.
 4. Removes the registration once the process is gone.
 
@@ -867,7 +868,7 @@ What it does:
 | `ExpectedVersion` | The version a reused service must report. Null accepts any ready, compatible service. |
 | `VersionPolicy` | What a service at another version gets: `Ignore` (the default) reuses it, `Replace` ends it and starts one at the expected version, `Error` throws without touching it. `Replace` and `Error` need `ExpectedVersion`. |
 | `Command` | The service command, `opencode serve --service` by default. The first entry is resolved the way `StartAsync` resolves it. |
-| `Environment` | Extra variables for a spawned service, over the channel's service-config `env` at spawn; the service re-applies its saved `env` over them once it starts, so a key set in both takes the saved value for everything read after startup: set a key in one place, the caller's `Environment` or the saved `env`, not both. The exception is `XDG_STATE_HOME`: a saved value is ignored, because clients find the service at its registration under that directory. On Windows, a key spelled in another case resolves as upstream's client resolves it: the first spelling in ordinal order wins, whichever side set it. |
+| `Environment` | Extra variables for a spawned service, over the channel's service-config `env` at spawn; the service re-applies its saved `env` over them once it starts, so a key set in both takes the saved value for everything read after startup: set a key in one place, the caller's `Environment` or the saved `env`, not both. The exception is `XDG_STATE_HOME`: a saved value is ignored, because clients find the service at its registration under that directory. On Windows, a key spelled in another case resolves as upstream's client resolves it: the first spelling in ordinal order wins, whichever side set it. The spawned service does not inherit `APPIMAGE`, `APPDIR`, `ARGV0` or `OWD`; set them in `Environment` by their exact uppercase names to pass them (mixed-case spellings are dropped on Windows and stay separate on POSIX). |
 | `OnStart` | Called synchronously at most once, before a new service process starts, with an `OpenCodeServerEnsureStartContext` carrying the reason (`Missing` or `VersionMismatch`) and the version the registered service reported (set only for a version mismatch, and null if it reported none). |
 
 The spawned command registers where its own build and environment say. A released `opencode` build

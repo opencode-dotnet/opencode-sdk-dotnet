@@ -955,7 +955,7 @@
         },
         {
           "owner": "opencode-sdk-dotnet",
-          "behavior": "prepare\u0027s handoff request waits at least 3,000 ms (HANDOFF_TIMEOUT) whatever shorter timeout its caller passes (#68168, [2.4.6]); the persistent-terminal shutdown after a failed handoff keeps the caller\u0027s timeout. The SDK\u0027s handoff door (ServicePtyHandoff) gives the ticket request the caller\u0027s timeout; the floor on that request only is a refresh runtime item.",
+          "behavior": "prepare\u0027s handoff request waits at least 3,000 ms (HANDOFF_TIMEOUT) whatever shorter timeout its caller passes (#68168, [2.4.6]); the persistent-terminal shutdown after a failed handoff keeps the caller\u0027s timeout. The SDK\u0027s handoff door (ServicePtyHandoff) floors its ticket request the same way and gives the shutdown after a failed request the caller\u0027s timeout.",
           "anchor": {
             "type": "contains",
             "text": ".handoff({ signal: AbortSignal.timeout(Math.max(timeout, HANDOFF_TIMEOUT)) })"
@@ -1251,7 +1251,7 @@
       "behaviors": [
         {
           "owner": "opencode-sdk-dotnet",
-          "behavior": "A contender is spawned detached and hidden (windowsHide) with stdin and stdout ignored, stderr piped, and the parent environment with APPIMAGE, APPDIR, ARGV0 and OWD removed before the caller\u0027s explicit overlay, so a caller can still set them (#67594, [2.4.4]); the child is unref\u0027d, and release drops the listener without signalling. The Ensure door\u0027s spawn seam ports the spawn options, windowsHide included; the AppImage strip is a refresh runtime item. contenderPool keeps at most two attempts alive and recruits none while a failure is held; it keeps the first startup failure and reports it once no attempt is alive; a clean exit doubles the spawn delay up to its maximum and an answering service resets it; eviction releases the stopped pid\u0027s and finished attempts, drops the failure, and restarts the spawn clock; an unanswered registration waits one spawn delay before an attempt competes.",
+          "behavior": "A contender is spawned detached and hidden (windowsHide) with stdin and stdout ignored, stderr piped, and the parent environment with APPIMAGE, APPDIR, ARGV0 and OWD removed before the caller\u0027s explicit overlay, so a caller can still set them (#67594, [2.4.4]); the child is unref\u0027d, and release drops the listener without signalling. The Ensure door\u0027s spawn seam ports the spawn options, windowsHide included, and drops the four AppImage variables before the caller\u0027s overlay the same way. contenderPool keeps at most two attempts alive and recruits none while a failure is held; it keeps the first startup failure and reports it once no attempt is alive; a clean exit doubles the spawn delay up to its maximum and an answering service resets it; eviction releases the stopped pid\u0027s and finished attempts, drops the failure, and restarts the spawn clock; an unanswered registration waits one spawn delay before an attempt competes.",
           "anchor": {
             "type": "contains",
             "text": "env: { ...process.env, ...appImageEnv, ...env },"
@@ -1259,7 +1259,7 @@
         },
         {
           "owner": "opencode-sdk-dotnet",
-          "behavior": "stderr is retained as an 8 KiB tail and a spawn error is observed; a contender counts as finished at a spawn error, at close, or 100 ms after exit, whichever comes first (#68281, [2.4.5]), because a process the server started can inherit stderr and hold it open after the server exits. The SDK\u0027s contender still waits for stderr end of file; the post-exit bound is a refresh runtime item.",
+          "behavior": "stderr is retained as an 8 KiB tail and a spawn error is observed; a contender counts as finished at a spawn error, at close, or 100 ms after exit, whichever comes first (#68281, [2.4.5]), because a process the server started can inherit stderr and hold it open after the server exits. The SDK\u0027s contender finishes the same way, timing the 100 ms from the poll that first observes the exit.",
           "anchor": {
             "type": "contains",
             "text": "return contender.error() !== undefined || contender.exited()"
