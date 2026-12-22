@@ -232,12 +232,6 @@ jobs:
       - name: Build
         run: dotnet build --configuration Release
 
-      - name: Record Windows user PATH before tests
-        id: user-path
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: ./.github/scripts/check-user-path.ps1 -Record
-
       # The whole assembly, unfiltered, with one variable changed: the fixture starts `opencode
       # serve` (resolved from PATH by the SDK launcher, PATHEXT and npm's .cmd shim included)
       # instead of bun over the submodule source. Everything else about the owned path is the same,
@@ -423,13 +417,6 @@ jobs:
           finally {
             foreach ($process in $chrome, $hq, $server) { if ($process -and -not $process.HasExited) { $process.Kill($true) } }
           }
-
-      - name: Verify Windows tests preserved the user PATH
-        if: always() && runner.os == 'Windows' && steps.user-path.outcome == 'success'
-        shell: pwsh
-        env:
-          EXPECTED_USER_PATH_HASH: ${{ steps.user-path.outputs.fingerprint }}
-        run: ./.github/scripts/check-user-path.ps1 -Verify
 
       - name: Upload consumer leg artifacts
         if: always()

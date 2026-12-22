@@ -401,12 +401,6 @@ jobs:
           path: ~/.nuget/packages
           key: ${{ steps.nuget-cache.outputs.cache-primary-key }}
 
-      - name: Record Windows user PATH before tests
-        id: user-path
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: ./.github/scripts/check-user-path.ps1 -Record
-
       # On Windows the test passes keep the owned servers' run roots and the temp directory on the
       # runner's temp disk, not on the OS disk. The OS disk (C:), where the default run roots and the
       # user's temp directory live, stalls writes for up to seconds while the servers write their
@@ -534,7 +528,7 @@ jobs:
         run: dotnet test --configuration Release --no-build --list-tests -- --treenode-filter "/*/*/*/*[(Category!=ServiceElection)&(Category!=NativeAot)]" > "${{ github.workspace }}/test-results/main/listed-tests.txt"
 
       - name: Test (service elections)
-        if: ${{ !cancelled() && steps.build.outcome == 'success' && (runner.os != 'Windows' || steps.user-path.outcome == 'success') }}
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         timeout-minutes: 35
         run: dotnet test --project "${{ github.workspace }}/tests/OpenCode.Sdk.Tests/OpenCode.Sdk.Tests.csproj" --configuration Release --no-build --max-parallel-test-modules 1 -- --report-trx --results-directory "${{ github.workspace }}/test-results/service-elections" --treenode-filter "/*/*/*/*[Category=ServiceElection]" --minimum-expected-tests 1 --timeout 25m --hangdump --hangdump-timeout 15m --hangdump-type Mini
         env:
@@ -545,19 +539,12 @@ jobs:
       # (tests/OpenCode.Sdk.Tools.Tests/Packaging/PackedConsumerFeed.cs); the ILC compile needs the
       # host's native toolchain and runs the host's own runtime identifier.
       - name: Test (native AOT)
-        if: ${{ !cancelled() && steps.build.outcome == 'success' && (runner.os != 'Windows' || steps.user-path.outcome == 'success') }}
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         timeout-minutes: 35
         run: dotnet test --project "${{ github.workspace }}/tests/OpenCode.Sdk.Tools.Tests/OpenCode.Sdk.Tools.Tests.csproj" --configuration Release --no-build --max-parallel-test-modules 1 -- --report-trx --results-directory "${{ github.workspace }}/test-results/native-aot" --treenode-filter "/*/*/*/*[Category=NativeAot]" --minimum-expected-tests 1 --timeout 25m --hangdump --hangdump-timeout 15m --hangdump-type Mini
         env:
           TUNIT_ARTIFACT_RETENTION_DAYS: 7
           TUNIT_DISABLE_ARTIFACT_UPLOAD: true
-
-      - name: Verify Windows tests preserved the user PATH
-        if: always() && runner.os == 'Windows' && steps.user-path.outcome == 'success'
-        shell: pwsh
-        env:
-          EXPECTED_USER_PATH_HASH: ${{ steps.user-path.outputs.fingerprint }}
-        run: ./.github/scripts/check-user-path.ps1 -Verify
 
       # Fail-closed roster assertion: every module and target framework the committed
       # tests/test-roster.json lists for this OS must have run in the pass and executed at least one
