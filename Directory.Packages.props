@@ -43,6 +43,7 @@
     <PackageVersion Include="Spectre.Console.Cli" Version="0.57.2" />
     <PackageVersion Include="Spectre.Console.Cli.Extensions.DependencyInjection" Version="0.30.0" />
     <PackageVersion Include="Testably.Abstractions" Version="11.0.0" />
+    <PackageVersion Include="YamlDotNet" Version="18.1.2" />
     <!-- test packages -->
     <PackageVersion Include="NSubstitute" Version="6.2.0" />
     <PackageVersion Include="Spectre.Console.Cli.Testing" Version="0.57.2" />
