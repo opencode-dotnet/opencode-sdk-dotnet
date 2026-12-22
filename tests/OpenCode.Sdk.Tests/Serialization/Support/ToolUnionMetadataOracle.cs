@@ -101,7 +101,6 @@ internal sealed class ToolUnionMetadataOracle<TUnion> : MetadataUnionJsonConvert
         ["config.updated"] = typeof(ConfigUpdated),
         ["credential.switched"] = typeof(CredentialSwitched),
         ["credential.updated"] = typeof(CredentialUpdated),
-        ["env_secret.updated"] = typeof(EnvSecretUpdated),
         ["experimental.job.updated"] = typeof(ExperimentalJobUpdated),
         ["experimental.mcp.event"] = typeof(ExperimentalMcpEvent),
         ["experimental.push.updated"] = typeof(ExperimentalPushUpdated),

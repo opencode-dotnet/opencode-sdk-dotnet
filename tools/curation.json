@@ -3,12 +3,12 @@
     {
       "type": "SessionInfo",
       "member": "Model",
-      "summary": "The model recorded on the session. Direct creation records the supplied model, if any. The subagent tool and Code Mode prefer an explicit model, then the agent's model, then the parent's. On parent fallback the subagent tool drops OpenAI's persistent variant; Code Mode keeps it.",
+      "summary": "The model recorded on the session. Direct creation records the supplied model, if any. The subagent tool and Code Mode prefer an explicit model, then the agent's model, then the parent's. On parent fallback the subagent tool drops the persistent variant; Code Mode keeps it.",
       "reason": "The OpenAPI property has no description, and upstream declares the order in which a new subagent session takes its model.",
       "sources": [
         { "location": "packages/server/src/handlers/session.ts:156", "excerpt": "                model: ctx.payload.model," },
-        { "location": "packages/core/src/tool/plugin/subagent.ts:156", "excerpt": "                parent.model?.providerID === \"openai\" && parent.model.variant === \"persistent\"" },
-        { "location": "packages/core/src/tool/plugin/subagent.ts:159", "excerpt": "              const model = override ?? agent.model ?? inherited" },
+        { "location": "packages/core/src/tool/plugin/subagent.ts:151", "excerpt": "                parent.model?.variant === \"persistent\"" },
+        { "location": "packages/core/src/tool/plugin/subagent.ts:154", "excerpt": "              const model = override ?? agent.model ?? inherited" },
         { "location": "packages/core/src/tool/plugin/codemode-agents.ts:403", "excerpt": "          input.model === undefined ? (info.model ?? parent.model) : yield* resolveModelRef(models, input.model)" }
       ]
     },
@@ -2994,11 +2994,6 @@
       "reason": "Upstream summary 'Read MCP App resource': the POST reads a resource."
     },
     {
-      "operationId": "experimental.secret.set",
-      "methodName": "SetSecretAsync",
-      "reason": "Upstream summary 'Set environment secret': the PUT creates or rotates a secret, as push.settings.set reads as SetPushSettingsAsync."
-    },
-    {
       "operationId": "experimental.generate.speech",
       "methodName": "GenerateSpeechAsync",
       "reason": "The group name is itself the verb: upstream's summary is Generate speech, as GenerateTextAsync returns text."
@@ -3358,21 +3353,6 @@
       "operationId": "experimental.blob.list",
       "parameter": "cursor",
       "reason": "An opaque pagination token (Blob.ListCursor) a previous page returned; upstream's client takes a string."
-    },
-    {
-      "operationId": "experimental.secret.list",
-      "parameter": "projectID",
-      "reason": "A project identifier (Project.ID); upstream's client takes a string."
-    },
-    {
-      "operationId": "experimental.secret.remove",
-      "parameter": "name",
-      "reason": "An environment secret name (EnvSecret.Name); upstream's client takes a string."
-    },
-    {
-      "operationId": "experimental.secret.remove",
-      "parameter": "projectID",
-      "reason": "A project identifier (Project.ID); upstream's client takes a string."
     },
     {
       "operationId": "experimental.machine.file.ticket",
@@ -3812,12 +3792,6 @@
       "reason": "Upstream's recorder has no field for it, but an environment map carries whatever the user configured, API keys included; a record prints a dictionary's type name today, and the mask keeps the value out of the printed form if that ever changes."
     },
     {
-      "model": "ExperimentalSecretSetRequest",
-      "property": "value",
-      "redact": true,
-      "reason": "The stored environment secret itself: EnvSecret.SetInput.value is a SecretValue (packages/schema/src/env-secret.ts:45, 54), and upstream's Summary never includes it."
-    },
-    {
       "model": "MachineFileTicket",
       "property": "url",
       "redact": true,
@@ -3902,10 +3876,6 @@
     {
       "property": "tokens",
       "reason": "A token count, never a credential: usage reported for a message, step, or session; a generate result's token counts, when the provider reports them (packages/schema/src/generate.ts:31-34, 84, 217, 368); a context-usage token count on a prompt part, bucket, bucket item, or raw part (packages/schema/src/session-context-usage.ts:76, 112, 122, 174); or the optional compaction keep threshold (packages/schema/src/config/compaction.ts:7)."
-    },
-    {
-      "property": "env_secrets",
-      "reason": "A boolean experimental feature flag (packages/schema/src/config/flag.ts:61-62), never a credential."
     },
     {
       "property": "offsetTokens",
@@ -4085,11 +4055,6 @@
       "match": "StreamFailureCause",
       "owner": "Common",
       "reason": "The stream failure cause union and its two arms are the error and stream spine every stream shares, the Events stream included, so they live in Common/Errors."
-    },
-    {
-      "match": "EnvSecret",
-      "owner": "Experimental",
-      "reason": "Environment secret scopes, summaries and the update event belong to the experimental.secret feature. The event shares its scope with the secret operations."
     }
   ],
   "sessionAreas": [

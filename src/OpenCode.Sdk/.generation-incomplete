@@ -1,5 +1,5 @@
 Generation is complete at the declared coverage; packages may be published.
-Selected operations: 211
+Selected operations: 208
 Pending operations: 0
 Declined operations: 1
 Transport-owned operations: 5
@@ -90,9 +90,6 @@ Selected:
 - experimental.push.session.remove
 - experimental.push.session.set
 - experimental.push.settings.set
-- experimental.secret.list
-- experimental.secret.remove
-- experimental.secret.set
 - experimental.session.asset
 - experimental.session.contextRaw
 - experimental.session.contextUsage

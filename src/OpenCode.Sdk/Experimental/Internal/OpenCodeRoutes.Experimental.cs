@@ -709,25 +709,6 @@ internal static partial class OpenCodeRoutes
         /// </summary>
         public const string ListMachines = "/api/experimental/machine";
         /// <summary>
-        /// Builds the &apos;/api/experimental/secret&apos; route.
-        /// </summary>
-        /// <param name = "request">The request shaping the query.</param>
-        /// <returns>The escaped route.</returns>
-        public static string ListSecrets(ExperimentalSecretListRequest? request = null)
-        {
-            var path = "/api/experimental/secret";
-            if (request is null)
-            {
-                return path;
-            }
-
-            var query = new QueryStringBuilder();
-            query.AddText("projectID", request.ProjectId);
-            query.AddText("scope", ToWireValue(request.Scope));
-            return path + query.Value;
-        }
-
-        /// <summary>
         /// Builds the &apos;/api/experimental/session/{sessionID}/asset&apos; route.
         /// </summary>
         /// <param name = "sessionId">The &apos;sessionID&apos; route value.</param>
@@ -990,22 +971,6 @@ internal static partial class OpenCodeRoutes
         }
 
         /// <summary>
-        /// Builds the &apos;/api/experimental/secret&apos; route.
-        /// </summary>
-        /// <param name = "request">The request shaping the query.</param>
-        /// <returns>The escaped route.</returns>
-        public static string RemoveSecret(ExperimentalSecretRemoveRequest request)
-        {
-            ArgumentNullException.ThrowIfNull(request);
-            var path = "/api/experimental/secret";
-            var query = new QueryStringBuilder();
-            query.AddText("name", request.Name);
-            query.AddText("scope", ToWireValue(request.Scope));
-            query.AddText("projectID", request.ProjectId);
-            return path + query.Value;
-        }
-
-        /// <summary>
         /// Builds the &apos;/api/experimental/session/{sessionID}/instructions/entries/{key}&apos; route.
         /// </summary>
         /// <param name = "sessionId">The &apos;sessionID&apos; route value.</param>
@@ -1107,10 +1072,6 @@ internal static partial class OpenCodeRoutes
         /// The &apos;PUT /api/experimental/push/settings&apos; route.
         /// </summary>
         public const string SetPushSettings = "/api/experimental/push/settings";
-        /// <summary>
-        /// The &apos;PUT /api/experimental/secret&apos; route.
-        /// </summary>
-        public const string SetSecret = "/api/experimental/secret";
         /// <summary>
         /// Builds the &apos;/api/experimental/session/{sessionID}/instructions/entries/{key}&apos; route.
         /// </summary>
@@ -1316,10 +1277,6 @@ internal static partial class OpenCodeRoutes
         public const string WriteSpaceValues = "/api/experimental/space/write";
     }
 
-    /// <summary>
-    /// Spells one &apos;EnvSecretScope&apos; value the way the wire query expects it.
-    /// </summary>
-    private static string? ToWireValue(EnvSecretScope? value) => value is not { } member ? null : member.Equals(default) ? throw new ArgumentException("A default EnvSecretScope has no wire value.", nameof(value)) : member.ToString();
     /// <summary>
     /// Spells one &apos;ExperimentalSessionStatsRequestTools&apos; value the way the wire query expects it.
     /// </summary>

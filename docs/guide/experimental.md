@@ -1,6 +1,6 @@
 # 🧪 Experimental APIs
 
-Date: 2026-12-20
+Date: 2026-12-23
 
 Upstream serves some of its API under `/api/experimental/`. The SDK exposes it and marks
 every member that reaches it with .NET's `[Experimental]` attribute, so the compiler tells you
@@ -51,7 +51,7 @@ operations reach: session stats, import and export, skills, the session wait, th
 event stream, session assets, the raw session context and its usage, instruction entries, text,
 image, video, speech and decision generation, transcription, automations, background jobs,
 machines, machine workers and machine files, push notifications, spaces, feature flags, usage
-limits, secrets, scratch locations, media and media references, blobs, artifacts, well-known
+limits, scratch locations, media and media references, blobs, artifacts, well-known
 integrations, adding, removing, connecting and disconnecting MCP servers, MCP apps, client-hosted
 MCP connections and connect tokens, voice models and sessions, file write and file watching, the
 v1 migration status, and the config update. A model that a stable operation also reaches carries

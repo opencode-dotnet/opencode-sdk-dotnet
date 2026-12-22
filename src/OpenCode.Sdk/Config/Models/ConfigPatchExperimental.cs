@@ -17,12 +17,4 @@ public sealed record ConfigPatchExperimental
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     [JsonConverter(typeof(OptionalOfBooleanJsonConverter))]
     public Optional<bool?> McpApps { get; init; }
-
-    /// <summary>
-    /// Gets the env secrets value.
-    /// </summary>
-    [JsonPropertyName("env_secrets")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    [JsonConverter(typeof(OptionalOfBooleanJsonConverter))]
-    public Optional<bool?> EnvSecrets { get; init; }
 }

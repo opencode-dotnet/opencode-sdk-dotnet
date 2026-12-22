@@ -93,13 +93,6 @@ public sealed record ConfigInfoExperimental
     public bool? FullCodemode { get; init; }
 
     /// <summary>
-    /// Gets the codemode wait value.
-    /// </summary>
-    [JsonPropertyName("codemode_wait")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public bool? CodemodeWait { get; init; }
-
-    /// <summary>
     /// Gets the subagent join value.
     /// </summary>
     [JsonPropertyName("subagent_join")]
@@ -156,13 +149,6 @@ public sealed record ConfigInfoExperimental
     public bool? OpencodeApi { get; init; }
 
     /// <summary>
-    /// Gets the idle compaction value.
-    /// </summary>
-    [JsonPropertyName("idle_compaction")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public bool? IdleCompaction { get; init; }
-
-    /// <summary>
     /// Gets the compaction jobs value.
     /// </summary>
     [JsonPropertyName("compaction_jobs")]
@@ -177,6 +163,13 @@ public sealed record ConfigInfoExperimental
     public bool? SqliteFts { get; init; }
 
     /// <summary>
+    /// Gets the litellm gateways value.
+    /// </summary>
+    [JsonPropertyName("litellm_gateways")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? LitellmGateways { get; init; }
+
+    /// <summary>
     /// Gets the portkey value.
     /// </summary>
     [JsonPropertyName("portkey")]
@@ -189,13 +182,6 @@ public sealed record ConfigInfoExperimental
     [JsonPropertyName("bifrost")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? Bifrost { get; init; }
-
-    /// <summary>
-    /// Gets the identity status value.
-    /// </summary>
-    [JsonPropertyName("identity_status")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public bool? IdentityStatus { get; init; }
 
     /// <summary>
     /// Gets the browser stream tunnel value.
@@ -231,13 +217,6 @@ public sealed record ConfigInfoExperimental
     [JsonPropertyName("sidebar_multi_select")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? SidebarMultiSelect { get; init; }
-
-    /// <summary>
-    /// Gets the env secrets value.
-    /// </summary>
-    [JsonPropertyName("env_secrets")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public bool? EnvSecrets { get; init; }
 
     /// <summary>
     /// Gets the video generate value.

@@ -84,9 +84,6 @@ experimental.push.get
 experimental.push.session.remove
 experimental.push.session.set
 experimental.push.settings.set
-experimental.secret.list
-experimental.secret.remove
-experimental.secret.set
 experimental.session.asset
 experimental.session.contextRaw
 experimental.session.contextUsage

@@ -43,7 +43,7 @@ public sealed record SessionInfo
     public string? Agent { get; init; }
 
     /// <summary>
-    /// The model recorded on the session. Direct creation records the supplied model, if any. The subagent tool and Code Mode prefer an explicit model, then the agent&apos;s model, then the parent&apos;s. On parent fallback the subagent tool drops OpenAI&apos;s persistent variant; Code Mode keeps it.
+    /// The model recorded on the session. Direct creation records the supplied model, if any. The subagent tool and Code Mode prefer an explicit model, then the agent&apos;s model, then the parent&apos;s. On parent fallback the subagent tool drops the persistent variant; Code Mode keeps it.
     /// </summary>
     [JsonPropertyName("model")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
