@@ -3,6 +3,7 @@
   { "union": "SourceEntry", "value": { "repository": "r" }, "kind": "GitSource", "roundTrip": true },
   { "union": "SourceEntry", "value": { "path": "p" }, "kind": "LocalSource", "roundTrip": true },
   { "union": "SourceEntry", "value": { "repository": "r", "path": "p" }, "kind": "GitSource", "roundTrip": false },
+  { "union": "SourceEntry", "value": { "host": "other", "repository": "r", "path": "p" }, "kind": "LocalSource", "roundTrip": false },
   { "union": "SourceEntry", "value": { "hidden": true }, "kind": "Unknown", "roundTrip": true },
   { "union": "ToolEntry", "value": { "disabled": true }, "kind": "ToolOff", "roundTrip": true },
   { "union": "ToolEntry", "value": { "disabled": false, "command": ["x"] }, "kind": "ToolServer", "roundTrip": true },

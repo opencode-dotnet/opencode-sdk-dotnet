@@ -1584,7 +1584,7 @@ public sealed class SpecBinderTests
             Curation(Groups(FirstMatchUnionScenario.GroupName, RootGroup())));
 
         var unions = plan.Models.OfType<StructuralUnionModelPlan>().ToDictionary(static union => union.Name, StringComparer.Ordinal);
-        await Assert.That(Describe(unions["SourceEntry"])).IsEqualTo("Text[String] | GitSource[StartObject]{repository} | LocalSource[StartObject]{path}");
+        await Assert.That(Describe(unions["SourceEntry"])).IsEqualTo("Text[String] | GitSource[StartObject]{repository; host=github|gitlab} | LocalSource[StartObject]{path}");
         await Assert.That(Describe(unions["ToolEntry"])).IsEqualTo("ToolOff[StartObject]{disabled; disabled=true} | ToolServer[StartObject]{command}");
         await Assert
             .That(Describe(unions["JobStatus"]))
