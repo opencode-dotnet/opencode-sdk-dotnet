@@ -93,6 +93,25 @@ public sealed class OpenCodeServerOutputTests
     }
 
     [Test]
+    public async Task Append_Should_Not_Start_The_Suffix_Of_An_Oversized_Line_With_Half_A_Surrogate_Pair()
+    {
+        const string emoji = "😀";
+        var pairs = OpenCodeServerOutput.RetainedCharacters / 2;
+        var output = new OpenCodeServerOutput();
+        // One character past the bound, so the cut falls on the low half of the first emoji.
+        output.AppendStandardOutput(string.Concat(Enumerable.Repeat(emoji, pairs)) + "!");
+
+        var snapshot = output.GetSnapshot();
+
+        await Assert.That(snapshot.StandardOutput.Count).IsEqualTo(1);
+        var kept = snapshot.StandardOutput[0];
+        // Asserted first, so a broken leading character is reported without printing the line.
+        await Assert.That(char.IsLowSurrogate(kept[0])).IsFalse().Because("a retained line must not start with half a surrogate pair");
+        await Assert.That(kept).IsEqualTo(string.Concat(Enumerable.Repeat(emoji, pairs - 1)) + "!");
+        await Assert.That(snapshot.StandardOutputTruncated).IsTrue();
+    }
+
+    [Test]
     public async Task Append_Should_Count_An_Evicted_Empty_Line_As_Truncation()
     {
         var output = new OpenCodeServerOutput();

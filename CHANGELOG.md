@@ -9,6 +9,12 @@ Nightly builds of `master` are on
 [GitHub Packages](docs/guide/getting-started.md#nightly-builds-github-packages) as nightlies of the next version,
 `{version}-nightly.{yyyyMMdd}.g{shortSha}`.
 
+### 🐛 Fixes
+
+- When a very long line of server output was cut in the middle of a character such as an emoji, the
+  line in an `OpenCodeServerOutput` snapshot, or the stderr quoted in a startup failure's message,
+  could start with a broken character. The cut now falls between characters.
+
 ## [2.2.0] - 2026-12-20
 
 **`2.2.0` pins opencode `2.6.6`, up from `2.4.3`.** This minor release adds 22 experimental
