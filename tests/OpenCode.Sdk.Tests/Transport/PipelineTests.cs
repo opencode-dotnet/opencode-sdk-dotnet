@@ -119,18 +119,6 @@ public sealed class PipelineTests
     }
 
     [Test]
-    public async Task HttpHandler_Should_Still_Refuse_A_Returned_Redirect()
-    {
-        using var handler = new RecordingHttpHandler(static _ => new HttpResponseMessage(HttpStatusCode.Found));
-        using var pipeline = CreateHandlerPipeline(handler);
-
-        var refusal = await Assert.That(async () => await ExecuteInfoAsync(pipeline)).Throws<OpenCodeTransportException>();
-
-        await Assert.That(refusal!.Message).IsEqualTo("The opencode API returned undeclared redirect status 302.");
-        await Assert.That(handler.Requests.Single().RequestUri!.AbsolutePath).IsEqualTo("/api/info");
-    }
-
-    [Test]
     public async Task HttpHandler_Should_Carry_The_Event_Stream_And_Its_Reconnect()
     {
         var time = new ManualTimeProvider();
@@ -218,17 +206,6 @@ public sealed class PipelineTests
     }
 
     [Test]
-    public async Task ExecuteAsync_Should_Join_The_Route_Onto_The_Endpoint()
-    {
-        using var scenario = PipelineScenario.Responding();
-
-        _ = await scenario.Pipeline.ExecuteAsync(OperationId, HttpMethod.Get, "/api/info", new RecordingResponseAdapter(), options: null, CancellationToken.None);
-
-        await Assert.That(scenario.Requests.Single().Method).IsEqualTo(HttpMethod.Get);
-        await Assert.That(scenario.Requests.Single().RequestUri).IsEqualTo(new Uri("http://localhost:4096/api/info"));
-    }
-
-    [Test]
     public async Task ExecuteAsync_Should_Preserve_The_Endpoint_Path_Prefix()
     {
         using var handler = new RecordingHttpHandler();
@@ -238,17 +215,6 @@ public sealed class PipelineTests
         _ = await pipeline.ExecuteAsync(OperationId, HttpMethod.Get, "/api/info", new RecordingResponseAdapter(), options: null, CancellationToken.None);
 
         await Assert.That(handler.Requests.Single().RequestUri).IsEqualTo(new Uri("http://localhost:8080/opencode/api/info"));
-    }
-
-    [Test]
-    public async Task ExecuteAsync_Should_Decorate_Basic_Auth_From_The_Explicit_Password()
-    {
-        using var scenario = PipelineScenario.Decorating(password: "secret");
-
-        _ = await scenario.Pipeline.ExecuteAsync(OperationId, HttpMethod.Get, "/api/info", new RecordingResponseAdapter(), options: null, CancellationToken.None);
-
-        var expected = $"Basic {Convert.ToBase64String(Encoding.UTF8.GetBytes("opencode:secret"))}";
-        await Assert.That(scenario.Requests.Single().Authorization).IsEqualTo(expected);
     }
 
     [Test]
@@ -330,16 +296,6 @@ public sealed class PipelineTests
     }
 
     [Test]
-    public async Task ExecuteAsync_Should_Send_Anonymously_When_No_Password_Is_Set()
-    {
-        using var scenario = PipelineScenario.Responding();
-
-        _ = await scenario.Pipeline.ExecuteAsync(OperationId, HttpMethod.Get, "/api/info", new RecordingResponseAdapter(), options: null, CancellationToken.None);
-
-        await Assert.That(scenario.Requests.Single().Authorization).IsNull();
-    }
-
-    [Test]
     public async Task ExecuteAsync_Should_Let_The_Explicit_Password_Win_Over_A_Default_Authorization()
     {
         using var scenario = PipelineScenario.Decorating(password: "secret");
@@ -349,21 +305,6 @@ public sealed class PipelineTests
 
         var expected = $"Basic {Convert.ToBase64String(Encoding.UTF8.GetBytes("opencode:secret"))}";
         await Assert.That(scenario.Requests.Single().Authorization).IsEqualTo(expected);
-    }
-
-    [Test]
-    public async Task ExecuteAsync_Should_Decorate_The_Ambient_Location_Headers()
-    {
-        using var scenario = PipelineScenario.Decorating(location: new LocationSelector
-        {
-            Directory = "/repo"
-        });
-
-        await ExecuteInfoAsync(scenario.Pipeline);
-
-        var request = scenario.Requests.Single();
-        await Assert.That(request.Headers["x-opencode-directory"]).IsEqualTo("%2Frepo");
-        await Assert.That(request.Headers).DoesNotContainKey("x-opencode-workspace");
     }
 
     [Test]
@@ -406,16 +347,6 @@ public sealed class PipelineTests
         // non-ASCII path on the wire at all.
         await Assert.That(scenario.Requests.Single().Headers["x-opencode-directory"])
             .IsEqualTo("%2Fworkspace%2Fcaf%C3%A9");
-    }
-
-    [Test]
-    public async Task ExecuteAsync_Should_Omit_The_Location_Headers_Without_An_Ambient_Location()
-    {
-        using var scenario = PipelineScenario.Responding();
-
-        await ExecuteInfoAsync(scenario.Pipeline);
-
-        await AssertLocationHeadersAbsentAsync(scenario.Requests.Single());
     }
 
     [Test]

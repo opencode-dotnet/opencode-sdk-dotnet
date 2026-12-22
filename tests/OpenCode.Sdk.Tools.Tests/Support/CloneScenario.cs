@@ -229,7 +229,7 @@ internal sealed class CloneScenario
                     tokens.AddRange(!_baselines || updateBaseline ? ["--update-baseline"] : scope switch
                     {
                         "tools" => ["--fail-on-new-clones", "--threshold", "3"],
-                        "tests" => ["--fail-on-new-clones", "--threshold", "3.5"],
+                        "tests" => ["--fail-on-new-clones", "--threshold", "3"],
                         _ => ["--fail-on-new-clones"],
                     });
                 }

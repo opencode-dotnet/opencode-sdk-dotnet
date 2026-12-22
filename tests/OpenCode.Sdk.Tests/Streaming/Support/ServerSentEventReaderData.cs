@@ -9,8 +9,6 @@ internal static class ServerSentEventReaderData
     public const string KeptPayload = "kept";
     public const string FirstPayload = "first";
     public const string SecondPayload = "second";
-    public const string JsonFirstPayload = "{\"a\":1}";
-    public const string JsonSecondPayload = "{\"a\":2}";
     public const string JoinedFirstAndSecond = "first\nsecond";
     public const string EmptyThenSecond = "\nsecond";
     public const string DataPrefix = "data: ";

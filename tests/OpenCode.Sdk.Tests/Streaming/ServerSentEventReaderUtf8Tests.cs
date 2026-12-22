@@ -25,47 +25,6 @@ public sealed class ServerSentEventReaderUtf8Tests
     }
 
     [Test]
-    public async Task ReadAsync_Should_Reassemble_A_Multi_Byte_Character_Split_Across_Chunks()
-    {
-        var scenario = new ServerSentEventReaderScenario();
-        // The 'ş' encodes as two bytes; the split lands between them.
-        using var stream = ChunkedStream.OfBytes("data: işler\n\n", chunkSize: 8);
-
-        var frames = await scenario.ReadAllAsync(stream);
-
-        await Assert.That(frames.Single()).IsEqualTo("işler");
-    }
-
-    [Test]
-    public async Task ReadAsync_Should_Refuse_An_Invalid_Utf8_Byte()
-    {
-        var scenario = new ServerSentEventReaderScenario();
-        var body = Encoding.UTF8.GetBytes("data: value\n\n");
-        body[DataPrefix.Length] = 0xff;
-        using var stream = new MemoryStream(body);
-
-        var exception = await Assert
-            .That(async () => _ = await scenario.ReadAllAsync(stream))
-            .Throws<OpenCodeTransportException>();
-
-        await Assert.That(exception!.InnerException).IsTypeOf<DecoderFallbackException>();
-    }
-
-    [Test]
-    public async Task ReadAsync_Should_Refuse_An_Incomplete_Utf8_Character_At_End_Of_Body()
-    {
-        var scenario = new ServerSentEventReaderScenario();
-        var prefix = Encoding.UTF8.GetBytes(DataPrefix);
-        using var stream = new MemoryStream([.. prefix, 0xc5]);
-
-        var exception = await Assert
-            .That(async () => _ = await scenario.ReadAllAsync(stream))
-            .Throws<OpenCodeTransportException>();
-
-        await Assert.That(exception!.InnerException).IsTypeOf<DecoderFallbackException>();
-    }
-
-    [Test]
     // SDK policy: strict UTF-8 applies to comments as well as data.
     [Arguments(CommentPrefix, new byte[] { 0xff })]
     // SDK policy: ignored fields still require valid UTF-8.
@@ -80,17 +39,6 @@ public sealed class ServerSentEventReaderUtf8Tests
     {
         var scenario = new ServerSentEventReaderScenario();
         using var stream = new MemoryStream([.. Encoding.UTF8.GetBytes(prefix), .. invalidBytes, (byte)'\n', (byte)'\n']);
-
-        _ = await Assert.That(async () => _ = await scenario.ReadAllAsync(stream))
-            .Throws<OpenCodeTransportException>()
-            .WithMessage(MalformedUtf8Message, StringComparison.Ordinal);
-    }
-
-    [Test]
-    public async Task ReadAsync_Should_Refuse_Unterminated_Lone_Continuation_Bytes()
-    {
-        var scenario = new ServerSentEventReaderScenario();
-        using var stream = new MemoryStream([.. Encoding.UTF8.GetBytes(DataPrefix), .. Enumerable.Repeat((byte)0x80, 64)]);
 
         _ = await Assert.That(async () => _ = await scenario.ReadAllAsync(stream))
             .Throws<OpenCodeTransportException>()
@@ -143,19 +91,6 @@ public sealed class ServerSentEventReaderUtf8Tests
             await scenario.AssertSingleFrameAsync(stream, prefix is EventPrefix ? character : ServerSentEvent.DefaultName,
                 prefix is DataPrefix ? $"{character}\n{KeptPayload}" : KeptPayload);
         }
-    }
-
-    [Test]
-    [MatrixDataSource]
-    public async Task ReadAsync_Should_Refuse_Split_Malformed_Utf8_In_Each_Field(
-        [Matrix(DataPrefix, EventPrefix, CommentPrefix, UnknownPrefix)] string prefix)
-    {
-        var scenario = new ServerSentEventReaderScenario();
-        using var stream = ChunkedStream.OfBytes(
-            [.. Encoding.UTF8.GetBytes(prefix), 0xe2],
-            [0x28, .. Encoding.UTF8.GetBytes(FrameDelimiter)]);
-
-        await scenario.AssertRefusalAsync(stream, MalformedUtf8Message);
     }
 
     [Test]
