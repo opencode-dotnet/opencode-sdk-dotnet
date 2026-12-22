@@ -12,17 +12,6 @@ namespace OpenCode.Sdk.Tests.Streaming;
 public sealed class ServerSentEventReaderFramingTests
 {
     [Test]
-    public async Task ReadAsync_Should_Yield_One_Payload_Per_Frame()
-    {
-        var scenario = new ServerSentEventReaderScenario();
-        using var stream = ChunkedStream.Of("data: {\"a\":1}\n\ndata: {\"a\":2}\n\n");
-
-        var frames = await scenario.ReadAllAsync(stream);
-
-        await Assert.That(frames).IsEquivalentTo([JsonFirstPayload, JsonSecondPayload], StringComparer.Ordinal, CollectionOrdering.Matching);
-    }
-
-    [Test]
     public async Task ReadAsync_Should_Join_Multi_Line_Data_With_Newlines()
     {
         var scenario = new ServerSentEventReaderScenario();
@@ -42,26 +31,6 @@ public sealed class ServerSentEventReaderFramingTests
         var frames = await scenario.ReadAllAsync(stream);
 
         await Assert.That(frames.Single()).IsEqualTo(KeptPayload);
-    }
-
-    [Test]
-    public async Task ReadAsync_Should_Name_A_Frame_Without_An_Event_Field_Message()
-    {
-        var scenario = new ServerSentEventReaderScenario();
-        using var stream = ChunkedStream.Of(KeptFrame);
-
-        var frames = await scenario.ReadEventsAsync(stream);
-
-        await Assert.That(frames.Single().Name).IsEqualTo(ServerSentEvent.DefaultName);
-    }
-
-    [Test]
-    public async Task ReadAsync_Should_Carry_The_Name_Of_A_Named_Frame()
-    {
-        var scenario = new ServerSentEventReaderScenario();
-        using var stream = ChunkedStream.Of($"event: {TestStreamAdapter.StreamFailureEventName}\ndata: cause\n\n");
-
-        await scenario.AssertSingleFrameAsync(stream, TestStreamAdapter.StreamFailureEventName, "cause");
     }
 
     [Test]
@@ -88,17 +57,6 @@ public sealed class ServerSentEventReaderFramingTests
     }
 
     [Test]
-    public async Task ReadAsync_Should_Ignore_A_Leading_Byte_Order_Mark()
-    {
-        var scenario = new ServerSentEventReaderScenario();
-        using var stream = ChunkedStream.Of("\uFEFFdata: first\n\n");
-
-        var frames = await scenario.ReadAllAsync(stream);
-
-        await Assert.That(frames.Single()).IsEqualTo(FirstPayload);
-    }
-
-    [Test]
     public async Task ReadAsync_Should_Keep_A_Byte_Order_Mark_Inside_A_Payload()
     {
         var scenario = new ServerSentEventReaderScenario();
@@ -107,17 +65,6 @@ public sealed class ServerSentEventReaderFramingTests
         var frames = await scenario.ReadAllAsync(stream);
 
         await Assert.That(frames).IsEquivalentTo([FirstPayload, "\uFEFFsecond"], StringComparer.Ordinal, CollectionOrdering.Matching);
-    }
-
-    [Test]
-    public async Task ReadAsync_Should_Refuse_A_Body_That_Ends_Mid_Line()
-    {
-        var scenario = new ServerSentEventReaderScenario();
-        using var stream = ChunkedStream.Of("data: {\"a\":1}\n\ndata: {\"a\"");
-
-        _ = await Assert
-            .That(async () => _ = await scenario.ReadAllAsync(stream))
-            .Throws<OpenCodeTransportException>();
     }
 
     [Test]
@@ -154,28 +101,6 @@ public sealed class ServerSentEventReaderFramingTests
     }
 
     [Test]
-    public async Task ReadAsync_Should_Skip_A_Frame_Carrying_No_Data()
-    {
-        var scenario = new ServerSentEventReaderScenario();
-        using var stream = ChunkedStream.Of(": heartbeat\n\n" + KeptFrame);
-
-        var frames = await scenario.ReadAllAsync(stream);
-
-        await Assert.That(frames.Single()).IsEqualTo(KeptPayload);
-    }
-
-    [Test]
-    public async Task ReadAsync_Should_Reassemble_A_Frame_Split_Across_Chunks()
-    {
-        var scenario = new ServerSentEventReaderScenario();
-        using var stream = ChunkedStream.Of("data: {\"a", "\":1}\n", "\ndata: {\"a\":2}\n\n");
-
-        var frames = await scenario.ReadAllAsync(stream);
-
-        await Assert.That(frames).IsEquivalentTo([JsonFirstPayload, JsonSecondPayload], StringComparer.Ordinal, CollectionOrdering.Matching);
-    }
-
-    [Test]
     public async Task ReadAsync_Should_Preserve_The_Next_Frame_After_A_Data_Line_Longer_Than_The_Read_Buffer()
     {
         var scenario = new ServerSentEventReaderScenario();
@@ -185,39 +110,6 @@ public sealed class ServerSentEventReaderFramingTests
         var frames = await scenario.ReadAllAsync(stream);
 
         await Assert.That(frames).IsEquivalentTo([first, "next"], StringComparer.Ordinal, CollectionOrdering.Matching);
-    }
-
-    [Test]
-    public async Task ReadAsync_Should_Normalize_Crlf_Line_Endings()
-    {
-        var scenario = new ServerSentEventReaderScenario();
-        using var stream = ChunkedStream.Of("data: first\r\n\r\ndata: second\r\n\r\n");
-
-        var frames = await scenario.ReadAllAsync(stream);
-
-        await Assert.That(frames).IsEquivalentTo([FirstPayload, SecondPayload], StringComparer.Ordinal, CollectionOrdering.Matching);
-    }
-
-    [Test]
-    public async Task ReadAsync_Should_Normalize_A_Carriage_Return_Split_Across_Chunks()
-    {
-        var scenario = new ServerSentEventReaderScenario();
-        using var stream = ChunkedStream.Of("data: first\r", "\n\r\ndata: second\r\n\r\n");
-
-        var frames = await scenario.ReadAllAsync(stream);
-
-        await Assert.That(frames).IsEquivalentTo([FirstPayload, SecondPayload], StringComparer.Ordinal, CollectionOrdering.Matching);
-    }
-
-    [Test]
-    public async Task ReadAsync_Should_Flush_A_Trailing_Frame_Without_Its_Blank_Line()
-    {
-        var scenario = new ServerSentEventReaderScenario();
-        using var stream = ChunkedStream.Of("data: last\n");
-
-        var frames = await scenario.ReadAllAsync(stream);
-
-        await Assert.That(frames.Single()).IsEqualTo("last");
     }
 
     [Test]

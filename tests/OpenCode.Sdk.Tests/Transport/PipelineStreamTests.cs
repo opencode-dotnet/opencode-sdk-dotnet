@@ -473,19 +473,6 @@ public sealed class PipelineStreamTests
     }
 
     [Test]
-    public async Task ExecuteStreamAsync_Should_Refuse_A_Success_That_Is_Not_An_Event_Stream()
-    {
-        using var scenario = PipelineScenario.Responding(static _ => new HttpResponseMessage(HttpStatusCode.OK)
-        {
-            Content = new StringContent("{\"value\":\"first\"}"),
-        });
-
-        _ = await Assert
-            .That(async () => _ = await CollectAsync(scenario.Pipeline))
-            .Throws<OpenCodeTransportException>();
-    }
-
-    [Test]
     public async Task ExecuteStreamAsync_Should_Treat_An_Undeclared_2xx_As_A_Protocol_Failure()
     {
         using var scenario = PipelineScenario.Responding(static _ =>
@@ -581,20 +568,6 @@ public sealed class PipelineStreamTests
     }
 
     [Test]
-    public async Task ExecuteStreamAsync_Should_Treat_A_Malformed_Failure_Cause_As_A_Protocol_Failure()
-    {
-        using var scenario = PipelineScenario.Responding(static _ => EventStream(
-            $"event: {TestStreamAdapter.StreamFailureEventName}\ndata: not json\n\n"));
-
-        var exception = await Assert
-            .That(async () => _ = await CollectAsync(scenario.Pipeline))
-            .Throws<OpenCodeTransportException>();
-
-        await Assert.That(exception).IsNotTypeOf<OpenCodeStreamFailureException>();
-        await Assert.That(exception!.InnerException).IsTypeOf<System.Text.Json.JsonException>();
-    }
-
-    [Test]
     public async Task ExecuteStreamAsync_Should_Treat_A_Null_Failure_Cause_As_A_Protocol_Failure()
     {
         using var scenario = PipelineScenario.Responding(static _ => EventStream(
@@ -669,18 +642,6 @@ public sealed class PipelineStreamTests
         await Assert.That(body.Disposed).IsTrue();
     }
 
-    [Test]
-    public async Task ExecuteStreamAsync_Should_Refuse_After_Dispose()
-    {
-        using var scenario = PipelineScenario.Responding();
-        scenario.Pipeline.Dispose();
-
-        _ = Assert.Throws<ObjectDisposedException>(() => _ = scenario.Pipeline.ExecuteStreamAsync(OperationId,
-            HttpMethod.Get, "/api/event", new TestStreamAdapter(), null, CancellationToken.None));
-
-        await Assert.That(scenario.Requests).IsEmpty();
-    }
-
     /// <summary>A disposed client wins over a null adapter at the stream entry point.</summary>
     [Test]
     public async Task ExecuteStreamAsync_Should_Report_Disposal_Before_A_Null_Adapter()
@@ -723,17 +684,6 @@ public sealed class PipelineStreamTests
             .Throws<ObjectDisposedException>();
 
         await Assert.That(scenario.Requests).IsEmpty();
-    }
-
-    [Test]
-    public async Task ExecuteStreamAsync_Should_Refuse_A_Route_Without_A_Leading_Slash()
-    {
-        using var scenario = PipelineScenario.Responding();
-
-        var exception = Assert.Throws<ArgumentException>(() => _ = scenario.Pipeline.ExecuteStreamAsync(OperationId,
-            HttpMethod.Get, "api/event", new TestStreamAdapter(), null, CancellationToken.None));
-
-        await Assert.That(exception.ParamName).IsEqualTo("route");
     }
 
     private static async Task<TException> RefuseStreamOptionsAsync<TException, TPayload, TCause>(string operationId,

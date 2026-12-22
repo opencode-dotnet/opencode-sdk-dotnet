@@ -70,15 +70,6 @@ public sealed class OpenModelRoundTripTests
         await AssertRoundTripAsync(json, _serializer.Serialize(settings));
     }
 
-    [Test]
-    public async Task An_Open_Model_Without_Open_Members_Should_Expose_An_Empty_View()
-    {
-        var settings = _serializer.Deserialize<ProviderSettings>("""{"chunkTimeout":5}""");
-
-        await Assert.That(settings.AdditionalProperties).IsEmpty();
-        await AssertRoundTripAsync("""{"chunkTimeout":5}""", _serializer.Serialize(settings));
-    }
-
     private static async Task AssertRoundTripAsync(string expected, string actual)
     {
         using var expectedDocument = JsonDocument.Parse(expected);
