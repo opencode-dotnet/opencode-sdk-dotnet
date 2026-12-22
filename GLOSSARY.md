@@ -1,8 +1,8 @@
 # opencode SDK for .NET
 
-Typed .NET client for the opencode HTTP API; an MCP server built on it lives in a sibling
-repository. Its domain is upstream's, opencode's concepts seen through an SDK lens, beside the
-language this project uses for its own engineering.
+Typed .NET client for the opencode HTTP API; an MCP server and a Microsoft Agent Framework provider
+built on it live in sibling repositories. Its domain is upstream's, opencode's concepts seen through
+an SDK lens, beside the language this project uses for its own engineering.
 
 ## Language
 
@@ -320,6 +320,13 @@ The reviewed protocol identity the SDK builds against: an exact upstream commit,
 document, the recipe that produced it, and the digests that prove them.
 _Avoid_: spec pin (retired term)
 
+**Pin**:
+The opencode release that the Accepted snapshot comes from and the SDK is tested against.
+_Avoid_: supported version (later releases usually work, untested)
+
+**Refresh**:
+Moving the Pin to a newer opencode release through a reviewed Snapshot receipt.
+
 **Snapshot recipe**:
 The ordered procedure that produces the accepted document from the exact upstream commit: upstream's
 own pinned generator, run over a patch list that is normally empty.
@@ -409,6 +416,10 @@ that payload.
 An explicit, registered runtime exception to the fail-closed default.
 
 #### Client runtime
+
+**Door**:
+A public member or type through which a caller reaches a server capability. A hand-written door is
+one that the generator does not emit, such as the Launcher or the Client-hosted MCP connection.
 
 **Behavior core**:
 The hand-written transport core where all request behavior lives; generated methods only delegate to

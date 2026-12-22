@@ -7,8 +7,12 @@ the live work queue is the project board it links.
 
 ## Purpose
 
-Build a typed .NET SDK for the opencode HTTP API. An MCP server that is a thin adapter over this SDK
-will live in a sibling repository of the `opencode-dotnet` organization (ADR-0030).
+**Whatever OpenCode's own clients can do with the server, a .NET developer can do too, through a
+typed API that feels natural in .NET.** `docs/VISION.md` owns this sentence and says when the work is
+done. Every design, plan and brief starts from it.
+
+The MCP server and the Microsoft Agent Framework provider are thin adapters over this SDK and live in
+sibling repositories of the `opencode-dotnet` organization (ADR-0030).
 
 ## Universal Rules
 
@@ -54,6 +58,7 @@ positions.
 
 | Task | Read first |
 |---|---|
+| What to build next, whether something belongs here, or any design, plan or brief | `docs/VISION.md` |
 | Protocol, spec ingestion, curation, generator, generated models or operations | `docs/architecture/protocol-and-generation.md` plus relevant ADRs |
 | Client construction, transport, errors, SSE, DI or launcher | `docs/architecture/client-runtime.md` plus relevant ADRs |
 | Target frameworks, packages, dependencies, versioning, release or licensing | `docs/architecture/platform-and-packaging.md` plus relevant ADRs; a dependency refresh also follows `docs/engineering/workflow.md` |
@@ -69,6 +74,7 @@ positions.
 
 ## Authority
 
+- `docs/VISION.md` says what the product is and when it is done. Only the maintainer changes it.
 - `docs/architecture/` and `docs/engineering/` own current normative project rules.
 - `docs/adr/` records accepted decision context, trade-offs, consequences, and reversal triggers.
 - `docs/ROADMAP.md` is operational and expected to change and shrink as work lands.
