@@ -1,203 +1,89 @@
 # Roadmap
 
-Date: 2026-12-20
+Date: 2026-12-22
 
-Operational state: what ships today, what is queued next, what is still open, and what is known to
-be incomplete. This file is a summary and shrinks as work lands. `../AGENTS.md` routes to the
-current architecture and engineering canon; decision records live in `adr/`. The live operational
-queue is the [project board](https://github.com/orgs/opencode-dotnet/projects/1). Its items are
-issues in [the milestones](https://github.com/opencode-dotnet/opencode-sdk-dotnet/milestones), one
-per release and [`1.x`](https://github.com/opencode-dotnet/opencode-sdk-dotnet/milestone/2) for
-deferred work, and draft items for the internal backlog (`engineering/workflow.md`, Findings).
+What is being built, what comes next, what waits, what is still open, and what is known to be
+incomplete. This file is a summary and shrinks as work lands. `../AGENTS.md` routes to the current
+architecture and engineering canon; decision records live in `adr/`. The live queue is the
+[project board](https://github.com/orgs/opencode-dotnet/projects/1): issues in
+[the milestones](https://github.com/opencode-dotnet/opencode-sdk-dotnet/milestones), and draft items
+for the internal backlog (`engineering/workflow.md`, Findings).
 
-The latest SDK release is **2.1.1**, which pins opencode **2.4.3**; its generated breaks follow
-that pin ([2.1.1 protocol changes](../CHANGELOG.md#-protocol-changes)). In **2.0.0**, the shared
-event connection ([#902](https://github.com/opencode-dotnet/opencode-sdk-dotnet/pull/902),
-[ADR-0041](adr/0041-one-shared-event-feed-per-client.md)) replaces per-enumeration connections with one
-background source per root client. Ordinary attempt failures retry indefinitely
-and reach connection state instead of ending subscriptions. These hand-written runtime/error-channel
-breaks made it a major release, on the opencode **2.3.0** pin already shipped in SDK `1.1.0`
-([2.0.0 breaking changes](../CHANGELOG.md#-breaking-changes)).
+## Where the SDK is
 
-Separately, milestone [`Next`](https://github.com/opencode-dotnet/opencode-sdk-dotnet/milestone/5)
-is the current unversioned first-party parity and fix queue, not a promise that every item ships in
-the next release.
+- **Latest release: 2.2.0**, for opencode **2.6.6**. The CHANGELOG lists what each release changed,
+  and `../spec/SNAPSHOT.md` owns the exact pin.
+- **Coverage: 214 of the pinned document's 217 operations are callable**: 211 generated operations
+  across 27 client families, and three WebSocket connections behind hand-written doors (PTY,
+  persistent PTY, client-hosted MCP). Of the other three, two are the WebSocket connections under
+  Next. The third is the deprecated `experimental.generate.textLegacy`, which is declined because
+  neither of upstream's first-party clients calls it.
 
-## Status
+## Now
 
-**Released; 214 of the pinned document's 217 operations are callable.** The callable surface is generated from an
-accepted OpenAPI snapshot and rides one hand-written transport runtime.
+**2.2.1: a patch release with behaviour fixes.** It brings fixes that make the SDK behave like
+opencode's own client and that did not reach 2.2.0. No new API.
 
-- **Protocol pin** — generation reads an accepted snapshot of upstream's OpenAPI document taken at
-  a release tag, never a live branch, and refreshes are receipt-governed (ADR-0020).
-  `../spec/SNAPSHOT.md` owns the exact commit and the refresh procedure.
-- **Coverage** — 211 generated operations across 27 client families, plus three of the five
-  WebSocket connections, which hand-written doors cover: the PTY and persistent-PTY sessions and the
-  experimental client-hosted MCP connection. That is 214 of the pinned document's 217 operations and
-  214 of its 216 non-deprecated ones. The deprecated legacy text generation
-  (`experimental.generate.textLegacy`) is declined: neither of upstream's first-party clients calls
-  it. The other two WebSocket connections are transport-owned and the SDK offers no door for them
-  yet: the experimental machine link (`experimental.machine.link`, new at opencode 2.4.0) and the
-  experimental browser tunnel (`experimental.browser.tunnel`, new at opencode 2.4.3), whose
-  single-use ticket comes from the browser plugin's `tunnel.ticket` RPC for a browser attached to a
-  session. Their doors come next, once SDK `2.2.0`'s NuGet publication is verified (draft items on
-  the [project board](https://github.com/orgs/opencode-dotnet/projects/1)). Two live proofs of the
-  client-hosted MCP door wait for an upstream attach-registration signal: the model path with
-  stacked connections, and the automatic reattach after a location reload (a draft item on the
-  [project board](https://github.com/orgs/opencode-dotnet/projects/1)). One-shot calls, server-sent
-  event streams (the global bus and the per-session log), PTY and persistent-PTY WebSocket sessions,
-  cursor pagination, typed errors with `NoThrow`, and the standalone launcher
-  (`OpenCodeServer.StartAsync`) are landed.
-- **Assurance** — the suite runs on `net10.0` and `net11.0` across Linux, Windows, and macOS,
-  plus `net472` on Windows, the fullest leg; `engineering/quality-gates.md` owns the gate a
-  change must pass before it is called done.
-- **Terminal lifetime** — consumer cancellation, send deadlines, local viewport ordering, and shared
-  cleanup are implemented. `architecture/client-runtime.md` and ADR-0023 own the contract.
-- **Upstream refreshes** — the accepted pin follows upstream's release tags, now `v2.6.6`, with no
-  compatibility layer between them, and the CHANGELOG lists what each refresh changes. Three restore
-  patches apply: the artifact and skill-file `location` query style
-  ([anomalyco/opencode#60960](https://github.com/anomalyco/opencode/issues/60960)) and the user-file
-  media attachment ([anomalyco/opencode#64246](https://github.com/anomalyco/opencode/issues/64246)).
-  Upstream's `v2.6.6` document still links the SSE payloads, so their patch stays retired
-  ([#56](https://github.com/opencode-dotnet/opencode-sdk-dotnet/issues/56)). CI checks generated
-  output and tests the pin on Windows (`net472`, `net10.0`, `net11.0`) and Linux and macOS
-  (`net10.0`, `net11.0`). The refresh procedure separately verifies the receipt.
-- **Upstream 2.x** — the upstream team launched the 2.x line publicly on 2026-09-26. It ships as
-  the `@opencode/cli` npm package, the one this SDK pins and its guides install; the 1.x line
-  continues beside it as `opencode-ai` (`1.18.33` on 2026-09-28), and upstream's GitHub Releases page
-  still lists 1.x releases. The pin tracks upstream 2.x release tags and is refreshed under receipt
-  right before a release, not between releases. The accepted protocol identity is owned by `../spec/SNAPSHOT.md`.
-- **Packages** — the two packages publish as `OpenCodeDotNet.Sdk` and
-  `OpenCodeDotNet.Sdk.Extensions`; their assembly and namespace names are unchanged
-  ([package boundary](architecture/platform-and-packaging.md#packages)). They pack at the next version
-  declared by `../Directory.Build.props`. Nightly publication follows the
-  [publication policy](architecture/platform-and-packaging.md#repository-and-versioning), and
-  `2.1.1`, the latest release, is on NuGet.org, owned by
-  `OpenCode.NET` and pushed through the manual lane over Trusted Publishing. The ids carry
-  `OpenCodeDotNet` because nuget.org reserves the `OpenCode.` prefix for an unrelated owner. The
-  earlier ids, `OpenCodeAI.Sdk` and `OpenCodeAI.Sdk.Extensions`, receive no further versions.
+| Area | What gets better |
+|---|---|
+| Background service | Stopping it leaves the service its whole shutdown time before the process is killed |
+| Background service | When a service is replaced, its running terminals have at least three seconds to move to the new one |
+| Background service | A service started from an AppImage application no longer inherits that AppImage's variables |
+| Background service | A start attempt that has exited is noticed at once, even when a child still holds its output |
+| Background service | When the service cannot start because the processor is too old, the error says so |
+| Persistent terminals | An idle terminal no longer reports the server's keepalive as an unknown frame |
+| RPC | Unrelated events no longer fill the queue of a subscription to one event type |
 
-## Road to 1.0
+## Next
 
-`1.0.0`, `1.0.1`, `1.1.0`, `2.0.0`, `2.0.1`, `2.1.0`, and `2.1.1` are released; milestones `1.0` and `1.0.1` are closed. The workstreams
-below record the road to 1.0; step 6's release rehearsal is the release check.
-Milestone `1.x` holds deferred additive work; deferred internal work is the board's internal
-backlog. The current release and parity/fix queue are identified above.
+**The last two WebSocket connections**, which complete the coverage:
 
-1. **Support policy.** The MCP server's repository (ADR-0030), the target-framework policy
-   (ADR-0002), and the end of the .NET 5–7 promise
-   ([#51](https://github.com/opencode-dotnet/opencode-sdk-dotnet/issues/51)). **Complete.**
-2. **Target-framework transition.** `net11.0` is targeted; `net8.0` and `net9.0` are not, and
-   `global.json` pins GA SDK `11.0.100` with prereleases disabled. The matrix covers packages,
-   tests, CI legs, the public API check, and the docs; no non-preview package is built on a pre-GA
-   SDK (one exception, `1.0.0`: step 8). A consumer whose target falls back to the `netstandard2.0`
-   asset on an unsupported runtime gets a build warning. It ships in `0.9.0-preview.10`. Launcher
-   parity work rides the same workstream (ADR-0032): on Linux and macOS the launcher places its
-   server in a session of its own and ends it on upstream's ladder (a SIGTERM to the process group
-   before the SIGKILL); on Windows it places its server in a kill-on-close job, passes it only its
-   standard handles, reads its output through overlapped pipes, and ends it on upstream's taskkill
-   ladder. `OpenCodeServer.Exited`
-   ([#174](https://github.com/opencode-dotnet/opencode-sdk-dotnet/issues/174)) reports how a
-   standalone server ended — exit code, signal, or unknown, as upstream's `exited` does — on every
-   target and OS. **Landed.** Exit: build `netstandard2.0`, `net472`, `net10.0`, and `net11.0` package
-   assets; tests execute on `net10.0`/`net11.0` and on `net472` on Windows
-   ([target policy](architecture/platform-and-packaging.md#target-frameworks),
-   [gate](engineering/quality-gates.md#completion-gate)).
-3. **Maintainability review.** A time-boxed, read-only review limited to what feeds the freeze:
-   a pass over the public API baseline
-   ([#183](https://github.com/opencode-dotnet/opencode-sdk-dotnet/issues/183)), the terminal receive
-   queue under slow, absent and burst consumers
-   ([#184](https://github.com/opencode-dotnet/opencode-sdk-dotnet/issues/184)), and the canon's
-   consistency, with the ADR trim
-   ([#182](https://github.com/opencode-dotnet/opencode-sdk-dotnet/issues/182)). The other review
-   areas follow `1.0.0` (a draft item on the [project board](https://github.com/orgs/opencode-dotnet/projects/1)).
-   Exit: one triaged finding list. **Complete.**
-4. **API review.** The public namespaces stay `OpenCode.Sdk` and `OpenCode.Sdk.Models`, internal
-   types live in `OpenCode.Sdk.Internal`, and the folders are vertical slices. The package,
-   test-roster, and Native AOT gates are in CI
-   ([#51](https://github.com/opencode-dotnet/opencode-sdk-dotnet/issues/51)). **Complete.** The
-   parked handle questions are additive and wait in milestone `1.x`. The client-hosted MCP door
-   ([#529](https://github.com/opencode-dotnet/opencode-sdk-dotnet/issues/529)) is landed: an
-   application hosts its own tools for the server over the experimental client-MCP WebSocket. It
-   adds public surface without breaking any; it is not the MCP server of the parallel tracks.
-   Exit: every surface question is decided.
-5. **Extension points.** Decided without new code: retry, telemetry, and hooks land additively
-   after `1.0.0` under the two rules in
-   [the client runtime's construction section](architecture/client-runtime.md#construction-and-transport-ownership),
-   and no current declaration blocks them
-   ([#501](https://github.com/opencode-dotnet/opencode-sdk-dotnet/issues/501)). The public
-   network-timeout option with unbounded long polls
-   ([#175](https://github.com/opencode-dotnet/opencode-sdk-dotnet/issues/175)) and the event bus's
-   upstream-parity reconnect with its configurable idle window
-   ([#176](https://github.com/opencode-dotnet/opencode-sdk-dotnet/issues/176)) have landed. Exit:
-   no planned capability needs a breaking construction change. The surface then freezes.
-6. **1.0 performance gate.** The benchmark coverage reviewed and extended with representative
-   scenarios ([#185](https://github.com/opencode-dotnet/opencode-sdk-dotnet/issues/185)), then a
-   baseline run of the full suite, both before the freeze. The baseline's costs split three ways: a
-   cost a public signature fixes is decided with the API review, before the surface freezes; an
-   internal allocation that changes no public API is fixed before the release candidate, including
-   the generated union readers of ADR-0039
-   ([#739](https://github.com/opencode-dotnet/opencode-sdk-dotnet/issues/739)); every other cost
-   becomes an issue in milestone `1.x`. The release candidate is the commit `1.0.0` is built from;
-   no `1.0.0-rc.N` package is published. A generator baseline and the suite's allocation sweep on
-   that commit close the gate, together with a release rehearsal: the exact `1.0.0` packages built
-   locally, inspected, and run by the playground apps from a local feed. The suite's full run follows
-   on the same commit before any `1.x` performance work merges
-   ([#796](https://github.com/opencode-dotnet/opencode-sdk-dotnet/issues/796)). Exit: a reviewed
-   sweep with no unexplained regression in the shipped packages, and a clean rehearsal.
-7. **Playground and documentation.** Done. `playground/` holds four apps modeled on
-   [dotnet-aspire-for-localstack's playground](https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/tree/master/playground):
-   `QuickStart`, `Hq` (a small OpenCode HQ on Blazor Server and Aspire, with its screens explaining
-   their own SDK calls), `Worker`, and `AotCli`
-   ([#503](https://github.com/opencode-dotnet/opencode-sdk-dotnet/issues/503)). They teach the SDK
-   and show that a real product can be built on it; each runs with only the `opencode` CLI
-   installed, the consumer leg runs them, and the guides link to them. The Sandbox is gone. A guard
-   compiles the README's and the guides' C# snippets
-   ([#388](https://github.com/opencode-dotnet/opencode-sdk-dotnet/issues/388)).
-8. **`1.0.0`** ([#187](https://github.com/opencode-dotnet/opencode-sdk-dotnet/issues/187)). `1.0.0`
-   is built on the go-live .NET 11 release-candidate SDK, a one-time exception the maintainer made
-   to ADR-0002's GA-SDK rule; `1.0.1` is built on the GA SDK
-   ([#172](https://github.com/opencode-dotnet/opencode-sdk-dotnet/issues/172)) and moves the pin to
-   opencode `2.2.6`.
-   Exit: `1.0.0` on NuGet.org, the `OpenCodeAI.*` popularity moved to `OpenCodeDotNet.*`, the
-   README's rename notice gone, and milestone `1.x` ordered with its first items assigned.
+1. `experimental.machine.link`: an application joins an opencode server as a machine that its
+   sessions can work on.
+2. `experimental.browser.tunnel`: an application lends its own browser to a session.
 
-## Parallel tracks
+Their scope and public API are not decided yet.
 
-These are parallel workstreams alongside the current release and deferred-work queues.
+## Alongside
 
-- **MCP server** in its own repository (ADR-0030), a thin adapter over the published SDK. The
-  namespace decision keeps the public namespaces, so code against the SDK can start.
-- **The internal backlog** holds the work deferred from `1.0.0` as draft items on the
-  [project board](https://github.com/orgs/opencode-dotnet/projects/1), and a lane takes an item
-  early when it is idle and the item conflicts with nothing:
-  - the maintainability areas the 1.0 review leaves, test categorization among them;
-  - references that point one way: a few hundred lines in source, tools, tests, and workflows still
-    cite documentation, against `engineering/documentation.md`;
-  - operations: automation for the upstream observation lanes and the nightly source-run canary,
-    the remaining Restore-patch retirement, the operation inventory and assurance ledger, a
-    contract test for every status arm the pinned document declares (ADR-0022), larger CI runners,
-    and a publish-lane diet. A quarantine lane is not planned: a flaky test is fixed at its root
-    cause
-    ([#217](https://github.com/opencode-dotnet/opencode-sdk-dotnet/issues/217)).
+- **Fewer, stronger tests.** Tests that another test already covers are removed, with proof that the
+  suite still catches the same defects.
+- **Faster CI** ([#967](https://github.com/opencode-dotnet/opencode-sdk-dotnet/issues/967)).
+- **Two products on top of the SDK**, each in its own repository with its own roadmap:
+  [opencode-mcp](https://github.com/opencode-dotnet/opencode-mcp), an MCP server (ADR-0030), and
+  [opencode-agents-ai](https://github.com/opencode-dotnet/opencode-agents-ai), a provider for
+  Microsoft Agent Framework.
 
-## After 1.0
+## Later
 
-- Retry, telemetry, and hooks themselves, added through the extension points `1.0.0` fixes
+Nothing here has a date. Additive work waits in milestone
+[`1.x`](https://github.com/opencode-dotnet/opencode-sdk-dotnet/milestone/2).
+
+- Retry, telemetry, and hooks for the HTTP pipeline, through the extension points 1.0 fixed
   ([#199](https://github.com/opencode-dotnet/opencode-sdk-dotnet/issues/199)).
-- C# 15 unions as sibling types over the generated records, for consumers on C# 15
+- C# 15 unions as sibling types over the generated records
   ([#200](https://github.com/opencode-dotnet/opencode-sdk-dotnet/issues/200)). The interfaces and
   carriers stay the representation; existing types are never retrofitted (ADR-0036).
-- A Hosting package, if a concrete consumer — the MCP server or a first external host — needs
-  host-owned process lifecycle.
-- Research: remote access beyond service configuration. `OpenCodeServiceConfiguration`
-  ([#213](https://github.com/opencode-dotnet/opencode-sdk-dotnet/issues/213)) reads and changes the
-  background service's config through typed `service get`, `set`, and `unset` operations.
-  Sets and unsets stop the service except turning the disabled flag off or unsetting it.
-  `DisableRemoteAsync` turns remote access off; `EnableRemoteAsync` runs the installed
-  `opencode service set remote true` for OpenTunnel setup, then reads and returns the selected
-  config's route. The SDK does not yet offer remote-address pairing (`opencode pair --remote`) or
-  tunnel setup without an installed CLI; the latter would need an OpenTunnel client integration.
+- Live tests for the shared event feed: fan-out, reconnect, and idle
+  ([#964](https://github.com/opencode-dotnet/opencode-sdk-dotnet/issues/964)).
+- The playground shows the 2.0.0 features
+  ([#961](https://github.com/opencode-dotnet/opencode-sdk-dotnet/issues/961)).
+- A Hosting package, if a concrete consumer needs host-owned process lifecycle.
+- Remote access beyond the service configuration: remote-address pairing (`opencode pair --remote`),
+  and tunnel setup without an installed CLI, which would need an OpenTunnel client.
+- Internal: source, tools, tests, and workflows stop citing documentation
+  (`engineering/documentation.md`, References), automation for the upstream observation lanes and the
+  nightly source-run canary, the operation inventory and assurance ledger, and a contract test for
+  every status arm the pinned document declares (ADR-0022).
+
+**Waiting for upstream:**
+
+- Two live proofs of the client-hosted MCP door need a signal that an attached server is registered:
+  the model path with stacked connections, and the automatic reattach after a location reload.
+- Three restore patches retire when upstream's document carries the detail again: the artifact and
+  skill-file `location` query style
+  ([anomalyco/opencode#60960](https://github.com/anomalyco/opencode/issues/60960)) and the user-file
+  media attachment ([anomalyco/opencode#64246](https://github.com/anomalyco/opencode/issues/64246)).
 
 ## Open Questions
 
