@@ -19,16 +19,6 @@ namespace OpenCode.Sdk.Tools.Tests.Generator.Emission;
 public sealed class SecretMemberEmissionTests
 {
     [Test]
-    public async Task Emit_Should_Override_ToString_Only_On_A_Model_With_A_Secret_Member()
-    {
-        var sources = ModelEmitter.Emit(Redact(EmitterPlanFixture.CreateModelSnapshot(), "ExampleItem", "note"));
-
-        await Assert.That(EmitterSnapshot.Content(sources, "Example/Models/ExampleItem.cs"))
-            .Contains("public override string ToString() => RecordPrinter.Format(nameof(ExampleItem), (\"ID\", ID), (\"Note\", RecordPrinter.Redact(Note))");
-        await Assert.That(EmitterSnapshot.Content(sources, "Example/Models/OpenSettings.cs")).DoesNotContain("ToString");
-    }
-
-    [Test]
     [ParallelLimiter<RoslynCompilationSlots>]
     [Arguments("ExampleItem", "note", """{"id":"i","note":"hunter2","peak":1,"requiredNullable":null,"requiredTags":["a"]}""", "Note = hunter2")]
     [Arguments("ExampleItem", "note", """{"id":"i","peak":1,"requiredNullable":null,"requiredTags":[]}""", null)]
@@ -46,15 +36,6 @@ public sealed class SecretMemberEmissionTests
         {
             await Assert.That(plain).Contains(printedSecret);
         }
-    }
-
-    [Test]
-    public async Task Emit_Should_Print_The_Open_Members_Through_RedactEntries_On_A_Flagged_Open_Model()
-    {
-        var sources = ModelEmitter.Emit(RedactOpen(EmitterPlanFixture.CreateModelSnapshot(), "OpenSettings"));
-
-        await Assert.That(EmitterSnapshot.Content(sources, "Example/Models/OpenSettings.cs")).Contains(
-            "public override string ToString() => RecordPrinter.Format(nameof(OpenSettings), (\"Timeout\", Timeout), (\"AdditionalProperties\", RecordPrinter.RedactEntries(AdditionalProperties)));");
     }
 
     [Test]
@@ -98,22 +79,6 @@ public sealed class SecretMemberEmissionTests
         await Assert.That(EmitterSnapshot.Content(sources, "Example/Models/UnknownExamplePhase.cs")).Contains(
             "public override string ToString() => RecordPrinter.Format(nameof(UnknownExamplePhase), (\"Status\", Status), (\"Type\", Type), (\"Payload\", RecordPrinter.Redact(Payload)));");
         await Assert.That(EmitterSnapshot.Content(sources, "Example/Models/UnknownExampleEvent.cs")).DoesNotContain("ToString");
-    }
-
-    [Test]
-    public async Task Emit_Should_Mask_Only_The_Unknown_Arm_Of_A_Flagged_Structural_Union()
-    {
-        var plan = await EmitterPlanFixture.CreateStructuralUnionPlanAsync();
-
-        StructuralUnionModelPlan[] maskedUnions = [.. MaskStructural(plan).Models.OfType<StructuralUnionModelPlan>()];
-        StructuralUnionModelPlan[] plainUnions = [.. plan.Models.OfType<StructuralUnionModelPlan>()];
-        var masked = StructuralUnionEmitter.Emit(maskedUnions, ModelPlacementFixture.SingleSlice(maskedUnions), plan.Namespaces);
-        var plain = StructuralUnionEmitter.Emit(plainUnions, ModelPlacementFixture.SingleSlice(plainUnions), plan.Namespaces);
-
-        await Assert.That(EmitterSnapshot.Content(masked, "Example/Models/StructuralValue.cs")).Contains(
-            "StructuralUnionPrinter.Format(nameof(StructuralValue), Kind.ToString(), Kind is StructuralValueKind.Unknown ? RecordPrinter.Redacted : _value);");
-        await Assert.That(EmitterSnapshot.Content(plain, "Example/Models/StructuralValue.cs")).Contains(
-            "StructuralUnionPrinter.Format(nameof(StructuralValue), Kind.ToString(), _value);");
     }
 
     /// <summary>

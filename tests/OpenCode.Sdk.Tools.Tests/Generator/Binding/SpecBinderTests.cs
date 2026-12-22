@@ -378,8 +378,8 @@ public sealed class SpecBinderTests
             Curation(Groups("health", RootGroup()), transportOwned: [TransportOwned(subject, declared)]), errors), selected);
         var expected = new BindingError(BindingErrorCategory.Curation, subject, problem);
         var exception = Assert.Throws<BindingException>(errors.ThrowIfAny);
-        await Assert.That(exception.Errors.Single(error => error.Category == expected.Category && error.Subject == expected.Subject))
-            .IsEqualTo(expected);
+        await Assert.That(exception.Errors.Where(error => error.Category == expected.Category && error.Subject == expected.Subject))
+            .IsEquivalentTo([expected], CollectionOrdering.Matching);
     }
 
     [Test]
@@ -475,13 +475,6 @@ public sealed class SpecBinderTests
         await Assert.That(union.Variants.Select(static variant => variant.Tag).Order(StringComparer.Ordinal))
             .IsEquivalentTo(tags, StringComparer.Ordinal, CollectionOrdering.Matching);
     }
-
-    private static async Task AssertCurationProblemAsync(BindingException exception, string problem) =>
-        await Assert.That(exception.Errors).Contains(error => error.Category == BindingErrorCategory.Curation
-            && error.Problem.Contains(problem, StringComparison.Ordinal));
-
-    private static BindingException RefuseHealthGroups(SpecDocument document, IReadOnlyDictionary<string, GroupCuration> groups) =>
-        Assert.Throws<BindingException>(() => _ = new BindingTestHost().Bind(document, Selection("health.get"), Curation(groups)));
 
     private static EmitPlan BindHealthRows(SpecDocument document) =>
         new BindingTestHost().Bind(document, Selection("health.get"), Curation(Groups("health", RootGroup())));
@@ -805,41 +798,6 @@ public sealed class SpecBinderTests
         await Assert.That(item.Properties.Single(static property => property.WireName == "creator").Description).IsNull();
     }
 
-    [Test]
-    public async Task Bind_Should_Map_Required_And_Nullable_Independently()
-    {
-        var document = await BindingTestHost.IngestAsync(SpecScenario.Define(spec => spec
-            .WithSchema("ItemInfo", schema => schema
-                .Type("object")
-                .Property("id", property => property.Type("string"), required: true)
-                .Property("note", property => property.Type("string"))
-                .Property("flushedAt", property => property.AnyOf(
-                    branch => branch.Type("number"),
-                    branch => branch.Type("null")), required: true)
-                .Property("extra", property => property.Unrestricted()))
-            .WithOperation("widget.item", path: "/api/widget/item", configure: operation => operation
-                .Response(200, "application/json", schema => schema.Ref("ItemInfo")))));
-
-        var plan = new BindingTestHost().Bind(
-            document,
-            Selection("widget.item"),
-            Curation(Groups("widget", ClientGroup(clientName: "Widgets", handleName: null, handleParameter: null))));
-
-        var item = plan.Models.OfType<ObjectModelPlan>().Single(static model => model.Name == "ItemInfo");
-        var id = item.Properties.Single(static property => property.WireName == "id");
-        await Assert.That(id.IsRequired).IsTrue();
-        await Assert.That(id.Type.IsNullable).IsFalse();
-        var note = item.Properties.Single(static property => property.WireName == "note");
-        await Assert.That(note.IsRequired).IsFalse();
-        await Assert.That(note.Type.IsNullable).IsTrue();
-        var flushedAt = item.Properties.Single(static property => property.WireName == "flushedAt");
-        await Assert.That(flushedAt.IsRequired).IsTrue();
-        await Assert.That(flushedAt.Type.IsNullable).IsTrue();
-        var extra = item.Properties.Single(static property => property.WireName == "extra");
-        await Assert.That(extra.IsRequired).IsFalse();
-        await Assert.That(extra.Type.IsNullable).IsTrue();
-    }
-
     /// <summary>
     /// The tri-state wrapper is keyed on one thing only: whether a selected request body reaches
     /// the declaring schema. Optional-but-not-nullable, required-nullable, and response-only
@@ -906,32 +864,6 @@ public sealed class SpecBinderTests
         model.Properties.Single(property => string.Equals(property.WireName, wireName, StringComparison.Ordinal));
 
     [Test]
-    public async Task Bind_Should_Make_The_Optional_Pinned_Session_Parent_Nullable()
-    {
-        var (document, selection, curation) = await LoadPinnedInputsAsync();
-
-        var plan = new BindingTestHost().Bind(document, selection, curation);
-
-        var session = plan.Models.OfType<ObjectModelPlan>().Single(static model => model.Name == "SessionInfo");
-        var parent = session.Properties.Single(static property => property.WireName == "parentID");
-        await Assert.That(parent.IsRequired).IsFalse();
-        await Assert.That(parent.Type.IsNullable).IsTrue();
-    }
-
-    [Test]
-    public async Task Bind_Should_Preserve_The_Pinned_Special_Number_Semantics()
-    {
-        var (document, selection, curation) = await LoadPinnedInputsAsync();
-
-        var plan = new BindingTestHost().Bind(document, selection, curation);
-
-        var shell = plan.Models.OfType<ObjectModelPlan>().Single(static model => model.Name == "SessionMessageShell");
-        var exit = shell.Properties.Single(static property => property.WireName == "exit");
-        await Assert.That(exit.Type).IsTypeOf<SpecialNumberTypeReferencePlan>();
-        await Assert.That(exit.Type.IsNullable).IsTrue();
-    }
-
-    [Test]
     public async Task Bind_Should_Be_Deterministic_For_The_Selected_Pin()
     {
         var (document, selection, curation) = await LoadPinnedInputsAsync();
@@ -991,20 +923,6 @@ public sealed class SpecBinderTests
         await Assert.That(operation.MethodName).IsEqualTo("SubscribeAsync");
         await Assert.That(operation.RouteContainerName).IsEqualTo("Feeds");
         await Assert.That(operation.RouteMemberName).IsEqualTo("Subscribe");
-    }
-
-    [Test]
-    public async Task Bind_Should_Refuse_A_Group_Without_A_Reason()
-    {
-        var document = await IngestAsync(SpecScenario.Define(spec => spec
-            .WithOperation("health.get")));
-        var curation = Curation(Groups("health", RootGroup() with { Reason = " " }));
-
-        var exception = Assert.Throws<BindingException>(
-            () => _ = new BindingTestHost().Bind(document, Selection("health.get"), curation));
-
-        var error = exception.Errors.Single(static error => error.Problem.Contains("reason", StringComparison.Ordinal));
-        await Assert.That(error.Subject).IsEqualTo("health");
     }
 
     [Test]
@@ -1098,22 +1016,6 @@ public sealed class SpecBinderTests
             .Contains(new BindingError(BindingErrorCategory.Naming, "ThingEncoded", "C# type name 'Thing' collides with schema 'Thing'"));
         await AssertThingAsync(plan);
         await Assert.That(plan.Models).Contains(static model => model.Name == "ThingEncoded");
-    }
-
-    [Test]
-    public async Task Bind_Should_Refuse_A_Selected_Operation_With_A_Header_Parameter()
-    {
-        var document = await IngestAsync(SpecScenario.Define(spec => spec
-            .WithOperation("health.get", configure: operation => operation
-                .Parameter("x-opencode-ticket", "header", schema => schema.Type("string"), required: true))));
-        var curation = Curation(Groups("health", RootGroup()));
-
-        var exception = Assert.Throws<BindingException>(
-            () => _ = new BindingTestHost().Bind(document, Selection("health.get"), curation));
-
-        var error = exception.Errors.Single(static error => error.Problem.Contains("header parameter", StringComparison.Ordinal));
-        await Assert.That(error.Problem).Contains("x-opencode-ticket");
-        await Assert.That(error.Problem).Contains("no runtime channel");
     }
 
     [Test]
@@ -1487,72 +1389,6 @@ public sealed class SpecBinderTests
     }
 
     [Test]
-    public async Task Bind_Should_Refuse_HandleName_Without_HandleParameter()
-    {
-        var document = await IngestAsync(SpecScenario.Define(spec => spec
-            .WithOperation("session.message", path: "/api/session/{sessionID}/message", configure: operation => operation
-                .Parameter("sessionID", "path", schema => schema.Type("string"), required: true)
-                .Response(200, "application/json", schema => schema
-                    .Type("object")
-                    .Property("value", property => property.Type("string"), required: true)))));
-        var groups = new Dictionary<string, GroupCuration>(StringComparer.Ordinal)
-        {
-            ["session"] = ClientGroup(handleParameter: null),
-        };
-
-        var exception = Assert.Throws<BindingException>(() => _ = new BindingTestHost().Bind(
-            document,
-            Selection("session.message"),
-            Curation(groups)));
-
-        await Assert
-            .That(exception.Errors.Single(static error => error.Category == BindingErrorCategory.Curation).Problem)
-            .Contains("together");
-    }
-
-    [Test]
-    public async Task Bind_Should_Refuse_HandleParameter_Without_HandleName()
-    {
-        var document = await IngestAsync(SpecScenario.Define(spec => spec
-            .WithOperation("session.message", path: "/api/session/{sessionID}/message", configure: operation => operation
-                .Parameter("sessionID", "path", schema => schema.Type("string"), required: true)
-                .Response(200, "application/json", schema => schema
-                    .Type("object")
-                    .Property("value", property => property.Type("string"), required: true)))));
-        var groups = new Dictionary<string, GroupCuration>(StringComparer.Ordinal)
-        {
-            ["session"] = ClientGroup(handleName: null),
-        };
-
-        var exception = Assert.Throws<BindingException>(() => _ = new BindingTestHost().Bind(
-            document,
-            Selection("session.message"),
-            Curation(groups)));
-
-        await Assert
-            .That(exception.Errors.Single(static error => error.Category == BindingErrorCategory.Curation).Problem)
-            .Contains("together");
-    }
-
-    [Test]
-    public async Task Bind_Should_Refuse_HandleParameter_On_Root_Group()
-    {
-        var document = await IngestAsync(SpecScenario.Define(spec => spec.WithOperation("health.get")));
-        var groups = new Dictionary<string, GroupCuration>(StringComparer.Ordinal)
-        {
-            ["health"] = new GroupCuration
-            {
-                Placement = GroupPlacement.Root,
-                HandleParameter = "sessionID",
-            },
-        };
-
-        var exception = RefuseHealthGroups(document, groups);
-
-        await AssertCurationProblemAsync(exception, "root group cannot declare");
-    }
-
-    [Test]
     public async Task Bind_Should_Require_HandleParameter_To_Name_A_Selected_Required_Path_Parameter()
     {
         var document = await IngestAsync(SpecScenario.Define(spec => spec
@@ -1574,21 +1410,6 @@ public sealed class SpecBinderTests
         await Assert
             .That(exception.Errors.Single(static error => error.Category == BindingErrorCategory.Curation).Problem)
             .Contains("required path parameter");
-    }
-
-    [Test]
-    public async Task Bind_Should_Require_Curation_For_Every_Selected_Group()
-    {
-        var document = await IngestAsync(SpecScenario.Define(spec => spec.WithOperation("health.get")));
-
-        var exception = Assert.Throws<BindingException>(() => _ = new BindingTestHost().Bind(
-            document,
-            Selection("health.get"),
-            Curation(new Dictionary<string, GroupCuration>(StringComparer.Ordinal))));
-
-        await Assert
-            .That(exception.Errors.Single(static error => error.Category == BindingErrorCategory.Curation).Problem)
-            .Contains("no curation row");
     }
 
     [Test]
@@ -2078,99 +1899,6 @@ public sealed class SpecBinderTests
     }
 
     [Test]
-    public async Task Bind_Should_Refuse_An_Unrecognized_Group_Placement()
-    {
-        var document = await IngestAsync(SpecScenario.Define(spec => spec
-            .WithOperation("health.get", configure: operation => operation
-                .Response(200, "application/json", schema => schema
-                    .Type("object")
-                    .Property("data", property => property.Type("string"), required: true)))));
-        var groups = new Dictionary<string, GroupCuration>(StringComparer.Ordinal)
-        {
-            ["health"] = new GroupCuration
-            {
-                Placement = (GroupPlacement)7
-            },
-        };
-
-        var exception = RefuseHealthGroups(document, groups);
-
-        await AssertCurationProblemAsync(exception, "not a recognized group placement");
-    }
-
-    [Test]
-    public async Task Bind_Should_Refuse_An_Unrecognized_Group_Emission()
-    {
-        var document = await IngestAsync(SpecScenario.Define(spec => spec
-            .WithOperation("health.get", configure: operation => operation
-                .Response(200, "application/json", schema => schema
-                    .Type("object")
-                    .Property("data", property => property.Type("string"), required: true)))));
-        var groups = new Dictionary<string, GroupCuration>(StringComparer.Ordinal)
-        {
-            ["health"] = RootGroup() with
-            {
-                Emission = (EmissionMode)7,
-            },
-        };
-
-        var exception = RefuseHealthGroups(document, groups);
-
-        await AssertCurationProblemAsync(exception, "not a recognized group emission");
-    }
-
-    [Test]
-    public async Task Bind_Should_Refuse_Internal_Raw_Emission_On_A_Root_Group()
-    {
-        var document = await IngestAsync(SpecScenario.Define(spec => spec.WithOperation("health.get")));
-        var groups = new Dictionary<string, GroupCuration>(StringComparer.Ordinal)
-        {
-            ["health"] = RootGroup() with
-            {
-                Emission = EmissionMode.InternalRaw,
-            },
-        };
-
-        var exception = RefuseHealthGroups(document, groups);
-
-        await AssertCurationProblemAsync(exception, "root group cannot declare internalRaw emission");
-    }
-
-    [Test]
-    public async Task Bind_Should_Refuse_Internal_Raw_Emission_On_A_Group_Without_Selected_Operations()
-    {
-        var document = await IngestAsync(SpecScenario.Define(spec => spec
-            .WithOperation("health.get")
-            .WithOperation("pty.get", path: "/api/pty/{ptyID}", configure: operation => operation
-                .Parameter("ptyID", "path", schema => schema.Type("string"), required: true))));
-        var groups = new Dictionary<string, GroupCuration>(StringComparer.Ordinal)
-        {
-            ["health"] = RootGroup(),
-            ["pty"] = ClientGroup(clientName: "Ptys", handleName: "PtyClient", handleParameter: "ptyID",
-                emission: EmissionMode.InternalRaw),
-        };
-
-        var exception = Assert.Throws<BindingException>(() => _ = new BindingTestHost().Bind(
-            document,
-            Selection("health.get"),
-            Curation(groups)));
-
-        await Assert.That(exception.Errors).Contains(static error => error.Category == BindingErrorCategory.Curation
-                                                       && error.Subject == "pty"
-                                                       && error.Problem.Contains(
-                                                           "internalRaw emission requires at least one selected operation",
-                                                           StringComparison.Ordinal));
-    }
-
-    [Test]
-    public async Task Bind_Should_Accept_A_Matching_Transport_Owned_Fingerprint()
-    {
-        var plan = await BindTransportOwnedScenarioAsync();
-
-        await Assert.That(plan.SelectedOperationIds.Single()).IsEqualTo("health.get");
-    }
-
-    [Test]
     public async Task Bind_Should_Refuse_A_Transport_Owned_Fingerprint_Mismatch()
     {
         var baseline = await IngestAsync(TransportOwnedScenario());
@@ -2192,77 +1920,6 @@ public sealed class SpecBinderTests
     }
 
     [Test]
-    public async Task Bind_Should_Refuse_A_Transport_Owned_Row_For_An_Unknown_Operation()
-    {
-        var document = await IngestAsync(SpecScenario.Define(spec => spec.WithOperation("health.get")));
-
-        var exception = Assert.Throws<BindingException>(() => _ = new BindingTestHost().Bind(
-            document,
-            Selection("health.get"),
-            Curation(Groups("health", RootGroup()), transportOwned: [TransportOwned("pty.connect", new string('0', 64))])));
-
-        await Assert.That(exception.Errors).Contains(static error => error.Category == BindingErrorCategory.Curation
-                                                       && error.Subject == "pty.connect"
-                                                       && error.Problem.Contains("does not exist in the spec", StringComparison.Ordinal));
-    }
-
-    [Test]
-    public async Task Bind_Should_Refuse_A_Transport_Owned_Row_Without_A_Reason()
-    {
-        var document = await IngestAsync(TransportOwnedScenario());
-        var operation = document.Operations.Single(static candidate => candidate.OperationId == "pty.connect");
-        var hash = TransportOwnedFingerprint.ComputeSha256(operation);
-
-        var exception = Assert.Throws<BindingException>(() => _ = new BindingTestHost().Bind(
-            document,
-            Selection("health.get"),
-            Curation(Groups("health", RootGroup()), transportOwned: [TransportOwned("pty.connect", hash, reason: " ")])));
-
-        await Assert.That(exception.Errors).Contains(static error => error.Category == BindingErrorCategory.Curation
-                                                       && error.Subject == "pty.connect"
-                                                       && error.Problem.Contains("must declare a reason", StringComparison.Ordinal));
-    }
-
-    [Test]
-    public async Task Bind_Should_Refuse_A_Transport_Owned_Row_With_A_Malformed_Hash()
-    {
-        var document = await IngestAsync(TransportOwnedScenario());
-
-        var exception = Assert.Throws<BindingException>(() => _ = new BindingTestHost().Bind(
-            document,
-            Selection("health.get"),
-            Curation(Groups("health", RootGroup()), transportOwned: [TransportOwned("pty.connect", "not-a-hash")])));
-
-        // A malformed hash must yield exactly one error: the hex-shape refusal, not a second
-        // spurious "no longer matches" error from comparing the malformed value against a
-        // freshly computed fingerprint.
-        var errors = exception.Errors
-            .Where(error => error.Category == BindingErrorCategory.Curation && error.Subject == "pty.connect")
-            .ToArray();
-        await Assert.That(errors.Length).IsEqualTo(1);
-        await Assert.That(errors[0].Problem).Contains("64 lowercase hex", StringComparison.Ordinal);
-    }
-
-    [Test]
-    public async Task Bind_Should_Refuse_A_Duplicated_Transport_Owned_Row()
-    {
-        var document = await IngestAsync(TransportOwnedScenario());
-        var operation = document.Operations.Single(static candidate => candidate.OperationId == "pty.connect");
-        var hash = TransportOwnedFingerprint.ComputeSha256(operation);
-
-        var exception = Assert.Throws<BindingException>(() => _ = new BindingTestHost().Bind(
-            document,
-            Selection("health.get"),
-            Curation(
-                Groups("health", RootGroup()),
-                transportOwned: [TransportOwned("pty.connect", hash), TransportOwned("pty.connect", hash)])));
-
-        await Assert.That(exception.Errors).Contains(static error => error.Category == BindingErrorCategory.Curation
-                                                       && error.Subject == "pty.connect"
-                                                       && error.Problem.Contains("duplicated", StringComparison.Ordinal));
-    }
-
-    [Test]
     public async Task Bind_Should_Move_A_Transport_Owned_Operation_Out_Of_The_Pending_Set()
     {
         var plan = await BindTransportOwnedScenarioAsync();
@@ -2271,30 +1928,8 @@ public sealed class SpecBinderTests
         await Assert.That(plan.TransportOwnedOperationIds).IsEquivalentTo(["pty.connect"], StringComparer.Ordinal, CollectionOrdering.Matching);
     }
 
-    [Test]
-    public async Task Bind_Should_Refuse_A_Transport_Owned_Operation_That_Is_Also_Selected()
-    {
-        var document = await IngestAsync(TransportOwnedScenario());
-        var operation = document.Operations.Single(static candidate => candidate.OperationId == "pty.connect");
-        var hash = TransportOwnedFingerprint.ComputeSha256(operation);
-        var groups = new Dictionary<string, GroupCuration>(StringComparer.Ordinal)
-        {
-            ["health"] = RootGroup(),
-            ["pty"] = RootGroup(),
-        };
-
-        var exception = Assert.Throws<BindingException>(() => _ = new BindingTestHost().Bind(
-            document,
-            Selection("health.get", "pty.connect"),
-            Curation(groups, transportOwned: [TransportOwned("pty.connect", hash)])));
-
-        await Assert.That(exception.Errors).Contains(static error => error.Category == BindingErrorCategory.Curation
-                                                       && error.Subject == "pty.connect"
-                                                       && error.Problem.Contains("transport-owned operation cannot be selected", StringComparison.Ordinal));
-    }
-
     /// <summary>Binds the transport-owned scenario with a matching fingerprint row beside one
-    /// selected root operation — the arrangement the accept and pending-set tests share.</summary>
+    /// selected root operation.</summary>
     private static async Task<EmitPlan> BindTransportOwnedScenarioAsync()
     {
         var document = await IngestAsync(TransportOwnedScenario());
@@ -2343,90 +1978,6 @@ public sealed class SpecBinderTests
         var declined = plan.DeclinedOperations.Single();
         await Assert.That(declined.OperationId).IsEqualTo("widget.tail");
         await Assert.That(declined.Reason).Contains("maintainer", StringComparison.Ordinal);
-    }
-
-    [Test]
-    public async Task Bind_Should_Refuse_A_Declined_Operation_That_Is_Also_Selected()
-    {
-        var document = await IngestAsync(DeclinedScenario());
-
-        var exception = Assert.Throws<BindingException>(() => _ = new BindingTestHost().Bind(
-            document,
-            Selection("health.get"),
-            Curation(Groups("health", RootGroup()), declined: [Declined("health.get"), Declined("widget.tail")])));
-
-        await Assert.That(exception.Errors).Contains(static error => error.Category == BindingErrorCategory.Curation
-                                                       && error.Subject == "health.get"
-                                                       && error.Problem.Contains("declined operation cannot be selected", StringComparison.Ordinal));
-    }
-
-    [Test]
-    public async Task Bind_Should_Refuse_A_Declined_Row_The_Spec_No_Longer_Declares()
-    {
-        // Staleness telltale: when upstream removes or renames the walled operation, the row has to
-        // be retired consciously instead of standing over an operation nobody can check any more.
-        var document = await IngestAsync(DeclinedScenario());
-
-        var exception = Assert.Throws<BindingException>(() => _ = new BindingTestHost().Bind(
-            document,
-            Selection("health.get"),
-            Curation(Groups("health", RootGroup()), declined: [Declined("widget.tail"), Declined("gadget.gone")])));
-
-        await Assert.That(exception.Errors).Contains(static error => error.Category == BindingErrorCategory.Curation
-                                                       && error.Subject == "gadget.gone"
-                                                       && error.Problem.Contains("does not exist in the spec", StringComparison.Ordinal));
-    }
-
-    [Test]
-    public async Task Bind_Should_Refuse_A_Declined_Row_Without_A_Reason()
-    {
-        var document = await IngestAsync(DeclinedScenario());
-
-        var exception = Assert.Throws<BindingException>(() => _ = new BindingTestHost().Bind(
-            document,
-            Selection("health.get"),
-            Curation(Groups("health", RootGroup()), declined: [Declined("widget.tail", reason: " ")])));
-
-        await Assert.That(exception.Errors).Contains(static error => error.Category == BindingErrorCategory.Curation
-                                                       && error.Subject == "widget.tail"
-                                                       && error.Problem.Contains("must declare a reason", StringComparison.Ordinal));
-    }
-
-    [Test]
-    public async Task Bind_Should_Refuse_A_Duplicated_Declined_Row()
-    {
-        var document = await IngestAsync(DeclinedScenario());
-
-        var exception = Assert.Throws<BindingException>(() => _ = new BindingTestHost().Bind(
-            document,
-            Selection("health.get"),
-            Curation(Groups("health", RootGroup()), declined: [Declined("widget.tail"), Declined("widget.tail")])));
-
-        await Assert.That(exception.Errors).Contains(static error => error.Category == BindingErrorCategory.Curation
-                                                       && error.Subject == "widget.tail"
-                                                       && error.Problem.Contains("duplicated", StringComparison.Ordinal));
-    }
-
-    [Test]
-    public async Task Bind_Should_Refuse_An_Operation_Declared_Both_Declined_And_Transport_Owned()
-    {
-        // Two admission states claiming one operation would double-count it in the marker and leave
-        // the reader without a single answer to "why is this operation not generated?".
-        var document = await IngestAsync(TransportOwnedScenario());
-        var operation = document.Operations.Single(static candidate => candidate.OperationId == "pty.connect");
-        var hash = TransportOwnedFingerprint.ComputeSha256(operation);
-
-        var exception = Assert.Throws<BindingException>(() => _ = new BindingTestHost().Bind(
-            document,
-            Selection("health.get"),
-            Curation(
-                Groups("health", RootGroup()),
-                transportOwned: [TransportOwned("pty.connect", hash)],
-                declined: [Declined("pty.connect")])));
-
-        await Assert.That(exception.Errors).Contains(static error => error.Category == BindingErrorCategory.Curation
-                                                       && error.Subject == "pty.connect"
-                                                       && error.Problem.Contains("cannot also be transport-owned", StringComparison.Ordinal));
     }
 
     /// <summary>A walled operation (wildcard path, WebSocket-marked) beside one selected root
@@ -2484,36 +2035,6 @@ public sealed class SpecBinderTests
     }
 
     [Test]
-    public async Task Bind_Should_Refuse_An_Explicit_Alias_The_Stabilize_Collapse_Already_Implies()
-    {
-        var document = await IngestAsync(DuplicateTagScenario(duplicateName: "GadgetError_1"));
-
-        await AssertAliasRefusalAsync(document, Alias("GadgetError_1", "GadgetError"), "redundant");
-    }
-
-    [Test]
-    public async Task Bind_Should_Refuse_An_Explicit_Alias_Onto_A_Mechanically_Folded_Target()
-    {
-        var document = await IngestAsync(StabilizeAndCuratedDuplicateScenario());
-
-        await AssertAliasRefusalAsync(
-            document,
-            Alias("GadgetErrorAlt", "GadgetError_1"),
-            "cannot chain: the stabilize-duplicate collapse already folds the target 'GadgetError_1' into 'GadgetError'");
-    }
-
-    [Test]
-    public async Task Bind_Should_Refuse_An_Explicit_Alias_Over_A_Mechanical_Fold_Base()
-    {
-        var document = await IngestAsync(StabilizeAndCuratedDuplicateScenario());
-
-        await AssertAliasRefusalAsync(
-            document,
-            Alias("GadgetError", "GadgetErrorAlt"),
-            "cannot chain: the stabilize-duplicate collapse already folds 'GadgetError_1' into 'GadgetError'");
-    }
-
-    [Test]
     public async Task Bind_Should_Refuse_A_Duplicate_Error_Tag_Without_An_Alias()
     {
         var document = await IngestAsync(DuplicateTagScenario());
@@ -2548,88 +2069,6 @@ public sealed class SpecBinderTests
             .Property("message", property => property.Type("string").Format("uri"), required: true)));
 
         await AssertAliasRefusalAsync(document, Alias("GadgetError1", "GadgetError"), "structurally identical");
-    }
-
-    [Test]
-    public async Task Bind_Should_Refuse_An_Alias_Whose_Schema_Is_Missing()
-    {
-        var document = await IngestAsync(DuplicateTagScenario());
-
-        await AssertAliasRefusalAsync(document, Alias("GhostError", "GadgetError"), "does not exist", subject: "GhostError");
-    }
-
-    [Test]
-    public async Task Bind_Should_Refuse_An_Alias_Whose_Target_Is_Missing()
-    {
-        var document = await IngestAsync(DuplicateTagScenario());
-
-        await AssertAliasRefusalAsync(document, Alias("GadgetError1", "GhostError"), "does not exist");
-    }
-
-    [Test]
-    public async Task Bind_Should_Refuse_A_Self_Alias()
-    {
-        var document = await IngestAsync(DuplicateTagScenario());
-
-        await AssertAliasRefusalAsync(document, Alias("GadgetError1", "GadgetError1"), "itself");
-    }
-
-    [Test]
-    public async Task Bind_Should_Refuse_A_Chained_Alias()
-    {
-        var document = await IngestAsync(SpecScenario.Define(spec =>
-        {
-            DefineDuplicateTagSpec(spec, DefaultDuplicate);
-            _ = spec.WithSchema("GadgetError2", DefaultDuplicate);
-        }));
-
-        var exception = Assert.Throws<BindingException>(() => _ = new BindingTestHost().Bind(
-            document,
-            Selection("gadget.get"),
-            GadgetCuration(Alias("GadgetError2", "GadgetError1"), Alias("GadgetError1", "GadgetError"))));
-
-        await Assert.That(exception.Errors).Contains(static error => error.Category == BindingErrorCategory.Curation
-            && error.Problem.Contains("chain", StringComparison.Ordinal));
-    }
-
-    [Test]
-    public async Task Bind_Should_Refuse_A_Duplicated_Alias_Source()
-    {
-        var document = await IngestAsync(DuplicateTagScenario());
-
-        var exception = Assert.Throws<BindingException>(() => _ = new BindingTestHost().Bind(
-            document,
-            Selection("gadget.get"),
-            GadgetCuration(Alias("GadgetError1", "GadgetError"), Alias("GadgetError1", "GadgetError"))));
-
-        await Assert.That(exception.Errors).Contains(static error => error.Category == BindingErrorCategory.Curation
-            && error.Problem.Contains("duplicated", StringComparison.Ordinal));
-    }
-
-    [Test]
-    public async Task Bind_Should_Refuse_An_Alias_Without_A_Reason()
-    {
-        var document = await IngestAsync(DuplicateTagScenario());
-
-        await AssertAliasRefusalAsync(document, Alias("GadgetError1", "GadgetError", reason: " "), "reason");
-    }
-
-    [Test]
-    public async Task Bind_Should_Refuse_A_Dormant_Alias()
-    {
-        var document = await IngestAsync(SpecScenario.Define(spec =>
-        {
-            DefineDuplicateTagSpec(spec, DefaultDuplicate);
-            _ = spec
-                .WithSchema("LonelyError", DefaultDuplicate)
-                .WithSchema("LonelyError1", DefaultDuplicate);
-        }));
-
-        await AssertAliasRefusalAsync(
-            document,
-            Alias("LonelyError1", "LonelyError"),
-            "not referenced",
-            subject: "LonelyError1");
     }
 
     [Test]

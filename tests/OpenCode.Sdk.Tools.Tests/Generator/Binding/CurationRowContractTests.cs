@@ -79,7 +79,7 @@ public sealed class CurationRowContractTests
         }
 
         var refusal = await BindContractRowAsync(propertyName, row);
-        await Assert.That(refusal.Errors.Single(error => error.Problem == reasonProblem)).IsEqualTo(new BindingError(BindingErrorCategory.Curation, subject, reasonProblem));
+        await Assert.That(refusal.Errors.Where(error => error.Problem == reasonProblem)).IsEquivalentTo([new BindingError(BindingErrorCategory.Curation, subject, reasonProblem)], CollectionOrdering.Matching);
 
         reason.SetValue(row, "Scenario row has a reviewed reason.");
         await Assert.That(ValidateRows(property, row)).IsEmpty();

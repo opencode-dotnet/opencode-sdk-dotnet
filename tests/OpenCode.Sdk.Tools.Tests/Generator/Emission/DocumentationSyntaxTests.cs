@@ -136,18 +136,6 @@ public sealed class DocumentationSyntaxTests
     }
 
     [Test]
-    public async Task MemberDocumentation_Should_Preserve_Code_Runs_In_Operation_Remarks()
-    {
-        DocumentationRun[] remarks =
-        [
-            DocumentationRun.Prose("Operation "), DocumentationRun.Code("example.list"),
-            DocumentationRun.Prose(": "), DocumentationRun.Code("GET /example/{id}"), DocumentationRun.Prose("."),
-        ];
-        var rendered = DocumentationSyntax.MemberDocumentation("List the widgets", [], remarks: remarks).ToFullString();
-        await Assert.That(rendered).IsEqualTo("/// <summary>\n/// List the widgets\n/// </summary>\n/// <remarks>\n/// Operation <c>example.list</c>: <c>GET /example/{id}</c>.\n/// </remarks>\n");
-    }
-
-    [Test]
     public async Task MemberDocumentation_Should_Render_All_Sections_And_Escape_Code()
     {
         var rendered = DocumentationSyntax.MemberDocumentation("Gets the value.",

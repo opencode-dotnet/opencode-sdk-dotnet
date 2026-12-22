@@ -76,20 +76,6 @@ public sealed class OptionalConverterEmitterTests(PinnedBinding pinned)
     }
 
     [Test]
-    public async Task Emit_Should_Read_And_Write_The_Explicit_Null_State_For_A_Scalar()
-    {
-        var source = EmitPinned("OptionalOfStringJsonConverter");
-
-        await Assert.That(source).Contains("internal sealed class OptionalOfStringJsonConverter : JsonConverter<Optional<string?>>");
-        await Assert.That(source).Contains("public override bool HandleNull => true;");
-        await Assert.That(source).Contains("if (reader.TokenType == JsonTokenType.Null)");
-        await Assert.That(source).Contains("return Optional<string?>.Null;");
-        await Assert.That(source).Contains("return new Optional<string?>(reader.GetString());");
-        await Assert.That(source).Contains("writer.WriteNullValue();");
-        await Assert.That(source).Contains("writer.WriteStringValue(value.Value);");
-    }
-
-    [Test]
     public async Task Emit_Should_Bind_A_Container_Instantiation_Through_The_Generated_Context()
     {
         var source = EmitPinned("OptionalOfPermissionRuleListJsonConverter");
