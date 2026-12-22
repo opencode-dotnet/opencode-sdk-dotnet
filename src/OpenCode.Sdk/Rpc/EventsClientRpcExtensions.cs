@@ -14,9 +14,9 @@ public static class EventsClientRpcExtensions
     /// <param name="cancellationToken">The cancellation token; the enumerator token is also observed.</param>
     /// <returns>The lazy stream of the definition's events.</returns>
     /// <remarks>
-    /// This is one more subscription on the client's shared event feed. It selects nothing at the feed,
-    /// as upstream's facade does, so queued unrelated events count against its 4,096-event queue.
-    /// Only the descriptor's event type is yielded. The stream skips server.connected markers;
+    /// This is one more subscription on the client's shared event feed. It selects the descriptor's
+    /// event type at the feed, as upstream's facade does, so unrelated events never count against its
+    /// 4,096-event queue. Only the descriptor's event type is yielded. The stream skips server.connected markers;
     /// a consumer that must see every gap reads those markers on a separate subscription.
     /// </remarks>
     /// <exception cref="ArgumentNullException"><paramref name="client"/> or <paramref name="rpcEvent"/> is null.</exception>

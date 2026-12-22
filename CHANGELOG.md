@@ -14,6 +14,9 @@ Nightly builds of `master` are on
 - When a very long line of server output was cut in the middle of a character such as an emoji, the
   line in an `OpenCodeServerOutput` snapshot, or the stderr quoted in a startup failure's message,
   could start with a broken character. The cut now falls between characters.
+- Events of other types no longer fill the queue of a typed plugin RPC subscription
+  (`client.Events.SubscribeAsync(rpcEvent)`). A slow reader could get an
+  `OpenCodeEventSubscriberOverflowException` because of events it had not asked for.
 
 ## [2.2.0] - 2026-12-20
 

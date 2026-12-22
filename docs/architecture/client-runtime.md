@@ -1,6 +1,6 @@
 # Client Runtime Architecture
 
-Date: 2026-12-20
+Date: 2026-12-22
 
 Canonical current rules for client construction, transport ownership, API errors, streams, and the
 local server launcher. Protocol and generated-model rules live in
@@ -794,7 +794,7 @@ resolves the message's network window from those carried traits.
 ## Typed plugin RPC
 
 - A consumer declares a plugin's RPC definition once as descriptor objects, upstream's
-  `makeRpc` over a definition (`packages/client/src/promise/rpc.ts:53-143`,
+  `makeRpc` over a definition (`packages/client/src/promise/rpc.ts:53-148`,
   `packages/schema/src/rpc.ts:43-47` at the pin). `RpcDefinition` holds the RPC id;
   `Method(name, input, output)` makes an `RpcMethod<TInput, TOutput>` and `Event(name, data)` an
   `RpcEventDefinition<TData>`, each carrying the consumer's source-generated `JsonTypeInfo<T>`.
@@ -824,7 +824,7 @@ resolves the message's network window from those carried traits.
   `Exception.GetType()`, and `ErrorData`, because `Data` would hide `Exception.Data` (CS0114)
   (maintainer's decision, 2026-11-15). These are the two RPC
   error models the raw door admits for `rpc.call`, unwrapped into upstream's shape
-  (`promise/rpc.ts:114-119`). Canon states it as: the facade recognises upstream's error
+  (`promise/rpc.ts:119-124`). Canon states it as: the facade recognises upstream's error
   model and, additionally, the second RPC error model the raw door already admits; it refuses
   nothing upstream accepts, so it is not a divergence (the lead's ruling, 2026-11-15). Every other failure propagates unchanged, as the same instance:
   other declared errors, an error body that did not parse, transport failures and
@@ -834,12 +834,12 @@ resolves the message's network window from those carried traits.
   arrives as `UnknownOpenCodeError` and propagates as an `OpenCodeApiException`.
 - `client.Events.SubscribeAsync(rpcEvent, cancellationToken)` is one more subscription on the
   shared feed ([Server-sent events](#server-sent-events); ADR-0041), entered on its first move as
-  upstream subscribes inside its generator. It selects nothing at the feed, as upstream's facade
-  passes no types (`promise/rpc.ts:70`), so queued unrelated events count against its queue
-  bound ([Server-sent events](#server-sent-events)) and a slow consumer can overflow on
-  unrelated traffic, as upstream's can. It yields only `EventRpc` events whose type is
-  ordinally `rpc.{id}.{name}` and skips every other event, `server.connected` markers included
-  (`promise/rpc.ts:72`). A consumer that needs every gap marker reads `server.connected` on a
+  upstream subscribes inside its generator. It selects its own `rpc.{id}.{name}` type at the
+  feed, as upstream's facade does (`promise/rpc.ts:75`), so unrelated events consume none of its
+  queue bound ([Server-sent events](#server-sent-events)); the shared source still sends no types
+  query. The feed also admits `server.connected` markers, so it yields only `EventRpc` events
+  whose type is ordinally `rpc.{id}.{name}` and skips every other event, those markers included
+  (`promise/rpc.ts:77`). A consumer that needs every gap marker reads `server.connected` on a
   separate subscription and applies the feed's admission and refresh rules above; connection
   state coalesces and is not a transition log, so watching it can miss a reconnect. Each item
   is an `RpcEventPayload` whose `Data` is the definition's data type, the .NET projection of
@@ -853,22 +853,22 @@ resolves the message's network window from those carried traits.
   enumeration and ends that subscription, so `RpcEventPayload<TData>.Data` is never null. Any
   other exception from that metadata propagates unchanged.
 - Recorded divergences (ADR-0031):
-  - Upstream's promise facade returns the output and event data undecoded (`promise/rpc.ts:113`,
-    `:73-75`); a typed .NET result must decode, and the SDK follows the Effect facade, which decodes
+  - Upstream's promise facade returns the output and event data undecoded (`promise/rpc.ts:118`,
+    `:78-80`); a typed .NET result must decode, and the SDK follows the Effect facade, which decodes
     and fails its call or stream on a decode failure (`packages/client/src/effect/rpc.ts:57`,
-    `:79`). Reason: the idiomatic form of a typed result. Reversal: consumers ask to receive
+    `:80`). Reason: the idiomatic form of a typed result. Reversal: consumers ask to receive
     unreadable data instead of a failure.
   - No `on(name, handler)` callback. Upstream's promise helper has one
-    (`promise/rpc.ts:126-138`); its Effect helper does not (`effect/rpc.ts:27-31`). A background
+    (`promise/rpc.ts:131-143`); its Effect helper does not (`effect/rpc.ts:27-31`). A background
     loop that reports failures only to the console hides them; a consumer runs `await foreach`
     in its own task instead. Reason: the idiomatic .NET form (maintainer's decision,
     2026-11-15, #846). Reversal: a consumer need that `await foreach` cannot meet.
   - Cancellation throws `OperationCanceledException` carrying the caller's token, where
-    upstream's subscription ends quietly on abort (`promise/rpc.ts:71`, `:77-78`). Reason: the
+    upstream's subscription ends quietly on abort (`promise/rpc.ts:76`, `:82-83`). Reason: the
     SDK-wide cancellation contract ([Error channels](#error-channels)). Reversal: a change to
     that contract.
   - No `Unknown RPC event` refusal. Upstream looks an event name up in its local definition's
-    event map and refuses a missing one (`promise/rpc.ts:62`). The SDK has no name-based
+    event map and refuses a missing one (`promise/rpc.ts:66`). The SDK has no name-based
     lookup: building a descriptor with `RpcDefinition.Event` is the consumer's declaration, and
     nothing checks it against the events the plugin registers on the server. Reason: the
     descriptor is the definition, so there is no map to look a name up in. Reversal: an SDK
