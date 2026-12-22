@@ -105,7 +105,7 @@ internal static class RecordReaderPolicy
             var names = new SortedSet<string>(StringComparer.Ordinal);
             arms.Add(union.Name, names);
             foreach (var name in union.Variants.Where(variant => rollout.Contains((union.Name, variant.TypeName))
-                         && !variant.IsNestedUnion && variant.MarkerWireName == union.MarkerWireName)
+                         && !variant.IsNestedUnion)
                          .Select(static variant => variant.TypeName))
             {
                 if (!objects.TryGetValue(name, out var model))

@@ -29,7 +29,7 @@ internal static class MetadataUnionOracleEmitter
     internal static GeneratedSource Converter(UnionPlan union, EmitPlan plan, string? converterName = null)
     {
         var name = converterName ?? ConverterNamePolicy.Of(union.ConceptName);
-        var entries = union.Variants.Where(variant => variant.MarkerWireName == union.MarkerWireName)
+        var entries = union.Variants
             .Select(static variant => $"[{Quote(variant.Tag)}] = typeof({variant.TypeName}),")
             .Concat(union.KnownImpossibleTags.Select(static tag => $"[{Quote(tag)}] = null,"));
         var prefix = union.PrefixVariant is { } arm

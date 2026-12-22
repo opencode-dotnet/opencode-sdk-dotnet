@@ -57,7 +57,6 @@ internal static class UnionHoistPlanData
         {
             TypeName = typeName,
             Tag = typeName,
-            MarkerWireName = "type",
         };
 
     public static UnionVariantPlan NestedArm(string unionName) =>
@@ -65,7 +64,6 @@ internal static class UnionHoistPlanData
         {
             TypeName = unionName,
             Tag = unionName,
-            MarkerWireName = "type",
             IsNestedUnion = true,
         };
 

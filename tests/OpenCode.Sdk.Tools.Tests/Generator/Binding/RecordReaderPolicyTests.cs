@@ -223,14 +223,13 @@ public sealed class RecordReaderPolicyTests(PinnedBinding pinned)
     {
         var open = Variant("Open", "open") with { EmitsExtensionData = true };
         var record = Variant("Selected", "selected");
-        var selectedUnion = Union("IToolContent", Arm("Selected"), Arm("Open"), NestedArm("INested"),
-            Arm("Mismatch") with { MarkerWireName = "other" }) with
+        var selectedUnion = Union("IToolContent", Arm("Selected"), Arm("Open"), NestedArm("INested")) with
         {
             PrefixVariant = new() { TypeName = "Prefix", Prefix = "rpc.", MarkerWireName = "type" },
         };
         var otherUnion = Union("IOther", Arm("Selected"));
         var selected = RecordReaderPolicy.Select([open, record], [selectedUnion, otherUnion], out var arms,
-            new HashSet<(string, string)> { ("IToolContent", "Selected"), ("IToolContent", "Open"), ("IToolContent", "INested"), ("IToolContent", "Mismatch") });
+            new HashSet<(string, string)> { ("IToolContent", "Selected"), ("IToolContent", "Open"), ("IToolContent", "INested") });
         await Assert.That(selected.Keys).IsEquivalentTo(["Selected"], CollectionOrdering.Matching);
         await Assert.That(arms.Keys).IsEquivalentTo(["IOther", "IToolContent"], CollectionOrdering.Matching);
         await Assert.That(arms["IToolContent"]).IsEquivalentTo(["Selected"], CollectionOrdering.Matching);

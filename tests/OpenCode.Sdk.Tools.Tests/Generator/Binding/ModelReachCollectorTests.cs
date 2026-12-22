@@ -225,7 +225,6 @@ public sealed class ModelReachCollectorTests
         {
             TypeName = typeName,
             Tag = typeName,
-            MarkerWireName = Marker,
         };
 
     private static string RouteOf(string operationId) => $"/api/{operationId.Replace('.', '/')}";

@@ -46,7 +46,6 @@ internal sealed class ErrorUnionBinder(SchemaBindingContext context)
             {
                 TypeName = typeName,
                 Tag = marker.Value,
-                MarkerWireName = marker.PropertyName,
             };
             variants.Add(variant);
             admitted.Add(key, variant);

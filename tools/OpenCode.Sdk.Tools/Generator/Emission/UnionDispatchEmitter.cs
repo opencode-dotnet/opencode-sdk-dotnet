@@ -63,7 +63,6 @@ internal static class UnionDispatchEmitter
         var dictionaryType = TypeSyntaxEmitter.Generic("Dictionary", markerType, valueType);
         var entries = union
             .Variants
-            .Where(variant => string.Equals(variant.MarkerWireName, union.MarkerWireName, StringComparison.Ordinal))
             .Select(static variant => new KeyValuePair<string, string?>(variant.Tag, variant.TypeName))
             .Concat(union.KnownImpossibleTags.Select(static tag => new KeyValuePair<string, string?>(tag, null)))
             .OrderBy(static entry => entry.Key, StringComparer.Ordinal)
