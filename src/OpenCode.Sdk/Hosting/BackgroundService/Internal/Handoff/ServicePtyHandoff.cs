@@ -35,6 +35,12 @@ internal sealed class ServicePtyHandoff(IServiceFileSystem fileSystem, TimeProvi
     /// <summary>Upstream's fallback expiry for a sidecar that carries no ticket (<c>publish</c> in <c>pty-handoff.ts</c>).</summary>
     private static readonly TimeSpan NullSidecarLifetime = TimeSpan.FromSeconds(30);
 
+    /// <summary>
+    /// Upstream's <c>HANDOFF_TIMEOUT</c> (<c>pty-handoff.ts</c>): the handoff saves running Code Mode scripts before it
+    /// answers, so the ticket request waits at least this long whatever shorter bound its caller passes.
+    /// </summary>
+    private static readonly TimeSpan TicketRequestFloor = TimeSpan.FromSeconds(3);
+
     /// <inheritdoc />
     public async Task PrepareAsync(
         string registrationFile,
@@ -139,7 +145,8 @@ internal sealed class ServicePtyHandoff(IServiceFileSystem fileSystem, TimeProvi
 
     /// <summary>
     /// The handoff route through the SDK's own request pipeline — the transport, credential, and
-    /// status mapping every generated door uses — with the answer kept raw, under the request bound.
+    /// status mapping every generated door uses — with the answer kept raw, under the caller's
+    /// request bound but never less than <see cref="TicketRequestFloor"/>.
     /// </summary>
     private async Task<ServiceHandoffTicketResponse> RequestTicketAsync(
         ServiceRegistration registration,
@@ -151,7 +158,7 @@ internal sealed class ServicePtyHandoff(IServiceFileSystem fileSystem, TimeProvi
             Endpoint = registration.Endpoint,
             Password = registration.Password,
         }, time);
-        using var deadline = TimedCancellation.Create(timeout, time);
+        using var deadline = TimedCancellation.Create(timeout > TicketRequestFloor ? timeout : TicketRequestFloor, time);
         using var bound = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, deadline.Token);
         return await pipeline
             .ExecuteAsync("experimental.persistentPty.handoff", HttpMethod.Post, OpenCodeRoutes.PersistentPtys.Handoff, ServiceHandoffTicketAdapter.Instance, options: null, bound.Token)

@@ -20,6 +20,23 @@ Nightly builds of `master` are on
 - An idle persistent terminal no longer yields a `PersistentPtyUnknownFrame` of type `keepalive`
   every 20 seconds: the SDK drops these messages, as opencode's own clients ignore them. One that
   arrives before the `attached` frame no longer makes `ConnectAsync` fail.
+- On Linux and macOS, every stop of the background service, such as `OpenCodeServer.StopAsync`, a
+  restart, or an `EnsureAsync` replacement, now waits about eleven and a half seconds after
+  `SIGTERM` before it sends `SIGKILL`, up from about five. This covers the service's own 10-second
+  shutdown deadline and the 1.5 seconds it allows for flushing its logs, so a slow shutdown is no
+  longer cut short. On Windows the first step already ends the process, so only the longest wait
+  for it to disappear changes.
+- When a background service process dies of an illegal instruction (`SIGILL` on Linux and macOS,
+  exit status `0xC000001D` on Windows), the `EnsureAsync` failure now adds opencode's advice that
+  the CPU may be too old, with a link to its troubleshooting page.
+- When the SDK hands over persistent terminals before it stops or replaces the background service,
+  the handoff request now gets at least three seconds. The shorter limit could end the terminals
+  when saving running scripts took longer.
+- A background service started from an AppImage app no longer inherits `APPIMAGE`, `APPDIR`, `ARGV0`
+  and `OWD`, which tools could mistake for their own. To pass one, set it in `Environment` by its
+  exact uppercase name.
+- When a background service process exits with stderr still open, `EnsureAsync` now treats that
+  startup attempt as finished once 100 ms have elapsed since it detected the exit.
 
 ## [2.2.0] - 2026-12-20
 

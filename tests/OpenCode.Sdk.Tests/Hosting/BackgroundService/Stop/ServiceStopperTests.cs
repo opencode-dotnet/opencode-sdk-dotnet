@@ -24,7 +24,7 @@ public sealed class ServiceStopperTests
     private static readonly string SidecarContent = new FixtureLoader().LoadJson("BackgroundService.pty-handoff-valid.json");
     private static readonly ProcessIdentity Live = new(RegisteredPid, new DateTime(2026, 9, 20, 9, 0, 0, DateTimeKind.Utc));
 
-    /// <summary>The pin's 50 ms × 100 poll, accelerated: each rung looks four times, 2 ms apart.</summary>
+    /// <summary>The pin's 50 ms × 230 poll, accelerated: each rung looks four times, 2 ms apart.</summary>
     private static readonly ServiceTiming Timing = new(
         RequestTimeout: TimeSpan.FromSeconds(2),
         PollInterval: TimeSpan.FromMilliseconds(1),

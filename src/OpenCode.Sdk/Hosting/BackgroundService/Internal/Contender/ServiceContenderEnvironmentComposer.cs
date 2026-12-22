@@ -6,7 +6,10 @@ namespace OpenCode.Sdk.Internal;
 /// <summary>The pinned client's exact-key environment spread and platform-specific spawn resolution.</summary>
 internal static class ServiceContenderEnvironmentComposer
 {
-    /// <summary>Overwrites exact spellings, retaining null markers until spawn resolution.</summary>
+    /// <summary>The AppImage runtime's variables, which a spawned service could mistake for its own (<c>appImageEnv</c> in <c>service-contender.ts</c>).</summary>
+    private static readonly string[] AppImageVariables = ["APPIMAGE", "APPDIR", "ARGV0", "OWD"];
+
+    /// <summary>Drops the four inherited AppImage variables before applying the caller's exact-key overlay.</summary>
     public static Dictionary<string, string?> Overlay(IDictionary inherited, IReadOnlyDictionary<string, string?> overlay)
     {
         var merged = new Dictionary<string, string?>(StringComparer.Ordinal);
@@ -16,6 +19,11 @@ internal static class ServiceContenderEnvironmentComposer
             {
                 merged[key] = value;
             }
+        }
+
+        foreach (var key in AppImageVariables)
+        {
+            merged[key] = null;
         }
 
         foreach (var entry in overlay)

@@ -2,9 +2,9 @@ namespace OpenCode.Sdk.Internal;
 
 /// <summary>
 /// One detached Ensure contender as the election loop sees it — the pinned client's
-/// <c>ServiceContender</c> (<c>service-contender.ts</c>): whether it finished the way Node's
-/// <c>close</c> event means it, whether it exited 0, the failure to report, and the release that
-/// gives its retention up. Disposal closes handles and never signals.
+/// <c>ServiceContender</c> (<c>service-contender.ts</c>): whether it finished, whether it exited 0,
+/// the failure to report, and the release that gives its retention up. Disposal closes its process
+/// handle; it never signals, and the stderr drain keeps running.
 /// </summary>
 internal interface IServiceContender : IDisposable
 {
@@ -12,8 +12,9 @@ internal interface IServiceContender : IDisposable
     public int ProcessId { get; }
 
     /// <summary>
-    /// Gets whether the contender finished: an observation error, or its stderr reached
-    /// end-of-stream and its exit was observed — upstream's <c>contenderFinished</c>.
+    /// Gets whether the contender finished: an observation error, or its exit was observed and
+    /// either its stderr reached end-of-stream or 100 ms have passed since — upstream's
+    /// <c>contenderFinished</c>.
     /// </summary>
     public bool Finished { get; }
 

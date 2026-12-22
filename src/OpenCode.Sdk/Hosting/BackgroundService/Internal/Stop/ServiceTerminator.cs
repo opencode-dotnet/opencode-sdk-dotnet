@@ -10,7 +10,7 @@ namespace OpenCode.Sdk.Internal;
 /// can disappear or change hands before the signalled process exits, and only that process tells
 /// whether it stopped, so the escalation follows it, while a successor's record is never removed.
 /// The poll is the pinned client's own schedule (<c>stopPollInterval</c> × <c>stopPollAttempts</c>,
-/// 50 ms and 100 at the pin), and the SDK's addition is what it looks at: the process identity, so
+/// 50 ms and 230 at the pin), and the SDK's addition is what it looks at: the process identity, so
 /// the pid is signalled only while the process under it is the one first seen, and a pid that was
 /// reused reads as the registered process being gone, while an unreaped child of this process is
 /// waited for until reaped. The one failure is a process still running after the kill rung; the

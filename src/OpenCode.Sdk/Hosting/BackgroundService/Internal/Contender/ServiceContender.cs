@@ -11,15 +11,16 @@ namespace OpenCode.Sdk.Internal;
 /// <summary>
 /// One detached Ensure contender: the pid the spawn reported, finished/failure observation in the
 /// shape of the pinned client's <c>close</c>/<c>error</c> events, and the final 8 KiB of stderr.
-/// Finished means what Node's <c>close</c> means: the stderr pipe reached end-of-stream and the
-/// process exit was observed, so the exit code is known whenever the election reads it. From the
-/// spawn on, the contender watches for its exit on a backoff with no parked thread, beside the
-/// drain rather than after it — the pipe closes a moment before the process becomes reapable, and
-/// a grandchild can hold it open long after — and on Unix it reaps the pid itself, even after
-/// disposal, because the host that spawned it is the only one that can. The contender never
-/// kills: <see cref="Release"/> stops retention while the drain keeps consuming, and disposal
-/// closes handles without signalling. Either way a released contender may still win the election
-/// it was started for.
+/// Finished means what the pinned client's <c>exited</c> means: Node's <c>close</c> (the stderr
+/// pipe reached end-of-stream and the process exit was observed), or <see cref="StderrDrain"/>
+/// after a poll first observed the exit, whichever comes first, so the exit code is known whenever
+/// the election reads it. From the spawn on, the contender watches for its exit on a backoff with
+/// no parked thread, beside the drain rather than after it — the pipe closes a moment before the
+/// process becomes reapable, and a grandchild can hold it open long after — and on Unix it reaps
+/// the pid itself, even after disposal, because the host that spawned it is the only one that can.
+/// The contender never kills: <see cref="Release"/> stops retention while the drain keeps
+/// consuming, and disposal closes only the process handle. Either way a released contender may
+/// still win the election it was started for.
 /// </summary>
 internal sealed class ServiceContender : IServiceContender
 {
@@ -34,6 +35,16 @@ internal sealed class ServiceContender : IServiceContender
     /// <summary>Windows' still-running sentinel for <c>GetExitCodeProcess</c>.</summary>
     private const uint StillActive = 259;
 
+    /// <summary>Windows' <c>STATUS_ILLEGAL_INSTRUCTION</c>, the pinned client's <c>windowsIllegalInstruction</c>.</summary>
+    private const uint WindowsIllegalInstruction = 0xC000001D;
+
+    /// <summary><c>SIGILL</c>, signal 4 on Linux and macOS alike (<see cref="PosixSignalNames"/>).</summary>
+    private const int PosixIllegalInstruction = 4;
+
+    /// <summary>The pinned client's <c>unsupportedCpuHint</c>, after the SDK's own closing period.</summary>
+    private const string UnsupportedCpuHint =
+        " If this happens on every start, this CPU may be too old for OpenCode: https://opencode.ai/docs/troubleshooting#illegal-instruction-at-startup";
+
     /// <summary>Return immediately rather than wait: the observation poll never blocks.</summary>
     private const int WaitNoHang = 1;
 
@@ -46,8 +57,14 @@ internal sealed class ServiceContender : IServiceContender
     /// <summary>The exit watch's slowest cadence, the one a long-lived service settles on.</summary>
     private static readonly TimeSpan ExitWatchCap = TimeSpan.FromSeconds(1);
 
+    /// <summary>
+    /// The pinned client's <c>stderrDrain</c> (<c>service-contender.ts</c>): how long an exited
+    /// contender's stderr may stay open before it counts as finished anyway, because a process the
+    /// server started can inherit the pipe and hold it open long after the server exits.
+    /// </summary>
+    private static readonly TimeSpan StderrDrain = TimeSpan.FromMilliseconds(100);
+
     private readonly Lock _gate = new();
-    private readonly Stream _stderr;
     private readonly SafeProcessHandle? _process;
     private readonly TimeProvider _time;
     /// <summary>The handoff ticket's UTF-8 bytes, matched in the raw tail so a cut cannot split a match.</summary>
@@ -68,12 +85,14 @@ internal sealed class ServiceContender : IServiceContender
     /// <summary>How the process ended, once a poll learned it; unknown when another reaper took the pid first.</summary>
     private ChildExitStatus? _exit;
 
+    /// <summary>The clock's timestamp when a poll first learned <see cref="_exit"/>; the stderr drain runs from it.</summary>
+    private long _exitObservedAt;
+
     public ServiceContender(int processId, Stream stderr, SafeProcessHandle? process, string? redact, TimeProvider time)
     {
         ArgumentNullException.ThrowIfNull(stderr);
 
         ProcessId = processId;
-        _stderr = stderr;
         _process = process;
         _time = time;
         _redact = string.IsNullOrEmpty(redact) ? null : Encoding.UTF8.GetBytes(redact);
@@ -81,7 +100,7 @@ internal sealed class ServiceContender : IServiceContender
 
         // Hot until the first read suspends: the drain owns no caller, only the pipe, and every
         // fault it can see is folded into the error slot — nothing escapes unobserved.
-        _ = ObserveAsync();
+        _ = ObserveAsync(stderr);
     }
 
     /// <summary>Gets the spawned pid. For a Windows batch shim this is the cmd.exe host, never the server: the election reads the service pid from the registration.</summary>
@@ -95,7 +114,8 @@ internal sealed class ServiceContender : IServiceContender
             lock (_gate)
             {
                 PollExitLocked();
-                return _error is not null || (_endOfStderr && ExitObservedLocked());
+                return _error is not null
+                       || (ExitObservedLocked() && (_endOfStderr || _time.GetElapsedTime(_exitObservedAt) >= StderrDrain));
             }
         }
     }
@@ -155,12 +175,31 @@ internal sealed class ServiceContender : IServiceContender
             PollExitLocked();
             if (_exit is { } exit && (exit.Signal is not null || exit.ExitCode is not (null or 0)))
             {
-                return new OpenCodeServerException(WithStderrLocked(
-                    $"The background service contender (pid {ProcessId.ToString(CultureInfo.InvariantCulture)}) {exit.Describe()}."));
+                return new OpenCodeServerException(WithStderrLocked(DescribeExit(ProcessId, exit, IsWindows)));
             }
 
             return null;
         }
+    }
+
+    /// <summary>
+    /// The failure sentence for an exit, before the stderr tail. It carries the pinned client's
+    /// <c>unsupportedCpuHint</c> (<c>service-contender.ts</c>) only when the platform itself reports
+    /// an illegal instruction — a POSIX termination by <c>SIGILL</c>, or Windows' exit status
+    /// <c>STATUS_ILLEGAL_INSTRUCTION</c> — as upstream's <c>contenderFailure</c> does. It is advice,
+    /// not a diagnosis: an exit status cannot tell a missing CPU feature from another cause.
+    /// </summary>
+    /// <param name="processId">The contender's pid.</param>
+    /// <param name="exit">How the contender ended.</param>
+    /// <param name="isWindows">Whether the status is a Windows exit code rather than a POSIX wait status.</param>
+    /// <returns>The sentence, ending with the advisory when it applies.</returns>
+    internal static string DescribeExit(int processId, ChildExitStatus exit, bool isWindows)
+    {
+        var sentence = $"The background service contender (pid {processId.ToString(CultureInfo.InvariantCulture)}) {exit.Describe()}.";
+        var illegalInstruction = isWindows
+            ? exit.ExitCode is { } code && unchecked((uint)code) == WindowsIllegalInstruction
+            : exit.Signal == PosixIllegalInstruction;
+        return illegalInstruction ? sentence + UnsupportedCpuHint : sentence;
     }
 
     /// <summary>
@@ -178,8 +217,10 @@ internal sealed class ServiceContender : IServiceContender
     }
 
     /// <summary>
-    /// Closes the pipe and the process handle without signalling or killing. On Unix the exit
-    /// watch outlives disposal until it reaps the pid; on Windows there is nothing to reap.
+    /// Closes the process handle without signalling or killing. The pipe stays with the drain,
+    /// which closes it at end-of-stream: a process the contender started can outlive it and still
+    /// write there, and upstream keeps reading a forgotten contender too. On Unix the exit watch
+    /// outlives disposal until it reaps the pid; on Windows there is nothing to reap.
     /// </summary>
     public void Dispose()
     {
@@ -195,8 +236,6 @@ internal sealed class ServiceContender : IServiceContender
             _disposed = true;
             _process?.Dispose();
         }
-
-        _stderr.Dispose();
     }
 
     /// <summary>
@@ -323,7 +362,7 @@ internal sealed class ServiceContender : IServiceContender
                 GetExitCodeProcess(handle, out var code) &&
                 code != StillActive)
             {
-                _exit = new ChildExitStatus { ExitCode = (int)code };
+                ObserveExitLocked(new ChildExitStatus { ExitCode = (int)code });
             }
 
             return;
@@ -337,23 +376,30 @@ internal sealed class ServiceContender : IServiceContender
         var waited = WaitPid(ProcessId, out var status, WaitNoHang);
         if (waited == ProcessId)
         {
-            _exit = ChildExitStatus.FromWaitStatus(status);
+            ObserveExitLocked(ChildExitStatus.FromWaitStatus(status));
         }
         else if (waited < 0 && Marshal.GetLastWin32Error() == NoChild)
         {
-            _exit = ChildExitStatus.Unknown;
+            ObserveExitLocked(ChildExitStatus.Unknown);
         }
     }
 
+    /// <summary>Records the exit the first poll learned, and when, so the stderr drain can run from it.</summary>
+    private void ObserveExitLocked(ChildExitStatus exit)
+    {
+        _exit = exit;
+        _exitObservedAt = _time.GetTimestamp();
+    }
+
     /// <summary>The contender's whole observation: the exit watch and the stderr drain, side by side.</summary>
-    private async Task ObserveAsync()
+    private async Task ObserveAsync(Stream stderr)
     {
         var watch = WatchExitAsync();
-        await DrainStderrAsync().ConfigureAwait(false);
+        await DrainStderrAsync(stderr).ConfigureAwait(false);
         await watch.ConfigureAwait(false);
     }
 
-    private async Task DrainStderrAsync()
+    private async Task DrainStderrAsync(Stream stderr)
     {
         try
         {
@@ -362,14 +408,14 @@ internal sealed class ServiceContender : IServiceContender
             // pending read holds no thread on either. The drain owns the stream from here and
             // closes it at end-of-stream.
 #if NET
-            await using (_stderr.ConfigureAwait(false))
+            await using (stderr.ConfigureAwait(false))
             {
-                await DrainPipeAsync(_stderr).ConfigureAwait(false);
+                await DrainPipeAsync(stderr).ConfigureAwait(false);
             }
 #else
-            using (_stderr)
+            using (stderr)
             {
-                await DrainPipeAsync(_stderr).ConfigureAwait(false);
+                await DrainPipeAsync(stderr).ConfigureAwait(false);
             }
 #endif
         }
@@ -377,8 +423,7 @@ internal sealed class ServiceContender : IServiceContender
         {
             lock (_gate)
             {
-                // Disposal closes the pipe under the drain; that race is the drain ending, not a
-                // contender failing.
+                // A disposed contender has no failure left to report.
                 if (!_disposed)
                 {
                     _error ??= exception;

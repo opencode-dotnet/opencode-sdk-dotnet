@@ -1,15 +1,16 @@
 using System.Globalization;
 using System.Text;
 using OpenCode.Sdk.Internal;
+using OpenCode.Sdk.Tests.Streaming.Support;
 using OpenCode.Sdk.Tests.Support;
 
 namespace OpenCode.Sdk.Tests.Hosting.BackgroundService.Contender;
 
 /// <summary>
 /// The contender's retained stderr as diagnostics read it. The stderr is an in-memory stream, which
-/// the drain consumes to its end inside the constructor, so every verdict is decided before the
-/// first assertion. The pid is this process, never a child of it: a POSIX exit poll reads that as
-/// reaped elsewhere, and a Windows poll has no handle to read.
+/// the drain consumes to its end inside the constructor unless a test holds its read, so every
+/// verdict is decided before the assertion that reads it. The pid is this process, never a child of
+/// it: a POSIX exit poll reads that as reaped elsewhere, and a Windows poll has no handle to read.
 /// </summary>
 public sealed class ServiceContenderTests
 {
@@ -108,6 +109,26 @@ public sealed class ServiceContenderTests
         await Assert.That(contender.TryGetFailure()).IsNull();
     }
 
+    [Test]
+    public async Task Dispose_Should_Leave_An_Open_Stderr_To_The_Drain()
+    {
+        Action? endPipe = null;
+        using var stderr = new ControlledReadStream((_, _) =>
+        {
+            // Continuations run inline, so the drain has seen the end of the pipe when this returns.
+            var end = new TaskCompletionSource<int>();
+            endPipe = () => end.SetResult(0);
+            return end.Task;
+        });
+        using var contender = Contender(stream: stderr);
+
+        contender.Dispose();
+
+        await Assert.That(stderr.CanRead).IsTrue().Because("a process that outlives the contender can still write to the pipe");
+        endPipe!();
+        await Assert.That(stderr.CanRead).IsFalse().Because("the drain closes the pipe at its end");
+    }
+
     /// <summary>Our own pid cannot be our child: POSIX waitpid reports ECHILD, not an exit code.</summary>
     [Test]
     public async Task Finished_Should_Report_An_Unknown_Exit_At_Stderr_End_When_The_Pid_Is_Not_Our_Child()
@@ -134,6 +155,27 @@ public sealed class ServiceContenderTests
         contender.Release();
 
         await Assert.That(contender.Stderr).IsEqualTo(string.Empty);
+    }
+
+    /// <summary>
+    /// The pinned client's advisory (<c>unsupportedCpuHint</c>, <c>service-contender.ts</c>) follows
+    /// the platform's own illegal-instruction report: a POSIX termination by SIGILL, or the Windows
+    /// exit status 0xC000001D. Another signal carries none.
+    /// </summary>
+    [Test]
+    [Arguments(false, null, 4, "terminated on signal 4", true)]
+    [Arguments(false, null, 9, "terminated on signal 9", false)]
+    [Arguments(true, -1073741795, null, "exited with code -1073741795 (0xC000001D)", true)]
+    public async Task DescribeExit_Should_Advise_On_An_Old_CPU_Only_For_The_Platforms_Illegal_Instruction(
+        bool isWindows, int? exitCode, int? signal, string status, bool advised)
+    {
+        ArgumentNullException.ThrowIfNull(status);
+        var exit = new ChildExitStatus { ExitCode = exitCode, Signal = signal };
+
+        var sentence = ServiceContender.DescribeExit(1234, exit, isWindows);
+
+        await Assert.That(sentence).IsEqualTo("The background service contender (pid 1234) " + status + "."
+            + (advised ? " If this happens on every start, this CPU may be too old for OpenCode: https://opencode.ai/docs/troubleshooting#illegal-instruction-at-startup" : string.Empty));
     }
 
     private static ServiceContender Contender(string stderr = "", string? redact = Ticket, Stream? stream = null) =>

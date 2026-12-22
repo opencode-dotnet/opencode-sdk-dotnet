@@ -11,7 +11,7 @@ namespace OpenCode.Sdk.Internal;
 /// <param name="MaxSpawnDelay">The cap on the exit-0 backoff.</param>
 /// <param name="PromiseTimeout">The Ensure loop's wall-clock bound, upstream's <c>Schedule.spaced(pollInterval).upTo(promiseTimeout)</c> repeat (<c>effect/service.ts</c>).</param>
 /// <param name="StopPollInterval">The spacing between liveness polls after a stop signal.</param>
-/// <param name="StopPollAttempts">The liveness polls per termination rung after the first look, so a rung waits about five seconds at the pin.</param>
+/// <param name="StopPollAttempts">The liveness polls per termination rung after the first look, so at the pin a rung waits about eleven and a half seconds.</param>
 internal sealed record ServiceTiming(
     TimeSpan RequestTimeout,
     TimeSpan PollInterval,
@@ -21,7 +21,12 @@ internal sealed record ServiceTiming(
     TimeSpan StopPollInterval,
     int StopPollAttempts)
 {
-    /// <summary>Gets upstream's values at the pin: 2 s, 25 ms, 5 s, 30 s, 120 s, 50 ms, 100.</summary>
+    /// <summary>
+    /// Gets upstream's values at the pin: 2 s, 25 ms, 5 s, 30 s, 120 s, 50 ms, 230. The stop polls
+    /// cover a stopping service's 10 s shutdown deadline and the 1.5 s it allows for flushing its
+    /// logs once that deadline expires (<c>shutdownDeadline</c>, <c>shutdownLogFlush</c> in
+    /// <c>service.ts</c>), the allowance upstream gives a teardown before the kill rung.
+    /// </summary>
     public static ServiceTiming Default { get; } = new(
         RequestTimeout: TimeSpan.FromSeconds(2),
         PollInterval: TimeSpan.FromMilliseconds(25),
@@ -29,5 +34,5 @@ internal sealed record ServiceTiming(
         MaxSpawnDelay: TimeSpan.FromSeconds(30),
         PromiseTimeout: TimeSpan.FromSeconds(120),
         StopPollInterval: TimeSpan.FromMilliseconds(50),
-        StopPollAttempts: 100);
+        StopPollAttempts: 230);
 }

@@ -1428,9 +1428,10 @@ returns the endpoint in every state.
 discovery does (channel rules, legacy migration, or a direct file) and reads it once;
 by default removes the handoff sidecar the CLI keeps beside the registration (`<file>.pty-handoff`); then ends
 the registered process the way the pinned client's `terminate` does — `SIGTERM`, the pin's own poll
-for the process to leave (every 50 ms, up to 100 times), `SIGKILL` when it is still there, the same
-poll again. On Windows both rungs are a hard kill, which is what the pinned client's runtime does
-with a `SIGTERM` there. The registration is re-read and its `id`, `version`, `url`, and `pid`
+for the process to leave (every 50 ms, up to 230 times: the service's 10 s shutdown deadline and
+the 1.5 s log-flush allowance on its expiry, which `SIGKILL` must not cut short), `SIGKILL` when it
+is still there, the same poll again. On Windows both rungs are a hard kill, which is what the pinned
+client's runtime does with a `SIGTERM` there. The registration is re-read and its `id`, `version`, `url`, and `pid`
 compared before the first signal and before the removal, so a record another service replaced is
 never signalled or removed; between the rungs it is not read, because it can disappear or change
 hands before the signalled process exits, so the kill rung follows that process alone, as the pinned
@@ -1482,6 +1483,13 @@ still running, so both drive it; `StartAsync`'s `serve --stdio --port 0` doesn't
 incompatible (an authenticated 404 on `/api/info`) fails the call while its version satisfies the
 loop's requirement; only an unmet version requirement replaces it. A ready compatible registration
 without a password is reused as upstream reuses it, and its handle's `Password` is null.
+As upstream's contender does, the SDK drops inherited `APPIMAGE`, `APPDIR`, `ARGV0` and `OWD` before
+applying `Environment`; exact uppercase caller values win, while mixed-case spellings are dropped
+on Windows and remain separate variables on POSIX.
+A nonzero exit or terminating signal is reported with its status and any retained stderr. An
+illegal-instruction end (`SIGILL` on Linux and macOS, exit status `0xC000001D` on Windows) adds
+upstream's advisory that the CPU may be too old, with its troubleshooting link; it is advice, not a
+diagnosis.
 The first contender failure is held: while it stands no further contender is recruited,
 the call throws it once no contender is left live, and the bound expires with it rather than with
 the timeout. Three consecutive probe timeouts on one registered daemon end it through the stop
@@ -1494,9 +1502,13 @@ timeout's inner exception. After a recovery or a replacement stop, contenders th
 process or have finished are released and a held failure is dropped. The spawned command registers
 where its own compiled channel and environment say, so `Channel`, `Command`, and `Environment` must
 agree with the registration the call reads, or the call waits out the bound. Contenders are reaped
-by the SDK as they exit. On Windows a contender starts the way libuv starts a Node child spawned
-`detached` and `windowsHide` with no standard stream inherited: `DETACHED_PROCESS |
-CREATE_NEW_PROCESS_GROUP | CREATE_NO_WINDOW` with `STARTF_USESHOWWINDOW` and `SW_HIDE`, so it has no
+by the SDK as they exit. A contender counts as finished at an observation error, at the end of its
+stderr once its exit has been observed, or 100 ms after a poll first observes the exit, as upstream's
+contender does (`service-contender.ts:13-15,50-57`): a process the server started can inherit
+stderr and hold it open long after the server exits. The election then drops the contender, but its
+stderr is still read until the pipe closes, so while the host runs such a process never writes into
+a closed pipe. On Windows a contender starts the way libuv starts a Node child spawned `detached`
+and `windowsHide` with no standard stream inherited: `DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP | CREATE_NO_WINDOW` with `STARTF_USESHOWWINDOW` and `SW_HIDE`, so it has no
 console, roots a process group of its own, and any window it opens starts hidden. A batch shim,
 such as npm's `opencode.cmd`, is the exception: its `cmd.exe` starts with `CREATE_NO_WINDOW` and
 not detached, because a detached `cmd.exe` has no console to hand the program it runs, which would
@@ -1504,7 +1516,8 @@ then take a new console with a visible window and standard streams of its own in
 stderr pipe; that program inherits a console with no window, shared with no other process. `OnStart` fires
 at most once. The returned handle is the same non-owning
 shape discovery returns. Persistent-terminal sidecar I/O is behind `IServicePtyHandoff`: `prepare`
-requests the handoff ticket under the request bound through the SDK's own request pipeline and keeps
+requests the handoff ticket under the request bound, raised to at least 3 s for this request only
+(upstream's `HANDOFF_TIMEOUT`, `pty-handoff.ts:15,33`), through the SDK's own request pipeline and keeps
 it raw, so it reaches the replacement exactly as the route answered it — the receiving daemon
 decodes it with its own schema — and publishes it beside the registration through an owner-only
 temporary file and a replace-on-success rename (on Windows the POSIX-semantics rename recorded
@@ -1678,8 +1691,8 @@ of its own: its door takes the standalone launcher root's clock from `LauncherSe
 write's rename retry, the stop its operations run, and the CLI run that turns remote access on share
 it. Stop and the election share the same handoff step. Internal collaborators require that provider,
 including the handoff ticket's request pipeline.
-Request deadlines, election and termination polls, and contender exit backoff run on it. Election
-deadline comparisons and spawn stamps read UTC, and handoff expiry reads UTC epoch milliseconds;
+Request deadlines, election and termination polls, contender exit backoff, and the 100 ms stderr
+drain after a contender's exit run on it. Election deadline comparisons and spawn stamps read UTC, and handoff expiry reads UTC epoch milliseconds;
 neither is a monotonic elapsed-time policy. Each request deadline arms after probe headers, after
 ticket pipeline construction, or at entry to the separate shutdown fallback, respectively.
 

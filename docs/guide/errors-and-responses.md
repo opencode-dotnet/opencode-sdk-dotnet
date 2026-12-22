@@ -352,7 +352,10 @@ A persistent-terminal handoff sidecar that cannot be removed is not an exception
 stop with nothing to stop. Ensure shares the roots cause and adds the ways an election can end
 without a service: the command cannot be resolved, a contender or the registered service failed to
 start, the registered service speaks an incompatible health protocol at a version the call accepts,
-`VersionPolicy.Error` met a service at another version, or the 120-second bound expired.
+`VersionPolicy.Error` met a service at another version, or the 120-second bound expired. When a
+contender dies of an illegal instruction (`SIGILL` on Linux and macOS, exit status `0xC000001D` on
+Windows), its message adds opencode's advice that the CPU may be too old, with a troubleshooting
+link, before any stderr it printed.
 `ShutdownPersistentPtyAsync` shares discovery's roots cause; where discovery answers null it does
 nothing and completes, and a failed shutdown request throws `OpenCodeApiException` or
 `OpenCodeTransportException`, not `OpenCodeServerException`.

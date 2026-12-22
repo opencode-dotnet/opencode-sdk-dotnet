@@ -16,7 +16,7 @@ shelling out to `kill(1)` is excluded, and dropping the terminate rung diverges 
 .NET's own `Kill` and the pinned client's runtime reach the same call one layer down. On Windows
 another process cannot be signalled, so both rungs are `Process.Kill()` (`TerminateProcess`), which
 is what libuv does with a `SIGTERM` there. The wait is the pinned client's own poll schedule
-(`stopPollInterval` × `stopPollAttempts`, 50 ms and 100 at the pin), and every look reads the
+(`stopPollInterval` × `stopPollAttempts`), and every look reads the
 process identity, so the process is gone when its identity is; the platform's own exit
 notification is not used, because it reports a `TerminateProcess` before the pid has left the
 process table and would need a platform-specific exception the poll does not. ADR-0001's "no
@@ -32,8 +32,7 @@ reverse-P/Invoke function-pointer expression are the only unsafe code in the shi
 ## Considered options
 
 - Two hard kills, `Process.Kill()` on both rungs — rejected: no terminate rung, so a daemon that
-  handles `SIGTERM` never gets to clean up (none does at the pin; the contract is the graceful
-  half), and the ladder diverges from upstream's.
+  handles `SIGTERM` never gets to clean up, and the ladder diverges from upstream's.
 - `DllImport` on every target, to keep the project's unsafe-code switch off — rejected: two
   blittable integers marshal identically either way, but the switch is internal to this project
   and reaches no consumer, and the generated stub is the form .NET recommends and analyzes.

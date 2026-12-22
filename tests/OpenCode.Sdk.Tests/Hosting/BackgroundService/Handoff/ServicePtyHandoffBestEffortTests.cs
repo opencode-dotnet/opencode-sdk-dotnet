@@ -197,23 +197,40 @@ public sealed class ServicePtyHandoffBestEffortTests
     [Test]
     public async Task PrepareAsync_Should_Take_The_Fallback_When_The_Request_Bound_Expires()
     {
-        // The ticket request and the shutdown both outlive their bound; neither expiry is the
-        // caller's cancellation, so both are failures the best-effort path absorbs. The shutdown
-        // seam records the call and holds it until its own bound cancels it, so the proof rests on
-        // the two timers alone, not on how fast a loaded host delivers a request.
+        // The caller passes 200 ms. The ticket request still gets 3 seconds, because the daemon saves
+        // running scripts before it answers, while the shutdown fallback keeps the caller's 200 ms.
+        // Neither expiry is the caller's cancellation, so the preparation absorbs both.
         _scenario.EnsureSidecarDirectory();
-        await using var server = LoopbackHttpServer.Start(static _ => Hold(HttpStatusCode.OK, "{}"));
-        var shutdown = new BoundOutlivingShutdown();
+        var arrived = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        await using var server = LoopbackHttpServer.Start(_ => Pending(arrived));
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var shutdown = new BoundOutlivingShutdown(entered);
+        using var caller = new CancellationTokenSource();
         var registration = ServicePtyHandoffScenario.Registration(server.Endpoint);
+        var pending = new ServicePtyHandoff(new TestablyServiceFileSystem(_scenario.FileSystem), _scenario.Clock, shutdown)
+            .PrepareAsync(_scenario.RegistrationPath(), registration, TimeSpan.FromMilliseconds(200), caller.Token);
+        try
+        {
+            await arrived.Task.WaitAsync(PreparationHangGuard);
+            await Assert.That(_scenario.Clock.ArmedIn(TimeSpan.FromSeconds(3))).IsEqualTo(1);
+            _scenario.Clock.Advance(TimeSpan.FromSeconds(3) - TimeSpan.FromTicks(1));
+            await Assert.That(shutdown.Calls).IsEqualTo(0);
+            _scenario.Clock.Advance(TimeSpan.FromTicks(1));
+            await entered.Task.WaitAsync(PreparationHangGuard);
+            await Assert.That(_scenario.Clock.ArmedIn(TimeSpan.FromMilliseconds(200))).IsEqualTo(1);
+            await Assert.That(shutdown.Calls).IsEqualTo(1);
+            await Assert.That(shutdown.Received).IsSameReferenceAs(registration);
+            _scenario.Clock.Advance(TimeSpan.FromMilliseconds(200));
+            await pending.WaitAsync(PreparationHangGuard);
 
-        await new ServicePtyHandoff(new TestablyServiceFileSystem(_scenario.FileSystem), TimeProvider.System, shutdown).PrepareAsync(
-            _scenario.RegistrationPath(), registration, TimeSpan.FromMilliseconds(200), CancellationToken.None);
-
-        await Assert.That(_scenario.ReadSidecar()!.Handoff).IsNull();
-        await Assert.That(shutdown.Calls).IsEqualTo(1);
-        await Assert.That(shutdown.Received).IsSameReferenceAs(registration);
-        await Assert.That(shutdown.EndedByItsBound).IsTrue();
-        server.ReleaseResponses();
+            await Assert.That(shutdown.EndedByItsBound).IsTrue();
+            await Assert.That(_scenario.ReadSidecar()!.Handoff).IsNull();
+        }
+        finally
+        {
+            await caller.CancelOnWorkerAsync();
+            server.ReleaseResponses();
+        }
     }
 
     [Test]
@@ -255,7 +272,8 @@ public sealed class ServicePtyHandoffBestEffortTests
     }
 
     /// <summary>A shutdown seam that records its call and answers only when its token is cancelled.</summary>
-    private sealed class BoundOutlivingShutdown : IServicePtyShutdown
+    /// <param name="entered">Completes once <see cref="Calls"/> and <see cref="Received"/> are recorded, so another thread can read them.</param>
+    private sealed class BoundOutlivingShutdown(TaskCompletionSource entered) : IServicePtyShutdown
     {
         public int Calls { get; private set; }
 
@@ -267,6 +285,7 @@ public sealed class ServicePtyHandoffBestEffortTests
         {
             Calls++;
             Received = registration;
+            _ = entered.TrySetResult();
             var held = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
             using (cancellationToken.Register(() => held.TrySetCanceled(cancellationToken)))
             {
@@ -282,8 +301,4 @@ public sealed class ServicePtyHandoffBestEffortTests
             }
         }
     }
-
-    /// <summary>An answer the server sends only after <see cref="LoopbackHttpServer.ReleaseResponses"/>.</summary>
-    private static LoopbackHttpResponse Hold(HttpStatusCode status, string body) =>
-        new() { StatusCode = status, ContentType = "application/json", Body = body, KeepOpen = true };
 }
