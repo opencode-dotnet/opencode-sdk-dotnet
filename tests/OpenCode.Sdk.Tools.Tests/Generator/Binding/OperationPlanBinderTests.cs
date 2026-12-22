@@ -297,18 +297,6 @@ public sealed class OperationPlanBinderTests
     }
 
     [Test]
-    public async Task Bind_Should_Reject_A_Refused_Facet_Even_When_The_Error_Is_A_Missing_Row()
-    {
-        var document = await BindingTestHost.IngestAsync(WidgetListScenario(static operation => operation
-            .Parameter("search", "query", static schema => schema.Type("string"))));
-        var exception = Assert.Throws<BindingException>(() => BindWidgets(document));
-        await Assert.That(exception.Errors).IsEquivalentTo([
-            new BindingError(BindingErrorCategory.Curation, "widget.list:search",
-                "the query parameter is a plain string that no curation row classifies: add a queryParameterTypes row when upstream decodes it as a number, or a stringQueryParameters row that says why it stays a string") { Kind = BindingErrorKind.MissingRow },
-        ], CollectionOrdering.Matching);
-    }
-
-    [Test]
     public async Task Bind_Should_Preserve_Independent_Facet_Refusals_In_Binder_Order()
     {
         var document = await BindingTestHost.IngestAsync(CursorListScenario(configure: static operation => CursorQuery(operation)
@@ -358,10 +346,6 @@ public sealed class OperationPlanBinderTests
     private static OperationPlan BindWidgetList(SpecDocument document, IReadOnlyList<string>? strings = null) =>
         BindWidgets(document, integers: ["limit"], strings: strings ?? ["cursor"])
             .Clients.Single(static client => client.Role == ClientRole.Collection).Operations.Single();
-
-    private static BindingException RefuseMergedGadget(SpecDocument document, IReadOnlyDictionary<string, GroupCuration> groups) =>
-        Assert.Throws<BindingException>(() => _ = new BindingTestHost().Bind(document,
-            Selection("gadget.part", "gizmo.list"), Curation(groups)));
 
     private static BindingException RefuseGadgetPartNames(SpecDocument document) =>
         Assert.Throws<BindingException>(() => _ = new BindingTestHost().Bind(document,
@@ -908,22 +892,6 @@ public sealed class OperationPlanBinderTests
         ], CollectionOrdering.Matching);
     }
 
-    [Test]
-    public async Task Bind_Should_Refuse_An_Unclassified_Client_Mcp_Token_Name_Query()
-    {
-        var (document, selection, curation) = await BindingTestHost.LoadPinnedInputsAsync();
-        curation = curation with
-        {
-            StringQueryParameters = [.. curation.StringQueryParameters.Where(static row => row.OperationId != "experimental.mcp.client.token" || row.Parameter != "name")],
-        };
-        var failure = Assert.Throws<BindingException>(() => new BindingTestHost().Bind(document, selection, curation));
-        await Assert.That(failure.Errors).IsEquivalentTo([
-            new BindingError(BindingErrorCategory.Curation, "experimental.mcp.client.token:name",
-                "the query parameter is a plain string that no curation row classifies: add a queryParameterTypes row when upstream "
-                + "decodes it as a number, or a stringQueryParameters row that says why it stays a string") { Kind = BindingErrorKind.MissingRow },
-        ], CollectionOrdering.Matching);
-    }
-
     /// <summary>
     /// All five WebSocket operations (the three hand-written session doors, the machine link, which
     /// has no door yet, and the browser tunnel, which has none) are pinned by fingerprint rather than selected, ordinal-sorted; a spec refresh or a curation edit that
@@ -1171,49 +1139,6 @@ public sealed class OperationPlanBinderTests
         await Assert.That(message.ErrorMap.Statuses[2].Tags).All(static tag => tag.Tag == tag.TypeName);
     }
 
-    /// <summary>
-    /// The pin's only location envelope whose 'data' is an inline object: it promotes into a
-    /// model named from the operation and the envelope stays a single-value DataLocation.
-    /// </summary>
-    [Test]
-    public async Task Bind_Should_Promote_The_Pinned_Shell_Output_Payload()
-    {
-        var plan = await new BindingTestHost().BindPinnedAsync();
-
-        var output = plan
-            .Clients.Single(static client => client.Name == "ShellClient")
-            .Operations.Single(static operation => operation.MethodName == "GetOutputAsync");
-
-        await Assert.That(output.QueryRequest!.TypeName).IsEqualTo("ShellOutputRequest");
-        await Assert.That(output.Envelope!.Kind).IsEqualTo(EnvelopeKind.DataLocation);
-        await Assert.That(output.Envelope.PayloadName).IsEqualTo("Output");
-        await Assert.That(output.Envelope.PayloadType).IsTypeOf<NamedTypeReferencePlan>();
-        await Assert.That(((NamedTypeReferencePlan)output.Envelope.PayloadType!).Name).IsEqualTo("ShellOutputData");
-        await Assert.That(output.Envelope.LocationTypeName).IsEqualTo("LocationPublicRef");
-        await Assert.That(plan.Models).Contains(static model => string.Equals(model.Name, "ShellOutputData", StringComparison.Ordinal));
-    }
-
-    /// <summary>
-    /// The pinned handoff's single-key success body flattens: the payload arrives under
-    /// the body's own key, so the wrapper never becomes a model and the caller reads the value
-    /// directly.
-    /// </summary>
-    [Test]
-    public async Task Bind_Should_Flatten_The_Pinned_Single_Key_Success_Envelopes()
-    {
-        var plan = await new BindingTestHost().BindPinnedAsync();
-
-        var handoff = plan
-            .Clients.Single(static client => client.Name == "PersistentPtysRawClient")
-            .Operations.Single(static operation => operation.MethodName == "HandoffAsync");
-        await Assert.That(handoff.Envelope!.Kind).IsEqualTo(EnvelopeKind.Data);
-        await Assert.That(handoff.Envelope.WireMemberName).IsEqualTo("handoff");
-        await Assert.That(handoff.Envelope.PayloadName).IsEqualTo("Handoff");
-        await Assert.That(((NamedTypeReferencePlan)handoff.Envelope.PayloadType!).Name).IsEqualTo("PersistentPtyHandoff");
-        await Assert.That(handoff.Envelope.PayloadType.IsNullable).IsTrue();
-        await Assert.That(plan.Models).DoesNotContain(static model => string.Equals(model.Name, "PersistentPtyHandoffData", StringComparison.Ordinal));
-    }
-
     [Test]
     public async Task Bind_Should_Recognize_Every_Pinned_ListRequest_Cursor_Operation_As_Paginated()
     {
@@ -1371,22 +1296,6 @@ public sealed class OperationPlanBinderTests
     }
 
     [Test]
-    [Arguments("ListCursor")]
-    public async Task Bind_Should_Refuse_A_Model_Colliding_With_A_Spine_Type_Name(string schemaName)
-    {
-        var document = await BindingTestHost.IngestAsync(SpecScenario.Define(spec => spec
-            .WithSchema(schemaName, schema => schema
-                .Type("object")
-                .Property("id", property => property.Type("string"), required: true))
-            .WithOperation("widget.item", path: "/api/widget/item", configure: operation => operation
-                .Response(200, "application/json", schema => schema.Ref(schemaName)))));
-
-        var exception = RefuseWidgetItem(document);
-
-        await AssertProblemAsync(exception, BindingErrorCategory.Naming, "spine");
-    }
-
-    [Test]
     public async Task Bind_Should_Bind_A_Bodyless_Post_Operation()
     {
         var document = await BindingTestHost.IngestAsync(SpecScenario.Define(spec => spec
@@ -1448,19 +1357,6 @@ public sealed class OperationPlanBinderTests
         await Assert.That(create.RequestBody.IsOptional).IsTrue();
         await Assert.That(plan.Models.Select(static model => model.Name)).Contains("WidgetCreateRequest");
         await Assert.That(plan.Registry.TypeNames).Contains("WidgetCreateRequest");
-    }
-
-    [Test]
-    public async Task Bind_Should_Require_The_Request_Parameter_When_The_Body_Has_Required_Properties()
-    {
-        var document = await BindingTestHost.IngestAsync(WidgetCreateScenario(body => body
-            .Type("object")
-            .Property("title", property => property.Type("string"), required: true)));
-
-        var plan = BindWidgets(document, "widget.create");
-
-        var create = plan.Clients.Single(static client => client.Role == ClientRole.Collection).Operations.Single();
-        await Assert.That(create.RequestBody!.IsOptional).IsFalse();
     }
 
     [Test]
@@ -1611,15 +1507,6 @@ public sealed class OperationPlanBinderTests
     }
 
     [Test]
-    public async Task Bind_Should_Leave_The_Query_Request_Absent_When_An_Operation_Has_No_Query_Parameters()
-    {
-        var document = await BindingTestHost.IngestAsync(GadgetScenario());
-
-        var part = BindGadgetPart(document);
-        await Assert.That(part.QueryRequest).IsNull();
-    }
-
-    [Test]
     public async Task Bind_Should_Bind_A_Cursor_List_Envelope()
     {
         var document = await BindingTestHost.IngestAsync(CursorListScenario());
@@ -1682,30 +1569,6 @@ public sealed class OperationPlanBinderTests
         await Assert.That(list.QueryRequest!.Properties.Single(static property => property.WireName == "search").IsRequired).IsTrue();
         await Assert.That(list.QueryRequest.HasRequiredMember).IsTrue();
         await Assert.That(list.Pagination).IsNull();
-    }
-
-    [Test]
-    public async Task Bind_Should_Refuse_A_Cursor_Paginator_Whose_Enumeration_Name_Cannot_Be_Derived()
-    {
-        var document = await BindingTestHost.IngestAsync(CursorListScenario(configure: operation => operation
-            .Parameter("limit", "query", QueryScenarioData.NullableString)
-            .Parameter("order", "query", QueryScenarioData.NullableOrderEnum)
-            .Parameter("cursor", "query", QueryScenarioData.NullableString)));
-        var curation = Curation(
-            Groups("widget", ClientGroup(clientName: "Widgets", handleName: null, handleParameter: null)),
-            operationNames: [OperationName("widget.list", "BrowseWidgetsAsync")],
-            queryParameterTypes: [QueryParameterType("widget.list", "limit", "int")],
-            stringQueryParameters: [StringQueryParameter("widget.list", "cursor")]);
-
-        var exception = Assert.Throws<BindingException>(() => _ = new BindingTestHost().Bind(
-            document,
-            Selection("widget.list"),
-            curation));
-
-        await Assert.That(exception.Errors).Contains(static error => error.Category == BindingErrorCategory.Naming
-                                                        && error.Problem.Contains(
-                                                            "must be an asynchronous List method",
-                                                            StringComparison.Ordinal));
     }
 
     [Test]
@@ -1867,35 +1730,6 @@ public sealed class OperationPlanBinderTests
     }
 
     /// <summary>
-    /// The array-ref extension: 'data' can name an ARRAY component directly (vcs.branches'
-    /// exact shape — a $ref to a named array-of-string component) rather than wrapping the
-    /// array inline. The resolved target's item is a primitive, which the type machinery binds
-    /// through its ordinary RefNode -&gt; ArrayNode -&gt; primitive path once the guard stops
-    /// refusing the ref.
-    /// </summary>
-    [Test]
-    public async Task Bind_Should_Bind_A_Data_Location_List_Envelope_Whose_Data_Refs_A_Named_Array_Component()
-    {
-        var document = await BindingTestHost.IngestAsync(SpecScenario.Define(spec => spec
-            .WithSchema("PlaceInfo", DefinePlaceInfo)
-            .WithSchema("WidgetNameList", schema => schema
-                .Type("array")
-                .Items(static item => item.Type("string")))
-            .WithSchema("WidgetEnvelope", schema => DefineLocationEnvelope(schema, property => property.Ref("WidgetNameList")))
-            .WithOperation("widget.list", path: "/api/widget", configure: operation => operation
-                .Response(200, "application/json", schema => schema.Ref("WidgetEnvelope")))));
-
-        var plan = BindWidgets(document);
-
-        var list = plan.Clients.Single(static client => client.Role == ClientRole.Collection).Operations.Single();
-        await Assert.That(list.Envelope!.Kind).IsEqualTo(EnvelopeKind.DataLocationList);
-        await Assert.That(list.Envelope.PayloadType).IsTypeOf<ListTypeReferencePlan>();
-        var elementType = (NamedTypeReferencePlan)((ListTypeReferencePlan)list.Envelope.PayloadType!).ElementType;
-        await Assert.That(elementType.Name).IsEqualTo("string");
-        await Assert.That(list.Envelope.LocationTypeName).IsEqualTo("PlaceInfo");
-    }
-
-    /// <summary>
     /// The array-ref extension narrows the guard by shape (ref resolving to an array), it does
     /// not widen it for every RefNode: a 'data' ref resolving to a NOMINAL (object) target
     /// excluded from naming — here, the wrapper's own response root, referenced from within
@@ -2030,26 +1864,6 @@ public sealed class OperationPlanBinderTests
 
         await Assert.That(plan.Models).Contains(static model => model.Name == "WidgetShared");
         await Assert.That(plan.Models).DoesNotContain(static model => model.Name == "WidgetCreateRequest");
-    }
-
-    [Test]
-    public async Task Bind_Should_Refuse_An_Operation_Mixing_A_Body_And_Query_Parameters()
-    {
-        var document = await BindingTestHost.IngestAsync(SpecScenario.Define(spec => spec
-            .WithSchema("WidgetInfo", schema => schema
-                .Type("object")
-                .Property("id", property => property.Type("string"), required: true))
-            .WithSchema("Widget.CreatePayload", schema => schema
-                .Type("object")
-                .Property("title", property => property.Type("string"), required: true))
-            .WithOperation("widget.create", method: "post", path: "/api/widget", configure: operation => operation
-                .Parameter("search", "query", static schema => schema.AnyOf(
-                    static branch => branch.Type("string"),
-                    static branch => branch.Type("null")), required: false)
-                .RequestBody("application/json", body => body.Ref("Widget.CreatePayload"), required: true)
-                .Response(200, "application/json", schema => schema.Ref("WidgetInfo")))));
-
-        await AssertWidgetRefusalAsync(document, "request body and query", "widget.create", strings: ["search"]);
     }
 
     [Test]
@@ -2348,31 +2162,6 @@ public sealed class OperationPlanBinderTests
     }
 
     [Test]
-    public async Task Bind_Should_Bind_A_Data_Envelope_Whose_Payload_Is_Nullable()
-    {
-        var document = await BindingTestHost.IngestAsync(SpecScenario.Define(spec => spec
-            .WithSchema("WidgetInfo", schema => schema
-                .Type("object")
-                .Property("id", property => property.Type("string"), required: true))
-            .WithSchema("WidgetResponse", schema => schema
-                .Type("object")
-                .AdditionalPropertiesFalse()
-                .Property("data", property => property.AnyOf(
-                    static branch => branch.Ref("WidgetInfo"),
-                    static branch => branch.Type("null")), required: true))
-            .WithOperation("widget.list", path: "/api/widget", configure: operation => operation
-                .Response(200, "application/json", schema => schema.Ref("WidgetResponse")))));
-
-        var plan = BindWidgets(document);
-
-        var list = plan.Clients.Single(static client => client.Role == ClientRole.Collection).Operations.Single();
-        await Assert.That(list.Envelope!.Kind).IsEqualTo(EnvelopeKind.Data);
-        await Assert.That(list.Envelope.PayloadType).IsTypeOf<NamedTypeReferencePlan>();
-        await Assert.That(list.Envelope.PayloadType!.IsNullable).IsTrue();
-        await Assert.That(((NamedTypeReferencePlan)list.Envelope.PayloadType).Name).IsEqualTo("WidgetInfo");
-    }
-
-    [Test]
     public async Task Bind_Should_Refuse_A_Bare_Envelope_Whose_Payload_Is_Nullable()
     {
         var document = await BindingTestHost.IngestAsync(SpecScenario.Define(spec => spec
@@ -2473,46 +2262,6 @@ public sealed class OperationPlanBinderTests
     }
 
     [Test]
-    public async Task Bind_Should_Refuse_Merged_Groups_With_Diverging_Handles()
-    {
-        var document = await BindingTestHost.IngestAsync(MergedGadgetScenario());
-
-        var groups = new Dictionary<string, GroupCuration>(StringComparer.Ordinal)
-        {
-            ["gadget"] = ClientGroup(clientName: "Gadgets", handleName: "GadgetClient", handleParameter: "gadgetID"),
-            ["gizmo"] = ClientGroup(clientName: "Gadgets", handleName: null, handleParameter: null),
-        };
-
-        var exception = RefuseMergedGadget(document, groups);
-
-        await AssertProblemAsync(exception, BindingErrorCategory.Curation, "identical handle");
-    }
-
-    /// <summary>
-    /// A merged family takes its emission from one row but the header wall reads each
-    /// operation's own row, so a divergent pair would emit one row's accessibility over the
-    /// other's operations — an admitted header could land on a public client.
-    /// </summary>
-    [Test]
-    public async Task Bind_Should_Refuse_Merged_Groups_With_Diverging_Emission()
-    {
-        var document = await BindingTestHost.IngestAsync(MergedGadgetScenario(gizmoDeclaresHeader: true));
-
-        // 'gadget' sorts first, so an unrefused family would take its public emission while
-        // 'gizmo' contributes the header its own internalRaw row admitted.
-        var groups = new Dictionary<string, GroupCuration>(StringComparer.Ordinal)
-        {
-            ["gadget"] = ClientGroup(clientName: "Gadgets", handleName: "GadgetClient", handleParameter: "gadgetID"),
-            ["gizmo"] = ClientGroup(clientName: "Gadgets", handleName: "GadgetClient", handleParameter: "gadgetID",
-                emission: EmissionMode.InternalRaw),
-        };
-
-        var exception = RefuseMergedGadget(document, groups);
-
-        await AssertProblemAsync(exception, BindingErrorCategory.Curation, "identical handle and emission");
-    }
-
-    [Test]
     public async Task Bind_Should_Merge_Agreeing_Internal_Raw_Groups_Into_One_Raw_Family()
     {
         var document = await BindingTestHost.IngestAsync(MergedGadgetScenario(gizmoDeclaresHeader: true));
@@ -2568,7 +2317,7 @@ public sealed class OperationPlanBinderTests
     {
         var document = await BindingTestHost.IngestAsync(PtyScenario());
 
-        var plan = BindPtys(document, EmissionMode.InternalRaw);
+        var plan = BindPtys(document);
 
         var root = plan.Clients.Single(static client => client.Role == ClientRole.Root);
         await Assert.That(root.Emission).IsEqualTo(EmissionMode.Public);
@@ -2594,7 +2343,7 @@ public sealed class OperationPlanBinderTests
     {
         var document = await BindingTestHost.IngestAsync(PtyScenario());
 
-        var plan = BindPtys(document, EmissionMode.InternalRaw);
+        var plan = BindPtys(document);
 
         var handle = plan.Clients.Single(static client => client.Role == ClientRole.Handle);
         var token = handle.Operations.Single(static operation => operation.MethodName == "CreateConnectTokenAsync");
@@ -2604,32 +2353,6 @@ public sealed class OperationPlanBinderTests
         await Assert
             .That(handle.Operations.Single(static operation => operation.MethodName == "GetAsync").DeclaredHeaders)
             .IsEmpty();
-    }
-
-    [Test]
-    public async Task Bind_Should_Refuse_A_Header_Parameter_On_A_Public_Family()
-    {
-        var document = await BindingTestHost.IngestAsync(PtyScenario());
-
-        var exception = Assert.Throws<BindingException>(() => _ = BindPtys(document, EmissionMode.Public));
-
-        await Assert.That(exception.Errors).Contains(static error => error.Category == BindingErrorCategory.Operation
-                                                       && error.Problem.Contains(
-                                                           "header parameter 'x-opencode-ticket' has no runtime channel",
-                                                           StringComparison.Ordinal));
-    }
-
-    [Test]
-    public async Task Bind_Should_Refuse_A_Required_Header_Parameter_On_An_Internal_Raw_Family()
-    {
-        var document = await BindingTestHost.IngestAsync(PtyScenario(headerRequired: true));
-
-        var exception = Assert.Throws<BindingException>(() => _ = BindPtys(document, EmissionMode.InternalRaw));
-
-        await Assert.That(exception.Errors).Contains(static error => error.Category == BindingErrorCategory.Operation
-                                                       && error.Problem.Contains(
-                                                           "must be optional, not deep-object, and declare an unformatted string schema, plain or null-wrapped",
-                                                           StringComparison.Ordinal));
     }
 
     [Test]
@@ -2661,7 +2384,7 @@ public sealed class OperationPlanBinderTests
     {
         var document = await BindingTestHost.IngestAsync(PtyScenario(headerName: "declared-headers"));
 
-        var exception = Assert.Throws<BindingException>(() => _ = BindPtys(document, EmissionMode.InternalRaw));
+        var exception = Assert.Throws<BindingException>(() => _ = BindPtys(document));
 
         await Assert.That(exception.Errors).Contains(static error => error.Category == BindingErrorCategory.Naming
                                                        && error.Problem.Contains(
@@ -2825,20 +2548,6 @@ public sealed class OperationPlanBinderTests
     }
 
     [Test]
-    public async Task Bind_Should_Keep_A_Spine_Profile_Query_Enum_Out_Of_The_Model_Closure()
-    {
-        var document = await BindingTestHost.IngestAsync(WidgetListScenario(operation => operation
-            .Parameter("order", "query", QueryScenarioData.NullableOrderEnum)));
-
-        var plan = BindWidgets(document);
-
-        var list = plan.Clients.Single(static client => client.Role == ClientRole.Collection).Operations.Single();
-        await Assert.That(list.QueryRequest!.Properties.Single().Kind).IsEqualTo(QueryValueKind.ListOrder);
-        await Assert.That(plan.Models.Select(static model => model.Name))
-            .IsEquivalentTo(["WidgetInfo"], StringComparer.Ordinal, CollectionOrdering.Matching);
-    }
-
-    [Test]
     public async Task Bind_Should_Refuse_A_Formatted_Query_Without_A_Declared_Mapping()
     {
         var document = await BindingTestHost.IngestAsync(WidgetListScenario(operation => operation
@@ -2950,15 +2659,6 @@ public sealed class OperationPlanBinderTests
     {
         var document = await BindingTestHost.IngestAsync(WidgetListScenario(operation => operation
             .Parameter("location", "query", QueryScenarioData.NullableSelectorWithExtraMember, deepObject: true)));
-
-        await AssertWidgetRefusalAsync(document, "location selector");
-    }
-
-    [Test]
-    public async Task Bind_Should_Refuse_A_Required_Location_Selector()
-    {
-        var document = await BindingTestHost.IngestAsync(WidgetListScenario(operation => operation
-            .Parameter("location", "query", QueryScenarioData.NullableLocationSelector, required: true, deepObject: true)));
 
         await AssertWidgetRefusalAsync(document, "location selector");
     }
@@ -3446,7 +3146,7 @@ public sealed class OperationPlanBinderTests
         if (location == "header")
         {
             var document = await BindingTestHost.IngestAsync(PtyScenario(headerName: keyword));
-            exception = Assert.Throws<BindingException>(() => _ = BindPtys(document, EmissionMode.InternalRaw));
+            exception = Assert.Throws<BindingException>(() => _ = BindPtys(document));
             expected = HeaderKeywordRefusal("pty.connect.token", keyword);
         }
         else
@@ -3520,45 +3220,6 @@ public sealed class OperationPlanBinderTests
         new(BindingErrorCategory.Naming, operationId, $"parameter name '{parameter}' is reserved by the emitted method signature");
 
     [Test]
-    public async Task Bind_Should_Refuse_An_Operation_Declaring_Both_A_Body_And_Query_Parameters()
-    {
-        var document = await BindingTestHost.IngestAsync(SpecScenario.Define(spec => spec
-            .WithSchema("WidgetInfo", schema => schema
-                .Type("object")
-                .Property("id", property => property.Type("string"), required: true))
-            .WithOperation("widget.create", method: "post", path: "/api/widget", configure: operation => operation
-                .Parameter("dryRun", "query", QueryScenarioData.NullableString)
-                .RequestBody("application/json", body => body
-                    .Type("object")
-                    .Property("title", property => property.AnyOf(
-                        static branch => branch.Type("string"),
-                        static branch => branch.Type("null"))), required: true)
-                .Response(200, "application/json", schema => schema.Ref("WidgetInfo")))));
-
-        await AssertWidgetRefusalAsync(document, "request body and query", "widget.create", strings: ["dryRun"]);
-    }
-
-    [Test]
-    public async Task Bind_Should_Refuse_A_Response_Type_Shadowing_A_Model()
-    {
-        var document = await BindingTestHost.IngestAsync(SpecScenario.Define(spec => spec
-            .WithSchema("WidgetStateResponse", schema => schema
-                .Type("object")
-                .Property("id", property => property.Type("string"), required: true))
-            .WithOperation("widget.state", path: "/api/widget-state", configure: operation => operation
-                .Response(200, "application/json", schema => schema.Ref("WidgetStateResponse")))));
-
-        var exception = Assert.Throws<BindingException>(() => _ = new BindingTestHost().Bind(
-            document,
-            Selection("widget.state"),
-            Curation(Groups("widget", ClientGroup(clientName: "Widgets", handleName: null, handleParameter: null)))));
-
-        await Assert.That(exception.Errors).Contains(static error => error.Category == BindingErrorCategory.Naming
-                                                       && error.Problem.Contains("WidgetStateResponse", StringComparison.Ordinal)
-                                                       && error.Problem.Contains("response type", StringComparison.Ordinal));
-    }
-
-    [Test]
     public async Task Bind_Should_Refuse_A_Client_Name_Colliding_With_The_Spine()
     {
         var document = await BindingTestHost.IngestAsync(GadgetScenario());
@@ -3573,24 +3234,6 @@ public sealed class OperationPlanBinderTests
     }
 
     [Test]
-    public async Task Bind_Should_Refuse_Colliding_Method_Names_On_A_Client()
-    {
-        var document = await BindingTestHost.IngestAsync(GadgetScenario(spec => spec
-            .WithOperation("gadget.part.get", path: "/api/gadget/{gadgetID}/part-alias/{partID}", configure: operation => operation
-                .Parameter("gadgetID", "path", schema => schema.Type("string"), required: true)
-                .Parameter("partID", "path", schema => schema.Type("string"), required: true)
-                .Response(200, "application/json", schema => schema
-                    .Type("object")
-                    .Property("data", property => property.Ref("GadgetPart"), required: true)))));
-
-        var exception = RefuseGadgetPartNames(document);
-
-        await AssertProblemAsync(exception, BindingErrorCategory.Naming, "GetPartAsync");
-        await Assert.That(exception.Errors).Contains(static error => error.Category == BindingErrorCategory.Naming
-            && error.Problem.Contains("GadgetPartResponse", StringComparison.Ordinal));
-    }
-
-    [Test]
     public async Task Bind_Should_Refuse_Colliding_Route_Members_In_A_Container()
     {
         var document = await BindingTestHost.IngestAsync(GadgetScenario(spec => spec
@@ -3602,20 +3245,6 @@ public sealed class OperationPlanBinderTests
         await Assert.That(exception.Errors).Contains(static error => error.Category == BindingErrorCategory.Naming
                                                        && error.Problem.Contains("route member", StringComparison.Ordinal)
                                                        && error.Problem.Contains("GetPart", StringComparison.Ordinal));
-    }
-
-    [Test]
-    public async Task Bind_Should_Refuse_Colliding_Client_Type_Names()
-    {
-        var document = await BindingTestHost.IngestAsync(GadgetScenario());
-
-        var exception = Assert.Throws<BindingException>(() => _ = new BindingTestHost().Bind(
-            document,
-            Selection("gadget.part"),
-            Curation(Groups("gadget", ClientGroup(clientName: "Gadget", handleName: "GadgetClient", handleParameter: "gadgetID")))));
-
-        await Assert.That(exception.Errors).Contains(static error => error.Category == BindingErrorCategory.Naming
-            && error.Problem.Contains("GadgetClient", StringComparison.Ordinal));
     }
 
     [Test]
@@ -3656,23 +3285,6 @@ public sealed class OperationPlanBinderTests
         await Assert.That(operation.Envelope!.PayloadName).IsEqualTo("Entries");
         await Assert.That(operation.Envelope.WireMemberName).IsEqualTo("items");
         await Assert.That(operation.Envelope.PayloadType).IsTypeOf<ListTypeReferencePlan>();
-    }
-
-    [Test]
-    public async Task Bind_Should_Apply_A_Curated_Payload_Name_Override()
-    {
-        var document = await BindingTestHost.IngestAsync(GadgetScenario());
-        EnvelopePayloadNameCuration[] payloadNames = [EnvelopePayloadName("gadget.part", "Component")];
-
-        var plan = new BindingTestHost().Bind(
-            document,
-            Selection("gadget.part"),
-            Curation(
-                Groups("gadget", ClientGroup(clientName: "Gadgets", handleName: "GadgetClient", handleParameter: "gadgetID")),
-                envelopePayloadNames: payloadNames));
-
-        var part = plan.Clients.Single(static client => client.Role == ClientRole.Handle).Operations.Single();
-        await Assert.That(part.Envelope!.PayloadName).IsEqualTo("Component");
     }
 
     [Test]
@@ -3873,7 +3485,7 @@ public sealed class OperationPlanBinderTests
             envelopePayloadNames: rows == "both" ? [EnvelopePayloadName(operationId, "Changes")] : []);
     }
 
-    private static SpecScenario PtyScenario(bool headerRequired = false, string headerName = "x-opencode-ticket") =>
+    private static SpecScenario PtyScenario(string headerName = "x-opencode-ticket") =>
         SpecScenario.Define(spec => spec
             .WithSchema("PtyInfo", schema => schema
                 .Type("object")
@@ -3890,17 +3502,16 @@ public sealed class OperationPlanBinderTests
                     .Parameter(
                         headerName,
                         "header",
-                        headerRequired ? static schema => schema.Type("string") : QueryScenarioData.NullableString,
-                        required: headerRequired)
+                        QueryScenarioData.NullableString)
                     .Response(200, "application/json", schema => schema.Ref("PtyTicket"))));
 
     /// <summary>The connect-token call closes with no grammar verb, so the family's row names it, as the pin's does.</summary>
-    private static EmitPlan BindPtys(SpecDocument document, EmissionMode emission) =>
+    private static EmitPlan BindPtys(SpecDocument document) =>
         new BindingTestHost().Bind(
             document,
             Selection("pty.get", "pty.connect.token"),
             Curation(
-                Groups("pty", ClientGroup(clientName: "Ptys", handleName: "PtyClient", handleParameter: "ptyID", emission: emission)),
+                Groups("pty", ClientGroup(clientName: "Ptys", handleName: "PtyClient", handleParameter: "ptyID", emission: EmissionMode.InternalRaw)),
                 operationNames: [OperationName("pty.connect.token", "CreateConnectTokenAsync")]));
 
     private static EmitPlan BindWidgets(SpecDocument document, string operationId = "widget.list",

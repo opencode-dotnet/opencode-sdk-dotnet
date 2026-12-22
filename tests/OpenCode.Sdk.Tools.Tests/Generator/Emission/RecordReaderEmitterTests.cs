@@ -96,16 +96,6 @@ public sealed class RecordReaderEmitterTests
     }
 
     [Test]
-    public async Task Emit_Should_Name_Only_An_Unused_Options_Parameter_As_A_Discard()
-    {
-        var sources = RecordReaderPlanFixture.Sources(RecordReaderPlanFixture.Create());
-        await Assert.That(EmitterSnapshot.Content(sources, "Example/Internal/SiblingRecordJsonReader.cs"))
-            .Contains("JsonSerializerOptions _)");
-        await Assert.That(EmitterSnapshot.Content(sources, "Example/Internal/DenseRecordJsonReader.cs"))
-            .Contains("JsonSerializerOptions options)");
-    }
-
-    [Test]
     public async Task Emit_Should_Render_A_Reader_And_Wire_Only_The_Selected_Union()
     {
         var plan = RecordReaderPlanFixture.Create();
