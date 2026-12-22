@@ -18,8 +18,8 @@ internal static class RecordReaderPlanFixture
     public static EmitPlan Create()
     {
         var plan = EmitterPlanFixture.Create();
-        var nested = Union("IToolContent", Arm("DenseRecord") with { Tag = "dense", MarkerWireName = "kind" },
-            Arm("SiblingRecord") with { Tag = "sibling", MarkerWireName = "kind" }) with
+        var nested = Union("IToolContent", Arm("DenseRecord") with { Tag = "dense" },
+            Arm("SiblingRecord") with { Tag = "sibling" }) with
         {
             MarkerWireName = "kind",
             MarkerName = "Kind",
@@ -76,7 +76,7 @@ internal static class RecordReaderPlanFixture
             Models = [.. plan.Models, record, Record("NestedValue", Property("value", Named("long"), true),
                 Property("text", Named("string"), true), Property("note", Named("string", true), false))],
             Unions = [.. plan.Unions.Select(union => union.Name is "IToolContent" or "IOther"
-                ? union with { Variants = [.. union.Variants, Arm("NestedRecord") with { Tag = "nested", MarkerWireName = "kind" }] } : union)],
+                ? union with { Variants = [.. union.Variants, Arm("NestedRecord") with { Tag = "nested" }] } : union)],
             Registry = plan.Registry with { TypeNames = [.. plan.Registry.TypeNames, "NestedRecord", "NestedValue"] },
             ReaderCallSites = new Dictionary<string, IReadOnlySet<string>>(StringComparer.Ordinal)
             {
@@ -104,7 +104,7 @@ internal static class RecordReaderPlanFixture
         {
             Models = [.. plan.Models, wide],
             Unions = [.. plan.Unions.Select(union => union.Name is "IToolContent" or "IOther"
-                ? union with { Variants = [.. union.Variants, Arm("WideRecord") with { Tag = "wide", MarkerWireName = "kind" }] } : union)],
+                ? union with { Variants = [.. union.Variants, Arm("WideRecord") with { Tag = "wide" }] } : union)],
             Registry = plan.Registry with { TypeNames = [.. plan.Registry.TypeNames, "WideRecord"] },
         }).WithSingleSlice());
         var rollout = Rollout.Append(("IToolContent", "WideRecord")).ToHashSet();

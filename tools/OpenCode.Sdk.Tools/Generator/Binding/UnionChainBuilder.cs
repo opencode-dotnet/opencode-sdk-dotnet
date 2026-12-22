@@ -32,8 +32,7 @@ internal static class UnionChainBuilder
         var seen = new HashSet<string>(StringComparer.Ordinal);
         foreach (var link in model.ImplementedUnionNames.SelectMany(name => unions[name].Chain).Where(static link => !link.IsTerminal))
         {
-            var wireName = link.Variants.FirstOrDefault(variant => string.Equals(variant.TypeName, model.Name, StringComparison.Ordinal))
-                ?.MarkerWireName ?? link.MarkerWireName;
+            var wireName = link.MarkerWireName;
             if (seen.Add(wireName))
             {
                 var prefix = link.PrefixVariant is { } arm
@@ -53,7 +52,7 @@ internal static class UnionChainBuilder
         for (var depth = 0; depth < unions.Count; depth++)
         {
             links.Add(new UnionChainLink(current.Name, current.MarkerWireName, current.MarkerName,
-                current.MarkerKind, current.HoistedMembers, current.PrefixVariant, current.Variants, IsTerminal: false));
+                current.MarkerKind, current.HoistedMembers, current.PrefixVariant, IsTerminal: false));
             if (current.BaseTypeName is not { } parent)
             {
                 break;
@@ -68,7 +67,7 @@ internal static class UnionChainBuilder
                 if (string.Equals(parent, EffectStreamTypeNamePolicy.CauseMarkerInterface, StringComparison.Ordinal))
                 {
                     links.Add(new UnionChainLink(parent, ErrorMarkerPolicy.WireName, ErrorMarkerPolicy.MarkerMemberName,
-                        LiteralKind.String, [], null, [], IsTerminal: true));
+                        LiteralKind.String, [], null, IsTerminal: true));
                 }
 
                 break;

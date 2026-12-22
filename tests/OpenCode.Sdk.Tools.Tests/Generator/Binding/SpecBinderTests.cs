@@ -250,7 +250,7 @@ public sealed class SpecBinderTests
 
         await Assert.That(result.Variants).IsEquivalentTo(new Dictionary<string, UnionVariantPlan>(StringComparer.Ordinal)
         {
-            ["AAdmitted"] = new() { TypeName = "AdmittedError", Tag = "admitted", MarkerWireName = "_tag" },
+            ["AAdmitted"] = new() { TypeName = "AdmittedError", Tag = "admitted" },
         }, CollectionOrdering.Matching);
         await Assert.That(result.Refusals).IsEquivalentTo(expectedRefusals, CollectionOrdering.Matching);
         await Assert.That(Assert.Throws<BindingException>(errors.ThrowIfAny).Errors)

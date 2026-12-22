@@ -28,7 +28,6 @@ public sealed class UnionChainBuilderTests
         await Assert.That(terminal[1].MarkerKind).IsEqualTo(LiteralKind.String);
         await Assert.That(terminal[1].IsTerminal).IsTrue();
         await Assert.That(terminal[1].HoistedMembers).IsEmpty();
-        await Assert.That(terminal[1].Variants).IsEmpty();
         await Assert.That(terminal[1].PrefixVariant).IsNull();
     }
 

@@ -108,7 +108,6 @@ internal sealed class MarkedUnionBinder(SchemaBindingContext context)
             {
                 TypeName = branch.TypeName,
                 Tag = tag,
-                MarkerWireName = marker.PropertyName,
                 IsNestedUnion = branch.IsNestedUnion,
             });
         }

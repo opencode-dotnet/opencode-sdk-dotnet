@@ -37,7 +37,6 @@ internal static class UnionDispatchPropertyPolicy
         _ = result.Add(union.MarkerWireName);
         foreach (var variant in union.Variants)
         {
-            _ = result.Add(variant.MarkerWireName);
             if (variant.IsNestedUnion && unions.TryGetValue(variant.TypeName, out var nested))
             {
                 Walk(nested, unions, result, visited);

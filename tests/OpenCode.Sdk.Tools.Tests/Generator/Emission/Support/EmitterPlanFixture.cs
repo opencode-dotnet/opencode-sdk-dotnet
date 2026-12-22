@@ -833,7 +833,6 @@ internal static class EmitterPlanFixture
                 {
                     TypeName = "PhaseStartedEvent",
                     Tag = "started",
-                    MarkerWireName = "status",
                 }
             ],
             Description = "Represents an example nested phase union.",
@@ -950,13 +949,11 @@ internal static class EmitterPlanFixture
                 {
                     TypeName = "CreatedEvent",
                     Tag = "created",
-                    MarkerWireName = "type",
                 },
                 new UnionVariantPlan
                 {
                     TypeName = "DeletedEvent",
                     Tag = "deleted",
-                    MarkerWireName = "type",
                 },
             ],
             PrefixVariant = new UnionPrefixVariantPlan
@@ -985,7 +982,6 @@ internal static class EmitterPlanFixture
                 {
                     TypeName = "BadRequestError",
                     Tag = "BadRequestError",
-                    MarkerWireName = "_tag",
                 }
             ],
             Description = "Represents an opencode API error.",
@@ -1151,9 +1147,9 @@ internal static class EmitterPlanFixture
             MarkerKind = LiteralKind.String,
             Variants =
             [
-                new UnionVariantPlan { TypeName = "CreatedEvent", Tag = "created", MarkerWireName = "type" },
-                new UnionVariantPlan { TypeName = "DeletedEvent", Tag = "deleted", MarkerWireName = "type" },
-                new UnionVariantPlan { TypeName = "IExamplePhase", Tag = "phase", MarkerWireName = "type", IsNestedUnion = true },
+                new UnionVariantPlan { TypeName = "CreatedEvent", Tag = "created" },
+                new UnionVariantPlan { TypeName = "DeletedEvent", Tag = "deleted" },
+                new UnionVariantPlan { TypeName = "IExamplePhase", Tag = "phase", IsNestedUnion = true },
             ],
             Description = "Represents an example event.",
         };
@@ -1179,8 +1175,8 @@ internal static class EmitterPlanFixture
             },
             Variants =
             [
-                new UnionVariantPlan { TypeName = "PhaseStartedEvent", Tag = "started", MarkerWireName = "status" },
-                new UnionVariantPlan { TypeName = "PhaseEndedEvent", Tag = "ended", MarkerWireName = "status" },
+                new UnionVariantPlan { TypeName = "PhaseStartedEvent", Tag = "started" },
+                new UnionVariantPlan { TypeName = "PhaseEndedEvent", Tag = "ended" },
             ],
             Description = "Represents an example nested phase union.",
         };
