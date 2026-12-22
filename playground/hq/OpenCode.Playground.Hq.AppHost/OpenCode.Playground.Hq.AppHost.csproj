@@ -9,4 +9,8 @@
   <ItemGroup>
     <ProjectReference Include="../OpenCode.Playground.Hq/OpenCode.Playground.Hq.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- Aspire.Hosting still asks for 18.1.0, which has GHSA-r5w3-c3gf-w53h. Remove this once Aspire asks for 18.1.2 or later. -->
+    <PackageReference Include="YamlDotNet" />
+  </ItemGroup>
 </Project>
