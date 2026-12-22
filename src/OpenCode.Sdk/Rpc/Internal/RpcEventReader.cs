@@ -9,7 +9,10 @@ internal sealed class RpcEventReader(EventsClient client)
     public async IAsyncEnumerable<RpcEventPayload<TData>> ReadAsync<TData>(
         RpcEventDefinition<TData> rpcEvent, [EnumeratorCancellation] CancellationToken cancellationToken)
     {
-        await foreach (var item in client.SubscribeAsync(null, null, cancellationToken).ConfigureAwait(false))
+        // Selecting the type keeps unrelated events out of this subscription's queue. The feed still
+        // admits server.connected, so the check below skips it.
+        var selection = new EventSubscribeRequest { Types = [new EventType(rpcEvent.Type)] };
+        await foreach (var item in client.SubscribeAsync(selection, null, cancellationToken).ConfigureAwait(false))
         {
             if (item is not EventRpc rpc || !string.Equals(rpc.Type, rpcEvent.Type, StringComparison.Ordinal))
             {

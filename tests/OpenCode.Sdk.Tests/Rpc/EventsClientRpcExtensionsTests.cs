@@ -18,7 +18,7 @@ public sealed class EventsClientRpcExtensionsTests
     private const string OtherType = "rpc.opencode.sdk.test.rpc.other";
 
     [Test]
-    public async Task SubscribeAsync_Should_Subscribe_Lazily_With_No_Selection_Or_Options_And_The_Caller_Token()
+    public async Task SubscribeAsync_Should_Subscribe_Lazily_Selecting_Only_Its_Type_With_No_Options_And_The_Caller_Token()
     {
         using var caller = new CancellationTokenSource();
         var client = Door(new DoorStream([Target()]));
@@ -32,7 +32,8 @@ public sealed class EventsClientRpcExtensionsTests
         var call = client.ReceivedCalls().Single();
         await Assert.That(call.GetMethodInfo().Name).IsEqualTo(nameof(EventsClient.SubscribeAsync));
         var arguments = call.GetArguments();
-        await Assert.That(arguments[0]).IsNull();
+        var selection = await Assert.That(arguments[0]).IsTypeOf<EventSubscribeRequest>();
+        await Assert.That(selection!.Types).IsEquivalentTo([new EventType(RpcFacadeData.ObservedType)], CollectionOrdering.Matching);
         await Assert.That(arguments[1]).IsNull();
         await Assert.That(arguments[2]).IsEqualTo(caller.Token);
     }
@@ -67,7 +68,7 @@ public sealed class EventsClientRpcExtensionsTests
     private static EventsClient Door(DoorStream stream)
     {
         var client = Substitute.For<EventsClient>();
-        client.SubscribeAsync(null, null, Arg.Any<CancellationToken>())
+        client.SubscribeAsync(Arg.Any<EventSubscribeRequest?>(), null, Arg.Any<CancellationToken>())
             .Returns(call => stream.ReadAsync(call.Arg<CancellationToken>()));
         return client;
     }

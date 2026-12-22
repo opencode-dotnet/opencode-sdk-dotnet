@@ -755,7 +755,7 @@
       "behaviors": [
         {
           "owner": "opencode-sdk-dotnet",
-          "behavior": "The Promise client\u0027s RPC facade reads each RPC event as one more subscription on the shared event feed and selects that event\u0027s rpc.{id}.{name} type, which it formats itself, at the feed (#68027, [2.4.6]), so unrelated events never fill its queue; the feed still admits server.connected, which the facade skips. It yields only that type without a client-side transform, throws for an event name the definition lacks, and ends quietly once its signal aborts. EventsClientRpcExtensions.SubscribeAsync (RpcEventReader) mirrors the one shared feed and the RPC-only output, but still selects after the queue, so unrelated events count against its 4,096-event queue; selection at the feed is a refresh runtime item.",
+          "behavior": "The Promise client\u0027s RPC facade reads each RPC event as one more subscription on the shared event feed and selects that event\u0027s rpc.{id}.{name} type, which it formats itself, at the feed (#68027, [2.4.6]), so unrelated events never fill its queue; the feed still admits server.connected, which the facade skips. It yields only that type without a client-side transform, throws for an event name the definition lacks, and ends quietly once its signal aborts. EventsClientRpcExtensions.SubscribeAsync (RpcEventReader) mirrors the one shared feed, the selection at the feed and the RPC-only output: it selects its rpc.{id}.{name} type, so unrelated events never count against its 4,096-event queue, and skips server.connected after the read.",
           "anchor": {
             "type": "contains",
             "text": "for await (const published of events.subscribe({ signal, types: [type] })) {"
@@ -769,7 +769,7 @@
       "behaviors": [
         {
           "owner": "opencode-sdk-dotnet",
-          "behavior": "The Effect client\u0027s RPC facade selects the same single rpc.{id}.{name} type at the shared feed before its queue (#68027, [2.4.6]), fails the stream for an event name the definition lacks, and decodes each event\u0027s data with that event\u0027s schema. RpcEventReader mirrors the typed decode (data that does not match is an OpenCodeTransportException) and selects after the queue; selection at the feed is a refresh runtime item.",
+          "behavior": "The Effect client\u0027s RPC facade selects the same single rpc.{id}.{name} type at the shared feed before its queue (#68027, [2.4.6]), fails the stream for an event name the definition lacks, and decodes each event\u0027s data with that event\u0027s schema. RpcEventReader mirrors the selection at the feed and the typed decode (data that does not match is an OpenCodeTransportException).",
           "anchor": {
             "type": "contains",
             "text": "return subscribe({ types: [type] }).pipe("

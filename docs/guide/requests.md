@@ -1,6 +1,6 @@
 # 📝 Requests
 
-Date: 2026-12-20
+Date: 2026-12-22
 
 Every operation that sends anything takes one request record. They are plain immutable records you
 fill with an object initializer — with one twist worth knowing before you write your first `PATCH`:
@@ -405,9 +405,10 @@ await foreach (var changed in client.Events.SubscribeAsync(GoalRpc.Changed, canc
 ```
 
 This is a subscription on the client's [shared feed](streaming.md#-the-live-event-stream) like any
-other. It sees every event and keeps its own, so queued unrelated events count against its
-4,096-event queue too. It skips `server.connected`: to refresh after a gap, read the markers on a
-second subscription and read the goal again with `GoalRpc.Get` on each later marker
+other. It selects its own event type, so unrelated events never fill its 4,096-event queue; a
+consumer slower than its own events can still overflow it. It skips `server.connected`: to refresh
+after a gap, read the markers on a second subscription and read the goal again with `GoalRpc.Get` on
+each later marker
 ([A live bus that reconnects](streaming.md#-a-live-bus-that-reconnects)). Connection state coalesces,
 so watching it can miss a reconnect.
 
