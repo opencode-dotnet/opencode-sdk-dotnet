@@ -9,6 +9,13 @@ Nightly builds of `master` are on
 [GitHub Packages](docs/guide/getting-started.md#nightly-builds-github-packages) as nightlies of the next version,
 `{version}-nightly.{yyyyMMdd}.g{shortSha}`.
 
+## [2.2.1] - 2026-12-22
+
+**`2.2.1` pins opencode `2.6.6`, as `2.2.0` does.** This patch release changes no API. Most of its
+fixes make the SDK behave as opencode's own client does: when it stops, replaces or starts the
+background service, when a persistent terminal is idle, and when a slow reader subscribes to one
+plugin RPC event.
+
 ### 🐛 Fixes
 
 - When a very long line of server output was cut in the middle of a character such as an emoji, the
@@ -2576,6 +2583,7 @@ migration to perform, because no earlier version was ever published.
 - **Pre-1.0 API.** The public surface is locked by a reviewed baseline, but it may still move
   before `1.0.0`. Breaking changes will be called out here with impact and migration path.
 
+[2.2.1]: https://github.com/opencode-dotnet/opencode-sdk-dotnet/releases/tag/v2.2.1
 [2.2.0]: https://github.com/opencode-dotnet/opencode-sdk-dotnet/releases/tag/v2.2.0
 [2.1.1]: https://github.com/opencode-dotnet/opencode-sdk-dotnet/releases/tag/v2.1.1
 [2.1.0]: https://github.com/opencode-dotnet/opencode-sdk-dotnet/releases/tag/v2.1.0
