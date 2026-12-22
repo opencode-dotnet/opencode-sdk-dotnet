@@ -5,7 +5,8 @@ namespace OpenCode.Sdk.Tools.Tests.Support;
 /// arm beside two objects told apart by required keys (configuration references), a boolean
 /// literal sentinel beside an object that declares the same key as a plain boolean (language
 /// server entries), and a status sentinel whose first member admits two literals (the V1
-/// migration status).
+/// migration status). The first shape also carries an optional sentinel, which the pinned
+/// document does not.
 /// </summary>
 internal sealed class FirstMatchUnionScenario : SpecScenario
 {
@@ -16,6 +17,7 @@ internal sealed class FirstMatchUnionScenario : SpecScenario
         .WithSchema("GitSource", schema => schema
             .Type("object")
             .Property("repository", property => property.Type("string"), required: true)
+            .Property("host", property => property.Type("string").Enum("github", "gitlab"))
             .Property("branch", property => property.Type("string")))
         .WithSchema("LocalSource", schema => schema
             .Type("object")
