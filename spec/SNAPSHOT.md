@@ -46,8 +46,13 @@ The `refresh-spec` synchronizer owns refreshes (ADR-0020):
    refresh. The [production policy](../docs/architecture/protocol-and-generation.md#snapshot-production)
    owns this rule.
 2. Review the receipt: identity, hashes, operation delta, patch preimages, and prepare's `Moved for`
-   and `Lost anchor for` lines. A line for `opencode-agents-ai` goes to that product; a lost anchor
-   of either owner refuses apply until the anchor is rewritten.
+   and `Lost anchor for` lines. For each such line, read the file's upstream diff from the accepted
+   tag to the candidate tag; an anchor can stay in place while the behaviour around it changes.
+   - A behaviour of this SDK is confirmed or adapted in the same refresh.
+   - A line for `opencode-agents-ai` becomes an issue in that repository before the refresh merges.
+     The issue names the file, both tags and the behaviours to check, and the refresh's pull request
+     links it.
+   - A lost anchor of either owner refuses apply until the anchor is rewritten.
 3. `refresh-spec --apply <receipt.json>` requires a receipt prepared at a named release tag;
    a commit-only candidate is a dry run, not an applicable pin. Apply validates the candidate
    and this file's managed identity text before changing accepted artifacts, then installs
