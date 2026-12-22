@@ -32,6 +32,8 @@ live in sibling repositories of the `opencode-dotnet` organization.
 - Hand-written behaviour follows upstream's first-party behaviour at the pin (ADR-0031). Any
   divergence from it is the maintainer's decision, recorded with its reason in the canon it
   concerns; propose one, never ship one on your own judgement.
+- Claim that OpenCode cannot do something only after the checks in `docs/engineering/workflow.md` (Claims
+  about OpenCode). Until then, say where you looked and rest no decision on it.
 - Documentation refactors preserve useful, unique information. Relocate it to the right canonical,
   rationale, evidence, or operational home; do not discard it merely to shorten a file.
 - Keep affected documentation current in the same change as code. Every current fact has one
