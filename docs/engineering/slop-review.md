@@ -166,6 +166,8 @@ catches. Each item is pass, fail or not applicable, and a fail names its reason.
   shared reason instead of copies.
 - **P2.** A `<summary>` says what the member is for, in more than its name, in about 40 words or
   fewer. Mechanism detail goes in `<remarks>`.
+- **P3.** A new claim that OpenCode cannot do something gives or links the result of each check
+  (`workflow.md`, Claims about OpenCode).
 
 ## Suppression policy
 
