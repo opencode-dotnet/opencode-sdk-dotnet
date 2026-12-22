@@ -1176,6 +1176,14 @@
         {
           "text": "const ordinal = ordinals[item.type]\u002B\u002B",
           "matched": true
+        },
+        {
+          "text": "const question = form.metadata?.kind === \u0022question\u0022",
+          "matched": true
+        },
+        {
+          "text": "if (terminal \u0026\u0026 !state.promoted \u0026\u0026 terminal.error) state.failure ??= terminal.error",
+          "matched": true
         }
       ]
     },
@@ -1184,7 +1192,7 @@
       "sha256": "d466fe1facafb237bc19887284b2d6358962508ad3ff7e51ada4074cd4231477",
       "anchors": [
         {
-          "text": "Subagents always run in the background",
+          "text": "yield* subagents.start(recovery)",
           "matched": true
         }
       ]
@@ -1299,6 +1307,10 @@
       "anchors": [
         {
           "text": "export const normalizedName = (tool: Pick\u003CTool.Info, \u0022name\u0022\u003E) =\u003E tool.name.replace(",
+          "matched": true
+        },
+        {
+          "text": "tool.name.replace(/[^a-zA-Z0-9_-]/g, \u0022_\u0022)",
           "matched": true
         }
       ]
@@ -1511,6 +1523,96 @@
       "anchors": [
         {
           "text": "| \u0022session.compaction.ended\u0022",
+          "matched": true
+        }
+      ]
+    },
+    {
+      "path": "packages/core/src/tool/mcp.ts",
+      "sha256": "60817899ced2d26ed036d2f9d7bfd7a733dcd749b5c038f52f9f47da337ca675",
+      "anchors": [
+        {
+          "text": "effectiveName({ name: tool, options: { namespace: namespace(server) } })",
+          "matched": true
+        }
+      ]
+    },
+    {
+      "path": "packages/core/src/util/wildcard.ts",
+      "sha256": "6360c790f52d025a061ebf0cdca5c4bc380b1b1f07cbab768998e36ca5171ad7",
+      "anchors": [
+        {
+          "text": "if (escaped.endsWith(\u0022 .*\u0022)) escaped = escaped.slice(0, -3) \u002B \u0022( .*)?\u0022",
+          "matched": true
+        }
+      ]
+    },
+    {
+      "path": "packages/core/src/permission/policy.ts",
+      "sha256": "570f5ec13742432d42b22bf5b1cb81b5245f2b54bc926e4f13e68c711a775b29",
+      "anchors": [
+        {
+          "text": "return /^\\*\u002B(?: \\*)?$/.test(pattern)",
+          "matched": true
+        }
+      ]
+    },
+    {
+      "path": "packages/core/src/automation/code.ts",
+      "sha256": "dab3e3bb7314cd864886fcc9b4fdad35c52a067339b24bf9391a56120b2ca62f",
+      "anchors": [
+        {
+          "text": "...Permission.Policy.scopedRules(policy, item),",
+          "matched": true
+        }
+      ]
+    },
+    {
+      "path": "packages/core/src/automation.ts",
+      "sha256": "9ed983ab387c1279e237927862d907493967028b1d0928faf3b2e34b67f00a68",
+      "anchors": [
+        {
+          "text": "source: \u0022automation\u0022,",
+          "matched": true
+        }
+      ]
+    },
+    {
+      "path": "packages/core/src/plugin/provider/opencode-watches.ts",
+      "sha256": "b203693fa4aff00e9d4a8379e7a3a9bfd2bfa42f89247861daa3951dcd0f8f0b",
+      "anchors": [
+        {
+          "text": "metadata: { source: \u0022console.watch\u0022, events: ids },",
+          "matched": true
+        }
+      ]
+    },
+    {
+      "path": "packages/core/src/tool/plugin/question.ts",
+      "sha256": "dd14bd3564a6961d82f9c9b0f2707bcc89e3787d2aa1f2ca3b8c32ca2989545c",
+      "anchors": [
+        {
+          "text": "kind: \u0022question\u0022,",
+          "matched": true
+        }
+      ]
+    },
+    {
+      "path": "packages/core/src/tool.ts",
+      "sha256": "8d7fcc91f2689a8e970edf3de26ee47af0040ebc71294c304c721bbf4a77241b",
+      "anchors": [
+        {
+          "text": "!PermissionPolicy.isActionDenied(policy, \u0022execute\u0022)",
+          "matched": true
+        }
+      ]
+    },
+    {
+      "path": "packages/core/src/session/prompt.ts",
+      "sha256": "d0bf7443269008866733ff8fb316e37479df72b344d62f60bcf8e604b4dc3d32",
+      "anchors": [
+        {
+          "text": "if (url.protocol !== \u0022file:\u0022)",
           "matched": true
         }
       ]
