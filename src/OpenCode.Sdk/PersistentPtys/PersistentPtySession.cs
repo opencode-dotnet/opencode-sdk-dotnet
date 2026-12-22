@@ -163,10 +163,10 @@ public class PersistentPtySession : IAsyncDisposable
     }
 
     /// <summary>
-    /// Attaches over an upgraded socket: reads the first frame, which the server sends before any
-    /// replay, and refuses anything but an <c>attached</c> frame negotiating input protocol 1. A
-    /// terminal that does not exist or a daemon that is not running closes 4404 here rather than
-    /// on the first read, because this family upgrades before it checks either.
+    /// Attaches over an upgraded socket: reads the first application frame, which the server sends
+    /// before any replay, and refuses anything but an <c>attached</c> frame negotiating input
+    /// protocol 1. A terminal that does not exist or a daemon that is not running closes 4404
+    /// here rather than on the first read, because this family upgrades before it checks either.
     /// </summary>
     /// <param name="socket">The upgraded socket; the session takes ownership of it.</param>
     /// <param name="ptyId">The terminal the socket addresses; it names the failures.</param>

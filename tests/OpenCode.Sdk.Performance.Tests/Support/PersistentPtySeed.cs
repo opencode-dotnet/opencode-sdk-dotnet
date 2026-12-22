@@ -29,6 +29,6 @@ internal sealed class PersistentPtySeed
     /// <summary>Decodes <see cref="AttachedFrame"/> into the grant a session's constructor requires.</summary>
     /// <returns>The attachment.</returns>
     public PersistentPtyAttachment Attachment() =>
-        ((PersistentPtyAttachedFrame)PersistentPtyFrameDecoder.Instance.Decode(WebSocketMessageType.Text, AttachedFrame, AttachedFrame.Length))
+        ((PersistentPtyAttachedFrame)PersistentPtyFrameDecoder.Instance.Decode(WebSocketMessageType.Text, AttachedFrame, AttachedFrame.Length)!)
         .Attachment;
 }

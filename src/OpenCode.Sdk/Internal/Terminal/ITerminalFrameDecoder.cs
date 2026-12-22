@@ -16,6 +16,6 @@ internal interface ITerminalFrameDecoder<out TFrame>
     /// <param name="messageType">The message type the socket reported.</param>
     /// <param name="payload">The buffer the assembled message lives in.</param>
     /// <param name="count">How many bytes of the buffer the message occupies.</param>
-    /// <returns>The frame the message carries.</returns>
-    public TFrame Decode(WebSocketMessageType messageType, byte[] payload, int count);
+    /// <returns>The frame the message carries, or null for a transport control the receiver drops.</returns>
+    public TFrame? Decode(WebSocketMessageType messageType, byte[] payload, int count);
 }

@@ -20,7 +20,7 @@ public sealed class PersistentPtySessionInputTests
             PersistentPtyClosePolicy.Instance, typeof(PersistentPtySession), new ManualTimeProvider(), pool);
         var attached = new FixtureLoader().LoadJson("PersistentPtys.attached.json");
         var attachment = ((PersistentPtyAttachedFrame)PersistentPtyFrameDecoder.Instance.Decode(
-            WebSocketMessageType.Text, Encoding.UTF8.GetBytes(attached), Encoding.UTF8.GetByteCount(attached))).Attachment;
+            WebSocketMessageType.Text, Encoding.UTF8.GetBytes(attached), Encoding.UTF8.GetByteCount(attached))!).Attachment;
         await using var session = new PersistentPtySession(core, attachment);
 
         var input = Enumerable.Repeat((byte)0x61, 100).ToArray();

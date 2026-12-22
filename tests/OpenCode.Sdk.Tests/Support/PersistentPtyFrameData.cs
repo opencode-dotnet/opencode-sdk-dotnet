@@ -43,6 +43,8 @@ internal static class PersistentPtyFrameData
 
     public const string UnknownTypeJson = "{\"type\":\"scrollback_trimmed\",\"bytes\":1024}";
 
+    public const string KeepaliveJson = "{\"type\":\"keepalive\"}";
+
     public const string TypelessJson = "{\"cols\":1}";
 
     public const string TruncatedJson = "{\"type\":\"resized\",";

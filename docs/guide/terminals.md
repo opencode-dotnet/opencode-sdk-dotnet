@@ -1,6 +1,6 @@
 # 🖥️ Terminals
 
-Date: 2026-11-17
+Date: 2026-12-22
 
 opencode has two terminal families, and they are genuinely different animals:
 
@@ -274,7 +274,8 @@ What is different here:
   controller-changed, title-changed, foreground-process-changed — plus `PersistentPtyUnknownFrame`,
   which carries a control type this build does not know together with its raw JSON rather than
   failing your read. This socket is an experimental upstream surface and may grow frame kinds;
-  that carrier is why a newer daemon will not break your loop.
+  that carrier is why a newer daemon will not break your loop. The SDK drops the `keepalive`
+  messages the server sends on an idle connection, so your loop never sees them.
 - **Resuming uses offsets, not the `-1` trick.** `Cursor` is `null` or `0` for "from the oldest
   retained byte" — there is no live-only mode. To continue where you left off, anchor on the
   previous connection's replay-complete `EndOffset` or on the terminal's `Info.Output.Tail`. A
