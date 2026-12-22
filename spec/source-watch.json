@@ -646,6 +646,14 @@
             "type": "contains",
             "text": "yield* execution.awaitIdle(sessionID)"
           }
+        },
+        {
+          "owner": "opencode-agents-ai",
+          "behavior": "A prompt is prepared before it is admitted, with the services of the session\u0027s own location, workspace included; when the preparation fails, nothing is admitted.",
+          "anchor": {
+            "type": "contains",
+            "text": "const item = yield* restore(SessionPrompt.prepare({ session, messageID, input }))"
+          }
         }
       ]
     },
@@ -1595,10 +1603,18 @@
         },
         {
           "owner": "opencode-agents-ai",
-          "behavior": "When no started job is left, the run keeps waiting only while a tracked job session has queued inbox work or is active; an active session the run does not track does not hold the wait.",
+          "behavior": "When no started job is left, the run keeps waiting while a tracked job session is active. Queued inbox work of a tracked session holds it only for a short grace period, unless an execution of a tracked session starts or ends in that time. An active session the run does not track does not hold the wait.",
           "anchor": {
             "type": "contains",
-            "text": "return Object.keys(active).some((sessionID) =\u003E state.jobSessions.has(sessionID)) ? running : undefined"
+            "text": "return (await within(moved, input.inboxGrace ?? INBOX_GRACE_MS)) ? running : undefined"
+          }
+        },
+        {
+          "owner": "opencode-agents-ai",
+          "behavior": "That grace period is two seconds. A prompt admitted without waking its idle session therefore no longer keeps the run open (#74358).",
+          "anchor": {
+            "type": "contains",
+            "text": "const INBOX_GRACE_MS = 2_000"
           }
         },
         {
@@ -1743,6 +1759,14 @@
           "anchor": {
             "type": "contains",
             "text": "// A long-lived RPC must release its location when the routing cache invalidates it."
+          }
+        },
+        {
+          "owner": "opencode-agents-ai",
+          "behavior": "A call to an RPC ID that no plugin of the directory has registered, or whose plugin is closed during the call, fails with rpc.unavailable.",
+          "anchor": {
+            "type": "contains",
+            "text": "if (!entry) return yield* Effect.fail(failure(\u0022rpc.unavailable\u0022, \u0060RPC is unavailable: ${rpcID}\u0060))"
           }
         }
       ]
@@ -2316,6 +2340,22 @@
             "type": "contains",
             "text": "!PermissionPolicy.isActionDenied(policy, \u0022execute\u0022)"
           }
+        },
+        {
+          "owner": "opencode-agents-ai",
+          "behavior": "A tool that is offered only in Code Mode can also be called directly, by its registry ID or by its dotted name in scripts; tool.execute.before then gets the name as the model wrote it.",
+          "anchor": {
+            "type": "contains",
+            "text": "CodeModeTool.find(codemode.inventory, name)"
+          }
+        },
+        {
+          "owner": "opencode-agents-ai",
+          "behavior": "A plain object that a hook sets as the error becomes a new Tool.Error with its message, its metadata and only the cause that the object itself has.",
+          "anchor": {
+            "type": "contains",
+            "text": "if (error instanceof Tool.Error) return error"
+          }
         }
       ]
     },
@@ -2329,6 +2369,80 @@
           "anchor": {
             "type": "contains",
             "text": "if (url.protocol !== \u0022file:\u0022)"
+          }
+        },
+        {
+          "owner": "opencode-agents-ai",
+          "behavior": "The session.prompt hook runs before the attachments and skills of the prompt are looked up, and its changes to them count.",
+          "anchor": {
+            "type": "contains",
+            "text": "const prompt = yield* materialize(event.prompt, { stage: true })"
+          }
+        },
+        {
+          "owner": "opencode-agents-ai",
+          "behavior": "A prompt that names an unknown skill fails, and OpenCode does not take it.",
+          "anchor": {
+            "type": "contains",
+            "text": "if (!skill) return yield* new SkillNotFoundError({ skill: attachment.id })"
+          }
+        }
+      ]
+    },
+    {
+      "path": "packages/core/src/plugin.ts",
+      "sha256": "e6f5075efbd6a241c3e06c3e5fa3f4ba7462400b0ba27ead354daddd1666ffdb",
+      "behaviors": [
+        {
+          "owner": "opencode-agents-ai",
+          "behavior": "The plugin list is empty until a directory\u0027s plugins are loaded for the first time, and afterwards has every plugin with its state, a failed one with its error.",
+          "anchor": {
+            "type": "contains",
+            "text": "let inventory: Plugin.Info[] = []"
+          }
+        },
+        {
+          "owner": "opencode-agents-ai",
+          "behavior": "A reload closes the changed plugin and all plugins after it before it loads the new ones, so their hooks are missing for that moment.",
+          "anchor": {
+            "type": "contains",
+            "text": "yield* Scope.close(slot.activation.scope, Exit.void).pipe("
+          }
+        }
+      ]
+    },
+    {
+      "path": "packages/core/src/plugin/supervisor.ts",
+      "sha256": "853eae38a4bae445d01aed1204a7ab9e5e9adee1eed83a6236c4ea82173c425a",
+      "behaviors": [
+        {
+          "owner": "opencode-agents-ai",
+          "behavior": "Of two plugins with the same ID in one directory only the first is loaded; the other one is listed as failed and nothing else is disturbed.",
+          "anchor": {
+            "type": "contains",
+            "text": "plugins: ordered.filter((plugin, index) =\u003E !duplicate(plugin, index)),"
+          }
+        }
+      ]
+    },
+    {
+      "path": "packages/plugin/src/promise/adapter.ts",
+      "sha256": "83ea182b0095247e1598cab8d6cbf42f5e3dd086033a44bda5cd4a489e87db49",
+      "behaviors": [
+        {
+          "owner": "opencode-agents-ai",
+          "behavior": "What a plugin sets as event.error in tool.execute.after replaces the original error object, so a plugin can take away its cause. An exception in tool.execute.before fails the call and does not let it run.",
+          "anchor": {
+            "type": "contains",
+            "text": "if (event.status === \u0022error\u0022 \u0026\u0026 adapted.status === \u0022error\u0022) event.error = adapted.error"
+          }
+        },
+        {
+          "owner": "opencode-agents-ai",
+          "behavior": "A session call of a plugin for a session that does not exist rejects with an error whose _tag is SessionNotFoundError.",
+          "anchor": {
+            "type": "contains",
+            "text": "isMissingSession(error)"
           }
         }
       ]
