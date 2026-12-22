@@ -17,6 +17,9 @@ Nightly builds of `master` are on
 - Events of other types no longer fill the queue of a typed plugin RPC subscription
   (`client.Events.SubscribeAsync(rpcEvent)`). A slow reader could get an
   `OpenCodeEventSubscriberOverflowException` because of events it had not asked for.
+- An idle persistent terminal no longer yields a `PersistentPtyUnknownFrame` of type `keepalive`
+  every 20 seconds: the SDK drops these messages, as opencode's own clients ignore them. One that
+  arrives before the `attached` frame no longer makes `ConnectAsync` fail.
 
 ## [2.2.0] - 2026-12-20
 

@@ -138,7 +138,9 @@ public sealed class PersistentPtySessionTests
     [Test]
     public async Task AttachAsync_Should_Consume_The_Attached_Frame_And_Expose_The_Attachment()
     {
-        var socket = AttachedSocket()
+        // The server's idle keepalive can come first; it is not the first application frame.
+        var socket = new ScriptedTerminalWebSocket().Text(PersistentPtyFrameData.KeepaliveJson)
+            .Text(_fixtures.LoadJson("PersistentPtys.attached.json"))
             .Closing(WebSocketCloseStatus.NormalClosure);
 
         await using var session = await PersistentPtySession.AttachAsync(socket, PtyId, new ManualTimeProvider(), CancellationToken.None);
@@ -274,6 +276,7 @@ public sealed class PersistentPtySessionTests
         var socket = AttachedSocket()
             .Binary(PersistentPtyFrameData.Output("$ "))
             .Text(PersistentPtyFrameData.ReplayCompleteJson)
+            .Text(PersistentPtyFrameData.KeepaliveJson)
             .Binary(PersistentPtyFrameData.Output("hello\n"))
             .Closing(WebSocketCloseStatus.NormalClosure);
         await using var session = await PersistentPtySession.AttachAsync(socket, PtyId, new ManualTimeProvider(), CancellationToken.None);

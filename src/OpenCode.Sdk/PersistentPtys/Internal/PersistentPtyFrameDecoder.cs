@@ -6,12 +6,12 @@ namespace OpenCode.Sdk.Internal;
 /// <summary>
 /// Reads one assembled persistent-PTY message. Knowledge source: upstream-observed — binary
 /// frames are raw terminal bytes; text frames are JSON objects whose <c>type</c> names one of the
-/// seven control kinds. An unrecognized type is carried, not refused (the socket is declared
-/// experimental); a body that is not a JSON object with a string <c>type</c> is a protocol
-/// failure, and so is a frame whose type is known but whose members are not readable. The two
-/// are reported apart because they mean different things to whoever reads the message: one says
-/// the wire is not this protocol at all, the other names the frame the SDK could not read. The
-/// decoder holds no state, so one instance serves every session.
+/// seven control kinds, or <c>keepalive</c>, which is dropped. An unrecognized type is carried,
+/// not refused (the socket is declared experimental); a body that is not a JSON object with a
+/// string <c>type</c> is a protocol failure, and so is a frame whose type is known but whose
+/// members are not readable. The two are reported apart because they mean different things to
+/// whoever reads the message: one says the wire is not this protocol at all, the other names the
+/// frame the SDK could not read. The decoder holds no state, so one instance serves every session.
 /// </summary>
 internal sealed class PersistentPtyFrameDecoder : ITerminalFrameDecoder<PersistentPtyFrame>
 {
@@ -28,7 +28,7 @@ internal sealed class PersistentPtyFrameDecoder : ITerminalFrameDecoder<Persiste
     public static PersistentPtyFrameDecoder Instance { get; } = new();
 
     /// <inheritdoc />
-    public PersistentPtyFrame Decode(WebSocketMessageType messageType, byte[] payload, int count)
+    public PersistentPtyFrame? Decode(WebSocketMessageType messageType, byte[] payload, int count)
     {
         ArgumentNullException.ThrowIfNull(payload);
 
@@ -45,6 +45,11 @@ internal sealed class PersistentPtyFrameDecoder : ITerminalFrameDecoder<Persiste
             || typeElement.ValueKind is not JsonValueKind.String)
         {
             throw new OpenCodeTransportException(ControlFrameFailure);
+        }
+
+        if (typeElement.ValueEquals("keepalive"u8))
+        {
+            return null;
         }
 
         var type = typeElement.GetString()!;

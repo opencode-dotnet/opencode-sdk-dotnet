@@ -177,7 +177,7 @@ internal sealed class TerminalReceivePump<TFrame> : IAsyncDisposable
                     continue;
                 }
 
-                TFrame frame;
+                TFrame? frame;
                 if (assembly is null || assembly.Length is 0)
                 {
                     frame = decoder.Decode(received.MessageType, buffer, received.Count);
@@ -187,6 +187,12 @@ internal sealed class TerminalReceivePump<TFrame> : IAsyncDisposable
                     assembly.Append(buffer, received.Count);
                     frame = decoder.Decode(received.MessageType, assembly.Buffer, assembly.Length);
                     assembly.Reset();
+                }
+
+                // A transport control only keeps the connection open; it carries nothing to read.
+                if (frame is null)
+                {
+                    continue;
                 }
 
                 lock (_sync)

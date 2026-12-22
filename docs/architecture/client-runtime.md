@@ -393,9 +393,11 @@ resolves the message's network window from those carried traits.
   controller-changed, title-changed, and foreground-process-changed messages — plus
   `PersistentPtyUnknownFrame`, which carries a control `type` this SDK does not know together with
   its raw body instead of failing the read, because the socket is an experimental surface that may
-  grow kinds. A body that is not a JSON object carrying a string `type`, and a known frame whose
-  members cannot be read, are both protocol failures, reported apart because they mean different
-  things.
+  grow kinds. The one exception is `keepalive`, which the server sends on an idle connection
+  (`packages/server/src/handlers/persistent-pty.ts:332`): the receiver drops it before the queue,
+  before and after `attached`, as upstream's clients ignore it. A body that is not a JSON object
+  carrying a string `type`, and a known frame whose members cannot be read, are both protocol
+  failures, reported apart because they mean different things.
 - **Input.** `WriteAsync(ReadOnlyMemory<byte>)`, `SubmitAsync(string)`, and
   `ResizeAsync(cols, rows)` each send one binary message in the framed input protocol's layout —
   `[type u8][cols u16 BE][rows u16 BE][data]`, type 1 for input and type 0 for a viewport change —
