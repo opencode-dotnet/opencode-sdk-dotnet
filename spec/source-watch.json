@@ -1619,7 +1619,7 @@
         },
         {
           "owner": "opencode-agents-ai",
-          "behavior": "A tool call\u0027s name comes from its input-started event, and is \u0060tool\u0060 when no start was seen.",
+          "behavior": "A live tool call\u0027s name comes from its input-started event, and is \u0060tool\u0060 when no start was seen. A stored tool call has its own name.",
           "anchor": {
             "type": "contains",
             "text": "name: event.type === \u0022session.tool.input.started\u0022 ? event.data.name : (current?.name ?? \u0022tool\u0022),"
@@ -1627,7 +1627,7 @@
         },
         {
           "owner": "opencode-agents-ai",
-          "behavior": "The CLI cancels an admitted but unpromoted inbox item, interrupts the root and sweeps selected jobs. Review the provider\u0027s inbox, interrupt and shell-removal actions, not a claim of identical timing: it attempts inbox cancellation after acknowledgment and performs one sweep only after observed delivery.",
+          "behavior": "On cancellation the CLI tries to cancel an admitted but undelivered prompt, interrupts the root and stops the shell, subagent and Code Mode jobs since the prompt\u0027s admission. The provider also tries to cancel the prompt when the admission\u0027s answer was lost, and interrupts and sweeps the jobs, once, only when the session took the prompt.",
           "anchor": {
             "type": "contains",
             "text": "input.client.session.inbox.cancel({ sessionID: input.sessionID, inboxID: messageID })"
@@ -1635,7 +1635,7 @@
         },
         {
           "owner": "opencode-agents-ai",
-          "behavior": "The first idle closes the original prompt. The CLI also considers later outcomes for background work; the provider reports only the original turn. Review that boundary if the CLI changes its selection.",
+          "behavior": "The first idle closes the original prompt\u0027s turn. When the CLI waited for background work, it also considers the later outcomes and reports the first one that did not succeed. The provider also returns the answers that its jobs\u0027 notices opened: a failed original turn or a server shutdown fails the run at once, a later failure after the other jobs ended.",
           "anchor": {
             "type": "contains",
             "text": "const turns = run.background ? recorded : recorded.slice(0, 1)"
@@ -1664,6 +1664,22 @@
             "type": "contains",
             "text": "const ordinal = ordinals[item.type]\u002B\u002B"
           }
+        },
+        {
+          "owner": "opencode-agents-ai",
+          "behavior": "A form of the run\u0027s sessions is cancelled because nobody can fill it in: a question gets a feedback message and the model goes on, any other form fails the run.",
+          "anchor": {
+            "type": "contains",
+            "text": "const question = form.metadata?.kind === \u0022question\u0022"
+          }
+        },
+        {
+          "owner": "opencode-agents-ai",
+          "behavior": "An execution that fails or is interrupted before it delivers this prompt leaves the prompt queued. The CLI reports that execution\u0027s error once the session is idle. The provider first looks for the prompt in the stored history, and without it reports the error and tries to cancel the queued prompt.",
+          "anchor": {
+            "type": "contains",
+            "text": "if (terminal \u0026\u0026 !state.promoted \u0026\u0026 terminal.error) state.failure ??= terminal.error"
+          }
         }
       ]
     },
@@ -1673,10 +1689,10 @@
       "behaviors": [
         {
           "owner": "opencode-agents-ai",
-          "behavior": "Subagents run in the background, so a child can ask for permission after the parent\u0027s turn has ended.",
+          "behavior": "The subagent tool starts the child as a job and returns while the child works, so a child can ask for permission after the parent\u0027s turn has ended.",
           "anchor": {
             "type": "contains",
-            "text": "Subagents always run in the background"
+            "text": "yield* subagents.start(recovery)"
           }
         }
       ]
@@ -1709,7 +1725,7 @@
       "behaviors": [
         {
           "owner": "opencode-agents-ai",
-          "behavior": "A tool call still open when the turn ends is reported as interrupted, with this text.",
+          "behavior": "OpenCode fails a tool call that an ended turn left open with this text, and adds the child\u0027s session ID for a subagent. The provider uses the text without that ID for a call still open when it stops reading the run.",
           "anchor": {
             "type": "contains",
             "text": "Tool execution interrupted: ${tool.name}"
@@ -1851,6 +1867,14 @@
           "anchor": {
             "type": "contains",
             "text": "export const normalizedName = (tool: Pick\u003CTool.Info, \u0022name\u0022\u003E) =\u003E tool.name.replace("
+          }
+        },
+        {
+          "owner": "opencode-agents-ai",
+          "behavior": "Every character of a tool name outside \u0060[a-zA-Z0-9_-]\u0060 becomes \u0060_\u0060. The provider changes the names of its functions in the same way, so that its permission rules and its wait for the functions find them.",
+          "anchor": {
+            "type": "contains",
+            "text": "tool.name.replace(/[^a-zA-Z0-9_-]/g, \u0022_\u0022)"
           }
         }
       ]
@@ -2179,6 +2203,132 @@
           "anchor": {
             "type": "contains",
             "text": "| \u0022session.compaction.ended\u0022"
+          }
+        }
+      ]
+    },
+    {
+      "path": "packages/core/src/tool/mcp.ts",
+      "sha256": "60817899ced2d26ed036d2f9d7bfd7a733dcd749b5c038f52f9f47da337ca675",
+      "behaviors": [
+        {
+          "owner": "opencode-agents-ai",
+          "behavior": "A model\u0027s call of an MCP tool asks for the action \u0060\u003Cserver\u003E_\u003Ctool\u003E\u0060, with both names normalized, on the one resource \u0060*\u0060. The provider names its rules after that action and gives the rule that asks the resource \u0060?\u0060, which matches that \u0060*\u0060.",
+          "anchor": {
+            "type": "contains",
+            "text": "effectiveName({ name: tool, options: { namespace: namespace(server) } })"
+          }
+        }
+      ]
+    },
+    {
+      "path": "packages/core/src/util/wildcard.ts",
+      "sha256": "6360c790f52d025a061ebf0cdca5c4bc380b1b1f07cbab768998e36ca5171ad7",
+      "behaviors": [
+        {
+          "owner": "opencode-agents-ai",
+          "behavior": "In a rule \u0060*\u0060 is any text, \u0060?\u0060 is one character, a last \u0060 *\u0060 can be missing, and Windows ignores case by default. The provider matches its functions\u0027 names, which have no space, and the resource \u0060*\u0060 by the same rules, both with and without case.",
+          "anchor": {
+            "type": "contains",
+            "text": "if (escaped.endsWith(\u0022 .*\u0022)) escaped = escaped.slice(0, -3) \u002B \u0022( .*)?\u0022"
+          }
+        }
+      ]
+    },
+    {
+      "path": "packages/core/src/permission/policy.ts",
+      "sha256": "570f5ec13742432d42b22bf5b1cb81b5245f2b54bc926e4f13e68c711a775b29",
+      "behaviors": [
+        {
+          "owner": "opencode-agents-ai",
+          "behavior": "The last matching rule of a list decides. A resource pattern of only \u0060*\u0060 characters, with or without a last \u0060 *\u0060, covers every resource; \u0060?\u0060 does not count as one, and the rule with which the provider asks depends on that.",
+          "anchor": {
+            "type": "contains",
+            "text": "return /^\\*\u002B(?: \\*)?$/.test(pattern)"
+          }
+        }
+      ]
+    },
+    {
+      "path": "packages/core/src/automation/code.ts",
+      "sha256": "dab3e3bb7314cd864886fcc9b4fdad35c52a067339b24bf9391a56120b2ca62f",
+      "behaviors": [
+        {
+          "owner": "opencode-agents-ai",
+          "behavior": "A scheduled script has nobody to ask. Its grant answers a rule that asks for every resource; a deny still holds, and so does a rule for a narrower resource, because OpenCode states it again after the grant. The provider\u0027s rule that asks is a narrower one, so the grant does not cover a function that requires approval.",
+          "anchor": {
+            "type": "contains",
+            "text": "...Permission.Policy.scopedRules(policy, item),"
+          }
+        }
+      ]
+    },
+    {
+      "path": "packages/core/src/automation.ts",
+      "sha256": "9ed983ab387c1279e237927862d907493967028b1d0928faf3b2e34b67f00a68",
+      "behaviors": [
+        {
+          "owner": "opencode-agents-ai",
+          "behavior": "The prompt of an automation reaches the session as a synthetic message with \u0060source: \u0022automation\u0022\u0060 and an \u0060automation\u0060 entry in its metadata, and the notice of its pause has only the entry. The provider takes neither for the notice of a job.",
+          "anchor": {
+            "type": "contains",
+            "text": "source: \u0022automation\u0022,"
+          }
+        }
+      ]
+    },
+    {
+      "path": "packages/core/src/plugin/provider/opencode-watches.ts",
+      "sha256": "b203693fa4aff00e9d4a8379e7a3a9bfd2bfa42f89247861daa3951dcd0f8f0b",
+      "behaviors": [
+        {
+          "owner": "opencode-agents-ai",
+          "behavior": "A watched Console event reaches the session as a synthetic message with \u0060source: \u0022console.watch\u0022\u0060 in the metadata. The provider does not take it for the notice of a job.",
+          "anchor": {
+            "type": "contains",
+            "text": "metadata: { source: \u0022console.watch\u0022, events: ids },"
+          }
+        }
+      ]
+    },
+    {
+      "path": "packages/core/src/tool/plugin/question.ts",
+      "sha256": "dd14bd3564a6961d82f9c9b0f2707bcc89e3787d2aa1f2ca3b8c32ca2989545c",
+      "behaviors": [
+        {
+          "owner": "opencode-agents-ai",
+          "behavior": "The question tool marks its form with \u0060kind: \u0022question\u0022\u0060 in the metadata. The provider knows a question by that mark and answers it with feedback; any other form fails the run.",
+          "anchor": {
+            "type": "contains",
+            "text": "kind: \u0022question\u0022,"
+          }
+        }
+      ]
+    },
+    {
+      "path": "packages/core/src/tool.ts",
+      "sha256": "8d7fcc91f2689a8e970edf3de26ee47af0040ebc71294c304c721bbf4a77241b",
+      "behaviors": [
+        {
+          "owner": "opencode-agents-ai",
+          "behavior": "Code Mode is available unless the action \u0060execute\u0060 is denied. The provider denies that action when a run brings functions and the application has no rule for it, and reads the same rule to know how the model gets the functions.",
+          "anchor": {
+            "type": "contains",
+            "text": "!PermissionPolicy.isActionDenied(policy, \u0022execute\u0022)"
+          }
+        }
+      ]
+    },
+    {
+      "path": "packages/core/src/session/prompt.ts",
+      "sha256": "d0bf7443269008866733ff8fb316e37479df72b344d62f60bcf8e604b4dc3d32",
+      "behaviors": [
+        {
+          "owner": "opencode-agents-ai",
+          "behavior": "Besides a reference to a stored attachment, a prompt takes an inline \u0060data:\u0060 URI or a \u0060file:\u0060 URI that the server reads. The provider accepts the same two from a caller and refuses any other.",
+          "anchor": {
+            "type": "contains",
+            "text": "if (url.protocol !== \u0022file:\u0022)"
           }
         }
       ]
