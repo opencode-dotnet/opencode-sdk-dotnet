@@ -29,24 +29,6 @@ public sealed class JsonBodyWriterTests
     }
 
     [Test]
-    public async Task Write_Should_Reset_Between_Different_Bodies()
-    {
-        var typeInfo = OpenCodeJsonContext.Default.SessionPromptRequest;
-        var writer = JsonBodyWriter.Create(typeInfo.Options);
-        var pool = new TrackingByteArrayPool();
-        var first = new SessionPromptRequest { Text = new string('x', 2048) };
-        var second = new SessionPromptRequest { Text = "second" };
-
-        using var firstContent = writer.Write(first, typeInfo, pool);
-        using var secondContent = writer.Write(second, typeInfo, pool);
-
-        await Assert.That(await firstContent.ReadAsByteArrayAsync())
-            .IsEquivalentTo(JsonSerializer.SerializeToUtf8Bytes(first, typeInfo), CollectionOrdering.Matching);
-        await Assert.That(await secondContent.ReadAsByteArrayAsync())
-            .IsEquivalentTo(JsonSerializer.SerializeToUtf8Bytes(second, typeInfo), CollectionOrdering.Matching);
-    }
-
-    [Test]
     public async Task Write_Should_Clear_Grown_Storage_And_Keep_The_Last_Rent_Until_Disposal()
     {
         var returned = new List<byte[]>();

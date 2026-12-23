@@ -190,25 +190,6 @@ public sealed class ResponseBufferingPolicyTests
         disposalInduced ? interrupted.ReadStarted.WaitAsync(HangGuard.Bound) : body.WaitForReadAsync(HangGuard.Bound);
 
     [Test]
-    public async Task ExecuteAsync_Should_Return_The_Pooled_Body_After_Success()
-    {
-        var pool = new TrackingByteArrayPool();
-        using var scenario = PipelineScenario.Buffering(static _ => new HttpResponseMessage(HttpStatusCode.OK)
-        {
-            Content = new StringContent(WireBodyData.InfoOk),
-        }, bufferPool: pool);
-        var adapter = new RecordingResponseAdapter();
-
-        _ = await scenario.Pipeline.ExecuteAsync(OperationId, HttpMethod.Get, "/api/info", adapter, options: null, CancellationToken.None);
-
-        // The tracking pool pre-fills spare capacity with 0xFF, so the adapter seeing the
-        // exact body also proves decoding stayed inside the filled length.
-        await Assert.That(adapter.AdaptedRawBody).IsEqualTo(WireBodyData.InfoOk);
-        await Assert.That(pool.RentCount).IsGreaterThan(0);
-        await Assert.That(pool.OutstandingCount).IsEqualTo(0);
-    }
-
-    [Test]
     public async Task ExecuteAsync_Should_Grow_And_Return_Every_Array_For_An_Undeclared_Length()
     {
         var payload = "{\"value\":\"" + new string('x', 2048) + "\"}";

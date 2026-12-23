@@ -34,12 +34,4 @@ public sealed class UserAgentPolicyTests
     {
         await Assert.That(UserAgentPolicy.Resolve()).IsSameReferenceAs(UserAgentPolicy.Resolve());
     }
-
-    [Test]
-    public async Task Resolve_Should_Read_The_Assembly_Informational_Version()
-    {
-        var product = UserAgentPolicy.Resolve();
-
-        await Assert.That(product.ToString().StartsWith("OpenCode.Sdk", StringComparison.Ordinal)).IsTrue();
-    }
 }

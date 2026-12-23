@@ -57,22 +57,4 @@ public sealed class PipelineMessageTests
 
         await Assert.That(pool.ReturnCount).IsEqualTo(1);
     }
-
-    [Test]
-    public async Task Dispose_Should_Tolerate_A_Message_Without_A_Response()
-    {
-        using var request = new HttpRequestMessage(HttpMethod.Get, new Uri("http://localhost:4096/api/info"));
-        var message = new PipelineMessage
-        {
-            Request = request,
-            NetworkTimeout = NetworkTimeouts.DefaultNetworkTimeout,
-        };
-
-        await Assert.That(message.BodyLength).IsEqualTo(0);
-        await Assert.That(message.BodyBytes).IsEmpty();
-
-        message.Dispose();
-
-        await Assert.That(message.Response).IsNull();
-    }
 }

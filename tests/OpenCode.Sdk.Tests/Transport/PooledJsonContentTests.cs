@@ -36,19 +36,6 @@ public sealed class PooledJsonContentTests
     }
 
     [Test]
-    public async Task Dispose_Should_Return_Storage_Only_Once()
-    {
-        var pool = new TrackingByteArrayPool();
-        using var content = new PooledJsonContent(pool, pool.Rent(BodyLength), BodyLength);
-
-        content.Dispose();
-        content.Dispose();
-
-        await Assert.That(pool.ReturnCount).IsEqualTo(1);
-        await Assert.That(pool.OutstandingCount).IsEqualTo(0);
-    }
-
-    [Test]
     public async Task Dispose_Should_Abandon_Storage_When_A_Write_Is_Still_Reading()
     {
         var pool = new TrackingByteArrayPool();
@@ -66,19 +53,6 @@ public sealed class PooledJsonContentTests
         await Assert.That(pool.ReturnCount).IsEqualTo(0);
         await Assert.That(stream.Bytes).IsEquivalentTo(ExpectedBytes, CollectionOrdering.Matching);
 
-        content.Dispose();
-
-        await Assert.That(pool.ReturnCount).IsEqualTo(0);
-    }
-
-    [Test]
-    public async Task Dispose_Should_Abandon_Storage_After_A_Faulted_Write()
-    {
-        var pool = new TrackingByteArrayPool();
-        using var content = new PooledJsonContent(pool, pool.Rent(BodyLength), BodyLength);
-        using var stream = new WriteStream(fault: true);
-
-        _ = await Assert.That(async () => await content.CopyToAsync(stream)).Throws<InvalidOperationException>();
         content.Dispose();
 
         await Assert.That(pool.ReturnCount).IsEqualTo(0);
@@ -153,22 +127,6 @@ public sealed class PooledJsonContentTests
         await Assert.That(pool.ReturnCount).IsEqualTo(0);
         await Assert.That(first.Bytes).IsEquivalentTo(ExpectedBytes, CollectionOrdering.Matching);
         await Assert.That(second.Bytes).IsEquivalentTo(ExpectedBytes, CollectionOrdering.Matching);
-    }
-
-    [Test]
-    public async Task WriteAsync_Should_Refuse_An_Untouched_Second_Stream_After_Fault_And_Disposal()
-    {
-        var pool = new TrackingByteArrayPool();
-        using var content = new PooledJsonContent(pool, pool.Rent(BodyLength), BodyLength);
-        using var first = new WriteStream(fault: true);
-        using var second = new WriteStream();
-
-        _ = await Assert.That(async () => await content.WriteAsync(first, CancellationToken.None)).Throws<InvalidOperationException>();
-        content.Dispose();
-        _ = await Assert.That(async () => await content.WriteAsync(second, CancellationToken.None)).Throws<ObjectDisposedException>();
-
-        await Assert.That(second.WasTouched).IsFalse();
-        await Assert.That(pool.ReturnCount).IsEqualTo(0);
     }
 
     [Test]

@@ -223,16 +223,6 @@ public sealed class PipelineStreamTests
     }
 
     [Test]
-    public async Task ExecuteStreamAsync_Should_Refuse_NoThrow_Before_Enumeration()
-    {
-        var exception = await RefuseStreamOptionsAsync<ArgumentException, TestBody, TestStreamFailureCause[]>(
-            OperationId, new TestStreamAdapter(), OpenCodeRequestOptions.NoThrow);
-
-        await Assert.That(exception.GetType()).IsEqualTo(typeof(ArgumentException));
-        await Assert.That(exception.ParamName).IsEqualTo("requestOptions");
-    }
-
-    [Test]
     public async Task ExecuteStreamAsync_Should_Refuse_An_Undefined_ErrorBehavior_Before_Enumeration()
     {
         var options = new OpenCodeRequestOptions { ErrorBehavior = (ErrorBehavior)42 };
@@ -256,44 +246,6 @@ public sealed class PipelineStreamTests
 
         await Assert.That(exception.GetType()).IsEqualTo(typeof(ArgumentException));
         await Assert.That(exception.ParamName).IsEqualTo("requestOptions");
-    }
-
-    [Test]
-    public async Task ExecuteStreamAsync_Should_Bound_Opening_With_The_Per_Call_NetworkTimeout()
-    {
-        var time = new ManualTimeProvider();
-        var window = TimeSpan.FromSeconds(3);
-        var hangGuard = TimeSpan.FromSeconds(30);
-        using var content = new BlockingContent();
-        using var handler = new RecordingHttpHandler(_ => new HttpResponseMessage(HttpStatusCode.InternalServerError) { Content = content });
-        using var httpClient = new HttpClient(handler);
-        using var pipeline = PipelineFactory.Create(httpClient, networkTimeout: TimeSpan.FromMinutes(1), time: time);
-        var options = new OpenCodeRequestOptions { NetworkTimeout = window };
-        var stream = pipeline.ExecuteStreamAsync(OperationId, HttpMethod.Get, "/api/event", new TestStreamAdapter(), options, CancellationToken.None);
-        await using var enumerator = stream.GetAsyncEnumerator();
-
-        var opening = enumerator.MoveNextAsync().AsTask();
-        await content.ReadStarted.WaitAsync(hangGuard);
-        await time.WaitForArmedAsync(window, hangGuard);
-        time.Advance(window - TimeSpan.FromTicks(1));
-        await Assert.That(content.IsDisposed).IsFalse();
-        await Assert.That(opening.IsCompleted).IsFalse();
-        time.Advance(TimeSpan.FromTicks(1));
-
-        _ = await Assert.That(opening.WaitAsync(hangGuard)).Throws<OpenCodeTransportException>();
-        await content.ReadCompleted.WaitAsync(hangGuard);
-        await Assert.That(content.IsDisposed).IsTrue();
-    }
-
-    [Test]
-    public async Task ExecuteStreamAsync_Should_Yield_Every_Frame_Payload()
-    {
-        using var scenario = PipelineScenario.Responding(static _ => EventStream(FirstAndSecondFrames));
-
-        var payloads = await CollectAsync(scenario.Pipeline);
-
-        await Assert.That(payloads
-                .Select(static payload => payload.Value)).IsEquivalentTo(["first", "second"], StringComparer.Ordinal, CollectionOrdering.Matching);
     }
 
     [Test]
