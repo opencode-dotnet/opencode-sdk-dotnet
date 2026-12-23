@@ -2,7 +2,7 @@ using OpenCode.Sdk.Models;
 
 namespace OpenCode.Sdk.Internal;
 
-/// <summary>Probes the explicit server under a total bound on the probe pipeline's own clock.</summary>
+/// <summary>Probes an explicit or a started standalone server under a total bound on the probe pipeline's own clock.</summary>
 internal sealed class ExplicitServerProbe(HttpClient? transport = null, TimeProvider? time = null)
 {
     public async Task<ServerInfo> GetInfoAsync(Uri endpoint, string? password, CancellationToken cancellationToken)

@@ -49,10 +49,16 @@ no `Server` handle and nothing to release. `CreateClient` returns a caller-owned
 mode. Its configuration delegate can set behavior, not Endpoint, Username or Password.
 
 `ServerVersion` describes the resolve: the probe's version in Explicit mode, the registration's
-version in Service mode (possibly null), and null in Standalone mode, whose readiness line carries
-no version. In explicit mode, `OnServerVersionMismatch` optionally receives Endpoint, ServerVersion
-and ClientVersion (the pinned release). Comparison is ordinal; the synchronous callback fires once,
-resolution continues after it, and a null callback is silent. A callback exception propagates.
+version in Service mode (possibly null), and null in Standalone mode, unless you set
+`OnServerVersionMismatch`. In explicit and standalone mode, that callback receives Endpoint,
+ServerVersion and ClientVersion (the pinned release) when the two versions differ. Comparison is
+ordinal; the synchronous callback fires once, resolution continues after it, and a null callback is
+silent. A callback exception propagates.
+
+With the callback set, a private server is asked for its version after it started. A null
+`ServerVersion` then means that the server is too old to report its version (before opencode 2.0.6).
+Any other failure of that question ends the server and fails the resolve.
+`OpenCodeServer.StartAsync` has no such callback: ask with `client.Server.GetInfoAsync()` there.
 
 Only Service mode has `ServiceOperations`. `ReconnectAsync` ensures with Ignore and no OnStart;
 `RestartAsync` first stops with best-effort persistent-terminal handoff, then reconnects. Both reuse

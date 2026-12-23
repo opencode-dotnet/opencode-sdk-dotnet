@@ -35,6 +35,16 @@ Nightly builds of `master` are on
   stays.
 - `ConfigInfoExperimental` adds `LitellmGateways`.
 
+### ✨ Added
+
+- `OpenCodeServer.ResolveAsync` now also warns when the private server that it started has another
+  version than the one this SDK pins. When `OnServerVersionMismatch` is set, the SDK asks the started
+  server for its version, calls the callback once if the two differ, and fills
+  `OpenCodeServerConnection.ServerVersion`. A server before opencode 2.0.6 cannot answer: it still
+  starts, the callback is not called, and `ServerVersion` stays null. If the question fails in another
+  way, the resolve ends the server and throws an `OpenCodeServerException`. Without the callback
+  nothing changes.
+
 ### 🐛 Fixes
 
 - An environment variable without a value is now refused by name. When a value in

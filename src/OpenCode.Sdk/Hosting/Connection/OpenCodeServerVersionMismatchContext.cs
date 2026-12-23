@@ -1,6 +1,6 @@
 namespace OpenCode.Sdk;
 
-/// <summary>The explicit server's version and the pinned release it differs from.</summary>
+/// <summary>The version of an explicit or a standalone server, and the pinned release it differs from.</summary>
 public sealed class OpenCodeServerVersionMismatchContext
 {
     internal OpenCodeServerVersionMismatchContext(Uri endpoint, string serverVersion, string clientVersion)
@@ -10,10 +10,10 @@ public sealed class OpenCodeServerVersionMismatchContext
         ClientVersion = clientVersion;
     }
 
-    /// <summary>Gets the explicitly selected server's endpoint.</summary>
+    /// <summary>Gets the server's endpoint.</summary>
     public Uri Endpoint { get; }
 
-    /// <summary>Gets the version the explicit probe reported.</summary>
+    /// <summary>Gets the version the server reported.</summary>
     public string ServerVersion { get; }
 
     /// <summary>Gets the SDK's pinned release comparand, not the version of a CLI found on PATH.</summary>
