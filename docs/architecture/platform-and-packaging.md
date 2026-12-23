@@ -96,7 +96,10 @@ Two separate API vintages shape the downlevel legs, and conflating them would mi
   (ADR-0001).
 - `OpenCode.Sdk.Extensions` owns dependency-injection registration. DI dependencies do not enter the
   core package.
-- The two names above are assembly and namespace names. The published package ids are
+- `OpenCode.Sdk.Machines` holds the machine link (`experimental.machine.link`). It is a package of its own
+  because .NET has no Ed25519 on any target: the link needs a cryptography library, and only its users
+  should carry one. It has no public type yet and is not packed.
+- The first two names above are assembly and namespace names. The published package ids are
   `OpenCodeDotNet.Sdk` and `OpenCodeDotNet.Sdk.Extensions`, because nuget.org reserves the
   `OpenCode.` prefix for an unrelated owner. Each packable project states its own `PackageId`, and
   a project reference packs as a dependency on the referenced project's package id; the
@@ -119,6 +122,8 @@ Two separate API vintages shape the downlevel legs, and conflating them would mi
   test can run either bound on a clock it moves itself. The SDK declares
   `Microsoft.Bcl.TimeProvider` for `net472` and `netstandard2.0`; modern targets use the inbox
   type. `TimeProvider` is not part of the public SDK API.
+- `OpenCode.Sdk.Machines` takes `BouncyCastle.Cryptography` for Ed25519 and X25519 on every target, and for
+  AES-GCM on `net472` and `netstandard2.0`; modern targets use the inbox `AesGcm`.
 
 - Declare explicitly every package this repository's source uses directly, that appears on a
   public surface, or that is version-pinned for behavior; trust the transitive graph otherwise.

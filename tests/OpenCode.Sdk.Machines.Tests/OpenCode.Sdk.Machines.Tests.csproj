@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFrameworks>$(TestTargetFrameworks)</TargetFrameworks>
+    <JsonSerializerIsReflectionEnabledByDefault>false</JsonSerializerIsReflectionEnabledByDefault>
+    <!-- As in OpenCode.Sdk.Extensions.Tests: net472 tests run on Windows only, and IncludeNet472Tests compiles them elsewhere. -->
+    <TargetFrameworks Condition="'$(BuildOs)' == 'windows' Or '$(IncludeNet472Tests)' == 'true'">net472;$(TargetFrameworks)</TargetFrameworks>
+    <AppConfig Condition="'$(TargetFramework)' == 'net472'">App.net472.config</AppConfig>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="TUnit"/>
+    <PackageReference Include="Microsoft.Testing.Extensions.HangDump"/>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/OpenCode.Sdk.Machines/OpenCode.Sdk.Machines.csproj"/>
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Link/Fixtures/*.json" LogicalName="OpenCode.Sdk.Machines.Tests.Fixtures.Link.%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <!-- Implicit usings apply only on net6.0+; the net472 leg needs these globally too. -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net472'">
+    <Using Include="System.Linq" />
+  </ItemGroup>
+
+</Project>

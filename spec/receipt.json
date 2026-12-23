@@ -1820,6 +1820,80 @@
           "matched": true
         }
       ]
+    },
+    {
+      "path": "packages/core/src/machine/noise.ts",
+      "sha256": "8785d022b5905997a5683fbc8a07f4ba98a0036c93a5386053fc7d3f331cbdc4",
+      "anchors": [
+        {
+          "text": "const PROTOCOL_NAME = \u0022Noise_XX_25519_AESGCM_SHA256\u0022",
+          "matched": true
+        }
+      ]
+    },
+    {
+      "path": "packages/core/src/machine/link.ts",
+      "sha256": "1a7093284065eb7fbea2db6c557c6c0bda9713bd7e3825345906cff8e7f4436f",
+      "anchors": [
+        {
+          "text": "if (!same(payload.subarray(0, KEY), home) || !Identity.verify(home, signed, payload.subarray(KEY)))",
+          "matched": true
+        },
+        {
+          "text": "const REKEY_INTERVAL = 2 ** 20",
+          "matched": true
+        }
+      ]
+    },
+    {
+      "path": "packages/core/src/machine/frames.ts",
+      "sha256": "07e9f1999b604daf8fddc6f0f5f7ad31eca45d2c33a6f30c37e1568eca6317da",
+      "anchors": [
+        {
+          "text": "if (tag !== FINAL \u0026\u0026 (tag !== MORE || frame.length !== PIECE \u002B 1)) return yield* Effect.fail(\u0022BadFrame\u0022 as const)",
+          "matched": true
+        }
+      ]
+    },
+    {
+      "path": "packages/core/src/machine/join.ts",
+      "sha256": "65202367a0e74d691f192c1f77ddbdf49236c124f3adae8ae7e4d7cfcb5fa5bc",
+      "anchors": [
+        {
+          "text": "if (bytes.toString(\u0022base64url\u0022) !== encoded) return Option.none()",
+          "matched": true
+        }
+      ]
+    },
+    {
+      "path": "packages/core/src/machine/identity.ts",
+      "sha256": "502557923a46a1b14f523d34632b252036d6df9ed466ecaaffae4cbcfeefdc97",
+      "anchors": [
+        {
+          "text": "sign: (bytes) =\u003E new Uint8Array(crypto.sign(null, bytes, privateKey)),",
+          "matched": true
+        }
+      ]
+    },
+    {
+      "path": "packages/core/test/fixture/link-v1-transcript.json",
+      "sha256": "e0c82d9eeb044938b25bacb3b4da0f690630217856dff4ea496b63b007871c53",
+      "anchors": [
+        {
+          "text": "\u0022prologue\u0022: \u0022opencode-link-v1\u0022",
+          "matched": true
+        }
+      ]
+    },
+    {
+      "path": "packages/core/test/machine-join.test.ts",
+      "sha256": "7d04257bc02734fd1d9c200bdabb97d3bdd09babcb890d6b7602a25cda5abf4b",
+      "anchors": [
+        {
+          "text": "\u0022ocjoin_eyJ2IjoxLCJob21lIjoiQVFFQkFRRUJBUUVCQVFFQkFRRUJBUUVCQVFFQkFRRUJBUUVCQVFFQkFRRSIsInNlY3JldCI6",
+          "matched": true
+        }
+      ]
     }
   ]
 }

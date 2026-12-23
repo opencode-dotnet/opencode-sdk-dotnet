@@ -6,6 +6,9 @@
         "OpenCode.Sdk.Extensions.Tests/net10.0",
         "OpenCode.Sdk.Extensions.Tests/net11.0",
         "OpenCode.Sdk.Extensions.Tests/net472",
+        "OpenCode.Sdk.Machines.Tests/net10.0",
+        "OpenCode.Sdk.Machines.Tests/net11.0",
+        "OpenCode.Sdk.Machines.Tests/net472",
         "OpenCode.Sdk.Tests/net10.0",
         "OpenCode.Sdk.Tests/net11.0",
         "OpenCode.Sdk.Tests/net472",
@@ -15,6 +18,8 @@
         "OpenCode.Playground.Hq.Tests/net11.0",
         "OpenCode.Sdk.Extensions.Tests/net10.0",
         "OpenCode.Sdk.Extensions.Tests/net11.0",
+        "OpenCode.Sdk.Machines.Tests/net10.0",
+        "OpenCode.Sdk.Machines.Tests/net11.0",
         "OpenCode.Sdk.Tests/net10.0",
         "OpenCode.Sdk.Tests/net11.0",
         "OpenCode.Sdk.Tools.Tests/net11.0"
@@ -23,6 +28,8 @@
         "OpenCode.Playground.Hq.Tests/net11.0",
         "OpenCode.Sdk.Extensions.Tests/net10.0",
         "OpenCode.Sdk.Extensions.Tests/net11.0",
+        "OpenCode.Sdk.Machines.Tests/net10.0",
+        "OpenCode.Sdk.Machines.Tests/net11.0",
         "OpenCode.Sdk.Tests/net10.0",
         "OpenCode.Sdk.Tests/net11.0",
         "OpenCode.Sdk.Tools.Tests/net11.0"
