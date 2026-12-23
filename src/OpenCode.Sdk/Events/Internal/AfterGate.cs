@@ -3,12 +3,12 @@ namespace OpenCode.Sdk.Internal;
 /// <summary>Runs every deferred callback outside the gate, even when selection or another callback fails.</summary>
 internal sealed class AfterGate
 {
-    private readonly List<Action> _items = [];
-    private readonly List<Exception> _failures = [];
+    private List<Action>? _items;
+    private List<Exception>? _failures;
 
-    public void Add(Action item) => _items.Add(item);
+    public void Add(Action item) => (_items ??= []).Add(item);
 
-    public void RecordFailure(Exception exception) => _failures.Add(exception);
+    public void RecordFailure(Exception exception) => (_failures ??= []).Add(exception);
 
     public void Run(Action gateSection)
     {
@@ -28,8 +28,9 @@ internal sealed class AfterGate
 
     public void Run()
     {
-        foreach (var item in _items)
+        for (var index = 0; index < (_items?.Count ?? 0); index++)
         {
+            var item = _items![index];
             try
             {
                 item();
@@ -40,7 +41,7 @@ internal sealed class AfterGate
             }
         }
 
-        if (_failures.Count != 0)
+        if (_failures is not null)
         {
             throw new AggregateException(_failures);
         }
