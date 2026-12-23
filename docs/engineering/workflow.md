@@ -1,6 +1,6 @@
 # Repository Workflow
 
-Date: 2026-12-22
+Date: 2026-12-23
 
 Canonical working agreements for research, implementation, temporary work, verification, and Git
 history.
@@ -80,7 +80,8 @@ class can be reverted alone, and the pull request passes the full completion gat
 
 1. **Servicing and shipped dependencies** — the SDK feature band, the runtime's servicing packages,
    and Polyfill. The CHANGELOG names every raised dependency floor of a shipped package and the
-   security fixes it carries; Polyfill's new members are audited against `BannedSymbols.txt`.
+   security fixes it carries; Polyfill's new members are audited against `BannedSymbols.txt`, and
+   the gaps in `../architecture/platform-and-packaging.md` are read again: one may close now.
 2. **Generator and tooling** — `generate --verify` and `refresh-spec --verify` stay byte-identical.
 3. **Analyzers** — every new diagnostic is decided per rule under the analyzer policy in
    `quality-gates.md`, never by a blanket suppression.
