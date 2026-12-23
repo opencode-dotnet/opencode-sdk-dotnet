@@ -23,7 +23,8 @@ for the internal backlog (`engineering/workflow.md`, Findings).
 
 **2.2.2: the move to opencode 2.6.7.** It follows opencode's API. Opencode removed three
 experiments, so their members leave the SDK too: the environment secrets operations and a few
-experimental configuration settings. No hand-written behaviour changes.
+experimental configuration settings. It also makes two start-up problems easier to understand: an
+environment variable without a value, and a started server of another version.
 
 ## Next
 
