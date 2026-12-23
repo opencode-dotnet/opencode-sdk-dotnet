@@ -96,10 +96,11 @@ internal sealed record EnsureRequest(
         var copy = new Dictionary<string, string>(environment.Count, StringComparer.Ordinal);
         foreach (var entry in environment)
         {
-            if (string.IsNullOrWhiteSpace(entry.Key) || ContainsNul(entry.Key) || entry.Value is null || ContainsNul(entry.Value))
+            UnsetEnvironmentValue.Refuse(entry, nameof(OpenCodeServerEnsureOptions), paramName);
+            if (string.IsNullOrWhiteSpace(entry.Key) || ContainsNul(entry.Key) || ContainsNul(entry.Value))
             {
                 throw new ArgumentException(
-                    Prefix + "Environment keys cannot be blank, values cannot be null, and neither can contain NUL.",
+                    Prefix + "Environment keys cannot be blank, and neither keys nor values can contain NUL.",
                     paramName);
             }
 
