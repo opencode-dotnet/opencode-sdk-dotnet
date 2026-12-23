@@ -237,7 +237,8 @@ it. When the opencode server runs on another machine, that browser cannot reach 
 `localhost`. The tunnel closes this gap: the server makes the network connection on its side, and your
 application gets it as a `Stream`.
 
-A released server has the tunnel switched off. Switch it on in the server's own configuration:
+A released server has the fast form of the tunnel, one WebSocket for everything, switched off. The SDK then
+makes one RPC call for each step instead, which is slower. Switch the fast form on in the server's own configuration:
 
 ```json
 { "experimental": { "browser_stream_tunnel": true } }
@@ -304,6 +305,10 @@ Console.WriteLine(await http.GetStringAsync("http://localhost:3000/"));
 
 - **Disposing the tunnel also detaches the browser from its session,** unless a newer tunnel of the same
   browser took its place.
+- **Without the fast form** three things differ. Disposing the tunnel closes its streams but leaves the browser
+  attached. `tunnel.Completion` does not notice that another browser took over or the session was deleted: the next call
+  fails, but a read that already waits can end as if the other side had finished, so also watch your `attach` call.
+  And canceling a write while it runs breaks its stream.
 - `tunnel.Completion` fails with the reason when the tunnel ends by itself, for example when another browser
   takes over the session. It ends well after `DisposeAsync`.
 - Opening makes one attempt, and the server has 15 seconds for the ticket and 15 for the upgrade. After a failure, attach the browser again and open a new tunnel.

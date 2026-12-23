@@ -392,7 +392,7 @@ public sealed class PinnedOpenCodeServerFixture : IAsyncInitializer, IAsyncDispo
         {
             isolation.Environment["OPENCODE_CONFIG_CONTENT"] = new ServerConfigSeed()
                 .WithPluginDirectory(plugin.Directory)
-                .WithBrowserTunnel()
+                .WithBrowserTunnel(offered: !_forceOwned)
                 .Render();
         }
 

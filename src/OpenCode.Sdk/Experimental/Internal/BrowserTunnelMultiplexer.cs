@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Internal;
 /// writes them: control frames first, then one data frame per stream in turn, so a large transfer never holds
 /// up a small one. <see cref="Gate"/> guards the state of the tunnel and of every channel.
 /// </summary>
-internal sealed class BrowserTunnelMultiplexer : IAsyncDisposable
+internal sealed class BrowserTunnelMultiplexer : IBrowserTunnel
 {
     private readonly Dictionary<uint, BrowserTunnelChannel> _channels = [];
     private readonly TaskCompletionSource<bool> _completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -53,14 +53,7 @@ internal sealed class BrowserTunnelMultiplexer : IAsyncDisposable
     /// <summary>Opens a stream to a host and port as the server sees them, once the server is connected to it.</summary>
     public async Task<BrowserTunnelStream> OpenStreamAsync(string host, int port, CancellationToken cancellationToken)
     {
-        // The server ends the whole tunnel over an address that it cannot read, so a wrong one stays here.
-        if (host.Length is 0 or > BrowserTunnelLimits.MaxHostLength || !host.All(IsHostCharacter))
-        {
-            throw new ArgumentException($"'{host}' is not a host name or an IP address in ASCII.", nameof(host));
-        }
-
-        ArgumentOutOfRangeException.ThrowIfLessThan(port, 1);
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(port, ushort.MaxValue);
+        BrowserTunnelAddress.Check(host, port);
         cancellationToken.ThrowIfCancellationRequested();
         BrowserTunnelChannel channel;
         lock (Gate)
@@ -137,9 +130,6 @@ internal sealed class BrowserTunnelMultiplexer : IAsyncDisposable
     /// <summary>Forgets a channel. The caller holds <see cref="Gate"/>.</summary>
     /// <returns>Whether the server still knows the stream.</returns>
     public bool Remove(BrowserTunnelChannel channel) => _channels.Remove(channel.Id) && !HasEnded;
-
-    private static bool IsHostCharacter(char character) =>
-        character is (>= 'a' and <= 'z') or (>= 'A' and <= 'Z') or (>= '0' and <= '9') or '.' or '_' or ':' or '%' or '-';
 
     private async Task RunAsync(TerminalSocketCore<BrowserTunnelFrame> core)
     {

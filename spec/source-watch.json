@@ -2813,7 +2813,7 @@
       "behaviors": [
         {
           "owner": "opencode-sdk-dotnet",
-          "behavior": "The browser plugin registers the RPC id experimental.browser. attach takes the session ID, a connection ID and version 4 and ends with closed or replaced, or fails with unavailable; tunnel.ticket takes the same IDs and protocol 1 and answers a ticket with protocol 1 and the fixed path /api/experimental/browser/tunnel; the control event says attached with the connection ID.",
+          "behavior": "The browser plugin registers the RPC id experimental.browser. attach takes the session ID, a connection ID and version 4 and ends with closed or replaced, or fails with unavailable; tunnel.ticket takes the same IDs and protocol 1 and answers a ticket with protocol 1 and the fixed path /api/experimental/browser/tunnel; the control event says attached with the connection ID. tunnel.open, read, write and close are the older way, with at most 64 KiB of data per call, sent as base64.",
           "anchor": {
             "type": "contains",
             "text": "path: Schema.Literal(\"/api/experimental/browser/tunnel\"),"
@@ -2827,10 +2827,24 @@
       "behaviors": [
         {
           "owner": "opencode-sdk-dotnet",
-          "behavior": "tunnel.ticket fails with unavailable when the browser is not attached or the stream tunnel is disabled. Closing the tunnel's WebSocket detaches the browser, unless a newer tunnel of the same attachment took over.",
+          "behavior": "tunnel.ticket fails with unavailable when the browser is not attached or the stream tunnel is disabled, and only this message makes the SDK take the older way. Closing the tunnel's WebSocket detaches the browser, unless a newer tunnel of the same attachment took over.",
           "anchor": {
             "type": "contains",
             "text": "return yield* Effect.fail(call.error(\"unavailable\", \"Browser stream tunnel is disabled.\", {}))"
+          }
+        }
+      ]
+    },
+    {
+      "path": "packages/plugin-browser/src/tunnel-machine.ts",
+      "sha256": "db500586b03d850c26880277e3faf7bbc6a6b111b170bbe0185e7ddb75842d85",
+      "behaviors": [
+        {
+          "owner": "opencode-sdk-dotnet",
+          "behavior": "The older way takes 64 connections per attached browser, and one read and one write at a time on each. It drops a connection whose write was interrupted, and keeps one whose read was. tunnel.ts beside it answers a read of a connection dropped without an error as a clean end.",
+          "anchor": {
+            "type": "contains",
+            "text": "if (event.outcome === \"interrupted\" || (entry.readEnded && (writeEnded || event.socketClosed)))"
           }
         }
       ]

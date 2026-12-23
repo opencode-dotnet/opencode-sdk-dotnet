@@ -14,8 +14,8 @@ Nightly builds of `master` are on
 - **The browser tunnel.** `client.Experimental.ConnectBrowserTunnelAsync` opens the network of the opencode
   server to a browser that your application has attached to a session. `OpenStreamAsync("localhost", 3000)`
   then gives you a connection that the server makes on its side, as a `Stream`, so a page on the server's
-  machine opens even when that machine is a remote one. The server has to have
-  `experimental.browser_stream_tunnel` switched on. It is experimental (`OPENCODE001`). The
+  machine opens even when that machine is a remote one. It is fastest on a server that has
+  `experimental.browser_stream_tunnel` switched on, and also works without. It is experimental (`OPENCODE001`). The
   [guide](docs/guide/experimental.md#browser-tunnel) shows how to use it with `HttpClient`.
 
 ## [2.2.2] - 2026-12-23

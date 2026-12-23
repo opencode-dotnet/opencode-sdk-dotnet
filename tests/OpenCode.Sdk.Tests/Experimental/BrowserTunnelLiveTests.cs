@@ -9,20 +9,23 @@ using OpenCode.Sdk.Tests.Support;
 
 namespace OpenCode.Sdk.Tests.Experimental;
 
-/// <summary>The one place where a real server issues the ticket, accepts the upgrade and makes the connection.</summary>
-[ClassDataSource<PinnedOpenCodeServerFixture>(Shared = SharedType.PerTestSession)]
+/// <summary>The one place where real servers make the connections: one that offers the WebSocket and one that does not.</summary>
+[ClassDataSource<PinnedOpenCodeServerFixture, OwnedPinnedOpenCodeServerFixture>(Shared = [SharedType.PerTestSession, SharedType.PerTestSession])]
 [NotInParallel]
-public sealed partial class BrowserTunnelLiveTests(PinnedOpenCodeServerFixture server)
+public sealed partial class BrowserTunnelLiveTests(PinnedOpenCodeServerFixture offering, OwnedPinnedOpenCodeServerFixture refusing)
 {
     private static readonly RpcDefinition Browser = new("experimental.browser");
     private static readonly RpcMethod<Attachment, string> Attach = Browser.Method("attach", BrowserJson.Default.Attachment, BrowserJson.Default.String);
     private static readonly RpcEventDefinition<Control> Controls = Browser.Event("control", BrowserJson.Default.Control);
 
     [Test]
+    [Arguments(true)]
+    [Arguments(false)]
     [Timeout(60_000)]
-    public async Task A_Page_Next_To_The_Server_Should_Come_Through_The_Tunnel_Until_Another_Browser_Takes_Over(CancellationToken cancellationToken)
+    public async Task A_Page_Next_To_The_Server_Should_Come_Through_The_Tunnel_Until_Another_Browser_Takes_Over(bool offered, CancellationToken cancellationToken)
     {
-        _ = server.RpcPlugin ?? throw new InvalidOperationException("The tunnel is switched on only in the server that the fixture owns.");
+        var server = offered ? offering : refusing.Unwrap();
+        _ = server.RpcPlugin ?? throw new InvalidOperationException("The setting is known only of a server that the fixture owns.");
         await using var page = LoopbackHttpServer.Start(static _ => new LoopbackHttpResponse { StatusCode = HttpStatusCode.OK, Body = "from the server's side" });
         using var workspace = server.CreateWorkspace();
         using var client = server.CreateClient(new LocationSelector { Directory = workspace.Path });
@@ -58,9 +61,18 @@ public sealed partial class BrowserTunnelLiveTests(PinnedOpenCodeServerFixture s
 #endif
 
         var second = await AttachAsync(client, session.Id, attached.Reader, ending.Token);
-        await Assert.That(tunnel.Completion.WaitAsync(cancellationToken)).Throws<OpenCodeTransportException>()
-            .WithMessageContaining("replaced", StringComparison.Ordinal);
         await Assert.That(await first.Ended.WaitAsync(cancellationToken)).IsEqualTo("replaced");
+        if (offered)
+        {
+            await Assert.That(tunnel.Completion.WaitAsync(cancellationToken)).Throws<OpenCodeTransportException>()
+                .WithMessageContaining("replaced", StringComparison.Ordinal);
+        }
+        else
+        {
+            await Assert.That(tunnel.Completion.IsCompleted).IsFalse();
+            await Assert.That(tunnel.OpenStreamAsync("localhost", page.Endpoint.Port, cancellationToken)).Throws<OpenCodeTransportException>()
+                .WithMessageContaining("Browser attachment is unavailable", StringComparison.Ordinal);
+        }
 
         await ending.CancelOnWorkerAsync();
         await Assert.That(second.Ended).Throws<OperationCanceledException>();

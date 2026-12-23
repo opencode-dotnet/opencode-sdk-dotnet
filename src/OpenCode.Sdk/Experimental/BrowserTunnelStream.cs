@@ -10,7 +10,8 @@ namespace OpenCode.Sdk;
 /// It is asynchronous only: <c>Read</c> and <c>Write</c> throw. One read and one write may run at the same time, but not
 /// two writes. A write ends when its bytes are on their way, and waits while the other side takes no more. Disposing the
 /// stream before both sides are finished tells the server to drop the connection, so complete the writes first when
-/// everything has to arrive. A broken connection throws <see cref="IOException"/>.
+/// everything has to arrive. A broken connection throws <see cref="IOException"/>. When the server does not offer the
+/// tunnel's WebSocket, a write or <see cref="CompleteWritesAsync"/> that is canceled while it runs breaks the connection.
 /// </remarks>
 [Experimental("OPENCODE001", UrlFormat = "https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/experimental.md#opencode001")]
 public abstract class BrowserTunnelStream : Stream

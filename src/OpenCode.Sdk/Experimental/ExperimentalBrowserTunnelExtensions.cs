@@ -13,12 +13,12 @@ public static class ExperimentalBrowserTunnelExtensions
     /// <param name="cancellationToken">Cancels the opening; an open tunnel is not affected.</param>
     /// <returns>The tunnel, which the caller disposes.</returns>
     /// <remarks>
-    /// The browser has to be attached first, and the server has to have <c>experimental.browser_stream_tunnel</c>
-    /// switched on, which a released server has not by default. On modern targets the upgrade uses
+    /// The browser has to be attached first. A server that has <c>experimental.browser_stream_tunnel</c> switched off, as a
+    /// released one by default, carries the streams by RPC calls, which is slower. On modern targets the upgrade uses
     /// <see cref="OpenCodeClientOptions.HttpHandler"/> when it is set; downlevel targets use their own transport. The root credential goes to the server with the upgrade.
     /// </remarks>
     /// <exception cref="ArgumentException">The session ID or the connection ID is empty, or the connection ID holds a character that a header cannot carry.</exception>
-    /// <exception cref="OpenCodeRpcException">The browser is not attached, or the server does not offer the tunnel.</exception>
+    /// <exception cref="OpenCodeRpcException">The browser is not attached.</exception>
     /// <exception cref="OpenCodeApiException">The API returned another error.</exception>
     /// <exception cref="OpenCodeTransportException">The transport failed, or the server refused the upgrade or did not answer in time.</exception>
     public static Task<BrowserTunnelConnection> ConnectBrowserTunnelAsync(
