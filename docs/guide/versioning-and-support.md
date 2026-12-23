@@ -1,12 +1,13 @@
 # 📌 Versioning and support
 
-Date: 2026-11-23
+Date: 2026-12-23
 
 Which .NET versions the packages support, what an older runtime costs, what a version number
 promises, and which release gets fixes.
 
 - [Supported .NET versions](#supported-net-versions)
 - [Costs on the older assets](#costs-on-the-older-assets)
+- [Size of a native program](#size-of-a-native-program)
 - [Version numbers](#version-numbers)
 - [Experimental APIs](#experimental-apis)
 - [Releases and support](#releases-and-support)
@@ -75,6 +76,19 @@ On `net472` and `netstandard2.0`, some costs are larger than on modern targets:
   `chmod` child process rather than at creation, and a failed `chmod` fails the write.
 
 No CI run covers .NET Framework or Mono on Unix.
+
+## Size of a native program
+
+A program published with Native AOT grows by about 20 to 33 MB as soon as it calls the SDK, because
+the JSON types of all operations stay in it, even those it never uses. This project setting makes the
+whole program smaller:
+
+```xml
+<OptimizationPreference>Size</OptimizationPreference>
+```
+
+On Windows x64, it took an MCP server built with the SDK from 62.5 to 43.4 MB. .NET then prefers small
+code to fast code; we have not measured what that costs in speed.
 
 ## Version numbers
 
