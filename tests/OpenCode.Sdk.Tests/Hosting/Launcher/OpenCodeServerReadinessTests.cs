@@ -54,7 +54,7 @@ public sealed class OpenCodeServerReadinessTests
         var output = new OpenCodeServerOutput();
         var time = new ManualTimeProvider();
         var starting = OpenCodeServer.StartWithSeamsAsync(SilentOptions(output),
-            LauncherSeams.ForCurrentProcess() with { Time = time }, caller.Token);
+            SeamsOn(time), caller.Token);
         try
         {
             await time.WaitForArmedAsync(ReadinessBound, HangGuard);
@@ -82,9 +82,8 @@ public sealed class OpenCodeServerReadinessTests
         var time = new ManualTimeProvider();
         var entered = new TaskCompletionSource<CancellationToken>(TaskCreationOptions.RunContinuationsAsynchronously);
         var processId = 0;
-        var seams = ObserveSpawn(LauncherSeams.ForCurrentProcess(), (pid, _) => processId = pid, static stdout => stdout) with
+        var seams = ObserveSpawn(SeamsOn(time), (pid, _) => processId = pid, static stdout => stdout) with
         {
-            Time = time,
             ReadinessWait = (pending, token) =>
             {
                 _ = entered.TrySetResult(token);
@@ -128,7 +127,7 @@ public sealed class OpenCodeServerReadinessTests
         var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var output = new OpenCodeServerOutput();
         var time = new ManualTimeProvider();
-        var seams = GateCleanup(LauncherSeams.ForCurrentProcess() with { Time = time }, entered, release);
+        var seams = GateCleanup(SeamsOn(time), entered, release);
         var starting = OpenCodeServer.StartWithSeamsAsync(SilentOptions(output), seams, caller.Token);
         Task? expiry = null;
         try
@@ -214,14 +213,13 @@ public sealed class OpenCodeServerReadinessTests
         GatedStream? closingOutput = null;
         GatedStream? pendingOutput = null;
         var processId = 0;
-        var seams = ObserveEnding(ObserveSpawn(LauncherSeams.ForCurrentProcess(), (pid, stdin) =>
+        var seams = ObserveEnding(ObserveSpawn(SeamsOn(time), (pid, stdin) =>
         {
             processId = pid;
             input = stdin;
         }, stdout => RecordedOutput(stdout, diagnostic,
             original => originalOutput = original, closing => closingOutput = closing, pending => pendingOutput = pending))) with
         {
-            Time = time,
             ReadinessWait = HoldCanceledWait(entered, canceled, arbitrate, cancellationToken),
         };
         var starting = OpenCodeServer.StartWithSeamsAsync(RecordedOptions(publish), seams, caller.Token);
@@ -350,6 +348,14 @@ public sealed class OpenCodeServerReadinessTests
             await releasing.WaitAsync(SdkTestSupport.HangGuard.Bound, cancellationToken);
             time.Advance(PipeOutputPump.ReleaseBound);
         }
+    }
+
+    private static LauncherSeams SeamsOn(ManualTimeProvider time)
+    {
+        // The tree kill runs on the same clock as the ladder. On the system clock it could give up
+        // on a slow taskkill, and the ladder would then wait on a clock that nothing moves.
+        var shipped = LauncherSeams.ForCurrentProcess();
+        return shipped with { Time = time, TreeKill = new TaskkillTreeKill(shipped.WindowsSpawn, shipped.WindowsExits, time) };
     }
 
     private static LauncherSeams ObserveSpawn(
