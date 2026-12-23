@@ -29,9 +29,11 @@ No release work is in progress. The next item is below.
 
 1. `experimental.machine.link`: an application joins an opencode server as a machine that its
    sessions can work on.
-2. `experimental.browser.tunnel`: an application lends its own browser to a session.
+2. `experimental.browser.tunnel`: the browser that an application has attached to a session can open
+   pages on the server's side, such as a dev server on its `localhost`, when the server runs on another
+   machine.
 
-Their scope and public API are not decided yet.
+The work on both has begun.
 
 ## Alongside
 
