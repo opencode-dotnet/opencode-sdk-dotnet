@@ -22,6 +22,9 @@ internal sealed class PtyUpgradeFailurePolicy : ITerminalUpgradeFailurePolicy
     public static PtyUpgradeFailurePolicy Instance { get; } = new();
 
     /// <inheritdoc />
+    public string Label => "terminal";
+
+    /// <inheritdoc />
     public OpenCodeTransportException Map(WebSocketException exception, int? status, string terminalId)
     {
         ArgumentNullException.ThrowIfNull(exception);

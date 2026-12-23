@@ -50,7 +50,7 @@ internal sealed class StreamAttempt : IDisposable
     {
         if (_startedConnected is not true)
         {
-            throw FailureClassification.EventStreamFirstFrame();
+            throw StreamReconnect.NotConnected();
         }
 
         IsEstablished = true;
