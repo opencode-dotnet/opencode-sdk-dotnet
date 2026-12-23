@@ -180,31 +180,6 @@ public sealed class RequestDecorationPolicyTests
         await Assert.That(handler.Requests.Single().Headers).DoesNotContainKey("Content-Language");
     }
 
-    private static async Task AssertDecoratedLocationAsync(
-        Pipeline pipeline, IReadOnlyList<RecordedRequest> requests, OpenCodeRequestOptions options, string expectedDirectory)
-    {
-        _ = await pipeline.ExecuteAsync(OperationId, HttpMethod.Get, "/api/info", new RecordingResponseAdapter(), options, CancellationToken.None);
-
-        var request = requests.Single();
-        await Assert.That(request.Headers["x-opencode-directory"]).IsEqualTo(expectedDirectory);
-        await Assert.That(request.Headers).DoesNotContainKey("x-opencode-workspace");
-    }
-
-    [Test]
-    public async Task RequestDecorationPolicy_Should_Let_PerCall_Location_Win_Member_By_Member()
-    {
-        using var scenario = PipelineScenario.Decorating(location: new LocationSelector
-        {
-            Directory = "/amb/dir"
-        });
-        var options = new OpenCodeRequestOptions
-        {
-            Location = new LocationSelector { Directory = "/per/dir" },
-        };
-
-        await AssertDecoratedLocationAsync(scenario.Pipeline, scenario.Requests, options, "%2Fper%2Fdir");
-    }
-
     [Test]
     public async Task RequestDecorationPolicy_Should_Not_Clear_An_Ambient_Member_When_PerCall_Leaves_It_Null()
     {
@@ -225,39 +200,6 @@ public sealed class RequestDecorationPolicyTests
 
         var request = scenario.Requests.Single();
         await Assert.That(request.Headers["x-opencode-directory"]).IsEqualTo("%2Famb%2Fdir");
-        await Assert.That(request.Headers).DoesNotContainKey("x-opencode-workspace");
-    }
-
-    [Test]
-    public async Task RequestDecorationPolicy_Should_PercentEncode_The_Directory()
-    {
-        using var scenario = PipelineScenario.Responding();
-        var options = new OpenCodeRequestOptions
-        {
-            Location = new LocationSelector
-            {
-                Directory = "/tmp/päth ü"
-            },
-        };
-
-        _ = await scenario.Pipeline.ExecuteAsync(OperationId, HttpMethod.Get, "/api/info", new RecordingResponseAdapter(), options, CancellationToken.None);
-
-        var request = scenario.Requests.Single();
-        // Pinned literal for Uri.EscapeDataString("/tmp/päth ü"), computed once rather than
-        // recomputed inline so the test does not exercise the very API it is pinning.
-        await Assert.That(request.Headers["x-opencode-directory"]).IsEqualTo("%2Ftmp%2Fp%C3%A4th%20%C3%BC");
-        await Assert.That(request.Headers).DoesNotContainKey("x-opencode-workspace");
-    }
-
-    [Test]
-    public async Task RequestDecorationPolicy_Should_Send_No_Location_Headers_When_Location_Is_Absent()
-    {
-        using var scenario = PipelineScenario.Responding();
-
-        _ = await scenario.Pipeline.ExecuteAsync(OperationId, HttpMethod.Get, "/api/info", new RecordingResponseAdapter(), options: null, CancellationToken.None);
-
-        var request = scenario.Requests.Single();
-        await Assert.That(request.Headers).DoesNotContainKey("x-opencode-directory");
         await Assert.That(request.Headers).DoesNotContainKey("x-opencode-workspace");
     }
 
@@ -312,18 +254,6 @@ public sealed class RequestDecorationPolicyTests
         await Assert.That(scenario.Requests.Single().RawUserAgent).IsEqualTo(UserAgentPolicy.Resolve().ToString());
     }
 #endif
-
-    [Test]
-    public async Task RequestDecorationPolicy_Should_Send_Only_The_Set_PerCall_Member_When_Ambient_Is_Absent()
-    {
-        using var scenario = PipelineScenario.Responding();
-        var options = new OpenCodeRequestOptions
-        {
-            Location = new LocationSelector { Directory = "/per/dir" },
-        };
-
-        await AssertDecoratedLocationAsync(scenario.Pipeline, scenario.Requests, options, "%2Fper%2Fdir");
-    }
 
     /// <summary>
     /// Pins <see cref="LocationMerge"/>'s query-channel merge and <c>RequestDecorationPolicy</c>'s

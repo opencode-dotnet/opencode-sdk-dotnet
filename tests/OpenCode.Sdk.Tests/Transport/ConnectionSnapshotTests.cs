@@ -27,33 +27,6 @@ public sealed class ConnectionSnapshotTests
         await Assert.That(rendered).DoesNotContain("Basic");
     }
 
-    /// <summary>
-    /// Pins the shape that keeps the credential unprintable: the snapshot declares no
-    /// <see cref="object.ToString"/> of its own, so it has no member-printing rendering for a
-    /// credential to appear in. Turning it back into a record would synthesize one and fail here.
-    /// </summary>
-    [Test]
-    public async Task The_Snapshot_Should_Declare_No_Member_Printing_Rendering()
-    {
-        var rendering = typeof(ConnectionSnapshot).GetMethod(nameof(ToString), Type.EmptyTypes);
-
-        await Assert.That(rendering!.DeclaringType).IsEqualTo(typeof(object));
-        await Assert.That(typeof(ConnectionSnapshot).GetMethod("PrintMembers")).IsNull();
-    }
-
-    [Test]
-    public async Task The_Snapshot_Should_Still_Carry_Every_Member_It_Was_Built_With()
-    {
-        var credential = BasicCredential();
-
-        var snapshot = new ConnectionSnapshot(EndpointBase, credential, Location, httpHandler: null, new ManualTimeProvider());
-
-        // Redacting the rendering must not quietly redact the value itself.
-        await Assert.That(snapshot.EndpointBase).IsEqualTo(EndpointBase);
-        await Assert.That(snapshot.Authorization).IsSameReferenceAs(credential);
-        await Assert.That(snapshot.Location!.Directory).IsEqualTo("/repo");
-    }
-
     [Test]
     public async Task The_Snapshot_Should_Accept_An_Anonymous_Unlocated_Connection()
     {

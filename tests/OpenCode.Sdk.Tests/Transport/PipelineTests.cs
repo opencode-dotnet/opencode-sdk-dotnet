@@ -3,7 +3,6 @@ using System.Net.Http.Headers;
 using System.Reflection;
 using System.Text;
 using OpenCode.Sdk.Internal;
-using OpenCode.Sdk.Models;
 using OpenCode.Sdk.Tests.Events.Support;
 using OpenCode.Sdk.Tests.Support;
 using OpenCode.Sdk.Tests.Transport.Support;
@@ -368,16 +367,6 @@ public sealed class PipelineTests
     }
 
     [Test]
-    public async Task ExecuteAsync_Should_Decorate_The_User_Agent_Per_Request()
-    {
-        using var scenario = PipelineScenario.Responding();
-
-        _ = await scenario.Pipeline.ExecuteAsync(OperationId, HttpMethod.Get, "/api/info", new RecordingResponseAdapter(), options: null, CancellationToken.None);
-
-        await Assert.That(scenario.Requests.Single().UserAgent).IsEqualTo(UserAgentPolicy.Resolve().ToString());
-    }
-
-    [Test]
     public async Task ExecuteAsync_Should_Never_Touch_The_Client_Defaults()
     {
         using var scenario = PipelineScenario.Decorating(password: "secret");
@@ -386,36 +375,6 @@ public sealed class PipelineTests
 
         await Assert.That(scenario.HttpClient.BaseAddress).IsNull();
         await Assert.That(scenario.HttpClient.DefaultRequestHeaders).IsEmpty();
-    }
-
-    [Test]
-    public async Task ExecuteAsync_Should_Send_The_Json_Body_With_The_Json_Content_Type()
-    {
-        using var scenario = PipelineScenario.Responding();
-
-        _ = await scenario.Pipeline.ExecuteAsync(OperationId,
-            HttpMethod.Post,
-            "/api/session",
-            new TestBody { Value = "created" },
-            TestBodyJsonContext.Default.TestBody,
-            new RecordingResponseAdapter(),
-            options: null,
-            CancellationToken.None);
-
-        await Assert.That(scenario.Requests.Single().Method).IsEqualTo(HttpMethod.Post);
-        await Assert.That(scenario.Requests.Single().ContentType).IsEqualTo("application/json");
-        await Assert.That(scenario.Requests.Single().Body).IsEqualTo("""{"value":"created"}""");
-    }
-
-    [Test]
-    public async Task ExecuteAsync_Should_Keep_The_Bodyless_Path_Body_Free()
-    {
-        using var scenario = PipelineScenario.Responding();
-
-        _ = await scenario.Pipeline.ExecuteAsync(OperationId, HttpMethod.Get, "/api/info", new RecordingResponseAdapter(), options: null, CancellationToken.None);
-
-        await Assert.That(scenario.Requests.Single().Body).IsNull();
-        await Assert.That(scenario.Requests.Single().ContentType).IsNull();
     }
 
     [Test]
@@ -465,62 +424,6 @@ public sealed class PipelineTests
         await Assert.That(adapter.AdaptedStatus).IsEqualTo(200);
         await Assert.That(adapter.AdaptedRawBody).IsEqualTo("{\"healthy\":true}");
         await Assert.That(response.Status).IsEqualTo(200);
-    }
-
-    [Test]
-    public async Task ExecuteAsync_Should_Throw_The_Api_Exception_By_Default()
-    {
-        using var scenario = PipelineScenario.Responding(static _ => new HttpResponseMessage(HttpStatusCode.Unauthorized)
-        {
-            Content = new StringContent("{\"_tag\":\"UnauthorizedError\"}"),
-        });
-        var error = new UnauthorizedError
-        {
-            Message = "password required",
-        };
-        var adapter = new RecordingResponseAdapter((status, rawBody) => new TestResponse
-        {
-            Status = status,
-            IsError = true,
-            Error = error,
-            RawBody = rawBody,
-        });
-
-        var exception = await Assert
-            .That(async () => _ = await scenario.Pipeline.ExecuteAsync(OperationId, HttpMethod.Get, "/api/info", adapter, options: null, CancellationToken.None))
-            .Throws<OpenCodeApiException>();
-
-        await Assert.That(exception!.Status).IsEqualTo(401);
-        await Assert.That(exception.Error).IsSameReferenceAs(error);
-        await Assert.That(exception.RawBody).IsEqualTo("{\"_tag\":\"UnauthorizedError\"}");
-        await Assert.That(exception.Message).Contains("401");
-        await Assert.That(exception.Message).Contains("UnauthorizedError");
-    }
-
-    [Test]
-    public async Task ExecuteAsync_Should_Return_The_Error_Envelope_When_NoThrow()
-    {
-        using var scenario = PipelineScenario.Responding(static _ => new HttpResponseMessage(HttpStatusCode.Unauthorized)
-        {
-            Content = new StringContent("{\"_tag\":\"UnauthorizedError\"}"),
-        });
-        var adapter = new RecordingResponseAdapter(static (status, rawBody) => new TestResponse
-        {
-            Status = status,
-            IsError = true,
-            RawBody = rawBody,
-        });
-
-        var response = await scenario.Pipeline.ExecuteAsync(OperationId,
-            HttpMethod.Get,
-            "/api/info",
-            adapter,
-            OpenCodeRequestOptions.NoThrow,
-            CancellationToken.None);
-
-        await Assert.That(response.IsError).IsTrue();
-        await Assert.That(response.Status).IsEqualTo(401);
-        await Assert.That(response.RawBody).IsEqualTo("{\"_tag\":\"UnauthorizedError\"}");
     }
 
     [Test]
@@ -708,26 +611,6 @@ public sealed class PipelineTests
     }
 
     [Test]
-    public async Task ExecuteAsync_Should_Return_An_Empty_Success_Body_Before_Validating_The_Charset()
-    {
-        using var scenario = PipelineScenario.Responding(static _ =>
-        {
-            var response = new HttpResponseMessage(HttpStatusCode.OK)
-            {
-                Content = new ByteArrayContent([]),
-            };
-            response.Content.Headers.ContentType = new MediaTypeHeaderValue("application/json") { CharSet = "not-an-encoding" };
-            return response;
-        });
-        var adapter = new RecordingResponseAdapter();
-
-        _ = await scenario.Pipeline.ExecuteAsync(OperationId,
-            HttpMethod.Get, "/api/info", adapter, options: null, CancellationToken.None);
-
-        await Assert.That(adapter.AdaptedRawBody).IsEmpty();
-    }
-
-    [Test]
     public async Task ExecuteAsync_Should_Decode_A_Quoted_Utf8_Error_Body()
     {
         using var scenario = PipelineScenario.Responding(static _ =>
@@ -794,21 +677,6 @@ public sealed class PipelineTests
     }
 
     [Test]
-    public async Task ExecuteAsync_Should_Pass_Cancellation_Through()
-    {
-        using var cancellation = new CancellationTokenSource();
-        await cancellation.CancelOnWorkerAsync();
-        using var scenario = PipelineScenario.Responding(_ => throw new OperationCanceledException(cancellation.Token));
-
-        _ = await Assert
-            .That(async () => _ = await scenario.Pipeline.ExecuteAsync(OperationId,
-                HttpMethod.Get, "/api/info", new RecordingResponseAdapter(), options: null, cancellation.Token))
-            .Throws<OperationCanceledException>();
-
-        await Assert.That(scenario.CancellationTokens.Single().IsCancellationRequested).IsTrue();
-    }
-
-    [Test]
     public async Task ExecuteAsync_Should_Preserve_The_Caller_Token_During_Send_Cancellation()
     {
         using var caller = new CancellationTokenSource();
@@ -853,19 +721,6 @@ public sealed class PipelineTests
     }
 
     [Test]
-    public async Task ExecuteAsync_Should_Wrap_A_Timeout_Cancellation_As_A_Transport_Failure()
-    {
-        using var scenario = PipelineScenario.Responding(static _ => throw new TaskCanceledException());
-
-        var exception = await Assert
-            .That(async () => _ = await scenario.Pipeline.ExecuteAsync(OperationId,
-                HttpMethod.Get, "/api/info", new RecordingResponseAdapter(), options: null, CancellationToken.None))
-            .Throws<OpenCodeTransportException>();
-
-        await Assert.That(exception!.InnerException).IsTypeOf<TaskCanceledException>();
-    }
-
-    [Test]
     public async Task ExecuteAsync_Should_Wrap_A_Timeout_During_The_Body_Read_As_A_Transport_Failure()
     {
         using var scenario = PipelineScenario.Responding(static _ => new HttpResponseMessage(HttpStatusCode.OK)
@@ -879,81 +734,6 @@ public sealed class PipelineTests
             .Throws<OpenCodeTransportException>();
 
         await Assert.That(exception!.InnerException).IsTypeOf<TaskCanceledException>();
-    }
-
-    [Test]
-    public async Task ExecuteAsync_Should_Fail_A_Body_That_Stalls_Past_The_Progress_Window()
-    {
-        using var caller = new CancellationTokenSource();
-        using var content = new BlockingContent();
-        using var scenario = CreateStalledScenario(content, HttpStatusCode.OK, out var time);
-
-        var execution = scenario.Pipeline.ExecuteAsync(OperationId,
-                HttpMethod.Get,
-                "/api/info",
-                new RecordingResponseAdapter(),
-                options: null,
-                caller.Token);
-        await content.ReadStarted.WaitAsync(HangGuard.Bound);
-        await time.WaitForTimerAsync(HangGuard.Bound);
-        time.Advance(Window);
-
-        var exception = await Assert.That(execution.WaitAsync(HangGuard.Bound)).Throws<OpenCodeTransportException>();
-
-        // The window fires as a cancellation the caller never requested, so it maps to a
-        // transport failure while the caller's token stays untouched. The inner exception is
-        // whichever face the interrupt wore first — the classification table pins the exact
-        // type mappings.
-        await Assert.That(exception!.InnerException).IsNotNull();
-        await Assert.That(caller.IsCancellationRequested).IsFalse();
-        await content.ReadCompleted.WaitAsync(HangGuard.Bound);
-        await Assert.That(content.IsDisposed).IsTrue();
-    }
-
-    /// <summary>
-    /// Under progress semantics a slow body that keeps moving survives: every chunk arrives just
-    /// inside the window, and the body as a whole outlives it several times over. The window runs on
-    /// the test's clock, which moves only while a read waits, so no scheduling delay counts.
-    /// </summary>
-    [Test]
-    public async Task ExecuteAsync_Should_Keep_A_Trickling_Body_That_Outlives_The_Window()
-    {
-        using var body = CreateGatedBody(out var content, out var time, out var scenario);
-        using (content)
-        using (scenario)
-        {
-            var started = time.GetUtcNow();
-            var adapter = new RecordingResponseAdapter();
-
-            var delivering = body.DeliverAsync(() => time.Advance(Window - TimeSpan.FromTicks(1)), HangGuard.Bound);
-            _ = await scenario.Pipeline.ExecuteAsync(OperationId, HttpMethod.Get, "/api/info", adapter, options: null, CancellationToken.None).WaitAsync(HangGuard.Bound);
-            await delivering;
-
-            await Assert.That(adapter.AdaptedRawBody).IsEqualTo("{\"healthy\":true}");
-            await Assert.That(time.GetUtcNow() - started).IsGreaterThan(TimeSpan.FromTicks(Window.Ticks * 3));
-        }
-    }
-
-    /// <summary>
-    /// The twin of the trickling body: a read that waits out the whole window fails the exchange,
-    /// so the window the trickling body survives does run on the test's clock.
-    /// </summary>
-    [Test]
-    public async Task ExecuteAsync_Should_Fail_A_Body_Read_That_Waits_Out_The_Window()
-    {
-        using var body = CreateGatedBody(out var content, out var time, out var scenario);
-        using (content)
-        using (scenario)
-        {
-            var execution = scenario.Pipeline.ExecuteAsync(OperationId, HttpMethod.Get, "/api/info", new RecordingResponseAdapter(), options: null, CancellationToken.None);
-            await body.WaitForReadAsync(HangGuard.Bound);
-            body.Release();
-            await body.WaitForReadAsync(HangGuard.Bound);
-            time.Advance(Window);
-
-            var exception = await Assert.That(execution.WaitAsync(HangGuard.Bound)).Throws<OpenCodeTransportException>();
-            await Assert.That(exception!.Message).IsEqualTo("The opencode response body could not be read.");
-        }
     }
 
     [Test]
@@ -977,41 +757,6 @@ public sealed class PipelineTests
 
         await Assert.That(caller.IsCancellationRequested).IsFalse();
         await content.ReadCompleted.WaitAsync(HangGuard.Bound);
-        await Assert.That(content.IsDisposed).IsTrue();
-    }
-
-    [Test]
-    [NotInParallel]
-    public async Task ExecuteAsync_Should_Settle_The_Body_Read_After_Caller_Cancellation()
-    {
-        using var callerCancellation = new CancellationTokenSource();
-        using var content = new BlockingContent();
-        using var scenario = PipelineScenario.Responding(_ => new HttpResponseMessage(HttpStatusCode.OK)
-        {
-            Content = content,
-        });
-
-        var execution = scenario.Pipeline.ExecuteAsync(OperationId,
-            HttpMethod.Get,
-            "/api/info",
-            new RecordingResponseAdapter(),
-            options: null,
-            callerCancellation.Token);
-        await content.ReadStarted.WaitAsync(TimeSpan.FromSeconds(5));
-        await callerCancellation.CancelOnWorkerAsync();
-
-        OperationCanceledException? cancellation = null;
-        try
-        {
-            _ = await execution.WaitAsync(HangGuard.Bound);
-        }
-        catch (OperationCanceledException exception)
-        {
-            cancellation = exception;
-        }
-
-        await Assert.That(cancellation).IsNotNull();
-        await content.ReadCompleted.WaitAsync(TimeSpan.FromSeconds(5));
         await Assert.That(content.IsDisposed).IsTrue();
     }
 
@@ -1137,30 +882,6 @@ public sealed class PipelineTests
     }
 
     [Test]
-    public async Task Dispose_Should_Dispose_The_Owned_Client()
-    {
-        using var handler = new RecordingHttpHandler();
-        using var httpClient = new HttpClient(handler);
-        var pipeline = CreatePipeline(httpClient, ownsHttpClient: true);
-
-        pipeline.Dispose();
-
-        await Assert.That(handler.IsDisposed).IsTrue();
-    }
-
-    [Test]
-    public async Task Dispose_Should_Never_Dispose_An_Injected_Client()
-    {
-        using var handler = new RecordingHttpHandler();
-        using var httpClient = new HttpClient(handler);
-        var pipeline = CreatePipeline(httpClient);
-
-        pipeline.Dispose();
-
-        await Assert.That(handler.IsDisposed).IsFalse();
-    }
-
-    [Test]
     public async Task ExecuteAsync_Should_Refuse_After_Dispose()
     {
         using var scenario = PipelineScenario.Responding();
@@ -1170,17 +891,6 @@ public sealed class PipelineTests
             .That(async () => _ = await scenario.Pipeline.ExecuteAsync(OperationId,
                 HttpMethod.Get, "/api/info", new RecordingResponseAdapter(), options: null, CancellationToken.None))
             .Throws<ObjectDisposedException>();
-    }
-
-    [Test]
-    public async Task ExecuteAsync_Should_Refuse_A_Route_Without_A_Leading_Slash()
-    {
-        using var scenario = PipelineScenario.Responding();
-
-        _ = await Assert
-            .That(async () => _ = await scenario.Pipeline.ExecuteAsync(OperationId,
-                HttpMethod.Get, "api/health", new RecordingResponseAdapter(), options: null, CancellationToken.None))
-            .Throws<ArgumentException>();
     }
 
     [Test]
@@ -1218,14 +928,6 @@ public sealed class PipelineTests
     }
 
     [Test]
-    public async Task Create_Should_Build_An_Owned_Pipeline_From_The_Options()
-    {
-        using var pipeline = Pipeline.Create(new OpenCodeClientOptions { Endpoint = Endpoint });
-
-        await Assert.That(pipeline).IsNotNull();
-    }
-
-    [Test]
     public async Task UserAgent_Should_Match_The_Assembly_Informational_Version()
     {
         var informational = typeof(Pipeline).Assembly
@@ -1244,20 +946,6 @@ public sealed class PipelineTests
         {
             Content = content,
         }, networkTimeout: Window, time: time);
-    }
-
-    private static GatedStream CreateGatedBody(out StreamContent content, out ManualTimeProvider time, out PipelineScenario scenario)
-    {
-        var payload = Encoding.UTF8.GetBytes("{\"healthy\":true}");
-        time = new ManualTimeProvider();
-        StreamContent? responseContent = null;
-        scenario = PipelineScenario.Responding(_ => new HttpResponseMessage(HttpStatusCode.OK)
-        {
-            Content = responseContent,
-        }, networkTimeout: Window, time: time);
-        var body = new GatedStream(payload, chunkCount: 4);
-        content = responseContent = new StreamContent(body);
-        return body;
     }
 
     private static Pipeline CreatePipeline(

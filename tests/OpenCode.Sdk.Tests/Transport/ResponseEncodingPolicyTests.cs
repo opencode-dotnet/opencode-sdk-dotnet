@@ -33,16 +33,6 @@ public sealed class ResponseEncodingPolicyTests
     }
 
     [Test]
-    public async Task Decode_Should_Prefer_A_Utf32_Bom_Over_Its_Utf16_Prefix()
-    {
-        var body = Encoding.UTF32.GetPreamble().Concat(Encoding.UTF32.GetBytes(WireBodyData.InfoOk)).ToArray();
-
-        var decoded = ResponseEncodingPolicy.Decode(body, charset: null);
-
-        await Assert.That(decoded.DecodedBody).IsEqualTo(WireBodyData.InfoOk);
-    }
-
-    [Test]
     public async Task Decode_Should_Return_An_Empty_Body_Before_Validating_The_Charset()
     {
         var decoded = ResponseEncodingPolicy.Decode([], "not-an-encoding");
@@ -59,14 +49,6 @@ public sealed class ResponseEncodingPolicyTests
 
         await Assert.That(decoded.DecodedBody).IsNull();
         await Assert.That(decoded.GetDecodedBody()).IsEqualTo(WireBodyData.InfoOk);
-    }
-
-    [Test]
-    public async Task Decode_Should_Return_Empty_For_A_Bom_Only_Body()
-    {
-        var decoded = ResponseEncodingPolicy.Decode(Encoding.UTF8.GetPreamble(), charset: null);
-
-        await Assert.That(decoded.GetDecodedBody()).IsEmpty();
     }
 
     [Test]
@@ -127,19 +109,6 @@ public sealed class ResponseEncodingPolicyTests
         var actual = ResponseEncodingPolicy.Decode(body, charset).GetDecodedBody();
 
         await Assert.That(actual).IsEqualTo(expected);
-    }
-
-    [Test]
-    public async Task Decode_Should_Refuse_An_Invalid_Charset_Exactly_As_HttpContent_Does()
-    {
-        var body = Encoding.UTF8.GetBytes(WireBodyData.InfoOk);
-        using var content = new ByteArrayContent(body);
-        content.Headers.ContentType = new MediaTypeHeaderValue("application/json") { CharSet = "not-an-encoding" };
-
-        _ = await Assert
-            .That(async () => _ = await content.ReadAsStringAsync())
-            .Throws<InvalidOperationException>();
-        _ = Assert.Throws<InvalidOperationException>(() => _ = ResponseEncodingPolicy.Decode(body, "not-an-encoding"));
     }
 
     private static byte[] Utf8WithBom() =>

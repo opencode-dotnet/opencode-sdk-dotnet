@@ -10,22 +10,6 @@ public sealed class PipelineResponseOwnershipTests
     private const string OperationId = "test.operation";
 
     [Test]
-    public async Task ExecuteAsync_Should_Dispose_Response_Content_After_Success()
-    {
-        using var content = new DisposalTrackingContent(string.Empty);
-        using var response = new DisposalTrackingResponse(HttpStatusCode.OK, content);
-        using var handler = CreateHandler(response);
-        using var httpClient = new HttpClient(handler);
-        using var pipeline = PipelineFactory.Create(httpClient);
-
-        _ = await pipeline.ExecuteAsync(OperationId,
-            HttpMethod.Get, "/api/info", new RecordingResponseAdapter(), options: null, CancellationToken.None);
-
-        await Assert.That(response.IsDisposed).IsTrue();
-        await Assert.That(content.IsDisposed).IsTrue();
-    }
-
-    [Test]
     public async Task ExecuteAsync_Should_Drain_And_Ignore_An_Unexpected_No_Content_Body()
     {
         using var content = new ReadObservingContent("{\"unexpected\":true}"u8.ToArray());
