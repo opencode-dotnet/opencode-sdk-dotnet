@@ -82,7 +82,8 @@ public sealed class ServiceRemoteAccessTests
             "channel" => "Channel cannot be blank; leave it null to use the shared release registration.",
             "version" => "InstalledVersion cannot be blank; leave it null to migrate by channel prefix only.",
             _ when kind.EndsWith("command", StringComparison.Ordinal) => "CliCommand needs an executable and nonblank entries without NUL.",
-            _ => "Environment keys cannot be blank, values cannot be null, and neither can contain NUL.",
+            "null-value" => "Environment variable 'ENTRY' has no value.",
+            _ => "Environment keys cannot be blank, and neither keys nor values can contain NUL.",
         };
         await Assert.That(failure!.ParamName).IsEqualTo("options");
         await Assert.That(failure.Message).IsEqualTo(new ArgumentException("OpenCodeServiceConfigOptions." + reason, failure.ParamName).Message);

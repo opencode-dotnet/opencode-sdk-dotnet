@@ -24,12 +24,16 @@ internal sealed class ServiceRemoteRequest(
         }
 
         var environment = options.Environment?.ToArray();
+        foreach (var entry in environment ?? [])
+        {
+            UnsetEnvironmentValue.Refuse(entry, nameof(OpenCodeServiceConfigOptions), nameof(options));
+        }
+
         if (environment is not null && Array.Exists(environment, static entry =>
-                string.IsNullOrWhiteSpace(entry.Key) || NulText.Occurs(entry.Key) ||
-                entry.Value is null || NulText.Occurs(entry.Value)))
+                string.IsNullOrWhiteSpace(entry.Key) || NulText.Occurs(entry.Key) || NulText.Occurs(entry.Value)))
         {
             throw new ArgumentException(
-                "OpenCodeServiceConfigOptions.Environment keys cannot be blank, values cannot be null, and neither can contain NUL.",
+                "OpenCodeServiceConfigOptions.Environment keys cannot be blank, and neither keys nor values can contain NUL.",
                 nameof(options));
         }
 

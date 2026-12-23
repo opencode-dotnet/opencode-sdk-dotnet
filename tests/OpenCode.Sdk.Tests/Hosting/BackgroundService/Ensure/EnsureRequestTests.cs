@@ -18,7 +18,7 @@ public sealed class EnsureRequestTests
         public const string EnvironmentValue = "value";
         public const string NulEnvironmentName = EnvironmentName + "\0";
         public const string NulEnvironmentValue = EnvironmentValue + "\0";
-        public const string EnvironmentRefusalMessage = "OpenCodeServerEnsureOptions.Environment keys cannot be blank, values cannot be null, and neither can contain NUL.";
+        public const string EnvironmentRefusalMessage = "OpenCodeServerEnsureOptions.Environment keys cannot be blank, and neither keys nor values can contain NUL.";
     }
 
     [Test]
@@ -67,6 +67,17 @@ public sealed class EnsureRequestTests
         };
 
         await RefusedAsync(options, EnsureRequestData.EnvironmentRefusalMessage);
+    }
+
+    [Test]
+    public async Task Snapshot_Should_Name_The_Environment_Variable_Whose_Value_Is_Null()
+    {
+        var options = new OpenCodeServerEnsureOptions
+        {
+            Environment = new Dictionary<string, string>(StringComparer.Ordinal) { [EnsureRequestData.EnvironmentName] = null! },
+        };
+
+        await RefusedAsync(options, "OpenCodeServerEnsureOptions.Environment variable 'OPENCODE_TEST' has no value.");
     }
 
     private static async Task RefusedAsync(OpenCodeServerEnsureOptions options, string message)

@@ -72,6 +72,19 @@ public sealed class OpenCodeServerSpawnRequestTests
         await RefusedBeforeSpawnAsync(options, "OpenCodeServerOptions.Environment names and values cannot contain NUL.");
     }
 
+    /// <summary>A null environment value is refused by the variable's name, before the bare command is looked up on PATH.</summary>
+    [Test]
+    public async Task StartAsync_Should_Name_The_Environment_Variable_Whose_Value_Is_Null_Before_Resolution()
+    {
+        var options = new OpenCodeServerOptions
+        {
+            Command = [SpawnRequestData.AbsentCommand],
+            Environment = new Dictionary<string, string>(StringComparer.Ordinal) { [SpawnRequestData.EntryName] = null! },
+        };
+
+        await RefusedBeforeSpawnAsync(options, "OpenCodeServerOptions.Environment variable 'ENTRY' has no value.");
+    }
+
     /// <summary>The child receives the environment copy checked by the door, not a later caller enumeration.</summary>
     [Test]
     public async Task StartAsync_Should_Spawn_The_Environment_It_Checked()

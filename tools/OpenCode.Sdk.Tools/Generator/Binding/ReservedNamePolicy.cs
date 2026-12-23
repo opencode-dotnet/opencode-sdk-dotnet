@@ -438,6 +438,7 @@ internal static class ReservedNamePolicy
             "UnionDiscriminatorReader",
             "UnionMemberReader",
             "UnionPayloadGuard",
+            "UnsetEnvironmentValue",
             "UnionTagTable",
             "UnionVariantRead",
             "UserAgentPolicy",

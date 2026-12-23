@@ -35,6 +35,14 @@ Nightly builds of `master` are on
   stays.
 - `ConfigInfoExperimental` adds `LitellmGateways`.
 
+### 🐛 Fixes
+
+- An environment variable without a value is now refused by name. When a value in
+  `OpenCodeServerOptions.Environment` was null, `OpenCodeServer.StartAsync` threw a
+  `NullReferenceException`. It now throws an `ArgumentException` that names the variable, before
+  anything starts. `OpenCodeServer.EnsureAsync` and `OpenCodeServiceConfiguration.EnableRemoteAsync`
+  already refused a null value, and their messages now name the variable too.
+
 ### 🔧 Changes
 
 - More .NET dependency floors move from `10.0.15` to the `10.0.16` servicing release. In

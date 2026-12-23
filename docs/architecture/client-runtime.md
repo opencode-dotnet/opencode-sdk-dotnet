@@ -1278,7 +1278,8 @@ the shim), an unsupported POSIX platform, a spawn or pipe-creation failure (wrap
 path, and the working directory when one was set), and on Windows a server that could not be placed
 in the job or resumed (wrapping the `Win32Exception`; the server was ended before it ran). A NUL in
 a command entry, an environment entry or the working directory is refused with `ArgumentException`
-for `options` before the command is resolved, because the spawn would silently cut the text there.
+for `options` before the command is resolved, because the spawn would silently cut the text there. An
+environment entry whose value is null is refused the same way, and the message names the variable.
 A caller token canceled before the launch boundary prevents process creation. Caller cancellation
 observed during the readiness wait is reported through the public cancellation contract after the
 child is torn down; cancellation during teardown does not reclassify an earlier failure.
@@ -1471,7 +1472,8 @@ experimental route (`protocol-and-generation.md`, Protocol authority and surface
 `OpenCodeServer.EnsureAsync` is the CLI's managed-service election (`Service.ensure`). Its options
 are validated and copied before the registration is read or anything is spawned; `Replace` and
 `Error` need `ExpectedVersion`. A NUL in a command entry or an environment entry is refused during that
-validation with `ArgumentException` for `options`, because a spawn would silently cut the entry. It
+validation with `ArgumentException` for `options`, because a spawn would silently cut the entry; so is
+an environment entry whose value is null, and the message names the variable. It
 reuses a ready compatible daemon, replaces a version-mismatched one according to
 `OpenCodeServerEnsureOptions.VersionPolicy` (Ignore strips the expected version, Replace keeps it in
 the loop, Error discovers twice and throws on a ready mismatch without entering the loop), and
@@ -1628,8 +1630,9 @@ to the installed CLI's own OpenTunnel client rather than porting that client (ma
 executable and leading arguments; the first entry is resolved as the standalone launcher's command,
 and `service set remote true` is appended after the leading arguments. Only `EnableRemoteAsync`
 reads `CliCommand` and `Environment`. It captures both before resolution and layers the environment
-entries over the host environment for the child. No SDK-generated password is injected; inherited
-or explicitly supplied credentials remain. Standard output is drained and discarded, and standard
+entries over the host environment for the child. A null environment value is refused by the
+variable's name, as at the two starts. No SDK-generated password is injected; inherited or
+explicitly supplied credentials remain. Standard output is drained and discarded, and standard
 error is retained as a bounded tail even when the host sets `OPENCODE_PRINT_LOGS=1`.
 
 The CLI creates or resumes the device's tunnel, which can take up to five minutes, then stops its
