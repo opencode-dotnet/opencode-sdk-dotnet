@@ -83,7 +83,9 @@ public sealed class OwnedTransportTests
     }
 
     [Test]
-    public async Task ExecuteAsync_Should_Fail_A_Stalled_Real_Handler_Body_At_The_Progress_Window()
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task ExecuteAsync_Should_End_A_Stalled_Real_Handler_Body_At_The_Progress_Window_Or_Client_Disposal(bool disposeClient)
     {
         await using var server = LoopbackHttpServer.Start(static _ => new LoopbackHttpResponse
         {
@@ -112,13 +114,18 @@ public sealed class OwnedTransportTests
             options: null,
             CancellationToken.None);
         await handler.BodyStalled.WaitAsync(HangGuard.Bound);
-        time.Advance(NetworkTimeouts.DefaultNetworkTimeout);
+        if (disposeClient)
+        {
+            pipeline.Dispose();
+            _ = await Assert.That(execution.WaitAsync(HangGuard.Bound)).Throws<ObjectDisposedException>();
+        }
+        else
+        {
+            time.Advance(NetworkTimeouts.DefaultNetworkTimeout);
+            var exception = await Assert.That(execution.WaitAsync(HangGuard.Bound)).Throws<OpenCodeTransportException>();
+            await Assert.That(exception!.Message).IsEqualTo("The opencode response body could not be read.");
+        }
 
-        var exception = await Assert
-            .That(execution.WaitAsync(HangGuard.Bound))
-            .Throws<OpenCodeTransportException>();
-
-        await Assert.That(exception!.Message).IsEqualTo("The opencode response body could not be read.");
 #if NET472
         Task[] disconnectTasks = [server.ClientDisconnected];
         await Task.WhenAll(disconnectTasks).WaitAsync(HangGuard.Bound);
