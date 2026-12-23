@@ -1,9 +1,9 @@
 {
   "schemaVersion": 3,
-  "releaseTag": "v2.6.6",
-  "upstreamCommit": "bd15a6c20e7fc1af357e209f5627f184e644c40c",
-  "rawDocumentSha256": "458da206a07101287c03e91483975be77ec89a9e9f94634d89a7921eed5d1c04",
-  "generatedBaselineSha256": "458da206a07101287c03e91483975be77ec89a9e9f94634d89a7921eed5d1c04",
+  "releaseTag": "v2.6.7",
+  "upstreamCommit": "e78283a2217c8c7501c5b45a4687ab1781f8e8c2",
+  "rawDocumentSha256": "f0d02ab75d577579af5a3311ca7770df27b24939174509d291845501af306856",
+  "generatedBaselineSha256": "f0d02ab75d577579af5a3311ca7770df27b24939174509d291845501af306856",
   "patches": [
     {
       "manifest": "002-restore-artifact-location-style.json",
@@ -40,13 +40,17 @@
       ]
     }
   ],
-  "normalizedDocumentSha256": "fb39c477ac101b48460fea519525e081ac76f6a82686bfad48d10f5a7f01d8dc",
+  "normalizedDocumentSha256": "9cfda0a550dcb09d4dbaa3fc3b149937a9e5d764ea16829bd0da6e6ab46c46e1",
   "normalizedDocumentPath": null,
-  "operationSetDigest": "66ae81d84dd55ce4e0b63da9c81d6723862428db0359e723e6c3d648be5c687a",
-  "operationCount": 217,
+  "operationSetDigest": "60a3839475ee5f11db61329b02fcbc3d0f70526186c345f7868be6a3e9995b5f",
+  "operationCount": 214,
   "addedOperations": [],
-  "removedOperations": [],
-  "componentCount": 637,
+  "removedOperations": [
+    "experimental.secret.list",
+    "experimental.secret.remove",
+    "experimental.secret.set"
+  ],
+  "componentCount": 631,
   "contentSchemaCount": 2,
   "watchedSources": [
     {
@@ -139,7 +143,7 @@
     },
     {
       "path": "packages/server/src/routes.ts",
-      "sha256": "420a33a93db59b26719d1d22d1aa2cf3d5697073a968f0a604e59848faa1fb24",
+      "sha256": "67930981775b9368f30d018d5d412ccbd39bde8f2d1cb0d1979ff10bd09aa108",
       "anchors": [
         {
           "text": "PtyTicket.node,",
@@ -159,7 +163,7 @@
     },
     {
       "path": "packages/server/src/handlers/persistent-pty.ts",
-      "sha256": "c4f8ae53717128169714023a776eb27d82ecb2cd9dd84929a267732488f84a1a",
+      "sha256": "732ca76973abbec18258b6c444bb316c17d5ed319bf7a46539d620a829b5b39c",
       "anchors": [
         {
           "text": "new Socket.CloseEvent(4404",
@@ -255,7 +259,7 @@
     },
     {
       "path": "packages/cli/package.json",
-      "sha256": "200a84523f2b774b0d3f580d4403dbc24fd59219138231da375536395699301a",
+      "sha256": "dfa06d78f3834cbc03b339e5aea361d957739c106a69b139505496fa051ebb0e",
       "anchors": [
         {
           "text": "\u0022opencode\u0022: \u0022./bin/opencode.cjs\u0022",
@@ -265,7 +269,7 @@
     },
     {
       "path": "packages/core/package.json",
-      "sha256": "3a6eed4f61d3fdc37afe9d6e427ec0e8bbda65076ce0d9e9554165da5a891ade",
+      "sha256": "ec74848a570f7a6f1bece40d4702a6b9c5da68c4bef1675caa9268048d316d91",
       "anchors": [
         {
           "text": "\u0022@opencode/pty\u0022: \u00220.6.1\u0022",
@@ -489,6 +493,10 @@
       "anchors": [
         {
           "text": "yield* execution.awaitIdle(sessionID)",
+          "matched": true
+        },
+        {
+          "text": "const item = yield* restore(SessionPrompt.prepare({ session, messageID, input }))",
           "matched": true
         }
       ]
@@ -897,7 +905,7 @@
     },
     {
       "path": "package.json",
-      "sha256": "1b697536b37fda599c0e516278bc428f025942b66db0497a066376e64474fac1",
+      "sha256": "b8c4ef74fb242b7f9db8f45fd4c1b7bc512161d55b34b5a2e5a5c400e667bb14",
       "anchors": [
         {
           "text": "\u0022effect\u0022: \u00224.1.0\u0022",
@@ -1127,7 +1135,7 @@
     },
     {
       "path": "packages/cli/src/run/noninteractive.ts",
-      "sha256": "47c700890e2dd0dce18581c09974871f4f96fa07d3896379f27f9829a833f4c4",
+      "sha256": "31aab727e182b6a69a53a01f95d7133fa423f4064aaf334f9e5f5752913f49c5",
       "anchors": [
         {
           "text": "(session) =\u003E (session.parentID ? ownsSession(session.parentID) : false)",
@@ -1142,7 +1150,11 @@
           "matched": true
         },
         {
-          "text": "return Object.keys(active).some((sessionID) =\u003E state.jobSessions.has(sessionID)) ? running : undefined",
+          "text": "return (await within(moved, input.inboxGrace ?? INBOX_GRACE_MS)) ? running : undefined",
+          "matched": true
+        },
+        {
+          "text": "const INBOX_GRACE_MS = 2_000",
           "matched": true
         },
         {
@@ -1189,7 +1201,7 @@
     },
     {
       "path": "packages/core/src/tool/plugin/subagent.ts",
-      "sha256": "d466fe1facafb237bc19887284b2d6358962508ad3ff7e51ada4074cd4231477",
+      "sha256": "90f0fd918cb459a0c3b1c79b6814c789ab6afbc8758ca2d17fd92372f2bc83b5",
       "anchors": [
         {
           "text": "yield* subagents.start(recovery)",
@@ -1213,7 +1225,7 @@
     },
     {
       "path": "packages/core/src/session/runner/llm.ts",
-      "sha256": "74962831347b1df2b7a416bd2bb8c774d8c273673f80e6f2555ef9a8d4e93bb2",
+      "sha256": "e75d7c173557bfd9e98644bb5e3b15166dbfc09b7dc40796fd31fedd73a10c35",
       "anchors": [
         {
           "text": "Tool execution interrupted: ${tool.name}",
@@ -1228,12 +1240,16 @@
         {
           "text": "// A long-lived RPC must release its location when the routing cache invalidates it.",
           "matched": true
+        },
+        {
+          "text": "if (!entry) return yield* Effect.fail(failure(\u0022rpc.unavailable\u0022, \u0060RPC is unavailable: ${rpcID}\u0060))",
+          "matched": true
         }
       ]
     },
     {
       "path": "packages/client/src/promise/generated/client.ts",
-      "sha256": "0ddd2c5c3b18787069976af8f1468a09a00737a9df561447cdf07c4c41a4368d",
+      "sha256": "0d3df5556489b578362c5667bd5227c1e3f235ce101330e1c9dfebe516f2b91f",
       "anchors": [
         {
           "text": "for (const [key, value] of new Headers(requestOptions?.headers)) headers.set(key, value)",
@@ -1317,7 +1333,7 @@
     },
     {
       "path": "packages/client/src/solid/data.ts",
-      "sha256": "424f92d6a8b01650bab504ac07cd79d0597ad7d2ec8287fdb7cf59e9eb297dc2",
+      "sha256": "a31549d041ef072902329ae63f094487177ea6401717feb28c68c8a32ce8f4db",
       "anchors": [
         {
           "text": "if (session.parentID) return session.cost",
@@ -1413,7 +1429,7 @@
     },
     {
       "path": "packages/core/src/config.ts",
-      "sha256": "8f3137d9db7bd5de89af0811b3ef9f7dd8a37433bc1ad449ed4b64e4f12c12a3",
+      "sha256": "d12ff974c0b964aad55c4aee5dbf3dbc5b8c5bc2a6ad779bf43c022a8eb2519a",
       "anchors": [
         {
           "text": "...(sources.registry ? yield* loadRegistry(references).pipe(Effect.orDie) : []),",
@@ -1519,7 +1535,7 @@
     },
     {
       "path": "packages/desktop/apps/desktop/src/session/pages/shown.rs",
-      "sha256": "dd3c155cc3d536bc0c778e4e8cb1005dd0ac44189c2dedebee587365e1e74d52",
+      "sha256": "60a452e2843e76335cd219178fd440267dedb62873997e275b7cab3c44e92747",
       "anchors": [
         {
           "text": "| \u0022session.compaction.ended\u0022",
@@ -1599,10 +1615,18 @@
     },
     {
       "path": "packages/core/src/tool.ts",
-      "sha256": "8d7fcc91f2689a8e970edf3de26ee47af0040ebc71294c304c721bbf4a77241b",
+      "sha256": "948e6ef9c6244d08c4a78dcfdd7129900cdfb3895ea5e2a3b3fa7852e513bbbe",
       "anchors": [
         {
           "text": "!PermissionPolicy.isActionDenied(policy, \u0022execute\u0022)",
+          "matched": true
+        },
+        {
+          "text": "CodeModeTool.find(codemode.inventory, name)",
+          "matched": true
+        },
+        {
+          "text": "if (error instanceof Tool.Error) return error",
           "matched": true
         }
       ]
@@ -1613,6 +1637,52 @@
       "anchors": [
         {
           "text": "if (url.protocol !== \u0022file:\u0022)",
+          "matched": true
+        },
+        {
+          "text": "const prompt = yield* materialize(event.prompt, { stage: true })",
+          "matched": true
+        },
+        {
+          "text": "if (!skill) return yield* new SkillNotFoundError({ skill: attachment.id })",
+          "matched": true
+        }
+      ]
+    },
+    {
+      "path": "packages/core/src/plugin.ts",
+      "sha256": "fced63042e97754e144de69d7faa68322f12574bd97a352f12e5139543b4b071",
+      "anchors": [
+        {
+          "text": "let inventory: Plugin.Info[] = []",
+          "matched": true
+        },
+        {
+          "text": "yield* Scope.close(slot.activation.scope, Exit.void).pipe(",
+          "matched": true
+        }
+      ]
+    },
+    {
+      "path": "packages/core/src/plugin/supervisor.ts",
+      "sha256": "853eae38a4bae445d01aed1204a7ab9e5e9adee1eed83a6236c4ea82173c425a",
+      "anchors": [
+        {
+          "text": "plugins: ordered.filter((plugin, index) =\u003E !duplicate(plugin, index)),",
+          "matched": true
+        }
+      ]
+    },
+    {
+      "path": "packages/plugin/src/promise/adapter.ts",
+      "sha256": "83ea182b0095247e1598cab8d6cbf42f5e3dd086033a44bda5cd4a489e87db49",
+      "anchors": [
+        {
+          "text": "if (event.status === \u0022error\u0022 \u0026\u0026 adapted.status === \u0022error\u0022) event.error = adapted.error",
+          "matched": true
+        },
+        {
+          "text": "isMissingSession(error)",
           "matched": true
         }
       ]

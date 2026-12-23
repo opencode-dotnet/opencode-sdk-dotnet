@@ -849,23 +849,6 @@ public class ExperimentalClient
     }
 
     /// <summary>
-    /// List environment secrets. List stored environment secret metadata (names, scopes, timestamps). Secret values are never returned. Experimental: may change without compatibility guarantees.
-    /// </summary>
-    /// <param name = "request">The request shaping the query.</param>
-    /// <param name = "requestOptions">The per-call options.</param>
-    /// <param name = "cancellationToken">The cancellation token.</param>
-    /// <returns>The &apos;ExperimentalSecretListResponse&apos; envelope.</returns>
-    /// <exception cref = "OpenCodeApiException">The API returned an error status (declared: 400, 401, 403) and NoThrow was not selected.</exception>
-    /// <exception cref = "OpenCodeTransportException">The server could not be reached or returned a malformed success body.</exception>
-    /// <remarks>
-    /// Operation <c>experimental.secret.list</c>: <c>GET /api/experimental/secret</c>.
-    /// </remarks>
-    public virtual Task<ExperimentalSecretListResponse> ListSecretsAsync(ExperimentalSecretListRequest? request = null, OpenCodeRequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
-    {
-        return Pipeline.ExecuteAsync("experimental.secret.list", HttpMethod.Get, OpenCodeRoutes.Experimental.ListSecrets(request), ExperimentalSecretListResponseAdapter.Instance, requestOptions, cancellationToken);
-    }
-
-    /// <summary>
     /// List session assets. Experimental: may change without compatibility guarantees. Behind the session_asset flag; 503 while it is off. List the images, videos, audio files and documents a session&apos;s transcript shows, oldest first: user attachments, tool files, documents the read tool read, generated media, files finished replies name that exist, and media files and documents the write tool wrote. Text files, as Markdown, plain text and code, are not listed. Leaves out messages at or after a staged revert. session.asset.added, session.asset.updated and session.asset.removed events keep a listed session current; staging or clearing a revert changes what this returns without them, so list again on session.revert.staged and session.revert.cleared.
     /// </summary>
     /// <param name = "sessionId">The &apos;sessionID&apos; route value.</param>
@@ -1126,24 +1109,6 @@ public class ExperimentalClient
     }
 
     /// <summary>
-    /// Remove environment secret. Delete a stored environment secret by name and scope. Experimental: may change without compatibility guarantees.
-    /// </summary>
-    /// <param name = "request">The request shaping the query; its required members have no server default.</param>
-    /// <param name = "requestOptions">The per-call options.</param>
-    /// <param name = "cancellationToken">The cancellation token.</param>
-    /// <returns>The &apos;ExperimentalSecretRemoveResponse&apos; envelope.</returns>
-    /// <exception cref = "OpenCodeApiException">The API returned an error status (declared: 400, 401, 403) and NoThrow was not selected.</exception>
-    /// <exception cref = "OpenCodeTransportException">The server could not be reached or returned a malformed success body.</exception>
-    /// <remarks>
-    /// Operation <c>experimental.secret.remove</c>: <c>DELETE /api/experimental/secret</c>.
-    /// </remarks>
-    public virtual Task<ExperimentalSecretRemoveResponse> RemoveSecretAsync(ExperimentalSecretRemoveRequest request, OpenCodeRequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(request);
-        return Pipeline.ExecuteAsync("experimental.secret.remove", HttpMethod.Delete, OpenCodeRoutes.Experimental.RemoveSecret(request), ExperimentalSecretRemoveResponseAdapter.Instance, requestOptions, cancellationToken);
-    }
-
-    /// <summary>
     /// Remove instruction entry. Remove one instruction entry; the removal is announced to the model at the next step boundary.
     /// </summary>
     /// <param name = "sessionId">The &apos;sessionID&apos; route value.</param>
@@ -1273,24 +1238,6 @@ public class ExperimentalClient
     {
         ArgumentNullException.ThrowIfNull(request);
         return Pipeline.ExecuteAsync("experimental.push.settings.set", HttpMethod.Put, OpenCodeRoutes.Experimental.SetPushSettings, request, OpenCodeJsonContext.Default.PushSettings, ExperimentalPushSettingsSetResponseAdapter.Instance, requestOptions, cancellationToken);
-    }
-
-    /// <summary>
-    /// Set environment secret. Create or rotate a write-only environment secret in global or project scope. Experimental: may change without compatibility guarantees.
-    /// </summary>
-    /// <param name = "request">The request body.</param>
-    /// <param name = "requestOptions">The per-call options.</param>
-    /// <param name = "cancellationToken">The cancellation token.</param>
-    /// <returns>The &apos;ExperimentalSecretSetResponse&apos; envelope.</returns>
-    /// <exception cref = "OpenCodeApiException">The API returned an error status (declared: 400, 401, 403) and NoThrow was not selected.</exception>
-    /// <exception cref = "OpenCodeTransportException">The server could not be reached or returned a malformed success body.</exception>
-    /// <remarks>
-    /// Operation <c>experimental.secret.set</c>: <c>PUT /api/experimental/secret</c>.
-    /// </remarks>
-    public virtual Task<ExperimentalSecretSetResponse> SetSecretAsync(ExperimentalSecretSetRequest request, OpenCodeRequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(request);
-        return Pipeline.ExecuteAsync("experimental.secret.set", HttpMethod.Put, OpenCodeRoutes.Experimental.SetSecret, request, OpenCodeJsonContext.Default.ExperimentalSecretSetRequest, ExperimentalSecretSetResponseAdapter.Instance, requestOptions, cancellationToken);
     }
 
     /// <summary>

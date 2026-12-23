@@ -131,7 +131,7 @@
     },
     {
       "path": "packages/server/src/routes.ts",
-      "sha256": "420a33a93db59b26719d1d22d1aa2cf3d5697073a968f0a604e59848faa1fb24",
+      "sha256": "67930981775b9368f30d018d5d412ccbd39bde8f2d1cb0d1979ff10bd09aa108",
       "behaviors": [
         {
           "owner": "opencode-sdk-dotnet",
@@ -159,7 +159,7 @@
     },
     {
       "path": "packages/server/src/handlers/persistent-pty.ts",
-      "sha256": "c4f8ae53717128169714023a776eb27d82ecb2cd9dd84929a267732488f84a1a",
+      "sha256": "732ca76973abbec18258b6c444bb316c17d5ed319bf7a46539d620a829b5b39c",
       "behaviors": [
         {
           "owner": "opencode-sdk-dotnet",
@@ -303,7 +303,7 @@
     },
     {
       "path": "packages/cli/package.json",
-      "sha256": "200a84523f2b774b0d3f580d4403dbc24fd59219138231da375536395699301a",
+      "sha256": "dfa06d78f3834cbc03b339e5aea361d957739c106a69b139505496fa051ebb0e",
       "behaviors": [
         {
           "owner": "opencode-sdk-dotnet",
@@ -317,7 +317,7 @@
     },
     {
       "path": "packages/core/package.json",
-      "sha256": "3a6eed4f61d3fdc37afe9d6e427ec0e8bbda65076ce0d9e9554165da5a891ade",
+      "sha256": "ec74848a570f7a6f1bece40d4702a6b9c5da68c4bef1675caa9268048d316d91",
       "behaviors": [
         {
           "owner": "opencode-sdk-dotnet",
@@ -645,6 +645,14 @@
           "anchor": {
             "type": "contains",
             "text": "yield* execution.awaitIdle(sessionID)"
+          }
+        },
+        {
+          "owner": "opencode-agents-ai",
+          "behavior": "A prompt is prepared before it is admitted, with the services of the session\u0027s own location, workspace included; when the preparation fails, nothing is admitted.",
+          "anchor": {
+            "type": "contains",
+            "text": "const item = yield* restore(SessionPrompt.prepare({ session, messageID, input }))"
           }
         }
       ]
@@ -1233,7 +1241,7 @@
     },
     {
       "path": "package.json",
-      "sha256": "1b697536b37fda599c0e516278bc428f025942b66db0497a066376e64474fac1",
+      "sha256": "b8c4ef74fb242b7f9db8f45fd4c1b7bc512161d55b34b5a2e5a5c400e667bb14",
       "behaviors": [
         {
           "owner": "opencode-sdk-dotnet",
@@ -1567,7 +1575,7 @@
     },
     {
       "path": "packages/cli/src/run/noninteractive.ts",
-      "sha256": "47c700890e2dd0dce18581c09974871f4f96fa07d3896379f27f9829a833f4c4",
+      "sha256": "31aab727e182b6a69a53a01f95d7133fa423f4064aaf334f9e5f5752913f49c5",
       "behaviors": [
         {
           "owner": "opencode-agents-ai",
@@ -1595,10 +1603,18 @@
         },
         {
           "owner": "opencode-agents-ai",
-          "behavior": "When no started job is left, the run keeps waiting only while a tracked job session has queued inbox work or is active; an active session the run does not track does not hold the wait.",
+          "behavior": "When no started job is left, the run keeps waiting while a tracked job session is active. Queued inbox work of a tracked session holds it only for a short grace period, unless an execution of a tracked session starts or ends in that time. An active session the run does not track does not hold the wait.",
           "anchor": {
             "type": "contains",
-            "text": "return Object.keys(active).some((sessionID) =\u003E state.jobSessions.has(sessionID)) ? running : undefined"
+            "text": "return (await within(moved, input.inboxGrace ?? INBOX_GRACE_MS)) ? running : undefined"
+          }
+        },
+        {
+          "owner": "opencode-agents-ai",
+          "behavior": "That grace period is two seconds. A prompt admitted without waking its idle session therefore no longer keeps the run open (#74358).",
+          "anchor": {
+            "type": "contains",
+            "text": "const INBOX_GRACE_MS = 2_000"
           }
         },
         {
@@ -1685,7 +1701,7 @@
     },
     {
       "path": "packages/core/src/tool/plugin/subagent.ts",
-      "sha256": "d466fe1facafb237bc19887284b2d6358962508ad3ff7e51ada4074cd4231477",
+      "sha256": "90f0fd918cb459a0c3b1c79b6814c789ab6afbc8758ca2d17fd92372f2bc83b5",
       "behaviors": [
         {
           "owner": "opencode-agents-ai",
@@ -1721,7 +1737,7 @@
     },
     {
       "path": "packages/core/src/session/runner/llm.ts",
-      "sha256": "74962831347b1df2b7a416bd2bb8c774d8c273673f80e6f2555ef9a8d4e93bb2",
+      "sha256": "e75d7c173557bfd9e98644bb5e3b15166dbfc09b7dc40796fd31fedd73a10c35",
       "behaviors": [
         {
           "owner": "opencode-agents-ai",
@@ -1744,12 +1760,20 @@
             "type": "contains",
             "text": "// A long-lived RPC must release its location when the routing cache invalidates it."
           }
+        },
+        {
+          "owner": "opencode-agents-ai",
+          "behavior": "A call to an RPC ID that no plugin of the directory has registered, or whose plugin is closed during the call, fails with rpc.unavailable.",
+          "anchor": {
+            "type": "contains",
+            "text": "if (!entry) return yield* Effect.fail(failure(\u0022rpc.unavailable\u0022, \u0060RPC is unavailable: ${rpcID}\u0060))"
+          }
         }
       ]
     },
     {
       "path": "packages/client/src/promise/generated/client.ts",
-      "sha256": "0ddd2c5c3b18787069976af8f1468a09a00737a9df561447cdf07c4c41a4368d",
+      "sha256": "0d3df5556489b578362c5667bd5227c1e3f235ce101330e1c9dfebe516f2b91f",
       "behaviors": [
         {
           "owner": "opencode-sdk-dotnet",
@@ -1881,7 +1905,7 @@
     },
     {
       "path": "packages/client/src/solid/data.ts",
-      "sha256": "424f92d6a8b01650bab504ac07cd79d0597ad7d2ec8287fdb7cf59e9eb297dc2",
+      "sha256": "a31549d041ef072902329ae63f094487177ea6401717feb28c68c8a32ce8f4db",
       "behaviors": [
         {
           "owner": "opencode-sdk-dotnet",
@@ -2037,7 +2061,7 @@
     },
     {
       "path": "packages/core/src/config.ts",
-      "sha256": "8f3137d9db7bd5de89af0811b3ef9f7dd8a37433bc1ad449ed4b64e4f12c12a3",
+      "sha256": "d12ff974c0b964aad55c4aee5dbf3dbc5b8c5bc2a6ad779bf43c022a8eb2519a",
       "behaviors": [
         {
           "owner": "opencode-sdk-dotnet",
@@ -2195,7 +2219,7 @@
     },
     {
       "path": "packages/desktop/apps/desktop/src/session/pages/shown.rs",
-      "sha256": "dd3c155cc3d536bc0c778e4e8cb1005dd0ac44189c2dedebee587365e1e74d52",
+      "sha256": "60a452e2843e76335cd219178fd440267dedb62873997e275b7cab3c44e92747",
       "behaviors": [
         {
           "owner": "opencode-sdk-dotnet",
@@ -2307,7 +2331,7 @@
     },
     {
       "path": "packages/core/src/tool.ts",
-      "sha256": "8d7fcc91f2689a8e970edf3de26ee47af0040ebc71294c304c721bbf4a77241b",
+      "sha256": "948e6ef9c6244d08c4a78dcfdd7129900cdfb3895ea5e2a3b3fa7852e513bbbe",
       "behaviors": [
         {
           "owner": "opencode-agents-ai",
@@ -2315,6 +2339,22 @@
           "anchor": {
             "type": "contains",
             "text": "!PermissionPolicy.isActionDenied(policy, \u0022execute\u0022)"
+          }
+        },
+        {
+          "owner": "opencode-agents-ai",
+          "behavior": "A tool that is offered only in Code Mode can also be called directly, by its registry ID or by its dotted name in scripts; tool.execute.before then gets the name as the model wrote it.",
+          "anchor": {
+            "type": "contains",
+            "text": "CodeModeTool.find(codemode.inventory, name)"
+          }
+        },
+        {
+          "owner": "opencode-agents-ai",
+          "behavior": "A plain object that a hook sets as the error becomes a new Tool.Error with its message, its metadata and only the cause that the object itself has.",
+          "anchor": {
+            "type": "contains",
+            "text": "if (error instanceof Tool.Error) return error"
           }
         }
       ]
@@ -2329,6 +2369,80 @@
           "anchor": {
             "type": "contains",
             "text": "if (url.protocol !== \u0022file:\u0022)"
+          }
+        },
+        {
+          "owner": "opencode-agents-ai",
+          "behavior": "The session.prompt hook runs before the attachments and skills of the prompt are looked up, and its changes to them count.",
+          "anchor": {
+            "type": "contains",
+            "text": "const prompt = yield* materialize(event.prompt, { stage: true })"
+          }
+        },
+        {
+          "owner": "opencode-agents-ai",
+          "behavior": "A prompt that names an unknown skill fails, and OpenCode does not take it.",
+          "anchor": {
+            "type": "contains",
+            "text": "if (!skill) return yield* new SkillNotFoundError({ skill: attachment.id })"
+          }
+        }
+      ]
+    },
+    {
+      "path": "packages/core/src/plugin.ts",
+      "sha256": "fced63042e97754e144de69d7faa68322f12574bd97a352f12e5139543b4b071",
+      "behaviors": [
+        {
+          "owner": "opencode-agents-ai",
+          "behavior": "The plugin list is empty until a directory\u0027s plugins are loaded for the first time, and afterwards has every plugin with its state, a failed one with its error.",
+          "anchor": {
+            "type": "contains",
+            "text": "let inventory: Plugin.Info[] = []"
+          }
+        },
+        {
+          "owner": "opencode-agents-ai",
+          "behavior": "A reload closes the changed plugin and all plugins after it before it loads the new ones, so their hooks are missing for that moment.",
+          "anchor": {
+            "type": "contains",
+            "text": "yield* Scope.close(slot.activation.scope, Exit.void).pipe("
+          }
+        }
+      ]
+    },
+    {
+      "path": "packages/core/src/plugin/supervisor.ts",
+      "sha256": "853eae38a4bae445d01aed1204a7ab9e5e9adee1eed83a6236c4ea82173c425a",
+      "behaviors": [
+        {
+          "owner": "opencode-agents-ai",
+          "behavior": "Of two plugins with the same ID in one directory only the first is loaded; the other one is listed as failed and nothing else is disturbed.",
+          "anchor": {
+            "type": "contains",
+            "text": "plugins: ordered.filter((plugin, index) =\u003E !duplicate(plugin, index)),"
+          }
+        }
+      ]
+    },
+    {
+      "path": "packages/plugin/src/promise/adapter.ts",
+      "sha256": "83ea182b0095247e1598cab8d6cbf42f5e3dd086033a44bda5cd4a489e87db49",
+      "behaviors": [
+        {
+          "owner": "opencode-agents-ai",
+          "behavior": "What a plugin sets as event.error in tool.execute.after replaces the original error object, so a plugin can take away its cause. An exception in tool.execute.before fails the call and does not let it run.",
+          "anchor": {
+            "type": "contains",
+            "text": "if (event.status === \u0022error\u0022 \u0026\u0026 adapted.status === \u0022error\u0022) event.error = adapted.error"
+          }
+        },
+        {
+          "owner": "opencode-agents-ai",
+          "behavior": "A session call of a plugin for a session that does not exist rejects with an error whose _tag is SessionNotFoundError.",
+          "anchor": {
+            "type": "contains",
+            "text": "isMissingSession(error)"
           }
         }
       ]

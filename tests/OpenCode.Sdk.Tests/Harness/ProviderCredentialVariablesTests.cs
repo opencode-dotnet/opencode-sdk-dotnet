@@ -245,7 +245,7 @@ public sealed class ProviderCredentialVariablesTests
             "discovery.ts: process.env[name]",
             .. Enumerable.Repeat("kong.ts: process.env[baseURLEnv]", 3),
             "kong.ts: process.env[name]",
-            .. Enumerable.Repeat("litellm.ts: process.env[name]", 4),
+            .. Enumerable.Repeat("litellm.ts: process.env[name]", 2),
             .. Enumerable.Repeat("portkey.ts: process.env[baseURLEnv]", 2),
             "portkey.ts: process.env[name]",
         ];

@@ -1,6 +1,6 @@
 # Roadmap
 
-Date: 2026-12-22
+Date: 2026-12-23
 
 What is being built, what comes next, what waits, what is still open, and what is known to be
 incomplete. This file is a summary and shrinks as work lands. `../AGENTS.md` routes to the current
@@ -13,7 +13,7 @@ for the internal backlog (`engineering/workflow.md`, Findings).
 
 - **Latest release: 2.2.1**, for opencode **2.6.6**. The CHANGELOG lists what each release changed,
   and `../spec/SNAPSHOT.md` owns the exact pin.
-- **Coverage: 214 of the pinned document's 217 operations are callable**: 211 generated operations
+- **Coverage: 211 of the pinned document's 214 operations are callable**: 208 generated operations
   across 27 client families, and three WebSocket connections behind hand-written doors (PTY,
   persistent PTY, client-hosted MCP). Of the other three, two are the WebSocket connections under
   Next. The third is the deprecated `experimental.generate.textLegacy`, which is declined because

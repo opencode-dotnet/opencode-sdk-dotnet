@@ -16,7 +16,6 @@ internal sealed class EventJsonConverter : JsonConverter<IEvent>
         ["config.updated"] = UnionArm<IEvent>.Of<ConfigUpdated>(),
         ["credential.switched"] = UnionArm<IEvent>.Of<CredentialSwitched>(),
         ["credential.updated"] = UnionArm<IEvent>.Of<CredentialUpdated>(),
-        ["env_secret.updated"] = UnionArm<IEvent>.Of<EnvSecretUpdated>(),
         ["experimental.job.updated"] = UnionArm<IEvent>.Of<ExperimentalJobUpdated>(),
         ["experimental.mcp.event"] = UnionArm<IEvent>.Of<ExperimentalMcpEvent>(),
         ["experimental.push.updated"] = UnionArm<IEvent>.Of<ExperimentalPushUpdated>(),

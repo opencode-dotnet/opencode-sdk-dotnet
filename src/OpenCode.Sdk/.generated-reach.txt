@@ -166,10 +166,6 @@ CredentialUpdated owner=Credentials reached-by=Events
 CredentialUpdatedData owner=Credentials reached-by=Events
 DebugHeapDumpData owner=Debug reached-by=Debug
 DebugHeapDumpMemory owner=Debug reached-by=Debug
-EnvSecretScope owner=Experimental reached-by=Events,Experimental
-EnvSecretSummary owner=Experimental reached-by=Experimental
-EnvSecretUpdated owner=Experimental reached-by=Events
-EnvSecretUpdatedData owner=Experimental reached-by=Events
 EventLogSynced owner=Events reached-by=Experimental
 EventRpc owner=Events reached-by=Events
 EventServerConnected owner=Events reached-by=Events
@@ -210,7 +206,6 @@ ExperimentalMigrationV1StatusRunningProgress owner=Experimental reached-by=Exper
 ExperimentalPushDeviceRegisterRequest owner=Experimental reached-by=Experimental
 ExperimentalPushDeviceUpdateRequest owner=Experimental reached-by=Experimental
 ExperimentalPushUpdated owner=Experimental reached-by=Events
-ExperimentalSecretSetRequest owner=Experimental reached-by=Experimental
 ExperimentalSessionImportRequest owner=Experimental reached-by=Experimental
 ExperimentalSessionInstructionsEntryPutRequest owner=Experimental reached-by=Experimental
 ExperimentalSessionSkillRequest owner=Experimental reached-by=Experimental

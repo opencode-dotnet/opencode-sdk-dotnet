@@ -14,7 +14,7 @@ agent's permission requests, and see what a turn changed. The SDK speaks the Ope
 ```bash
 dotnet add package OpenCodeDotNet.Sdk
 dotnet add package OpenCodeDotNet.Sdk.Extensions   # dependency injection, optional
-npm install -g @opencode/cli@2.6.6                 # the opencode CLI, for the quick start
+npm install -g @opencode/cli@2.6.7                 # the opencode CLI, for the quick start
 ```
 
 - **The package id is not the namespace.** You install `OpenCodeDotNet.Sdk` and you write

@@ -367,12 +367,6 @@
 /Experimental/ExperimentalPushSessionRemoveResponse.cs linguist-generated
 /Experimental/ExperimentalPushSessionSetResponse.cs linguist-generated
 /Experimental/ExperimentalPushSettingsSetResponse.cs linguist-generated
-/Experimental/ExperimentalSecretListRequest.cs linguist-generated
-/Experimental/ExperimentalSecretListResponse.cs linguist-generated
-/Experimental/ExperimentalSecretRemoveRequest.cs linguist-generated
-/Experimental/ExperimentalSecretRemoveResponse.cs linguist-generated
-/Experimental/ExperimentalSecretSetRequest.cs linguist-generated
-/Experimental/ExperimentalSecretSetResponse.cs linguist-generated
 /Experimental/ExperimentalSessionAssetRequest.cs linguist-generated
 /Experimental/ExperimentalSessionAssetResponse.cs linguist-generated
 /Experimental/ExperimentalSessionContextRawRequest.cs linguist-generated
@@ -421,7 +415,6 @@
 /Experimental/Internal/AutomationUpdatePayloadExpiresJsonConverter.cs linguist-generated
 /Experimental/Internal/AutomationUpdatePayloadTimeoutJsonConverter.cs linguist-generated
 /Experimental/Internal/BlobInfoJsonConverter.cs linguist-generated
-/Experimental/Internal/EnvSecretScopeJsonConverter.cs linguist-generated
 /Experimental/Internal/ExperimentalArtifactsCreateResponseAdapter.cs linguist-generated
 /Experimental/Internal/ExperimentalArtifactsCreateResponseEnvelope.cs linguist-generated
 /Experimental/Internal/ExperimentalArtifactsDeleteResponseAdapter.cs linguist-generated
@@ -523,11 +516,6 @@
 /Experimental/Internal/ExperimentalPushSessionSetResponseEnvelope.cs linguist-generated
 /Experimental/Internal/ExperimentalPushSettingsSetResponseAdapter.cs linguist-generated
 /Experimental/Internal/ExperimentalPushSettingsSetResponseEnvelope.cs linguist-generated
-/Experimental/Internal/ExperimentalSecretListResponseAdapter.cs linguist-generated
-/Experimental/Internal/ExperimentalSecretListResponseEnvelope.cs linguist-generated
-/Experimental/Internal/ExperimentalSecretRemoveResponseAdapter.cs linguist-generated
-/Experimental/Internal/ExperimentalSecretSetResponseAdapter.cs linguist-generated
-/Experimental/Internal/ExperimentalSecretSetResponseEnvelope.cs linguist-generated
 /Experimental/Internal/ExperimentalSessionAssetResponseAdapter.cs linguist-generated
 /Experimental/Internal/ExperimentalSessionContextRawResponseAdapter.cs linguist-generated
 /Experimental/Internal/ExperimentalSessionContextRawResponseEnvelope.cs linguist-generated
@@ -650,10 +638,6 @@
 /Experimental/Models/BlobSize.cs linguist-generated
 /Experimental/Models/BlobVideo.cs linguist-generated
 /Experimental/Models/BlobVideoTime.cs linguist-generated
-/Experimental/Models/EnvSecretScope.cs linguist-generated
-/Experimental/Models/EnvSecretSummary.cs linguist-generated
-/Experimental/Models/EnvSecretUpdated.cs linguist-generated
-/Experimental/Models/EnvSecretUpdatedData.cs linguist-generated
 /Experimental/Models/ExperimentalGenerateTextData.cs linguist-generated
 /Experimental/Models/ExperimentalJobUpdated.cs linguist-generated
 /Experimental/Models/ExperimentalJobUpdatedData.cs linguist-generated

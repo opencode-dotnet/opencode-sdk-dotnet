@@ -9,6 +9,41 @@ Nightly builds of `master` are on
 [GitHub Packages](docs/guide/getting-started.md#nightly-builds-github-packages) as nightlies of the next version,
 `{version}-nightly.{yyyyMMdd}.g{shortSha}`.
 
+### 🔌 Protocol changes
+
+- The SDK pins opencode `2.6.7`, where it pinned `2.6.6`. `OpenCodeServer.ResolveAsync`
+  compares an explicit server's version with `2.6.7` when reporting a version mismatch.
+- **Breaking:** environment secrets are removed, because opencode 2.6.7 ended this experiment.
+  `ExperimentalClient` loses `ListSecretsAsync`, `SetSecretAsync` and `RemoveSecretAsync`. Their
+  request and response types go with them: `ExperimentalSecretListRequest`,
+  `ExperimentalSecretListResponse`, `ExperimentalSecretSetRequest`, `ExperimentalSecretSetResponse`,
+  `ExperimentalSecretRemoveRequest`, `ExperimentalSecretRemoveResponse` and `EnvSecretSummary`.
+  `ConfigPatchExperimental.EnvSecrets` is removed as well. Nothing replaces them. opencode 2.6.7
+  deletes all stored secrets the first time it opens its database, and going back to an older version
+  does not bring them back. opencode never returned their values, so before you upgrade, make sure
+  that you have the ones you still need.
+- **Breaking:** `EnvSecretUpdated`, `EnvSecretUpdatedData`, `EnvSecretScope`,
+  `EventType.EnvSecretUpdated` and `EventType.Values.EnvSecretUpdated` are removed. They belonged to
+  the same experiment of opencode, but had no `[Experimental]` mark in the SDK, so the compiler gave
+  no warning. An older server can still send the event. It then arrives as an `UnknownEvent` of type
+  `env_secret.updated`.
+- **Breaking:** `ConfigInfoExperimental.CodemodeWait`, `EnvSecrets`, `IdentityStatus` and
+  `IdleCompaction` are removed, because opencode 2.6.7 no longer has these flags. They belonged to
+  experiments of opencode, but had no `[Experimental]` mark in the SDK. Nothing replaces them: remove
+  their reads and initializer assignments. opencode now always reports the sign-in status that
+  `IdentityStatus` switched on. `ExperimentalClient.WaitForSessionAsync` is a different feature and
+  stays.
+- `ConfigInfoExperimental` adds `LitellmGateways`.
+
+### 🔧 Changes
+
+- More .NET dependency floors move from `10.0.15` to the `10.0.16` servicing release. In
+  `OpenCodeDotNet.Sdk`, on `net472` and `netstandard2.0`: `Microsoft.Bcl.Memory`,
+  `Microsoft.Bcl.TimeProvider`, `System.Collections.Immutable` and `System.Threading.Channels`. In
+  `OpenCodeDotNet.Sdk.Extensions`: `Microsoft.Extensions.Options.ConfigurationExtensions` on every
+  target, and `Microsoft.Extensions.DependencyInjection.Abstractions` on every target except
+  `net11.0`. No published security advisory names these packages between the two versions.
+
 ## [2.2.1] - 2026-12-22
 
 **`2.2.1` pins opencode `2.6.6`, as `2.2.0` does.** This patch release changes no API. Most of its
