@@ -13,10 +13,10 @@ for the internal backlog (`engineering/workflow.md`, Findings).
 
 - **Latest release: 2.2.2**, for opencode **2.6.7**. The CHANGELOG lists what each release changed,
   and `../spec/SNAPSHOT.md` owns the exact pin.
-- **Coverage: 211 of the pinned document's 214 operations are callable**: 208 generated operations
-  across 27 client families, and three WebSocket connections behind hand-written doors (PTY,
-  persistent PTY, client-hosted MCP). Of the other three, two are the WebSocket connections under
-  Next. The third is the deprecated `experimental.generate.textLegacy`, which is declined because
+- **Coverage: 212 of the pinned document's 214 operations are callable**: 208 generated operations
+  across 27 client families, and four WebSocket connections behind hand-written doors (PTY,
+  persistent PTY, client-hosted MCP, browser tunnel). Of the other two, one is the WebSocket connection
+  under Next. The other is the deprecated `experimental.generate.textLegacy`, which is declined because
   neither of upstream's first-party clients calls it.
 
 ## Now
@@ -25,13 +25,10 @@ No release work is in progress. The next item is below.
 
 ## Next
 
-**The last two WebSocket connections**, which complete the coverage:
-
-1. `experimental.machine.link`: an application joins an opencode server as a machine and lends its
-   own files to every session, such as documents from a database, without a server password.
-2. `experimental.browser.tunnel`: the browser that an application has attached to a session can open
-   pages on the server's side, such as a dev server on its `localhost`, when the server runs on another
-   machine.
+1. `experimental.machine.link`, the last WebSocket connection: an application joins an opencode server as a
+   machine and lends its own files to every session, such as documents from a database, without a server
+   password. It completes the coverage.
+2. The browser tunnel on servers with default settings, which offer an older, slower way instead.
 
 The work on both has begun.
 

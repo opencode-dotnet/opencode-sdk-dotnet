@@ -371,6 +371,7 @@ Each area of the API, with its entry point and the guide that covers it:
 | Agents, commands, skills, plugins | `client.Agents`, `client.Commands`, `client.Skills`, `client.Plugins` | — |
 | MCP servers and integrations | `client.McpServers`, `client.Integrations` | — |
 | Application-hosted MCP tools | `client.Experimental.ConnectClientMcp` | [Client-hosted MCP](experimental.md#client-hosted-mcp) |
+| Pages on the server's machine for an attached browser | `client.Experimental.ConnectBrowserTunnelAsync` | [Browser tunnel](experimental.md#browser-tunnel) |
 | Configuration, projects, references | `client.Config`, `client.Projects`, `client.References` | — |
 | Server info and pairing | `client.Server` | [Connection modes](connection-modes.md) |
 | Locations | `client.GetLocationAsync`, `client.ReloadLocationsAsync`, `client.Debug` | [Requests](requests.md) |
@@ -378,9 +379,10 @@ Each area of the API, with its entry point and the guide that covers it:
 | Plugin RPC, raw or through a typed definition | `client.Rpc` | [Requests](requests.md) |
 | Operations upstream marks experimental | `client.Experimental` | [Experimental APIs](experimental.md) |
 
-The terminal connections (`pty.connect`, `experimental.persistentPty.connect`) and client-hosted MCP
-attachment are WebSocket upgrades outside the HTTP pipeline. The hand-written `PtySession`,
-`PersistentPtySession` and `ClientMcpConnection` types expose these three connections.
+The terminal connections (`pty.connect`, `experimental.persistentPty.connect`), client-hosted MCP
+attachment and the browser tunnel are WebSocket upgrades outside the HTTP pipeline. The hand-written
+`PtySession`, `PersistentPtySession`, `ClientMcpConnection` and `BrowserTunnelConnection` types expose
+these four connections.
 [Client-hosted MCP](experimental.md#client-hosted-mcp)
 also provides `CreateClientMcpConnectTokenAsync` for browser tickets through the HTTP pipeline.
 

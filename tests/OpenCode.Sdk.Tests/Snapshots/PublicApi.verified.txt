@@ -32,6 +32,31 @@ namespace OpenCode.Sdk
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
+    public class BrowserTunnelConnection : System.IAsyncDisposable
+    {
+        protected BrowserTunnelConnection() { }
+        public virtual System.Threading.Tasks.Task Completion { get; }
+        public virtual System.Threading.Tasks.ValueTask DisposeAsync() { }
+        public virtual System.Threading.Tasks.Task<OpenCode.Sdk.BrowserTunnelStream> OpenStreamAsync(string host, int port, System.Threading.CancellationToken cancellationToken = default) { }
+    }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
+    public sealed class BrowserTunnelOptions : System.IEquatable<OpenCode.Sdk.BrowserTunnelOptions>
+    {
+        public BrowserTunnelOptions() { }
+        public required string ConnectionId { get; init; }
+        public OpenCode.Sdk.LocationSelector? Location { get; init; }
+        public required string SessionId { get; init; }
+    }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
+    public abstract class BrowserTunnelStream : System.IO.Stream
+    {
+        protected BrowserTunnelStream() { }
+        public abstract System.Threading.Tasks.Task CompleteWritesAsync(System.Threading.CancellationToken cancellationToken = default);
+    }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
     public sealed class ClientMcpConnection : System.IAsyncDisposable
     {
         public System.Threading.Tasks.ValueTask DisposeAsync() { }
@@ -471,6 +496,12 @@ namespace OpenCode.Sdk
         public ExperimentalBlobUpdateResponse() { }
         public required OpenCode.Sdk.Models.IBlobInfo Blob { get; init; }
         protected override bool PrintMembers(System.Text.StringBuilder builder) { }
+    }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
+    public static class ExperimentalBrowserTunnelExtensions
+    {
+        public static System.Threading.Tasks.Task<OpenCode.Sdk.BrowserTunnelConnection> ConnectBrowserTunnelAsync(this OpenCode.Sdk.ExperimentalClient client, OpenCode.Sdk.BrowserTunnelOptions options, System.Threading.CancellationToken cancellationToken = default) { }
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]

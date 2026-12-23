@@ -6,6 +6,7 @@ using System.Reflection;
 using System.Text;
 using OpenCode.Sdk.Internal;
 using OpenCode.Sdk.Models;
+using OpenCode.Sdk.Tests.Experimental.Support;
 using OpenCode.Sdk.Tests.Harness;
 using OpenCode.Sdk.Tests.Rpc.Support;
 using OpenCode.Sdk.Tests.Support;
@@ -42,6 +43,15 @@ public sealed class CancellationIdentityTests
         yield return new("client-mcp-token", "headers", caller => AtHeadersAsync(
             static (client, token) => client.Experimental.CreateClientMcpConnectTokenAsync(
                 new ExperimentalMcpClientTokenRequest { Name = "identity" }, cancellationToken: token), caller));
+        yield return new("tunnel-connect", "headers", caller => AtHeadersAsync(static (client, token) => client.Experimental.ConnectBrowserTunnelAsync(
+            new BrowserTunnelOptions { SessionId = SessionId, ConnectionId = "identity" }, token), caller));
+        foreach (var row in new[] { "tunnel-open", "tunnel-read", "tunnel-write", "tunnel-complete" })
+        {
+            yield return new(row, "waiting", caller => AtTunnelAsync(row, caller));
+        }
+
+        yield return new("tunnel-flush", "pre-cancelled", caller => AtTunnelAsync("tunnel-flush", caller));
+
         yield return new("rpc-call", "headers", caller => AtHeadersAsync(
             static (client, token) => client.Rpc.CallAsync(RpcFacadeData.Echo, RpcFacadeData.EchoInput, cancellationToken: token), caller));
         yield return new("pty-resize-http", "headers", caller => AtHeadersAsync(
@@ -118,7 +128,8 @@ public sealed class CancellationIdentityTests
         using var caller = new CancellationTokenSource();
         var entry = Cases().Single(entry => entry.Row == row && entry.Variant == variant);
 
-        var failure = await entry.Invoke(caller);
+        // The guard inside a case ends its call; this one also ends a cleanup that never comes back.
+        var failure = await entry.Invoke(caller).WaitAsync(HangGuard.Bound + HangGuard.Bound);
 
         // Compare identity directly: formatting a mismatched, disposed BCL-linked token can itself
         // throw from CancellationToken.WaitHandle and hide the public-door contract failure.
@@ -444,6 +455,50 @@ public sealed class CancellationIdentityTests
             queued ? () => normal.WriteAsync(Input, CancellationToken.None) : null, socket, caller);
     }
 
+    private static async Task<OperationCanceledException> AtTunnelAsync(string row, CancellationTokenSource caller)
+    {
+        using var peer = new BrowserTunnelPeer();
+        await using var tunnel = new BrowserTunnelConnection(peer, new ManualTimeProvider());
+        if (row == "tunnel-open")
+        {
+            return await CanceledAsync(() => tunnel.OpenStreamAsync("localhost", 80, caller.Token));
+        }
+
+        var opening = tunnel.OpenStreamAsync("localhost", 80, CancellationToken.None);
+        _ = await peer.AdmitAsync(window: 1);
+        var stream = await opening;
+        if (row == "tunnel-flush")
+        {
+            await caller.CancelOnWorkerAsync();
+            return await CancellationAsync(() => stream.FlushAsync(caller.Token));
+        }
+
+        // A write that stays inside the socket keeps the send loop busy, so the end of the writes waits too.
+        peer.HoldSends();
+        await stream.WriteAsync(new byte[1].AsMemory(), CancellationToken.None);
+        try
+        {
+            return await CanceledAsync(row switch
+            {
+                "tunnel-read" => async () => _ = await stream.ReadAsync(new byte[1].AsMemory(), caller.Token),
+                "tunnel-write" => async () => await stream.WriteAsync(new byte[1].AsMemory(), caller.Token),
+                _ => () => stream.CompleteWritesAsync(caller.Token),
+            });
+        }
+        finally
+        {
+            // Disposal waits for a held send as long as the clock says, and nobody moves this one.
+            peer.ReleaseSends();
+        }
+
+        async Task<OperationCanceledException> CanceledAsync(Func<Task> operation)
+        {
+            var observed = CancellationAsync(operation);
+            await caller.CancelOnWorkerAsync();
+            return await observed;
+        }
+    }
+
     private static async Task<OperationCanceledException> AtSendGateAsync(
         Func<CancellationToken, Task> send, Func<Task>? occupy, ScriptedTerminalWebSocket socket, CancellationTokenSource caller)
     {
@@ -552,6 +607,11 @@ public sealed class CancellationIdentityTests
                 await Assert.That(rows).Contains("cursor-pages");
                 _ = used.Add("cursor-pages");
             }
+            else if (row == "tunnel-complete")
+            {
+                // The stream's other members are Stream's own, so no public member here declares them.
+                used.UnionWith(["tunnel-read", "tunnel-write", "tunnel-flush"]);
+            }
         }
 
         await Assert.That(members).IsNotEmpty();
@@ -593,7 +653,7 @@ public sealed class CancellationIdentityTests
             IsStatic == (owner == typeof(OpenCodeServer) || owner == typeof(OpenCodeServiceConfiguration) ||
                 owner == typeof(LanguageModelsClientExtensions) || owner == typeof(PluginsClientExtensions) ||
                 owner == typeof(SessionsClientExtensions) ||
-                owner == typeof(ExperimentalClientMcpExtensions)) &&
+                owner == typeof(ExperimentalClientMcpExtensions) || owner == typeof(ExperimentalBrowserTunnelExtensions)) &&
             Parameters.SequenceEqual(parameters);
 
         public override string ToString() =>
@@ -628,6 +688,17 @@ public sealed class CancellationIdentityTests
             return row;
         }
 
+        private static string? MapTunnel(MemberSignature member) => member switch
+        {
+            _ when member.Is(typeof(ExperimentalBrowserTunnelExtensions), nameof(ExperimentalBrowserTunnelExtensions.ConnectBrowserTunnelAsync),
+                typeof(Task<BrowserTunnelConnection>), typeof(ExperimentalClient), typeof(BrowserTunnelOptions), typeof(CancellationToken)) => "tunnel-connect",
+            _ when member.Is(typeof(BrowserTunnelConnection), nameof(BrowserTunnelConnection.OpenStreamAsync), typeof(Task<BrowserTunnelStream>),
+                typeof(string), typeof(int), typeof(CancellationToken)) => "tunnel-open",
+            _ when member.DeclaringType != typeof(BrowserTunnelStream) => null,
+            { Name: nameof(BrowserTunnelStream.CompleteWritesAsync) } => "tunnel-complete",
+            _ => null,
+        };
+
         private static string? Map(MemberSignature member) => member switch
         {
             _ when member.Is(typeof(OpenCodeServiceConfiguration), nameof(OpenCodeServiceConfiguration.EnableRemoteAsync), typeof(Task<string>),
@@ -641,6 +712,7 @@ public sealed class CancellationIdentityTests
             _ when member.Is(typeof(ExperimentalClientMcpExtensions), nameof(ExperimentalClientMcpExtensions.CreateClientMcpConnectTokenAsync),
                 typeof(Task<ExperimentalMcpClientTokenResponse>), typeof(ExperimentalClient), typeof(ExperimentalMcpClientTokenRequest),
                 typeof(OpenCodeRequestOptions), typeof(CancellationToken)) => "client-mcp-token",
+            _ when MapTunnel(member) is { } tunnel => tunnel,
             _ when member.Is(typeof(OpenCodeServer), nameof(OpenCodeServer.StartAsync), typeof(Task<OpenCodeServer>),
                 typeof(OpenCodeServerOptions), typeof(CancellationToken)) => "start",
             _ when member.Is(typeof(OpenCodeServer), nameof(OpenCodeServer.DiscoverAsync), typeof(Task<OpenCodeServer>),

@@ -3605,7 +3605,7 @@
     {
       "operationId": "experimental.browser.tunnel",
       "subtreeSha256": "c80ed7e2fcdb38a4c6678eca591d568b04318e0300906285b1c1334aa63c9ca4",
-      "reason": "The browser tunnel is a WebSocket upgrade, not an HTTP call: its document response is a placeholder, and its binary stream, opened with a single-use ticket from the browser plugin's tunnel.ticket RPC for a browser attached to a session, belongs to a hand-written door outside the HTTP pipeline, which this SDK does not offer. Fingerprinting its method, path, parameters, x-websocket marker and declared responses makes protocol drift fail generation for explicit review."
+      "reason": "The browser tunnel is a WebSocket upgrade, not an HTTP call: its document response is a placeholder, and its binary stream, opened with a single-use ticket from the browser plugin's tunnel.ticket RPC for a browser attached to a session, belongs to a hand-written door outside the HTTP pipeline. Fingerprinting its method, path, parameters, x-websocket marker and declared responses makes protocol drift fail generation for explicit review."
     },
     {
       "operationId": "experimental.machine.link",
