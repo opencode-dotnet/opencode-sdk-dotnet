@@ -9,6 +9,14 @@ Nightly builds of `master` are on
 [GitHub Packages](docs/guide/getting-started.md#nightly-builds-github-packages) as nightlies of the next version,
 `{version}-nightly.{yyyyMMdd}.g{shortSha}`.
 
+## [2.2.2] - 2026-12-23
+
+**`2.2.2` pins opencode `2.6.7`, up from `2.6.6`.** opencode ended three experiments, so this patch
+release removes the environment secrets operations and four experimental configuration flags. That is
+**breaking** for code that uses them; the details are under protocol changes. Two start-up problems
+are easier to understand: an environment variable without a value is refused by name, and
+`OpenCodeServer.ResolveAsync` can warn when the private server that it started has another version.
+
 ### 🔌 Protocol changes
 
 - The SDK pins opencode `2.6.7`, where it pinned `2.6.6`. `OpenCodeServer.ResolveAsync`
@@ -2636,6 +2644,7 @@ migration to perform, because no earlier version was ever published.
 - **Pre-1.0 API.** The public surface is locked by a reviewed baseline, but it may still move
   before `1.0.0`. Breaking changes will be called out here with impact and migration path.
 
+[2.2.2]: https://github.com/opencode-dotnet/opencode-sdk-dotnet/releases/tag/v2.2.2
 [2.2.1]: https://github.com/opencode-dotnet/opencode-sdk-dotnet/releases/tag/v2.2.1
 [2.2.0]: https://github.com/opencode-dotnet/opencode-sdk-dotnet/releases/tag/v2.2.0
 [2.1.1]: https://github.com/opencode-dotnet/opencode-sdk-dotnet/releases/tag/v2.1.1
