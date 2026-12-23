@@ -4,9 +4,7 @@ using System.Text;
 using OpenCode.Sdk.Internal;
 using OpenCode.Sdk.Tests.Support;
 using OpenCode.Sdk.Tests.Transport.Support;
-#if !NET
 using TUnit.Assertions.Enums;
-#endif
 
 namespace OpenCode.Sdk.Tests.Transport;
 
@@ -227,6 +225,36 @@ public sealed class ResponseBufferingPolicyTests
             .Throws<OpenCodeTransportException>();
 
         await Assert.That(pool.RentCount).IsGreaterThan(0);
+        await Assert.That(pool.OutstandingCount).IsEqualTo(0);
+    }
+
+    /// <summary>
+    /// The read fills its array only when it ends. A cancellation that gave the array back earlier would let
+    /// that read write into the array of another call.
+    /// </summary>
+    [Test]
+    public async Task ExecuteAsync_Should_Keep_The_Array_Until_An_Interrupted_Read_Has_Ended()
+    {
+        const byte written = 0x41;
+        var returned = new List<byte>();
+        var pool = new TrackingByteArrayPool(onReturn: array => returned.Add(array[0]));
+        using var caller = new CancellationTokenSource();
+        using var body = new GatedStream([written], chunkCount: 1, ignoresToken: true);
+        using var content = new StreamContent(body);
+        using var scenario = PipelineScenario.Buffering(_ => new HttpResponseMessage(HttpStatusCode.OK) { Content = content }, bufferPool: pool);
+        var execution = PipelineStreamTests.CaptureFailureAsync(() => scenario.Pipeline.ExecuteAsync(
+            OperationId, HttpMethod.Get, "/api/info", new RecordingResponseAdapter(), options: null, caller.Token));
+
+        await body.WaitForReadAsync(HangGuard.Bound);
+        await caller.CancelOnWorkerAsync();
+
+        await Assert.That(execution.IsCompleted).IsFalse();
+        await Assert.That(pool.OutstandingCount).IsEqualTo(1);
+
+        body.Release();
+        _ = await execution.WaitAsync(HangGuard.Bound);
+
+        await Assert.That(returned).IsEquivalentTo([written], CollectionOrdering.Matching);
         await Assert.That(pool.OutstandingCount).IsEqualTo(0);
     }
 

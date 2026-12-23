@@ -5,19 +5,21 @@ namespace OpenCode.Sdk.Tests.Support;
 /// <summary>
 /// A read-only stream that hands out a payload in chunks, each only when the test releases it,
 /// and reports every read it is asked for, so a test decides when the exchange progresses. The read
-/// after the last chunk ends the stream at once. A pending read honours its token.
+/// after the last chunk ends the stream at once. A pending read honours its token, unless the stream
+/// ignores it as a downlevel socket read does.
 /// </summary>
 internal sealed class GatedStream : Stream
 {
     private readonly byte[] _payload;
     private readonly int _chunkCount;
     private readonly int _chunkSize;
+    private readonly bool _ignoresToken;
     private readonly Channel<int> _requested = Channel.CreateUnbounded<int>();
     private readonly Channel<bool> _released = Channel.CreateUnbounded<bool>();
     private int _position;
     private int _sent;
 
-    public GatedStream(byte[] payload, int chunkCount)
+    public GatedStream(byte[] payload, int chunkCount, bool ignoresToken = false)
     {
         ArgumentNullException.ThrowIfNull(payload);
         ArgumentOutOfRangeException.ThrowIfLessThan(chunkCount, 1);
@@ -26,6 +28,7 @@ internal sealed class GatedStream : Stream
             throw new ArgumentException("Every chunk carries at least one byte.", nameof(payload));
         }
 
+        _ignoresToken = ignoresToken;
         _payload = payload;
         _chunkCount = chunkCount;
         _chunkSize = payload.Length / chunkCount;
@@ -105,7 +108,7 @@ internal sealed class GatedStream : Stream
         }
 
         _ = _requested.Writer.TryWrite(buffer.Length);
-        _ = await _released.Reader.ReadAsync(cancellationToken);
+        _ = await _released.Reader.ReadAsync(_ignoresToken ? CancellationToken.None : cancellationToken);
 
         // The last chunk carries the remainder, so the whole payload goes out in exactly the
         // chunks asked for.
