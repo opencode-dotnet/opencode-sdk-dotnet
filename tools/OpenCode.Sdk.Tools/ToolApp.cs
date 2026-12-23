@@ -60,6 +60,7 @@ public static class ToolApp
         services.AddSingleton<SnapshotApplyCommitter>();
         services.AddSingleton<SnapshotSynchronizer>();
         services.AddSingleton<BenchmarkRunReader>();
+        services.AddSingleton<AllocationBaselineStore>();
         services.AddSingleton<TestRosterLoader>();
         services.AddSingleton<TrxRunReader>();
         services.AddSingleton<CloneDetector>();
@@ -92,6 +93,9 @@ public static class ToolApp
         configurator
             .AddCommand<CompareBenchmarksCommand>("compare-benchmarks")
             .WithDescription("Compare two BenchmarkDotNet run folders by exact allocated bytes and median time.");
+        configurator
+            .AddCommand<CheckAllocationsCommand>("check-allocations")
+            .WithDescription("Fail when a benchmark run allocates more, or clearly less, than the recorded baseline.");
         configurator
             .AddCommand<RefreshSpecCommand>("refresh-spec")
             .WithDescription("Prepare, verify, or apply a receipt-governed snapshot refresh (ADR-0020).");

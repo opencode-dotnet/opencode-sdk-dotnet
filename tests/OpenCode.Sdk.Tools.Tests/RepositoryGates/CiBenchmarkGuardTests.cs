@@ -1,3 +1,4 @@
+using System.Globalization;
 using OpenCode.Sdk.Tools.Tests.RepositoryGates.Support;
 using OpenCode.Sdk.Tools.Tests.Support;
 using Testably.Abstractions;
@@ -31,6 +32,8 @@ public sealed class CiBenchmarkGuardTests
             "- { runtime: net11.0, os: ubuntu-24.04, leg: net11 }",
             "- { runtime: net472, os: windows-2025, leg: net472 }",
         ], CollectionOrdering.Matching);
+        var gatedCases = matrix.Split('\n').Count(static line => line.TrimStart().StartsWith("'*.", StringComparison.Ordinal));
+        await Assert.That(matrix).Contains($"check-allocations .benchmarks/ci-sdk-${{{{ matrix.leg }}}}-allocations --expect-cases {gatedCases.ToString(CultureInfo.InvariantCulture)}\n");
         var uploadStart = matrix.IndexOf("      - name: Upload SDK Dry artifacts\n", StringComparison.Ordinal);
         var uploadEnd = matrix.IndexOf("\n      - name: ", uploadStart + 1, StringComparison.Ordinal);
         var upload = matrix[uploadStart..(uploadEnd < 0 ? matrix.Length : uploadEnd)];

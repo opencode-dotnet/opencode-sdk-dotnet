@@ -1,0 +1,76 @@
+# Weekly: what every SDK benchmark allocates, against the recorded baseline. CI checks only the
+# frequent operations on each change; this run catches the others. Memory only, never time.
+name: "Weekly allocations"
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "43 2 * * 1"
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  DOTNET_NOLOGO: true
+
+jobs:
+  allocations:
+    name: "Allocations (${{ matrix.runtime }})"
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runtime: net10.0, os: ubuntu-24.04 }
+          - { runtime: net11.0, os: ubuntu-24.04 }
+          - { runtime: net472, os: windows-2025 }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+
+      - name: Measure every operation
+        timeout-minutes: 120
+        run: dotnet run --project tests/OpenCode.Sdk.Performance.Tests -c Release -f net11.0 -- --filter 'OpenCode.Sdk.Performance.Tests.Benchmarks.*' --job short --runtimes ${{ matrix.runtime }} --artifacts .benchmarks/weekly
+
+      - name: Check allocations
+        shell: bash
+        run: dotnet run --file tools/opencode-tool.cs -- check-allocations .benchmarks/weekly | tee .benchmarks/weekly/results/findings-${{ matrix.runtime }}.txt
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: allocations-${{ matrix.runtime }}
+          path: .benchmarks/weekly/results/
+          include-hidden-files: true
+          retention-days: 30
+
+  # Nobody waits for this run, so a failure opens an issue, or adds to the one that is still open.
+  # A dispatched run does the same, so that this path can be tried.
+  report:
+    name: "Report a red run"
+    needs: allocations
+    if: failure()
+    runs-on: ubuntu-24.04
+    permissions:
+      issues: write
+    steps:
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          path: runs
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TITLE: The weekly memory check is red
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          {
+            echo "The weekly memory check failed: $RUN (at most 50 rows are listed here)"
+            find runs -name 'findings-*.txt' -exec cat {} + | sed 's/\x1b\[[0-9;]*m//g' | grep -F '(.NET' | head -50 | sed 's/^/- /'
+          } > body.md
+          open=$(gh issue list --state open --limit 200 --json number,title --jq "map(select(.title == \"$TITLE\"))[0].number // empty")
+          if [ -n "$open" ]; then gh issue comment "$open" --body-file body.md; else gh issue create --title "$TITLE" --label performance --body-file body.md; fi

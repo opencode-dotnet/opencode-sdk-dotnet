@@ -663,6 +663,29 @@ jobs:
         timeout-minutes: 20
         run: dotnet run --project tests/OpenCode.Sdk.Performance.Tests -c Release -f net11.0 -- --filter 'OpenCode.Sdk.Performance.Tests.ColdStart.*' --artifacts .benchmarks/ci-sdk-coldstart
 
+      # The Dry run's single call counts the warm-up, so the gated operations are measured again, warm.
+      # Memory only: a shared machine's times mean nothing.
+      - name: Measure the frequent operations (${{ matrix.leg }})
+        timeout-minutes: 20
+        run: >-
+          dotnet run --project tests/OpenCode.Sdk.Performance.Tests -c Release -f net11.0 --
+          --job short --runtimes ${{ matrix.runtime }} --artifacts .benchmarks/ci-sdk-${{ matrix.leg }}-allocations --filter
+          '*.RealTurnEventBenchmarks.SubscribeSuspendingAsync(*turn-coding)'
+          '*.SharedEventFeedBenchmarks.EightSubscribersAsync(*mixed-x1024)'
+          '*.SharedEventFeedBenchmarks.OneTypeSubscriberAsync(*mixed-x1024)'
+          '*.SessionPromptRequestBenchmarks.PromptAsync(*text-only)'
+          '*.NoContentBenchmarks.RemoveAsync(*)'
+          '*.MessageGetBenchmarks.GetMessageAsync(*medium-message)'
+          '*.MessageListBenchmarks.ListMessagesAsync(*page-30)'
+          '*.TerminalWriteBenchmarks.WritePtyAsync(*keystroke)'
+          '*.PtySessionReadBenchmarks.ReadFramesAsync(*output-small-x1024)'
+          '*.ClientMcpToolCallBenchmarks.CallToolAsync(*text-256k)'
+          '*.RpcEventBenchmarks.ReadTypedAsync(*small-x1024)'
+          '*.BlobContentBenchmarks.GetBlobContentAsync(*blob-1m)'
+
+      - name: Check allocations (${{ matrix.leg }})
+        run: dotnet run --file tools/opencode-tool.cs -- check-allocations .benchmarks/ci-sdk-${{ matrix.leg }}-allocations --expect-cases 12
+
       - name: Upload SDK Dry artifacts
         if: always()
         continue-on-error: true

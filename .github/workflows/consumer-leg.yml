@@ -428,3 +428,18 @@ jobs:
           # untracked junk behind in a local reproduction either.
           path: TestResults/consumer-leg/**
           retention-days: 7
+
+  # Nobody waits for the scheduled run, so its failure opens an issue. A dispatched run has a reader.
+  report:
+    name: "Report a red run"
+    needs: consumer-leg
+    if: failure() && github.event_name == 'schedule'
+    runs-on: ubuntu-24.04
+    permissions:
+      issues: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BODY: "The weekly consumer leg failed: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+        run: gh issue create --title "The weekly consumer leg is red" --label bug --body "$BODY"

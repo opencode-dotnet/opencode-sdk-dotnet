@@ -388,9 +388,10 @@ election against the published CLI, and ends it through `StopAsync`; without the
 records that it belongs to this lane.
 
 It is `workflow_dispatch` (with an input that overrides the pinned version, for trying a candidate
-build) plus weekly, deliberately not a pull-request gate: it downloads a platform CLI build per run
-and depends on the npm registry being reachable. Two moments need a dispatched run with the version
-input left empty, so that it tests the pin. The run tests the commit it is dispatched from:
+build) plus weekly, and a red weekly run opens an issue. It is deliberately not a pull-request gate: it
+downloads a platform CLI build per run and depends on the npm registry being reachable. Two moments
+need a dispatched run with the version input left empty, so that it tests the pin. The run tests the
+commit it is dispatched from:
 - after a pin refresh merges, dispatch it from `master`; a red run is a finding, recorded before
   other work lands on the new pin;
 - before a NuGet.org release, dispatch it from a ref at the commit the release packs, and check
@@ -450,6 +451,33 @@ timeout. The benchmark process returns non-zero for no summaries, zero expected 
 any summary, any validation error, failed build, missing report, unsuccessful report or missing
 result statistics, failing the step without log scraping. Both jobs upload their benchmark artifacts
 even after failure.
+
+**The allocation gate.** What the SDK allocates is compared with
+`tests/OpenCode.Sdk.Performance.Tests/allocation-baseline.txt`: one line per runtime and case, with the
+bytes and the tolerance in percent (never less than 16 bytes). Its numbers come from CI's machines.
+`check-allocations` fails a case above its tolerance, and also one clearly below it, so that a saving
+is recorded and cannot be lost again. A measured case without a line fails, and so does an expected
+case that was not measured. Time is never judged in CI. Three checks use it or stand beside it:
+
+- **On each change** the `benchmark-sdk` legs measure the twelve frequent operations that `ci.yml`
+  names, with `--job short`, because a Dry run's single call counts the warm-up.
+- **Weekly** `weekly-allocations.yml` measures every SDK case. A red run opens an issue, or adds a
+  comment to the one that is still open.
+- **Before each release** the full suite runs for the release commit and for the release before it, on
+  one machine, and the comparison of allocation and time is read before the release is published.
+
+To record new numbers, download the run's artifact and write it, once per runtime; then commit the file
+and give the reason in the pull request. A new case starts with a tolerance of 2%.
+
+```bash
+gh run download <run-id> --name benchmark-sdk-<leg>-<pull request number> --dir .benchmarks/ci
+dotnet run --file tools/opencode-tool.cs -- check-allocations .benchmarks/ci/ci-sdk-<leg>-allocations --write
+```
+
+The 10% of `SharedEventFeed/EightSubscribersAsync` on .NET 10 is provisional. Its bytes depend on the
+machine's processor model, very likely because a subscriber that must wait for the next event allocates
+more. When the cost of live events is repaired, measure the row again; if it still varies, give it a
+fixture that sends an event only when every subscriber waits.
 
 The SDK guard selects changes under `src/`, `tools/OpenCode.Sdk.Tools/`, `spec/` and the performance
 project, plus `tools/curation.json`, `tools/generation-profile.txt`, the shared `BenchmarkExitPolicy.cs`,
