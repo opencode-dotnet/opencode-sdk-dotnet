@@ -1,6 +1,6 @@
 # Testing Style — authoring tests
 
-Date: 2026-12-22
+Date: 2026-12-23
 
 Binding authorship style for every test in this repository. `quality-gates.md` owns the
 current assurance posture and completion gates; operational build-out state belongs in
@@ -147,8 +147,9 @@ test body states *intent*; the data it runs on lives in one of three sanctioned 
    composing a valid base plus exactly one offending construct through the builder. The
    variation reads as a domain statement in the test body, not as a diff between two
    pasted strings.
-3. **Centralized constants** — small, single-file-scoped values in a static
-   `<Domain>Data` class. A `const` or `static readonly` string field may hold a small JSON wire body:
+3. **Named constants** — small values. A value that one test class uses is a `private const` or
+   `private static readonly` field of that class. A value that several files use, or a family of related
+   values, lives in a static `<Domain>Data` class. A field in either place may hold a small JSON wire body:
    one top-level JSON value whose text sits on one source line within the 150-column limit. Nesting
    is allowed, as is composition from the class's own constants on that line; the declaration may
    wrap after `=`. A body spanning several source lines or a wider line goes through 1 or 2. A fragment
