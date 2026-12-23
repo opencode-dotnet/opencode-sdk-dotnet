@@ -1,6 +1,6 @@
 # Platform and Packaging Architecture
 
-Date: 2026-12-19
+Date: 2026-12-23
 
 Canonical current rules for target frameworks, package boundaries, repository shape, versioning,
 distribution, dependencies, and licensing.
@@ -48,6 +48,24 @@ document. A polyfilled member whose downlevel behaviour is a hazard is banned in
 thread pool, so product and test code cancel through the internal `CancelOnWorkerAsync`.
 The src-only `BannedSymbols.Clock.txt` enforces clock injection
 ([client-runtime.md](client-runtime.md)).
+
+### Gaps on `net472` and `netstandard2.0`
+
+When an API is missing there, the order is: code that all targets share, then Polyfill, then an
+`#if`, then code of our own. A missing API starts the search and does not end it. A gap may stay
+open only with a row in this table, which says what was tried and what closing it would take. Every
+dependency refresh reads the table again (`../engineering/workflow.md`).
+
+| Gap | What a user sees | What was tried |
+|---|---|---|
+| Terminals and client-hosted MCP do not use the caller's `HttpHandler` | A proxy or a client certificate set there has no effect on them | Nothing beyond the missing overload of `ConnectAsync` |
+| A refused WebSocket upgrade has no HTTP status | A missing terminal and a wrong password look the same | Nothing beyond the missing `HttpStatusCode` |
+| Closes with 1012, 1013 and 1014 on .NET Framework | A socket fault instead of the code and the reason | A filter in front of the native component would take 350 to 500 lines, not built ([#943](https://github.com/opencode-dotnet/opencode-sdk-dotnet/issues/943)) |
+| A closed loopback port is not reported as refused | An ordinary call says "did not answer", and later | `HttpClientHandler` gives no access to the socket. The discovery probe connects once by itself first; on every call that would be a second mechanism |
+| Files for the owner alone get their mode after they are created | Nothing on Windows; only Mono on Unix takes this path | Polyfill's `SetUnixFileMode`; no supported runtime needs more |
+
+[client-runtime.md](client-runtime.md) owns the exact behavior of each. What only costs more memory
+there is in the [guide](../guide/versioning-and-support.md#costs-on-the-older-assets).
 
 ### WebSocket support
 

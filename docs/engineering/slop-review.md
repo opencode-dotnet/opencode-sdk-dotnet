@@ -1,6 +1,6 @@
 # Slop Review
 
-Date: 2026-12-22
+Date: 2026-12-23
 
 What slop means in this repository, how to recognize it, and the rubric that every change and
 every review applies. It complements `coding-style.md` and `testing-style.md`: they say how to
@@ -136,7 +136,8 @@ catches. Each item is pass, fail or not applicable, and a fail names its reason.
   is either stored and observed by its owner, or its comment states what owns it and where its
   faults go, and the code backs that claim.
 - **R14. A multi-target fork earns its place.** Each `#if` names the API gap that Polyfill and the
-  platform helpers do not cover, or the analyzer rule that forces it.
+  platform helpers do not cover, or the analyzer rule that forces it. A gap that stays open has its
+  row in `../architecture/platform-and-packaging.md`, with what was tried.
 - **R15. Every process, handle and disposable has a named owner.** No disposable is captured by a
   discarded task.
 
