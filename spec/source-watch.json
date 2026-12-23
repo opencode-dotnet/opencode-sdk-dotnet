@@ -2412,6 +2412,36 @@
       ]
     },
     {
+      "path": "packages/core/src/plugin/gui.ts",
+      "sha256": "66584da60c57602cfb222e9d97efd6e6b8bd9c56e5ec16a3973c3444287aa035",
+      "behaviors": [
+        {
+          "owner": "opencode-sdk-dotnet",
+          "behavior": "With includeFiles, a plugin\u0027s GUI files are plugin.toml, .js, .jsx, .ts, .tsx, .json, .html, .css and .wgsl files, and .svg files under icons/ at most two folders deep; .d.ts files, folders whose name starts with a dot, node_modules, target, links that lead outside the directory, files that are not valid UTF-8 and unreadable files are skipped. docs/guide/requests.md states this set.",
+          "anchor": {
+            "type": "contains",
+            "text": "if (parts[0] === \u0022icons\u0022 \u0026\u0026 parts.length \u003C= 3 \u0026\u0026 name.endsWith(\u0022.svg\u0022)) return true"
+          }
+        },
+        {
+          "owner": "opencode-sdk-dotnet",
+          "behavior": "Folders are read at most 15 levels below the plugin\u0027s directory, and deeper ones are skipped without a report. docs/guide/requests.md states the depth.",
+          "anchor": {
+            "type": "contains",
+            "text": "const MAX_GUI_WALK_DEPTH = 16"
+          }
+        },
+        {
+          "owner": "opencode-sdk-dotnet",
+          "behavior": "More than 512 files, 2 MiB in one file or 16 MiB in total returns no files and an error that names the limit. docs/guide/requests.md states the three limits and quotes the first message.",
+          "anchor": {
+            "type": "contains",
+            "text": "state.error = \u0060plugin folder exceeds ${MAX_GUI_FILES} file limit\u0060"
+          }
+        }
+      ]
+    },
+    {
       "path": "packages/core/src/plugin/supervisor.ts",
       "sha256": "853eae38a4bae445d01aed1204a7ab9e5e9adee1eed83a6236c4ea82173c425a",
       "behaviors": [

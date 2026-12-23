@@ -3801,7 +3801,7 @@
       "model": "IntegrationOAuthCompleteRequest",
       "property": "code",
       "redact": true,
-      "reason": "integration.oauth.complete passes code to the attempt's submit or code callback (packages/core/src/integration.ts:919-920,926-929). It can carry an OAuth authorization code or a pasted redirect containing one (packages/core/src/oauth/redirect.ts:29-39), which a provider exchanges for tokens (packages/core/src/plugin/provider/openai.ts:525-534). It is authorization material, so the printed form masks it."
+      "reason": "integration.oauth.complete passes code to the attempt's submit or code callback (packages/core/src/integration.ts:930-931,937-940). It can carry an OAuth authorization code or a pasted redirect containing one (packages/core/src/oauth/redirect.ts:29-39), which a provider exchanges for tokens (packages/core/src/plugin/provider/openai.ts:366-375). It is authorization material, so the printed form masks it."
     }
   ],
   "redactedOpenMembers": [
@@ -3843,7 +3843,7 @@
     },
     {
       "property": "opencode_api",
-      "reason": "A boolean experimental feature flag (packages/schema/src/config/flag.ts:38-39), never a credential."
+      "reason": "A boolean experimental feature flag (packages/schema/src/config/flag.ts:36-37), never a credential."
     },
     {
       "property": "auth_server_metadata_url",
@@ -3883,7 +3883,7 @@
     },
     {
       "property": "portkey",
-      "reason": "A boolean experimental feature flag (packages/schema/src/config/flag.ts:46-47) that offers the Portkey gateway in /connect, never a credential. At this pin its only use is ConfigInfoExperimental.portkey; every use is rechecked on each refresh, and a new use, or one that carries a key or other value, ends this clearance."
+      "reason": "A boolean experimental feature flag (packages/schema/src/config/flag.ts:43-44) that offers the Portkey gateway in /connect, never a credential. At this pin its only use is ConfigInfoExperimental.portkey; every use is rechecked on each refresh, and a new use, or one that carries a key or other value, ends this clearance."
     },
     {
       "property": "auth",

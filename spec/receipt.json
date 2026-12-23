@@ -1664,6 +1664,24 @@
       ]
     },
     {
+      "path": "packages/core/src/plugin/gui.ts",
+      "sha256": "66584da60c57602cfb222e9d97efd6e6b8bd9c56e5ec16a3973c3444287aa035",
+      "anchors": [
+        {
+          "text": "if (parts[0] === \u0022icons\u0022 \u0026\u0026 parts.length \u003C= 3 \u0026\u0026 name.endsWith(\u0022.svg\u0022)) return true",
+          "matched": true
+        },
+        {
+          "text": "const MAX_GUI_WALK_DEPTH = 16",
+          "matched": true
+        },
+        {
+          "text": "state.error = \u0060plugin folder exceeds ${MAX_GUI_FILES} file limit\u0060",
+          "matched": true
+        }
+      ]
+    },
+    {
       "path": "packages/core/src/plugin/supervisor.ts",
       "sha256": "853eae38a4bae445d01aed1204a7ab9e5e9adee1eed83a6236c4ea82173c425a",
       "anchors": [
