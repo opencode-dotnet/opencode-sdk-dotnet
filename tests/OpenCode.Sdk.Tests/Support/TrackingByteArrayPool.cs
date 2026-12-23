@@ -2,7 +2,10 @@ using System.Buffers;
 
 namespace OpenCode.Sdk.Tests.Support;
 
-/// <summary>Tracks byte-array ownership and pre-fills spare capacity so tests catch out-of-range reads.</summary>
+/// <summary>
+/// Tracks byte-array ownership, pre-fills spare capacity so tests catch out-of-range reads, and overwrites a
+/// returned array so tests catch a read of it after its return.
+/// </summary>
 internal sealed class TrackingByteArrayPool(int spareCapacity = 0, Action<byte[]>? onReturn = null) : ArrayPool<byte>
 {
     private readonly Lock _gate = new();
@@ -64,11 +67,7 @@ internal sealed class TrackingByteArrayPool(int spareCapacity = 0, Action<byte[]
                 throw new InvalidOperationException("The array was returned more than once or did not come from this pool.");
             }
 
-            if (clearArray)
-            {
-                Array.Clear(array, 0, array.Length);
-            }
-
+            array.AsSpan().Fill(clearArray ? (byte)0 : (byte)0xEE);
             ReturnCount++;
         }
     }
