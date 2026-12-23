@@ -579,6 +579,27 @@ byte streams over one WebSocket. The connection, options, stream and extension m
   included, fails it with an `OpenCodeTransportException` that names the reason. Upstream's `closed` never
   fails (maintainer's decision, 2026-12-23).
 
+### Machine link
+
+`OpenCodeMachine` in the `OpenCode.Sdk.Machines` package owns `experimental.machine.link`: the application is the
+connecting side of upstream's `core/src/machine/link.ts` and answers the messages of `wire.ts` at protocol 3.
+
+- **Handshake.** `Noise_XX_25519_AESGCM_SHA256` with Ed25519 identities. The server proves the key of the join string or
+  the pairing first; only then does the machine send its own key and the join secret. Each step works once.
+- **Addresses.** Those of the join string, in their order, as WebSocket only. An address can be the server's, or the link
+  itself, as upstream's CLI writes it. Upstream's Iroh is not offered (maintainer's decision, 2026-12-23).
+- **Sending and receiving.** One loop receives. Each call answers for itself, one whole message at a time. The first frame
+  or message that cannot be trusted or read ends both directions for good.
+- **Limits.** 160 MiB of frames that wait, 320 MiB of messages whose calls have not ended, and eight reads at once. More
+  ends the link.
+- **Files.** `MachineFiles` answers with upstream's file contract (`core/src/environment/files.ts`). A path goes to it as the
+  server sent it. The five changing methods refuse by default. Programs, direct copies between two machines and updates
+  are refused with a text; the hello names the ability `output-file`, because without it the server answers a command by
+  itself with a misleading text.
+- **End.** Both directions stop, the changes that had started end, then the keys are wiped, and `Completion` ends. The end of
+  the connection cancels reading but not a change. `Completion` fails unless the application disposed the machine;
+  upstream's library ends without a word (maintainer's decision, 2026-12-23). The SDK does not connect again by itself.
+
 ## Error channels
 
 - API failures throw through `OpenCodeException` -> `OpenCodeApiException` by default. Tagged

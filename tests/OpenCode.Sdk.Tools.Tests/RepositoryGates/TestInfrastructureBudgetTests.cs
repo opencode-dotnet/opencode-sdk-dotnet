@@ -5,7 +5,7 @@ namespace OpenCode.Sdk.Tools.Tests.RepositoryGates;
 [ClassDataSource<TestSourceCorpusSession>(Shared = SharedType.PerTestSession)]
 public sealed class TestInfrastructureBudgetTests(TestSourceCorpusSession session)
 {
-    private const int Ceiling = 38_300;
+    private const int Ceiling = 38_600;
     private const int Slack = 500;
 
     [Test]

@@ -4,10 +4,10 @@ Date: 2026-11-09
 
 Status: the MCP server's repository placement is ADR-0030's.
 
-`OpenCode.Sdk` and `OpenCode.Sdk.Extensions` version in lockstep: one version source stamps both
-packages, and every release ships both. Extensions is the SDK's dependency-injection door and
+`OpenCode.Sdk`, `OpenCode.Sdk.Extensions` and `OpenCode.Sdk.Machines` version in lockstep: one version
+source stamps them all, and every release ships all that are published. Extensions is the SDK's dependency-injection door and
 changes with the SDK's surface, so one number tells a consumer which pair belongs together.
-Extensions depends on the SDK through an ordinary NuGet dependency on the release it ships with.
+Extensions and Machines depend on the SDK through an ordinary NuGet dependency on the release they ship with.
 The MCP server will live in its sibling repository (ADR-0030), consume the SDK as a published package,
 and version on its own.
 
@@ -28,8 +28,8 @@ manual pipeline.
 
 ## Consequences
 
-- A release stamps one version on both packages, and package validation (ADR-0034) reads that one
+- A release stamps one version on every package, and package validation (ADR-0034) reads that one
   version for both.
 - A future package joins the lockstep unless it gets a decision of its own.
 
-Reversal: Extensions, or a future package of this repository, needs releases on its own cadence.
+Reversal: Extensions, Machines, or a future package of this repository, needs releases on its own cadence.

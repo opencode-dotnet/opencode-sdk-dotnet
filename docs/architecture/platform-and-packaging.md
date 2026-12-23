@@ -98,14 +98,17 @@ Two separate API vintages shape the downlevel legs, and conflating them would mi
   core package.
 - `OpenCode.Sdk.Machines` holds the machine link (`experimental.machine.link`). It is a package of its own
   because .NET has no Ed25519 on any target: the link needs a cryptography library, and only its users
-  should carry one. It has no public type yet and is not packed.
-- The first two names above are assembly and namespace names. The published package ids are
-  `OpenCodeDotNet.Sdk` and `OpenCodeDotNet.Sdk.Extensions`, because nuget.org reserves the
+  should carry one. It compiles the SDK's WebSocket core (`Internal/Terminal/` and what that needs) from the
+  same source files, because the core is internal and the two packages must not depend on each other's exact
+  version. A change to one of these files, listed in its project file, builds and tests both packages.
+  CI packs and validates it, but no workflow publishes it before its last security review.
+- The names above are assembly and namespace names. The published package ids are
+  `OpenCodeDotNet.Sdk`, `OpenCodeDotNet.Sdk.Extensions` and `OpenCodeDotNet.Sdk.Machines`, because nuget.org reserves the
   `OpenCode.` prefix for an unrelated owner. Each packable project states its own `PackageId`, and
   a project reference packs as a dependency on the referenced project's package id; the
   assemblies, the public namespaces, and therefore consumer source are unaffected by the ids. The
   manual publish lane takes the commit to pack as a required input, refuses a commit that `master`
-  does not contain, and reads both ids back from the packages before any push. The earlier ids,
+  does not contain, and reads every id back from the packages before any push. The earlier ids,
   `OpenCodeAI.Sdk` and `OpenCodeAI.Sdk.Extensions`, receive no further versions.
 - Exact package references and dependency versions are read from project files and
   `Directory.Packages.props`. Documentation records policy, not a second version inventory.
@@ -123,7 +126,8 @@ Two separate API vintages shape the downlevel legs, and conflating them would mi
   `Microsoft.Bcl.TimeProvider` for `net472` and `netstandard2.0`; modern targets use the inbox
   type. `TimeProvider` is not part of the public SDK API.
 - `OpenCode.Sdk.Machines` takes `BouncyCastle.Cryptography` for Ed25519 and X25519 on every target, and for
-  AES-GCM on `net472` and `netstandard2.0`; modern targets use the inbox `AesGcm`.
+  AES-GCM on `net472` and `netstandard2.0`; modern targets use the inbox `AesGcm`. It takes
+  `Microsoft.Extensions.FileProviders.Abstractions` because `IFileProvider` is on its public surface.
 
 - Declare explicitly every package this repository's source uses directly, that appears on a
   public surface, or that is version-pinned for behavior; trust the transitive graph otherwise.
@@ -140,9 +144,9 @@ Two separate API vintages shape the downlevel legs, and conflating them would mi
 The MCP server will live in a sibling repository of the `opencode-dotnet` organization and consume the
 SDK as a published package; it will remain a thin adapter over the SDK (ADR-0030).
 
-`OpenCode.Sdk` and `OpenCode.Sdk.Extensions` version in lockstep: one version source stamps both
-packages, every release ships both, and Extensions depends on the SDK release it ships with through
-an ordinary NuGet dependency (ADR-0006). Package versions do not align with upstream opencode. The
+`OpenCode.Sdk`, `OpenCode.Sdk.Extensions` and `OpenCode.Sdk.Machines` version in lockstep: one version
+source stamps them all, every release ships all that are published, and the other two depend on the SDK release they ship
+with through an ordinary NuGet dependency (ADR-0006). Package versions do not align with upstream opencode. The
 MCP server versions on its own in its repository.
 
 The release policy is publication to GitHub Packages on every merge that changes more than

@@ -1028,7 +1028,7 @@ internal sealed class EventLogger(EventsClient events, ILogger<EventLogger> logg
 > and `[RequiresUnreferencedCode]`, because configuration binding reflects over the options type —
 > so a trimmed or AOT publish reports **IL3050** and **IL2026** at that call. Nothing is wrong with
 > your code; the annotation is doing its job. Switch to the configure-action overload there, which
-> needs no reflection at all. Both packages declare `IsAotCompatible` on every modern target.
+> needs no reflection at all. All packages declare `IsAotCompatible` on every modern target.
 
 The configure-action overload, with a `SessionsClient` worker that does a paged read, is the
 counterpart of the binding above.

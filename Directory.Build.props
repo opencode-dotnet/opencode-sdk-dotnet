@@ -58,6 +58,11 @@
     <PackageValidationBaselineVersion>2.2.2</PackageValidationBaselineVersion>
   </PropertyGroup>
 
+  <!-- Not published yet, so it has no baseline. After its first release it joins the condition above. -->
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'OpenCode.Sdk.Machines'">
+    <EnablePackageValidation>true</EnablePackageValidation>
+  </PropertyGroup>
+
   <PropertyGroup Condition="'$(GITHUB_ACTIONS)' == 'true'">
     <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
   </PropertyGroup>

@@ -2848,6 +2848,76 @@
           }
         }
       ]
+    },
+    {
+      "path": "packages/core/src/machine/wire.ts",
+      "sha256": "5fc17b53f4e3d984349e7166304686f0635f62048b7daf36378184824a5ef650",
+      "behaviors": [
+        {
+          "owner": "opencode-sdk-dotnet",
+          "behavior": "The machine link answers these messages at protocol 3: the file calls with their results and errors, and a refusal for programs, peer links and updates.",
+          "anchor": {
+            "type": "contains",
+            "text": "Schema.Struct({ ...fs, call: Schema.Literals([\"stat\", \"list\", \"remove\", \"mkdir\"]), path: Schema.String }),"
+          }
+        }
+      ]
+    },
+    {
+      "path": "packages/core/src/environment/files.ts",
+      "sha256": "608bd26f65c1a9c7d6a5d84c55f1dac84c7652c3ad2963e64bb59a36c9aa67e4",
+      "behaviors": [
+        {
+          "owner": "opencode-sdk-dotnet",
+          "behavior": "The file contract that MachineFiles documents: append creates a missing file, and a read describes the file whose bytes it returns.",
+          "anchor": {
+            "type": "contains",
+            "text": "/** Adds bytes to the end of a file, creating it when missing. */"
+          }
+        }
+      ]
+    },
+    {
+      "path": "packages/core/src/environment/local.ts",
+      "sha256": "5249c113cd775ff2268a6b09c16340d06ab3830e691a9c99bca5baee25f0a239",
+      "behaviors": [
+        {
+          "owner": "opencode-sdk-dotnet",
+          "behavior": "The meaning of the changing calls that MachineFiles documents: a write creates missing folders, a delete is recursive and ignores a missing path, and a move goes into an existing folder.",
+          "anchor": {
+            "type": "contains",
+            "text": "remove: (value) => attempt(value, () => fs.rm(value, { recursive: true, force: true })),"
+          }
+        }
+      ]
+    },
+    {
+      "path": "packages/cli/src/commands/handlers/machine/common.ts",
+      "sha256": "f2775e3b56e5ae7aa39bcd6ed1345cc6ffc195cfdb5a84fc810911737a1b1b83",
+      "behaviors": [
+        {
+          "owner": "opencode-sdk-dotnet",
+          "behavior": "The CLI writes the whole link into the join string as a ws or wss address.",
+          "anchor": {
+            "type": "contains",
+            "text": "const url = new URL(MACHINE_LINK_PATH, raw)"
+          }
+        }
+      ]
+    },
+    {
+      "path": "packages/core/src/tool/plugin/machine.ts",
+      "sha256": "6b68941e7c8e0a554dd8fcd769e484ce2c736feb76cea717499c58ce13c9c187",
+      "behaviors": [
+        {
+          "owner": "opencode-sdk-dotnet",
+          "behavior": "A copy to a machine writes a temporary file, appends to it and moves it into place, which the guide describes.",
+          "anchor": {
+            "type": "contains",
+            "text": ".opencode-copy-${randomUUID()}.tmp"
+          }
+        }
+      ]
     }
   ]
 }

@@ -12,11 +12,26 @@
   <ItemGroup>
     <PackageReference Include="TUnit"/>
     <PackageReference Include="Microsoft.Testing.Extensions.HangDump"/>
+    <PackageReference Include="PublicApiGenerator"/>
+    <PackageReference Include="System.Reflection.MetadataLoadContext"/>
+    <PackageReference Include="Testably.Abstractions"/>
+    <PackageReference Include="Verify.TUnit"/>
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="../../src/OpenCode.Sdk.Machines/OpenCode.Sdk.Machines.csproj"/>
   </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="../Shared/ShippedAssetSurface.cs" LinkBase="Shared" />
+    <Compile Include="../OpenCode.Sdk.Extensions.Tests/ShippedAssetPublicApiTests.cs" LinkBase="Shared" />
+    <Compile Include="../OpenCode.Sdk.Extensions.Tests/ModuleInitializer.cs" LinkBase="Shared" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <ShippedAssetProject>../../src/OpenCode.Sdk.Machines/OpenCode.Sdk.Machines.csproj</ShippedAssetProject>
+  </PropertyGroup>
+  <Import Project="../Shared/ShippedAssets.targets" />
 
   <ItemGroup>
     <EmbeddedResource Include="Link/Fixtures/*.json" LogicalName="OpenCode.Sdk.Machines.Tests.Fixtures.Link.%(Filename)%(Extension)" />

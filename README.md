@@ -143,8 +143,8 @@ server loads that folder's configuration, and a session's prompts go to the mode
 
 The SDK covers the whole opencode HTTP API at the pinned version, except one deprecated operation that
 opencode's own clients do not call, and four of its five WebSocket connections: terminals,
-persistent terminals, client-hosted MCP and the browser tunnel. A door for the experimental machine link
-is planned. `OpenCodeClient` exposes one sub-client per area of the API,
+persistent terminals, client-hosted MCP and the browser tunnel. The door for the fifth, the experimental
+machine link, is written, in a package that is not published yet. `OpenCodeClient` exposes one sub-client per area of the API,
 and each sub-client is also injectable on its own.
 [How the client is organised](https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/getting-started.md#-how-the-client-is-organised) lists each area
 with its entry point and guide.

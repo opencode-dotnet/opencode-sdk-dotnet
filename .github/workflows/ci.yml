@@ -283,11 +283,12 @@ jobs:
         env:
           DOTNET_TieredPGO: 0
 
-      # The Release build above produces every shipped asset; validate both packages before merge.
+      # The Release build above produces every shipped asset; validate every package before merge.
       - name: Validate packages
         run: |
           dotnet pack src/OpenCode.Sdk/OpenCode.Sdk.csproj --no-build --no-restore --configuration Release -p:EnablePackageValidation=true --output "${{ runner.temp }}/package-validation"
           dotnet pack src/OpenCode.Sdk.Extensions/OpenCode.Sdk.Extensions.csproj --no-build --no-restore --configuration Release -p:EnablePackageValidation=true --output "${{ runner.temp }}/package-validation"
+          dotnet pack src/OpenCode.Sdk.Machines/OpenCode.Sdk.Machines.csproj --no-build --no-restore --configuration Release -p:EnablePackageValidation=true --output "${{ runner.temp }}/package-validation"
 
       # Smoke-runs the repo tooling entry; exercises the committed executable bit and the
       # shebang, which only take effect on a Linux checkout.
@@ -829,6 +830,7 @@ jobs:
         run: echo "suffix=nightly.$(date -u +%Y%m%d).g${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
 
       - name: Pack
+        # OpenCode.Sdk.Machines is validated above but not published yet: it waits for a last security review.
         run: |
           dotnet pack src/OpenCode.Sdk/OpenCode.Sdk.csproj --configuration Release --version-suffix "${{ steps.version.outputs.suffix }}" --output packages
           dotnet pack src/OpenCode.Sdk.Extensions/OpenCode.Sdk.Extensions.csproj --configuration Release --version-suffix "${{ steps.version.outputs.suffix }}" --output packages

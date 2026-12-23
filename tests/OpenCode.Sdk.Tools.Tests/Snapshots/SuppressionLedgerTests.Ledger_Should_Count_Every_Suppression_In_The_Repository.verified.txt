@@ -5,7 +5,7 @@ build-switch: 13
 editorconfig: 155
 globalconfig: 1
 no-warn: 12
-pragma: 26
+pragma: 27
 slopwatch-ignore: 7
 slopwatch-suppress: 30
 suppress-message: 1
@@ -191,6 +191,7 @@ no-warn tests/OpenCode.Sdk.Performance.Tests/OpenCode.Sdk.Performance.Tests.cspr
 no-warn tests/OpenCode.Sdk.Performance.Tests/OpenCode.Sdk.Performance.Tests.csproj S2068
 no-warn tests/OpenCode.Sdk.Tests/OpenCode.Sdk.Tests.csproj OPENCODE001
 no-warn tests/OpenCode.Sdk.Tests/OpenCode.Sdk.Tests.csproj OPENCODE002
+pragma src/OpenCode.Sdk.Machines/Internal/Connection/MachineConnector.cs RS0030
 pragma src/OpenCode.Sdk/Common/Internal/ExperimentalDiagnostics.cs S1075
 pragma src/OpenCode.Sdk/Hosting/BackgroundService/Internal/Handoff/PtyHandoffSidecar.cs MA0045
 pragma src/OpenCode.Sdk/Hosting/BackgroundService/Internal/Registration/StrictJson.cs S1244

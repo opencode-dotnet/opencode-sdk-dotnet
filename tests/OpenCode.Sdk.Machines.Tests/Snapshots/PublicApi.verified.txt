@@ -1,0 +1,49 @@
+﻿namespace OpenCode.Sdk.Machines
+{
+    public sealed class MachineFileInfo : System.IEquatable<OpenCode.Sdk.Machines.MachineFileInfo>
+    {
+        public MachineFileInfo() { }
+        public bool IsDirectory { get; init; }
+        public System.DateTimeOffset? LastModified { get; init; }
+        public long Size { get; init; }
+    }
+    public sealed class MachineFileItem : System.IEquatable<OpenCode.Sdk.Machines.MachineFileItem>
+    {
+        public MachineFileItem() { }
+        public bool IsDirectory { get; init; }
+        public required string Name { get; init; }
+    }
+    public abstract class MachineFiles
+    {
+        protected MachineFiles() { }
+        public virtual System.Threading.Tasks.ValueTask AppendAsync(string path, System.IO.Stream content, System.Threading.CancellationToken cancellationToken) { }
+        public virtual System.Threading.Tasks.ValueTask CreateDirectoryAsync(string path, System.Threading.CancellationToken cancellationToken) { }
+        public virtual System.Threading.Tasks.ValueTask DeleteAsync(string path, System.Threading.CancellationToken cancellationToken) { }
+        public abstract System.Threading.Tasks.ValueTask<OpenCode.Sdk.Machines.MachineFileInfo?> GetInfoAsync(string path, System.Threading.CancellationToken cancellationToken);
+        public abstract System.Collections.Generic.IAsyncEnumerable<OpenCode.Sdk.Machines.MachineFileItem> ListAsync(string path, System.Threading.CancellationToken cancellationToken);
+        public virtual System.Threading.Tasks.ValueTask MoveAsync(string sourcePath, string destinationPath, System.Threading.CancellationToken cancellationToken) { }
+        public abstract System.Threading.Tasks.ValueTask<System.IO.Stream> OpenReadAsync(string path, long offset, System.Threading.CancellationToken cancellationToken);
+        public virtual System.Threading.Tasks.ValueTask WriteAsync(string path, System.IO.Stream content, System.Threading.CancellationToken cancellationToken) { }
+        public static OpenCode.Sdk.Machines.MachineFiles From(Microsoft.Extensions.FileProviders.IFileProvider provider) { }
+    }
+    public sealed class MachineOptions : System.IEquatable<OpenCode.Sdk.Machines.MachineOptions>
+    {
+        public MachineOptions() { }
+        public required OpenCode.Sdk.Machines.MachineFiles Files { get; init; }
+    }
+    public sealed class MachinePairing
+    {
+        public MachinePairing(string secret) { }
+        public string Secret { get; }
+        public override string ToString() { }
+    }
+    public sealed class OpenCodeMachine : System.IAsyncDisposable
+    {
+        public System.Threading.Tasks.Task Completion { get; }
+        public string Name { get; }
+        public OpenCode.Sdk.Machines.MachinePairing Pairing { get; }
+        public System.Threading.Tasks.ValueTask DisposeAsync() { }
+        public static System.Threading.Tasks.Task<OpenCode.Sdk.Machines.OpenCodeMachine> ConnectAsync(OpenCode.Sdk.Machines.MachinePairing pairing, OpenCode.Sdk.Machines.MachineOptions options, System.Threading.CancellationToken cancellationToken = default) { }
+        public static System.Threading.Tasks.Task<OpenCode.Sdk.Machines.OpenCodeMachine> JoinAsync(string joinString, OpenCode.Sdk.Machines.MachineOptions options, System.Threading.CancellationToken cancellationToken = default) { }
+    }
+}

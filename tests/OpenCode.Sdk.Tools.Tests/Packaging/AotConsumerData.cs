@@ -6,6 +6,6 @@ namespace OpenCode.Sdk.Tools.Tests.Packaging;
 /// </summary>
 internal static class AotConsumerData
 {
-    /// <summary>The single line the native executable prints when both packages ran under native AOT.</summary>
+    /// <summary>The single line the native executable prints when all packages ran under native AOT.</summary>
     public const string Marker = "aot-smoke-ok";
 }

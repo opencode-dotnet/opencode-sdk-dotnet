@@ -5,22 +5,60 @@
     <IsAotCompatible Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net8.0'))">true</IsAotCompatible>
     <!-- Keep source-only polyfills hidden from the friend test assembly, which compiles its own copy. -->
     <PolyUseEmbeddedAttribute>true</PolyUseEmbeddedAttribute>
-    <!-- Nothing public yet: the package joins the published ones with its first public type. -->
-    <IsPackable>false</IsPackable>
+    <!-- See OpenCode.Sdk.csproj: the package id differs from the assembly name on purpose. -->
+    <PackageId>OpenCodeDotNet.Sdk.Machines</PackageId>
+    <Description>Joins an application to an OpenCode server as a machine: its files, from a folder, a database or any other store, become files for the agent of every session. Part of the unofficial OpenCode .NET SDK, for an experimental OpenCode feature.</Description>
+    <PackageTags>opencode;sdk;machine;files;virtual-files;agent;ai;dotnet;csharp</PackageTags>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="BouncyCastle.Cryptography" />
+    <PackageReference Include="Microsoft.Extensions.FileProviders.Abstractions" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(TargetFramework)' == 'net472' Or '$(TargetFramework)' == 'netstandard2.0'">
     <PackageReference Include="Microsoft.Bcl.Memory" />
     <PackageReference Include="System.Memory" />
     <PackageReference Include="System.Text.Json" />
+    <PackageReference Include="Microsoft.Bcl.AsyncInterfaces" />
+    <PackageReference Include="Microsoft.Bcl.TimeProvider" />
+    <PackageReference Include="System.Threading.Channels" />
+    <Using Include="System.Linq" />
+    <Using Include="System.Net.Http" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net472'">
+    <Reference Include="System.Net.Http" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="../OpenCode.Sdk/OpenCode.Sdk.csproj"/>
+  </ItemGroup>
+
+  <!-- The SDK's WebSocket core, compiled into this package too: it is internal there, and sharing it as source keeps
+       the two packages independent of each other's exact version. -->
+  <ItemGroup>
+    <Compile Include="../OpenCode.Sdk/Internal/Terminal/TerminalSocketCore.cs" LinkBase="Shared" />
+    <Compile Include="../OpenCode.Sdk/Internal/Terminal/ClientTerminalWebSocket.cs" LinkBase="Shared" />
+    <Compile Include="../OpenCode.Sdk/Internal/Terminal/ITerminalFrameDecoder.cs" LinkBase="Shared" />
+    <Compile Include="../OpenCode.Sdk/Internal/Terminal/ITerminalClosePolicy.cs" LinkBase="Shared" />
+    <Compile Include="../OpenCode.Sdk/Internal/Terminal/ITerminalWebSocket.cs" LinkBase="Shared" />
+    <Compile Include="../OpenCode.Sdk/Internal/Terminal/TerminalSendQueue.cs" LinkBase="Shared" />
+    <Compile Include="../OpenCode.Sdk/Internal/Terminal/TerminalReceivePump.cs" LinkBase="Shared" />
+    <Compile Include="../OpenCode.Sdk/Internal/Terminal/TerminalSocketBounds.cs" LinkBase="Shared" />
+    <Compile Include="../OpenCode.Sdk/Internal/Terminal/TerminalSendDeadline.cs" LinkBase="Shared" />
+    <Compile Include="../OpenCode.Sdk/Internal/Terminal/TerminalSendTimeout.cs" LinkBase="Shared" />
+    <Compile Include="../OpenCode.Sdk/Internal/Terminal/TerminalConnectionOutcome.cs" LinkBase="Shared" />
+    <Compile Include="../OpenCode.Sdk/Internal/Terminal/TerminalSendActions.cs" LinkBase="Shared" />
+    <Compile Include="../OpenCode.Sdk/Internal/Terminal/ITerminalUpgradeFailurePolicy.cs" LinkBase="Shared" />
+    <Compile Include="../OpenCode.Sdk/Internal/Terminal/PtyReceiveResult.cs" LinkBase="Shared" />
+    <Compile Include="../OpenCode.Sdk/Internal/Terminal/PtyMessageAssembler.cs" LinkBase="Shared" />
+    <Compile Include="../OpenCode.Sdk/Internal/Transport/FailureClassification.cs" LinkBase="Shared" />
+    <Compile Include="../OpenCode.Sdk/Internal/Transport/FailurePhase.cs" LinkBase="Shared" />
+    <Compile Include="../OpenCode.Sdk/Internal/Transport/TimerBounds.cs" LinkBase="Shared" />
+    <Compile Include="../OpenCode.Sdk/Internal/Threading/TimedCancellation.cs" LinkBase="Shared" />
+    <Compile Include="../OpenCode.Sdk/Internal/Threading/CancellationTokenSourceExtensions.cs" LinkBase="Shared" />
+    <Compile Include="../OpenCode.Sdk/Internal/Diagnostics/SlopwatchSuppressAttribute.cs" LinkBase="Shared" />
   </ItemGroup>
 
 </Project>

@@ -338,7 +338,7 @@ remove it. A shrinking baseline needs no reason.
 
 ## Package compatibility
 
-The lint job packs both packages with validation on for every code pull request, and the release
+The lint job packs every package with validation on for every code pull request, and the release
 workflow's pack is the final check. Cross-asset validation checks compatible target frameworks even
 without a baseline. From `1.0.1`, the same packs also compare against the previous published
 release, named by `PackageValidationBaselineVersion` in `Directory.Build.props`; the previews and

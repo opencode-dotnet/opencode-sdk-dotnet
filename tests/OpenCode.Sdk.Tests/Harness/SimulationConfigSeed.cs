@@ -78,6 +78,7 @@ internal sealed partial class SimulationConfigSeed
                     Description = CommandDescription,
                 },
             },
+            Experimental = new ExperimentalConfiguration { Machines = true },
             Model = new ModelSelectionConfiguration
             {
                 ProviderIdentifier = ProviderId,
@@ -117,11 +118,18 @@ internal sealed partial class SimulationConfigSeed
 
         public required IReadOnlyDictionary<string, CommandConfiguration> Commands { get; init; }
 
+        public required ExperimentalConfiguration Experimental { get; init; }
+
         public required ModelSelectionConfiguration Model { get; init; }
 
         public required IReadOnlyDictionary<string, ProviderConfiguration> Providers { get; init; }
 
         public required IReadOnlyDictionary<string, ReferenceLocalConfiguration> References { get; init; }
+    }
+
+    private sealed record ExperimentalConfiguration
+    {
+        public required bool Machines { get; init; }
     }
 
     private sealed record AgentConfiguration

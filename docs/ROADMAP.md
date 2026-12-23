@@ -15,8 +15,8 @@ for the internal backlog (`engineering/workflow.md`, Findings).
   and `../spec/SNAPSHOT.md` owns the exact pin.
 - **Coverage: 212 of the pinned document's 214 operations are callable**: 208 generated operations
   across 27 client families, and four WebSocket connections behind hand-written doors (PTY,
-  persistent PTY, client-hosted MCP, browser tunnel). Of the other two, one is the WebSocket connection
-  under Next. The other is the deprecated `experimental.generate.textLegacy`, which is declined because
+  persistent PTY, client-hosted MCP, browser tunnel). Of the other two, one is the machine link, whose door is
+  written and not published yet (under Next). The other is the deprecated `experimental.generate.textLegacy`, which is declined because
   neither of upstream's first-party clients calls it.
 
 ## Now
@@ -27,10 +27,9 @@ No release work is in progress. The next item is below.
 
 1. `experimental.machine.link`, the last WebSocket connection: an application joins an opencode server as a
    machine and lends its own files to every session, such as documents from a database, without a server
-   password. It completes the coverage.
+   password. It completes the coverage. The door is written; its package, `OpenCodeDotNet.Sdk.Machines`, waits
+   for a last security review before it is published. Whether a machine also runs commands is not decided.
 2. The browser tunnel on servers with default settings, which offer an older, slower way instead.
-
-The work on both has begun.
 
 ## Alongside
 

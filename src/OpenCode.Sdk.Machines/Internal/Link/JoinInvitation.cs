@@ -26,7 +26,10 @@ internal sealed class JoinInvitation
 
     public byte[] Secret { get; }
 
-    /// <summary>Gets the server's HTTP addresses in the string's order. Ways to connect that are not addresses are left out.</summary>
+    /// <summary>
+    /// Gets the server's web addresses in the string's order: the server itself, or as opencode's CLI writes them, the link
+    /// below it as a WebSocket address. Ways to connect that are not addresses are left out.
+    /// </summary>
     public IReadOnlyList<Uri> Addresses { get; }
 
     /// <summary>Reads a join string. The caller's refusal must not repeat the text.</summary>
@@ -49,8 +52,9 @@ internal sealed class JoinInvitation
             using var document = JsonDocument.Parse(json);
             invitation = Read(document.RootElement);
         }
-        catch (JsonException)
+        catch (Exception exception) when (exception is JsonException or InvalidOperationException)
         {
+            // InvalidOperationException: the text is valid JSON, but one of its strings is not valid Unicode.
             return false;
         }
         finally
@@ -89,7 +93,7 @@ internal sealed class JoinInvitation
         && entry.TryGetProperty("type", out var type) && type.ValueKind is JsonValueKind.String && type.ValueEquals("url")
         && entry.TryGetProperty("url", out var url) && url.ValueKind is JsonValueKind.String
         && Uri.TryCreate(url.GetString(), UriKind.Absolute, out var address)
-        && (address.Scheme == Uri.UriSchemeHttp || address.Scheme == Uri.UriSchemeHttps)
+        && address.Scheme is "http" or "https" or "ws" or "wss"
             ? address
             : null;
 

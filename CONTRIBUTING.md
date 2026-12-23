@@ -146,7 +146,7 @@ Two failures that are not analyzers:
 
 - **The public API test.** A reviewed snapshot holds the public API. A deliberate change updates
   `tests/OpenCode.Sdk.Tests/Snapshots/PublicApi.verified.txt`, or the one under
-  `tests/OpenCode.Sdk.Extensions.Tests/Snapshots/`, in the same commit. An accidental change fails
+  `tests/OpenCode.Sdk.Extensions.Tests/Snapshots/` or `tests/OpenCode.Sdk.Machines.Tests/Snapshots/`, in the same commit. An accidental change fails
   the tests.
 - **A target that does not compile.** The packages target `netstandard2.0`, `net472`, `net10.0`
   and `net11.0`. Code must build on every one of them. The `net472` tests run only on Windows, so

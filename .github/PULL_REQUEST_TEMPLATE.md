@@ -28,7 +28,7 @@ Provide a clear and concise description of the changes.
 ## 🎯 Protocol & API Surface
 
 - [ ] No change to the public API surface
-- [ ] Public API changed **deliberately**, and `tests/OpenCode.Sdk.Tests/Snapshots/PublicApi.verified.txt` and `tests/OpenCode.Sdk.Extensions.Tests/Snapshots/PublicApi.verified.txt` are updated in this PR
+- [ ] Public API changed **deliberately**, and the `Snapshots/PublicApi.verified.txt` of each changed package (`OpenCode.Sdk.Tests`, `OpenCode.Sdk.Extensions.Tests`, `OpenCode.Sdk.Machines.Tests`) is updated in this PR
 - [ ] Generated output changed, and it was produced by the generator — **not** hand-edited
 - [ ] `dotnet run --file tools/opencode-tool.cs -- generate --verify` passes
 - [ ] The pinned snapshot (`spec/`) is untouched, or the refresh follows `spec/SNAPSHOT.md`
