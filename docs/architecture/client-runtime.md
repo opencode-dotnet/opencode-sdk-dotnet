@@ -548,6 +548,27 @@ resolves the message's network window from those carried traits.
   Other metadata kinds are refused. It adds no dependency, reflection fallback, name validator
   or runtime argument validation.
 
+### Browser tunnel
+
+The tunnel carries many byte streams over one WebSocket. The multiplexer below is internal; the public door
+that opens it does not exist yet.
+
+- **Upstream.** `BrowserTunnelMultiplexer` follows `createClientMux` in
+  `packages/plugin-browser/src/stream-mux.ts`, and the frames follow `stream-wire.ts` beside it, with the
+  same windows, limits, heartbeat and refusals. Control frames go first; then each stream sends one data
+  frame in turn. A message that breaks the protocol ends the tunnel.
+- **Socket.** It runs over `TerminalSocketCore<BrowserTunnelFrame>` with the label `browser tunnel` and no
+  send deadline, because the heartbeat finds a server that takes nothing any more.
+- **Bytes.** Received bytes stay in one rented array per frame until they are read. `WriteAsync` ends when
+  its bytes are in frames, so the caller's buffer is copied once and a write waits as soon as the server
+  gives no credit; upstream queues up to 256 KiB first. The wire is the same.
+- **Streams.** They are asynchronous only. A clean end reads as 0 bytes, a broken stream throws
+  `IOException`. Disposing a stream before both halves have ended tells the server to cancel it, as
+  upstream does.
+- **End.** `Completion` ends well only through `DisposeAsync`. Every other end, a close by the server
+  included, fails it with an `OpenCodeTransportException` that names the reason. Upstream's `closed` never
+  fails (maintainer's decision, 2026-12-23).
+
 ## Error channels
 
 - API failures throw through `OpenCodeException` -> `OpenCodeApiException` by default. Tagged
