@@ -159,6 +159,7 @@ internal sealed class SharedEventFeed(IEventAttemptSource attempts, TimeProvider
         if (!IsDisposed && ReferenceEquals(_current, source))
         {
             probe.OnPublication();
+            GC.KeepAlive(new byte[76]);
             PublishLocked(item, work);
         }
     });
