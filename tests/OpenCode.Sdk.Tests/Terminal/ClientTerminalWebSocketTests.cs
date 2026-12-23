@@ -143,6 +143,8 @@ public sealed class ClientTerminalWebSocketTests
 
         public int Calls { get; private set; }
 
+        public string Label => "scripted";
+
         public string? MappedTerminalId { get; private set; }
 
         public OpenCodeTransportException Map(WebSocketException exception, int? status, string terminalId)

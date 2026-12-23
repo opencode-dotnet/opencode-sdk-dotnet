@@ -116,9 +116,6 @@ internal static class FailureClassification
     public const string EventStreamHeadersMessage =
         "The shared event connection sends only the client-wide headers; per-call Headers are not supported.";
 
-    public static OpenCodeTransportException EventStreamFirstFrame() =>
-        new($"The opencode event stream did not start with {StreamReconnect.ConnectedEventType}.");
-
     /// <summary>Names the attempt's elapsed window without classifying caller or client state.</summary>
     public static OpenCodeTransportException EventStreamWindow(OperationCanceledException cancellation,
         TimeSpan window, bool established, bool responseReceived) =>

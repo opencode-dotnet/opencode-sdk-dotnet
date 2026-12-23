@@ -59,4 +59,8 @@ internal static class StreamReconnect
             return false;
         }
     }
+
+    /// <summary>Creates the failure of an attempt whose first frame was not <c>server.connected</c>.</summary>
+    public static OpenCodeTransportException NotConnected() =>
+        new($"The opencode event stream did not start with {ConnectedEventType}.");
 }
