@@ -2648,6 +2648,112 @@
           }
         }
       ]
+    },
+    {
+      "path": "packages/core/src/machine/noise.ts",
+      "sha256": "8785d022b5905997a5683fbc8a07f4ba98a0036c93a5386053fc7d3f331cbdc4",
+      "behaviors": [
+        {
+          "owner": "opencode-sdk-dotnet",
+          "behavior": "The machine link runs Noise_XX_25519_AESGCM_SHA256 with the connecting side as initiator: a zero-padded protocol name as the first hash, an empty first payload, and Noise's default REKEY.",
+          "anchor": {
+            "type": "contains",
+            "text": "const PROTOCOL_NAME = \"Noise_XX_25519_AESGCM_SHA256\""
+          }
+        }
+      ]
+    },
+    {
+      "path": "packages/core/src/machine/link.ts",
+      "sha256": "1a7093284065eb7fbea2db6c557c6c0bda9713bd7e3825345906cff8e7f4436f",
+      "behaviors": [
+        {
+          "owner": "opencode-sdk-dotnet",
+          "behavior": "The home proves its key first; only then does the machine send its key, a has-secret flag and the join secret, zeros when it has none. Every handshake message has one fixed length, and the welcome is the machine's name.",
+          "anchor": {
+            "type": "contains",
+            "text": "if (!same(payload.subarray(0, KEY), home) || !Identity.verify(home, signed, payload.subarray(KEY)))"
+          }
+        },
+        {
+          "owner": "opencode-sdk-dotnet",
+          "behavior": "Each direction replaces its key after 2^20 transport messages, the welcome included.",
+          "anchor": {
+            "type": "contains",
+            "text": "const REKEY_INTERVAL = 2 ** 20"
+          }
+        }
+      ]
+    },
+    {
+      "path": "packages/core/src/machine/frames.ts",
+      "sha256": "07e9f1999b604daf8fddc6f0f5f7ad31eca45d2c33a6f30c37e1568eca6317da",
+      "behaviors": [
+        {
+          "owner": "opencode-sdk-dotnet",
+          "behavior": "A frame is a tag byte and a piece of a message; a piece that goes on has exactly 65,518 bytes, a message at most 160 MiB, and every bad frame ends the link.",
+          "anchor": {
+            "type": "contains",
+            "text": "if (tag !== FINAL && (tag !== MORE || frame.length !== PIECE + 1)) return yield* Effect.fail(\"BadFrame\" as const)"
+          }
+        }
+      ]
+    },
+    {
+      "path": "packages/core/src/machine/join.ts",
+      "sha256": "65202367a0e74d691f192c1f77ddbdf49236c124f3adae8ae7e4d7cfcb5fa5bc",
+      "behaviors": [
+        {
+          "owner": "opencode-sdk-dotnet",
+          "behavior": "A join string is ocjoin_ and canonical base64url JSON with v 1, two 32-byte keys, an expiry and the ways to reach the home; entries that are not understood are dropped.",
+          "anchor": {
+            "type": "contains",
+            "text": "if (bytes.toString(\"base64url\") !== encoded) return Option.none()"
+          }
+        }
+      ]
+    },
+    {
+      "path": "packages/core/src/machine/identity.ts",
+      "sha256": "502557923a46a1b14f523d34632b252036d6df9ed466ecaaffae4cbcfeefdc97",
+      "behaviors": [
+        {
+          "owner": "opencode-sdk-dotnet",
+          "behavior": "A machine's identity is a raw 32-byte Ed25519 seed that signs without a prehash. Upstream's verifier also accepts unusual public keys; the SDK's does not.",
+          "anchor": {
+            "type": "contains",
+            "text": "sign: (bytes) => new Uint8Array(crypto.sign(null, bytes, privateKey)),"
+          }
+        }
+      ]
+    },
+    {
+      "path": "packages/core/test/fixture/link-v1-transcript.json",
+      "sha256": "e0c82d9eeb044938b25bacb3b4da0f690630217856dff4ea496b63b007871c53",
+      "behaviors": [
+        {
+          "owner": "opencode-sdk-dotnet",
+          "behavior": "The recorded handshake is copied into the machine link's tests.",
+          "anchor": {
+            "type": "contains",
+            "text": "\"prologue\": \"opencode-link-v1\""
+          }
+        }
+      ]
+    },
+    {
+      "path": "packages/core/test/machine-join.test.ts",
+      "sha256": "7d04257bc02734fd1d9c200bdabb97d3bdd09babcb890d6b7602a25cda5abf4b",
+      "behaviors": [
+        {
+          "owner": "opencode-sdk-dotnet",
+          "behavior": "The recorded join string is copied into the machine link's tests.",
+          "anchor": {
+            "type": "contains",
+            "text": "\"ocjoin_eyJ2IjoxLCJob21lIjoiQVFFQkFRRUJBUUVCQVFFQkFRRUJBUUVCQVFFQkFRRUJBUUVCQVFFQkFRRSIsInNlY3JldCI6"
+          }
+        }
+      ]
     }
   ]
 }

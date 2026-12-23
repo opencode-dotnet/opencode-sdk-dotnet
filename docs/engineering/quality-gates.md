@@ -105,7 +105,7 @@ before they cost a CI run. A current handoff may add scope-specific checks but c
 3. The test project of every product area the change touches, on every target framework the host
    builds, except the `ServiceElection` and `NativeAot` categories: `OpenCode.Sdk.Tests` for
    `src/OpenCode.Sdk/`, `tests/OpenCode.Sdk.Tests/` and `tests/Shared/`; `OpenCode.Sdk.Extensions.Tests`
-   for `src/OpenCode.Sdk.Extensions/`; both, and `OpenCode.Sdk.Tools.Tests` again, for a change to
+   for `src/OpenCode.Sdk.Extensions/`; `OpenCode.Sdk.Machines.Tests` for `src/OpenCode.Sdk.Machines/`; all, and `OpenCode.Sdk.Tools.Tests` again, for a change to
    `Directory.Build.*`, `Directory.Packages.props`, `global.json` or `dotnet-tools.json`.
 4. The `ServiceElection` pass when the change touches the background service or its election, and
    the `NativeAot` pass when it touches packaging, trimming or publishing.

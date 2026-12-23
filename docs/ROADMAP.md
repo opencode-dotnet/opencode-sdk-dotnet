@@ -27,8 +27,8 @@ No release work is in progress. The next item is below.
 
 **The last two WebSocket connections**, which complete the coverage:
 
-1. `experimental.machine.link`: an application joins an opencode server as a machine that its
-   sessions can work on.
+1. `experimental.machine.link`: an application joins an opencode server as a machine and lends its
+   own files to every session, such as documents from a database, without a server password.
 2. `experimental.browser.tunnel`: the browser that an application has attached to a session can open
    pages on the server's side, such as a dev server on its `localhost`, when the server runs on another
    machine.

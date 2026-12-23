@@ -15,6 +15,8 @@ Derived content in this repository:
   generator, so it is a derived copy rather than an independent description.
 - `spec/patches/` — snapshot-production patches whose context lines quote upstream TypeScript
   source. The patches themselves are this repository's work; the quoted context is upstream's.
+- `tests/OpenCode.Sdk.Machines.Tests/Link/` — upstream's recorded link handshake and join string, copied from
+  its tests.
 - `external/opencode` — a submodule reference. Nothing of it is redistributed by this repository;
   a clone fetches it from upstream directly.
 
