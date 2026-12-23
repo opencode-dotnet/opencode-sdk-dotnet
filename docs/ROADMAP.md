@@ -11,7 +11,7 @@ for the internal backlog (`engineering/workflow.md`, Findings).
 
 ## Where the SDK is
 
-- **Latest release: 2.2.1**, for opencode **2.6.6**. The CHANGELOG lists what each release changed,
+- **Latest release: 2.2.2**, for opencode **2.6.7**. The CHANGELOG lists what each release changed,
   and `../spec/SNAPSHOT.md` owns the exact pin.
 - **Coverage: 211 of the pinned document's 214 operations are callable**: 208 generated operations
   across 27 client families, and three WebSocket connections behind hand-written doors (PTY,
@@ -21,10 +21,7 @@ for the internal backlog (`engineering/workflow.md`, Findings).
 
 ## Now
 
-**2.2.2: the move to opencode 2.6.7.** It follows opencode's API. Opencode removed three
-experiments, so their members leave the SDK too: the environment secrets operations and a few
-experimental configuration settings. It also makes two start-up problems easier to understand: an
-environment variable without a value, and a started server of another version.
+No release work is in progress. The next item is below.
 
 ## Next
 
