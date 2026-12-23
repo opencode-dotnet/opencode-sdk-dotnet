@@ -62,12 +62,12 @@ internal static class ProcessObservation
     [SlopwatchSuppress(
         "SW003",
         "Best-effort teardown: the pid being gone is the state the test is after, so a GetProcessById ArgumentException is the success path, not a swallowed failure.")]
-    public static void KillIfRunning(int processId)
+    public static void KillIfRunning(int processId, bool everyProcessIsListed = false)
     {
         try
         {
             using var process = Process.GetProcessById(processId);
-            _ = TestProcessTreeKill.TryKill(process);
+            _ = TestProcessTreeKill.TryKill(process, everyProcessIsListed);
         }
         catch (ArgumentException)
         {

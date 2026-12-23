@@ -21,31 +21,23 @@ internal static class TestProcessTreeKill
 
     /// <summary>Ends a process tree for cleanup.</summary>
     /// <param name="process">The tree's root.</param>
+    /// <param name="everyProcessIsListed">
+    /// Whether the caller ends every process of the tree by its own pid. Only then is the root ended alone when the tree
+    /// kill does not finish: anywhere else that would leave children behind that no later tree kill finds.
+    /// </param>
     /// <returns>True when the kill ran to its end; false when the tree, or part of it, was already gone or refused it.</returns>
-    public static bool TryKill(Process process)
+    public static bool TryKill(Process process, bool everyProcessIsListed = false)
     {
         ArgumentNullException.ThrowIfNull(process);
         try
         {
-#if NET
-            process.Kill(entireProcessTree: true);
-            return true;
-#else
-            using var taskkill = Process.Start(new ProcessStartInfo
+            var ended = KillTree(process);
+            if (!ended && everyProcessIsListed)
             {
-                FileName = Environment.GetFolderPath(Environment.SpecialFolder.System) + @"\taskkill.exe",
-                Arguments = "/pid " + process.Id.ToString(CultureInfo.InvariantCulture) + " /T /F",
-                UseShellExecute = false,
-                CreateNoWindow = true,
-            });
-            if (taskkill is null || !taskkill.WaitForExit(TaskkillBoundMilliseconds))
-            {
-                taskkill?.Kill();
-                return false;
+                process.Kill();
             }
 
-            return taskkill.ExitCode is 0;
-#endif
+            return ended;
         }
         catch (AggregateException)
         {
@@ -62,5 +54,28 @@ internal static class TestProcessTreeKill
             // Exiting, or no longer accessible: nothing further to issue.
             return false;
         }
+    }
+
+    private static bool KillTree(Process process)
+    {
+#if NET
+        process.Kill(entireProcessTree: true);
+        return true;
+#else
+        using var taskkill = Process.Start(new ProcessStartInfo
+        {
+            FileName = Environment.GetFolderPath(Environment.SpecialFolder.System) + @"\taskkill.exe",
+            Arguments = "/pid " + process.Id.ToString(CultureInfo.InvariantCulture) + " /T /F",
+            UseShellExecute = false,
+            CreateNoWindow = true,
+        });
+        if (taskkill is null || !taskkill.WaitForExit(TaskkillBoundMilliseconds))
+        {
+            taskkill?.Kill();
+            return false;
+        }
+
+        return taskkill.ExitCode is 0;
+#endif
     }
 }

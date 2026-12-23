@@ -165,7 +165,7 @@ internal static class LadderTree
         var survivors = new List<string>();
         foreach (var (role, pid) in Pids(standardError))
         {
-            ProcessObservation.KillIfRunning(pid);
+            ProcessObservation.KillIfRunning(pid, everyProcessIsListed: true);
             if (!await ProcessObservation.ObserveExitWithinAsync(pid, CleanupBound, CancellationToken.None))
             {
                 survivors.Add(role);
