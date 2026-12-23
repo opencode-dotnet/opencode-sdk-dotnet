@@ -323,13 +323,6 @@ public sealed class CompareBenchmarksCommandTests
             fileSystem.Initialize().With(new FileDescription($"{BenchmarkRunData.AfterDirectory}/results/{index.ToString(CultureInfo.InvariantCulture)}-report-full.json", afterReports[index]));
         }
 
-        using var registrar = ToolApp.CreateRegistrar(services =>
-        {
-            services.AddSingleton<IFileSystem>(fileSystem);
-            services.AddSingleton<IAnsiConsole>(console);
-        });
-        var tester = new CommandAppTester(registrar, new CommandAppTesterSettings(), console);
-        tester.Configure(ToolApp.Configure);
-        return await tester.RunAsync(["compare-benchmarks", BenchmarkRunData.BeforeDirectory, BenchmarkRunData.AfterDirectory]);
+        return await BenchmarkRunData.RunToolAsync(fileSystem, console, "compare-benchmarks", BenchmarkRunData.BeforeDirectory, BenchmarkRunData.AfterDirectory);
     }
 }
