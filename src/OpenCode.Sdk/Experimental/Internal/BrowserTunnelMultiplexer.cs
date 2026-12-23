@@ -34,7 +34,11 @@ internal sealed class BrowserTunnelMultiplexer : IAsyncDisposable
         Encoder = new BrowserTunnelFrameEncoder(_pool);
         _lastHeard = time.GetTimestamp();
         Completion = _completion.Task;
-        _run = RunAsync(socket);
+        // The heartbeat finds a server that no longer takes anything, so a send needs no time limit of its own.
+        var core = new TerminalSocketCore<BrowserTunnelFrame>(socket, new BrowserTunnelFrameDecoder(_pool), new BrowserTunnelClosePolicy(),
+            typeof(BrowserTunnelMultiplexer), time, _pool, label: "browser tunnel")
+        { SendTimeout = Timeout.InfiniteTimeSpan };
+        _run = RunAsync(core);
     }
 
     /// <summary>Gets a task that ends well only through <see cref="DisposeAsync"/>, and otherwise fails with the reason.</summary>
@@ -61,7 +65,7 @@ internal sealed class BrowserTunnelMultiplexer : IAsyncDisposable
         BrowserTunnelChannel channel;
         lock (Gate)
         {
-            ObjectDisposedException.ThrowIf(_disposed, this);
+            ObjectDisposedException.ThrowIf(_disposed, typeof(BrowserTunnelConnection));
             if (_failure is not null)
             {
                 throw new OpenCodeTransportException(_failure.Message, _failure);
@@ -80,7 +84,7 @@ internal sealed class BrowserTunnelMultiplexer : IAsyncDisposable
         }
 
         await channel.WaitUntilOpenAsync(cancellationToken).ConfigureAwait(false);
-        return new BrowserTunnelStream(channel);
+        return new BrowserTunnelChannelStream(channel);
     }
 
     /// <summary>Ends every stream, tells the server that the client leaves, and closes the socket.</summary>
@@ -137,12 +141,8 @@ internal sealed class BrowserTunnelMultiplexer : IAsyncDisposable
     private static bool IsHostCharacter(char character) =>
         character is (>= 'a' and <= 'z') or (>= 'A' and <= 'Z') or (>= '0' and <= '9') or '.' or '_' or ':' or '%' or '-';
 
-    private async Task RunAsync(ITerminalWebSocket socket)
+    private async Task RunAsync(TerminalSocketCore<BrowserTunnelFrame> core)
     {
-        // The heartbeat finds a server that no longer takes anything, so a send needs no time limit of its own.
-        var core = new TerminalSocketCore<BrowserTunnelFrame>(socket, new BrowserTunnelFrameDecoder(_pool), new BrowserTunnelClosePolicy(),
-            typeof(BrowserTunnelMultiplexer), _time, _pool, label: "browser tunnel")
-        { SendTimeout = Timeout.InfiniteTimeSpan };
         Task loops, goodbye;
         var heartbeat = _time.CreateTimer(_ => Beat(), null, BrowserTunnelLimits.HeartbeatInterval, BrowserTunnelLimits.HeartbeatInterval);
         await using (core.ConfigureAwait(false))

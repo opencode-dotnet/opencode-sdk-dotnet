@@ -55,7 +55,8 @@ limits, scratch locations, media and media references, blobs, artifacts, well-kn
 integrations, adding, removing, connecting and disconnecting MCP servers, MCP apps, client-hosted
 MCP connections and connect tokens, voice models and sessions, file write and file watching, the
 v1 migration status, and the config update. A model that a stable operation also reaches carries
-no marker. The client-hosted MCP types, extension methods and schema helper carry the same id. The
+no marker. The client-hosted MCP and browser tunnel types, extension methods and the schema helper carry
+the same id. The
 [streaming guide](streaming.md#-a-single-sessions-log) covers the durable session event stream.
 
 ### Media references
@@ -228,6 +229,90 @@ The token door supplies its required request-header sentinel internally; there i
 argument. Attach and reconnect never mint or refresh tickets automatically: a consumed or expired
 ticket cannot authorize a later retry. The explicit-`Url` credential warning above still applies
 to a .NET attachment using a ticket.
+
+### Browser tunnel
+
+An application that shows a browser can attach it to a session, and the agent of that session can then use
+it. When the opencode server runs on another machine, that browser cannot reach a page on the server's
+`localhost`. The tunnel closes this gap: the server makes the network connection on its side, and your
+application gets it as a `Stream`.
+
+A released server has the tunnel switched off. Switch it on in the server's own configuration:
+
+```json
+{ "experimental": { "browser_stream_tunnel": true } }
+```
+
+Your application attaches its browser with a plugin RPC call, and keeps that call running. The server's
+`control` event says when the browser is attached:
+
+```csharp
+using System.Text.Json.Serialization;
+using OpenCode.Sdk;
+
+public sealed record AttachBrowser(
+    [property: JsonPropertyName("sessionID")] string SessionId,
+    [property: JsonPropertyName("connectionID")] string ConnectionId,
+    [property: JsonPropertyName("version")] int Version);
+
+public sealed record BrowserControl(
+    [property: JsonPropertyName("type")] string Type,
+    [property: JsonPropertyName("connectionID")] string ConnectionId);
+
+[JsonSerializable(typeof(AttachBrowser))]
+[JsonSerializable(typeof(BrowserControl))]
+[JsonSerializable(typeof(string))]
+internal sealed partial class BrowserJsonContext : JsonSerializerContext
+{
+}
+
+public static class BrowserPlugin
+{
+    private static readonly RpcDefinition Definition = new("experimental.browser");
+
+    public static RpcMethod<AttachBrowser, string> Attach { get; } = Definition.Method(
+        "attach", BrowserJsonContext.Default.AttachBrowser, BrowserJsonContext.Default.String);
+
+    public static RpcEventDefinition<BrowserControl> Control { get; } = Definition.Event(
+        "control", BrowserJsonContext.Default.BrowserControl);
+}
+```
+
+Subscribe to `BrowserPlugin.Control`, call `BrowserPlugin.Attach` with version `4` and a connection ID of
+your own, and wait for the event with `Type` `attached` and that ID. Then open the tunnel. On .NET 5 and
+later, `HttpClient` can use it directly:
+
+```csharp
+using System.Net.Http;
+using OpenCode.Sdk;
+
+#pragma warning disable OPENCODE001 // accept the experimental browser tunnel
+using var client = new OpenCodeClient(new OpenCodeClientOptions { Endpoint = new Uri("http://devbox:4096") });
+await using var tunnel = await client.Experimental.ConnectBrowserTunnelAsync(new BrowserTunnelOptions
+{
+    SessionId = "ses_example",
+    ConnectionId = "my-browser",
+});
+using var http = new HttpClient(new SocketsHttpHandler
+{
+    ConnectCallback = async (context, cancellationToken) =>
+        await tunnel.OpenStreamAsync(context.DnsEndPoint.Host, context.DnsEndPoint.Port, cancellationToken),
+});
+Console.WriteLine(await http.GetStringAsync("http://localhost:3000/"));
+#pragma warning restore OPENCODE001
+```
+
+- **Disposing the tunnel also detaches the browser from its session,** unless a newer tunnel of the same
+  browser took its place.
+- `tunnel.Completion` fails with the reason when the tunnel ends by itself, for example when another browser
+  takes over the session. It ends well after `DisposeAsync`.
+- Opening makes one attempt, and the server has 15 seconds for the ticket and 15 for the upgrade. After a failure, attach the browser again and open a new tunnel.
+- A stream is asynchronous only, and disposing it early drops the connection. Call `CompleteWritesAsync`
+  first when everything you wrote has to arrive.
+- `localhost` works without further permission, except for protected ports such as the opencode server's own. By default
+  the server refuses addresses in private networks. Your application can allow one for its attached browser
+  with the plugin's `tunnel.grant`.
+- On .NET Framework, `HttpClient` has no hook for a connection of your own. You get the stream itself there.
 
 ### Machine files
 

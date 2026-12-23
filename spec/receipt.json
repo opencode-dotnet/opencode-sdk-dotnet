@@ -1894,6 +1894,68 @@
           "matched": true
         }
       ]
+    },
+    {
+      "path": "packages/plugin-browser/src/stream-wire.ts",
+      "sha256": "14eed6eb28b025e738822d4a5347bd2ee61f26c80e9f523364f637a9bb8407d2",
+      "anchors": [
+        {
+          "text": "export const FRAME_HEADER_BYTES = 10",
+          "matched": true
+        },
+        {
+          "text": "export const DEFAULT_CLIENT_STREAM_WINDOW_BYTES = 512 * 1024",
+          "matched": true
+        }
+      ]
+    },
+    {
+      "path": "packages/plugin-browser/src/stream-mux.ts",
+      "sha256": "0002a53fc71e1781b4110f16b08f664b152dc50a8577425f36908bf6c93f89fb",
+      "anchors": [
+        {
+          "text": "export function createClientMux(",
+          "matched": true
+        },
+        {
+          "text": "const heartbeatTimeoutMs = options.heartbeatTimeoutMs ?? 60_000",
+          "matched": true
+        },
+        {
+          "text": "replaced: code === BrowserTunnelHost.CLOSE_ATTACHMENT_REPLACED || reason === \u0022replaced\u0022,",
+          "matched": true
+        }
+      ]
+    },
+    {
+      "path": "packages/plugin-browser/src/rpc.ts",
+      "sha256": "3b66c2c2f84764c1fae7d908ebabc8e5405b41745e10ac1dd25201f18b09397c",
+      "anchors": [
+        {
+          "text": "path: Schema.Literal(\u0022/api/experimental/browser/tunnel\u0022),",
+          "matched": true
+        }
+      ]
+    },
+    {
+      "path": "packages/plugin-browser/src/connection.ts",
+      "sha256": "16777c4b57861a37099a889f10e6e15f9a31a8f83215cecccc7a3d0cf146964a",
+      "anchors": [
+        {
+          "text": "return yield* Effect.fail(call.error(\u0022unavailable\u0022, \u0022Browser stream tunnel is disabled.\u0022, {}))",
+          "matched": true
+        }
+      ]
+    },
+    {
+      "path": "packages/server/src/handlers/experimental/browser-tunnel.ts",
+      "sha256": "b1da3ef620a0309396552fb72e11092210903dd2cf06f2965c47405bd5b0a6f8",
+      "anchors": [
+        {
+          "text": "// Ticket must travel exclusively in the upgrade header, never in URLs or query strings.",
+          "matched": true
+        }
+      ]
     }
   ]
 }

@@ -22,5 +22,11 @@ internal sealed class ServerConfigSeed
         return this;
     }
 
+    internal ServerConfigSeed WithBrowserTunnel()
+    {
+        _root["experimental"] = new JsonObject { ["browser_stream_tunnel"] = true };
+        return this;
+    }
+
     internal string Render() => _root.ToJsonString();
 }

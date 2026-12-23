@@ -550,12 +550,22 @@ resolves the message's network window from those carried traits.
 
 ### Browser tunnel
 
-The tunnel carries many byte streams over one WebSocket. The multiplexer below is internal; the public door
-that opens it does not exist yet.
+`ExperimentalBrowserTunnelExtensions.ConnectBrowserTunnelAsync` opens the tunnel of a browser that the
+application has attached to a session, and returns a caller-owned `BrowserTunnelConnection`. It carries many
+byte streams over one WebSocket. The connection, options, stream and extension methods carry `OPENCODE001`.
 
+- **Opening.** As upstream's desktop does (`browser_rpc/tunnel/client.rs`): the browser plugin's
+  `tunnel.ticket` RPC issues a single-use ticket, and the upgrade carries it in a header, never in the URL.
+  Both requests name the same merged location, because the ticket is bound to it. A ticket for another
+  protocol or path is not followed. `attach` stays with the application, because it changes what the agent
+  can do.
+- **One attempt.** The desktop makes up to six, but only after failures of the transport. The SDK reports
+  the first failure, and the application decides (maintainer's decision, 2026-12-23). The ticket and the
+  upgrade have 15 seconds each, as in the desktop.
 - **Upstream.** `BrowserTunnelMultiplexer` follows `createClientMux` in
   `packages/plugin-browser/src/stream-mux.ts`, and the frames follow `stream-wire.ts` beside it, with the
-  same windows, limits, heartbeat and refusals. Control frames go first; then each stream sends one data
+  same windows, limits and refusals. The heartbeat has the same times, but sends only the tunnel's own PING,
+  because .NET's `ClientWebSocket` has no ping to call. Control frames go first; then each stream sends one data
   frame in turn. A message that breaks the protocol ends the tunnel.
 - **Socket.** It runs over `TerminalSocketCore<BrowserTunnelFrame>` with the label `browser tunnel` and no
   send deadline, because the heartbeat finds a server that takes nothing any more.

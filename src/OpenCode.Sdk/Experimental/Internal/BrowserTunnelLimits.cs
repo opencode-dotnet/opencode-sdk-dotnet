@@ -30,6 +30,9 @@ internal static class BrowserTunnelLimits
 
     public const int MaxReasonLength = 256;
 
+    /// <summary>How long the server may take for the ticket, and again for the upgrade.</summary>
+    public static readonly TimeSpan OpeningTimeout = TimeSpan.FromSeconds(15);
+
     public static readonly TimeSpan HeartbeatInterval = TimeSpan.FromSeconds(25);
 
     public static readonly TimeSpan HeartbeatTimeout = TimeSpan.FromSeconds(60);

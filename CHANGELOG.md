@@ -9,6 +9,15 @@ Nightly builds of `master` are on
 [GitHub Packages](docs/guide/getting-started.md#nightly-builds-github-packages) as nightlies of the next version,
 `{version}-nightly.{yyyyMMdd}.g{shortSha}`.
 
+### ✨ Added
+
+- **The browser tunnel.** `client.Experimental.ConnectBrowserTunnelAsync` opens the network of the opencode
+  server to a browser that your application has attached to a session. `OpenStreamAsync("localhost", 3000)`
+  then gives you a connection that the server makes on its side, as a `Stream`, so a page on the server's
+  machine opens even when that machine is a remote one. The server has to have
+  `experimental.browser_stream_tunnel` switched on. It is experimental (`OPENCODE001`). The
+  [guide](docs/guide/experimental.md#browser-tunnel) shows how to use it with `HttpClient`.
+
 ## [2.2.2] - 2026-12-23
 
 **`2.2.2` pins opencode `2.6.7`, up from `2.6.6`.** opencode ended three experiments, so this patch
