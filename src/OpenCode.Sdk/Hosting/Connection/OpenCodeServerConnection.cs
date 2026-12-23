@@ -56,7 +56,10 @@ public class OpenCodeServerConnection : IAsyncDisposable
     public virtual string? Password => Read(_password);
 
     /// <summary>Gets the version learned at resolve, or null when none was learned.</summary>
-    /// <remarks>Reconnect and restart return new handles and never update this value.</remarks>
+    /// <remarks>
+    /// Reconnect and restart return new handles and never update this value. A standalone server is asked only
+    /// when <see cref="OpenCodeServerResolveOptions.OnServerVersionMismatch"/> is set.
+    /// </remarks>
     public virtual string? ServerVersion => Read(_serverVersion);
 
     /// <summary>Gets the owned standalone or shared service handle, or null in explicit mode.</summary>

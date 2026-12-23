@@ -1324,8 +1324,13 @@ its saved environment overlay once. `Endpoint` plus `Standalone`, and a non-null
 caller's policy, version and OnStart. The pin is never a managed version default. The returned
 `OpenCodeServerConnection` composes the process-backed handle (ADR-0024), rather than replacing it:
 disposal ends only its owned standalone server, and never stops an explicit server or a shared
-service. `ServerVersion` is the registration's version in Service mode, and null in Standalone mode,
-where the readiness line supplies no version. Only Service mode exposes `ServiceOperations`.
+service. `ServerVersion` is the registration's version in Service mode. In Standalone mode the readiness
+line supplies no version, so it is null unless `OnServerVersionMismatch` is set: every standalone path
+then asks the started server with the explicit endpoint's probe and compares the version the same way.
+A 404 means a server older than opencode 2.0.6, which has no info route: the start goes on, the
+callback is not called and `ServerVersion` stays null. Any other probe failure, a callback exception
+and caller cancellation end the started server before they propagate. Without the callback no request
+is sent. Only Service mode exposes `ServiceOperations`.
 
 **Background service** (`Service.discover/ensure/stop`, public export `@opencode/client/service`)
 → the registration-file mode. The first-party CLI's `opencode serve --service` publishes `url`,
@@ -1717,6 +1722,9 @@ reason (ADR-0031):
 - **Version warnings use a silent-by-default callback, not stderr.** A library owns no console;
   the callback follows OnStart's shape, and ServerVersion exposes the same fact. Reversal: the SDK
   adopts a general diagnostics channel.
+- **A standalone start checks the version when the callback is set.** Upstream does not check: it
+  starts its own program again, so both versions are equal. The SDK starts the `opencode` that it
+  finds. Reversal: the SDK ships or pins the CLI binary it starts.
 - **The explicit comparand is the pinned release, not a compiled CLI identity.** The SDK has no
   such identity. Reversal: it ships or pins the CLI binary it starts, or upstream publishes a
   version the SDK can carry.

@@ -24,7 +24,11 @@ public sealed class OpenCodeServerResolveOptions
     /// <remarks>Ignored and not validated for an explicit Endpoint. Replace and Error require ExpectedVersion; the pinned release is never a default.</remarks>
     public OpenCodeServerEnsureOptions? Service { get; set; }
 
-    /// <summary>Gets or sets the synchronous explicit-version mismatch callback, silent by default.</summary>
-    /// <remarks>Invoked once on an ordinal mismatch against the pinned release; resolution continues unless the callback throws.</remarks>
+    /// <summary>Gets or sets the synchronous version mismatch callback for an explicit or a standalone server, silent by default.</summary>
+    /// <remarks>
+    /// Invoked once on an ordinal mismatch against the pinned release; resolution continues unless the callback throws.
+    /// When it is set, a standalone server is asked for its version after it started. A server too old to report one
+    /// (before opencode 2.0.6) invokes no callback; any other failure ends the server and fails the resolve.
+    /// </remarks>
     public Action<OpenCodeServerVersionMismatchContext>? OnServerVersionMismatch { get; set; }
 }

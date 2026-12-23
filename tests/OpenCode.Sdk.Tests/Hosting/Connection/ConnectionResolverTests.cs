@@ -136,6 +136,52 @@ public sealed class ConnectionResolverTests : IDisposable
         _ = _doors.Received(1).StartAsync(launch, Arg.Any<CancellationToken>());
         await Assert.That(_reads).IsEmpty();
         await Assert.That(_environment.ReceivedCalls()).IsEmpty();
+        await Assert.That(_handler.Requests).IsEmpty();
+    }
+
+    [Test]
+    public async Task ResolveAsync_Should_Report_The_Differing_Version_Of_A_Server_It_Started()
+    {
+        using var handler = new RecordingHttpHandler(_ => InfoReply("2.5.1"));
+        var contexts = new List<OpenCodeServerVersionMismatchContext>();
+        var server = StartedServer();
+
+        await using var connection = await ResolveStartedAsync(handler, contexts.Add);
+
+        await Assert.That(contexts.Count).IsEqualTo(1);
+        await Assert.That(contexts[0].Endpoint).IsEqualTo(Endpoint);
+        await Assert.That(contexts[0].ServerVersion).IsEqualTo("2.5.1");
+        await Assert.That(contexts[0].ClientVersion).IsEqualTo("2.6.7");
+        await Assert.That(connection.ServerVersion).IsEqualTo("2.5.1");
+        await Assert.That(connection.Server).IsSameReferenceAs(server);
+        await Assert.That(handler.Requests.Single().Authorization).IsEqualTo("Basic b3BlbmNvZGU6cHc=");
+    }
+
+    [Test]
+    public async Task ResolveAsync_Should_Keep_A_Started_Server_That_Is_Too_Old_To_Report_Its_Version()
+    {
+        using var handler = new RecordingHttpHandler(_ => new HttpResponseMessage(HttpStatusCode.NotFound));
+        var server = StartedServer();
+        var reported = false;
+
+        await using var connection = await ResolveStartedAsync(handler, _ => reported = true);
+
+        await Assert.That(connection.Server).IsSameReferenceAs(server);
+        await Assert.That(connection.ServerVersion).IsNull();
+        await Assert.That(reported).IsFalse();
+        await Assert.That(Disposals(server)).IsEqualTo(0);
+    }
+
+    [Test]
+    public async Task ResolveAsync_Should_End_A_Started_Server_Whose_Version_Cannot_Be_Read()
+    {
+        using var handler = new RecordingHttpHandler(_ => new HttpResponseMessage(HttpStatusCode.NoContent));
+        var server = StartedServer();
+
+        var failure = await Assert.That(async () => _ = await ResolveStartedAsync(handler, static _ => { })).Throws<OpenCodeServerException>();
+
+        await Assert.That(failure!.Message).StartsWith($"Server at {Endpoint} did not provide a compatible V2 health response");
+        await Assert.That(Disposals(server)).IsEqualTo(1);
     }
 
     [Test]
@@ -449,6 +495,26 @@ public sealed class ConnectionResolverTests : IDisposable
             Content = new StringContent(document.ToJsonString(), System.Text.Encoding.UTF8, "application/json"),
         };
     }
+
+    private async Task<OpenCodeServerConnection> ResolveStartedAsync(
+        RecordingHttpHandler handler, Action<OpenCodeServerVersionMismatchContext> onMismatch)
+    {
+        using var transport = new HttpClient(handler, disposeHandler: false);
+        return await OpenCodeServer.ResolveWithSeamsAsync(
+            new() { Standalone = true, OnServerVersionMismatch = onMismatch }, _seams with { ProbeTransport = transport }, CancellationToken.None);
+    }
+
+    private OpenCodeServer StartedServer()
+    {
+        var server = Substitute.For<OpenCodeServer>();
+        server.Endpoint.Returns(Endpoint);
+        server.Password.Returns("pw");
+        _doors.StartAsync(Arg.Any<OpenCodeServerOptions?>(), Arg.Any<CancellationToken>()).Returns(server);
+        return server;
+    }
+
+    private static int Disposals(OpenCodeServer server) =>
+        server.ReceivedCalls().Count(static call => call.GetMethodInfo().Name == nameof(OpenCodeServer.DisposeAsync));
 
     private static OpenCodeServer Shared(string? version) => new(Endpoint, "pw", 42, version);
 
