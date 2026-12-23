@@ -3610,7 +3610,7 @@
     {
       "operationId": "experimental.machine.link",
       "subtreeSha256": "b8eb61b330eb7e94a47fb1046babe155a06dc29fd5d8887243df4ddb647eb036",
-      "reason": "The machine link is a WebSocket upgrade, not an HTTP call: its document response is a placeholder, and its binary stream belongs to a hand-written door outside the HTTP pipeline, which this SDK does not offer yet. Fingerprinting its method, path, parameters, x-websocket marker and declared responses makes protocol drift fail generation for explicit review."
+      "reason": "The machine link is a WebSocket upgrade, not an HTTP call: its document response is a placeholder, and its binary stream belongs to a hand-written door outside the HTTP pipeline, OpenCodeMachine in the OpenCode.Sdk.Machines package. Fingerprinting its method, path, parameters, x-websocket marker and declared responses makes protocol drift fail generation for explicit review."
     },
     {
       "operationId": "experimental.mcp.client",

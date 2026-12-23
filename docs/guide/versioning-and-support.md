@@ -14,7 +14,7 @@ promises, and which release gets fixes.
 
 ## Supported .NET versions
 
-Both packages target `netstandard2.0`, `net472`, `net10.0` and `net11.0`.
+All packages target `netstandard2.0`, `net472`, `net10.0` and `net11.0`.
 
 | Your project runs on | What you get |
 |---|---|

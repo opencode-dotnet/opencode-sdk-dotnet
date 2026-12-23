@@ -56,7 +56,7 @@ integrations, adding, removing, connecting and disconnecting MCP servers, MCP ap
 MCP connections and connect tokens, voice models and sessions, file write and file watching, the
 v1 migration status, and the config update. A model that a stable operation also reaches carries
 no marker. The client-hosted MCP and browser tunnel types, extension methods and the schema helper carry
-the same id. The
+the same id, and so does the whole `OpenCodeDotNet.Sdk.Machines` package. The
 [streaming guide](streaming.md#-a-single-sessions-log) covers the durable session event stream.
 
 ### Media references
@@ -313,6 +313,145 @@ Console.WriteLine(await http.GetStringAsync("http://localhost:3000/"));
   the server refuses addresses in private networks. Your application can allow one for its attached browser
   with the plugin's `tunnel.grant`.
 - On .NET Framework, `HttpClient` has no hook for a connection of your own. You get the stream itself there.
+
+### An application as a machine
+
+An application can join an opencode server as a *machine* and lend its files to every session there. The agent then
+reads `archive:/2026/report.md` as it reads any other file, and the content comes from your application: from a
+folder, a database, or any other store. The connection goes out from your application, is encrypted, and needs no server
+password.
+
+This is in a package of its own, `OpenCodeDotNet.Sdk.Machines`, because it brings a cryptography library.
+**The package is not published yet.** Until then this section describes what is on `master`.
+
+The server needs `"experimental": { "machines": true }` in its own configuration. It is off by default.
+
+Whoever manages the server adds the machine and passes on the join string. It works once, for five minutes:
+
+```csharp
+using OpenCode.Sdk;
+using OpenCode.Sdk.Models;
+
+#pragma warning disable OPENCODE001 // accept the experimental machine contract
+var added = await client.Experimental.AddMachineAsync(new ExperimentalMachineAddRequest
+{
+    Name = "archive",
+    Reach = [new MachineReach { Url = "http://127.0.0.1:4096" }]
+});
+var joinString = added.MachineAdd.Join;
+#pragma warning restore OPENCODE001
+```
+
+The application needs only that string. `Pairing` is what connects it the next time:
+
+```csharp
+using Microsoft.Extensions.FileProviders;
+using OpenCode.Sdk.Machines;
+
+static async Task ServeAsync(string joinString, IFileProvider provider, Func<string, Task> saveSecretAsync, CancellationToken cancellationToken)
+{
+#pragma warning disable OPENCODE001 // accept the experimental machine contract
+    await using var machine = await OpenCodeMachine.JoinAsync(
+        joinString, new MachineOptions { Files = MachineFiles.From(provider) }, cancellationToken);
+    await saveSecretAsync(machine.Pairing.Secret);
+    await machine.Completion;
+#pragma warning restore OPENCODE001
+}
+```
+
+Later starts use `OpenCodeMachine.ConnectAsync(new MachinePairing(secret), options)`. **The join string and the pairing
+are secrets:** whoever has one can connect in the machine's place. `Completion` fails when the connection ends without
+you. The SDK does not connect again by itself, and the server never says why it closed, also not for a machine that was
+removed.
+
+`MachineFiles.From` takes any `IFileProvider`, such as `PhysicalFileProvider`, and only reads. For another store, or to
+let the agent change files, derive from `MachineFiles`. Three methods read, and five more change something. Each of those
+five refuses until you override it:
+
+```csharp
+using OpenCode.Sdk.Machines;
+
+#pragma warning disable OPENCODE001 // accept the experimental machine contract
+sealed class FolderFiles(string root) : MachineFiles
+{
+    private readonly string _root = Path.GetFullPath(root + Path.DirectorySeparatorChar);
+
+    public override ValueTask<MachineFileInfo?> GetInfoAsync(string path, CancellationToken cancellationToken)
+    {
+        var file = new FileInfo(Resolve(path));
+        return new(file.Exists ? new MachineFileInfo { Size = file.Length, LastModified = file.LastWriteTimeUtc }
+            : Directory.Exists(file.FullName) ? new MachineFileInfo { IsDirectory = true } : null);
+    }
+
+    public override async IAsyncEnumerable<MachineFileItem> ListAsync(string path, [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken cancellationToken)
+    {
+        await Task.Yield();
+        foreach (var entry in new DirectoryInfo(Resolve(path)).EnumerateFileSystemInfos())
+        {
+            yield return new MachineFileItem { Name = entry.Name, IsDirectory = entry is DirectoryInfo };
+        }
+    }
+
+    public override ValueTask<Stream> OpenReadAsync(string path, long offset, CancellationToken cancellationToken)
+    {
+        var stream = File.OpenRead(Resolve(path));
+        stream.Position = offset;
+        return new(stream);
+    }
+
+    public override async ValueTask WriteAsync(string path, Stream content, CancellationToken cancellationToken)
+    {
+        var target = Resolve(path);
+        Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+        await using var file = File.Create(target);
+        await content.CopyToAsync(file, cancellationToken);
+    }
+
+    // The path comes from the server as it is. ".." must not lead out of the folder.
+    private string Resolve(string path)
+    {
+        var full = Path.GetFullPath(Path.Combine(_root, path.TrimStart('/', '\\')));
+        return full.StartsWith(_root, StringComparison.Ordinal) || full + Path.DirectorySeparatorChar == _root
+            ? full
+            : throw new UnauthorizedAccessException("The path is outside the folder.");
+    }
+}
+#pragma warning restore OPENCODE001
+```
+
+- **Your class decides what a path may touch.** opencode asks its user for permission, but it sends your application no
+  limits, and it passes paths on as they are, `..` included.
+- **What the check above covers:** `..`, drive letters, and a folder whose name only starts the same, such as `/data` and
+  `/database`. An absolute path counts as one below the folder. **What it does not cover:** a symbolic link, a junction, a
+  hard link or a mount inside the folder can lead out of it, for reading and for writing. On Windows, `NUL`, `CON` and
+  `COM1`, also with an extension, are devices and not files, and `note.txt:hidden` is a hidden part of `note.txt`. If other people can put files or
+  links into the folder, check these too. Give the class one folder of its own, never a drive or `/`.
+- **The class above allows only writing.** Appending, deleting, moving and creating folders stay refused.
+- **To refuse one path, throw.** `FileNotFoundException` and `DirectoryNotFoundException` mean that the path does not
+  exist; every other exception means that the call failed, and its message goes to the server. Messages of .NET itself
+  often name the full path on your disk. The agent sees that the call failed, but often not your reason.
+- **`DeleteAsync` gets folders too, and deletes everything in them.** `MoveAsync` replaces a file that is already at the
+  destination; when the destination is a folder, the source goes into it.
+- **Calls overlap.** The agent can read several files at once.
+- **opencode also asks for files that nobody named:** with each read it looks for `AGENTS.md` and `CLAUDE.md` in the
+  folders above.
+- The machine runs no commands. The shell tool gets the answer that this machine only lends files.
+
+**When the connection breaks,** a change that has started goes on until it is done, and `Completion` waits for it. Only
+`DisposeAsync` interrupts it. What your store can look like afterwards:
+
+| The connection broke | Your store |
+|---|---|
+| before a write had arrived completely | Unchanged. Your method was not called |
+| after it had arrived, before the answer was out | Changed, but the agent saw an error |
+| during the copy of a large file to the machine | The target is unchanged. A file `.opencode-copy-….tmp` beside it can stay |
+| while opencode stored a generated video | Half a video: opencode writes it in pieces to its final place |
+
+`DisposeAsync` during a change leaves what your method leaves when it is canceled. The class above would leave half a file,
+because it writes to the final place directly.
+
+A large copy needs `WriteAsync`, `AppendAsync`, `MoveAsync` and `DeleteAsync` together. `WriteAsync` alone is enough for
+what the agent writes itself.
 
 ### Machine files
 

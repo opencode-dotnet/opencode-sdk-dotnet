@@ -44,6 +44,9 @@ public sealed class JoinInvitationTests
     [Arguments("\"home\":\"AQEB", "\"home\":\"")]
     [Arguments("\"secret\":\"AgIC", "\"secret\":\"AgICAgIC")]
     [Arguments("1767225600000", "\"soon\"")]
+    [Arguments("\"home\":\"AQEB", "\"home\":\"\\ud800")]
+    [Arguments("\"type\":\"url\"", "\"type\":\"\\ud800\"")]
+    [Arguments("\"url\":\"https://home.example", "\"url\":\"\\ud800")]
     public async Task TryParse_Should_Refuse_A_Wrong_Field(string part, string replacement)
     {
         ArgumentNullException.ThrowIfNull(part);

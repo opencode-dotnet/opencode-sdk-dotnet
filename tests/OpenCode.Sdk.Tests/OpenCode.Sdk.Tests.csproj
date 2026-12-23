@@ -32,6 +32,7 @@
 
   <ItemGroup>
     <ProjectReference Include="../../src/OpenCode.Sdk/OpenCode.Sdk.csproj"/>
+    <ProjectReference Include="../../src/OpenCode.Sdk.Machines/OpenCode.Sdk.Machines.csproj"/>
   </ItemGroup>
 
   <PropertyGroup>

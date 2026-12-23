@@ -20,7 +20,7 @@ the page source, so a member a snippet uses exists.
 | [Terminals](terminals.md) | PTY and persistent-PTY sessions over the WebSocket doors, frames, input, resize, and the Windows platform note |
 | [Errors and responses](errors-and-responses.md) | The response spine, throwing versus `NoThrow`, the typed error family, and transport failures |
 | [Pagination](pagination.md) | The two cursor-carrying list envelopes, manual paging, and the `EnumerateMessagesAsync` companion |
-| [Experimental APIs](experimental.md) | The `OPENCODE001` and `OPENCODE002` diagnostics, how to opt in, the [client-hosted MCP and browser handoff recipe](experimental.md#client-hosted-mcp), and the [browser tunnel](experimental.md#browser-tunnel) |
+| [Experimental APIs](experimental.md) | The `OPENCODE001` and `OPENCODE002` diagnostics, how to opt in, the [client-hosted MCP and browser handoff recipe](experimental.md#client-hosted-mcp), the [browser tunnel](experimental.md#browser-tunnel), and [an application as a machine](experimental.md#an-application-as-a-machine) |
 | [Versioning and support](versioning-and-support.md) | Supported .NET versions, costs on the older assets, what a version number promises, and which release is supported |
 
 New here? [Getting started](getting-started.md) is the shortest path to a working call, and the

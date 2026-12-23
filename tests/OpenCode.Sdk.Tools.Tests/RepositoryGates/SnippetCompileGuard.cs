@@ -160,6 +160,7 @@ internal sealed partial class SnippetCompileGuard(IFileSystem fileSystem, Snippe
                         "Microsoft.Extensions.Hosting.Abstractions" or
                         "Microsoft.Extensions.DependencyInjection" or
                         "Microsoft.Extensions.DependencyInjection.Abstractions" or
+                        "Microsoft.Extensions.FileProviders.Abstractions" or
                         "Microsoft.Extensions.Logging" or
                         "Microsoft.Extensions.Logging.Abstractions" or
                         "Microsoft.Extensions.Options" or
@@ -168,6 +169,7 @@ internal sealed partial class SnippetCompileGuard(IFileSystem fileSystem, Snippe
                         "Microsoft.Extensions.Primitives")
                 .Append(typeof(OpenCodeClient).Assembly.Location)
                 .Append(typeof(OpenCodeServiceCollectionExtensions).Assembly.Location)
+                .Append(fileSystem.Path.Combine(AppContext.BaseDirectory, "OpenCode.Sdk.Machines.dll"))
                 .Distinct(StringComparer.Ordinal)
                 .Select(static path => MetadataReference.CreateFromFile(path)),
         ];

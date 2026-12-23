@@ -1956,6 +1956,56 @@
           "matched": true
         }
       ]
+    },
+    {
+      "path": "packages/core/src/machine/wire.ts",
+      "sha256": "5fc17b53f4e3d984349e7166304686f0635f62048b7daf36378184824a5ef650",
+      "anchors": [
+        {
+          "text": "Schema.Struct({ ...fs, call: Schema.Literals([\u0022stat\u0022, \u0022list\u0022, \u0022remove\u0022, \u0022mkdir\u0022]), path: Schema.String }),",
+          "matched": true
+        }
+      ]
+    },
+    {
+      "path": "packages/core/src/environment/files.ts",
+      "sha256": "608bd26f65c1a9c7d6a5d84c55f1dac84c7652c3ad2963e64bb59a36c9aa67e4",
+      "anchors": [
+        {
+          "text": "/** Adds bytes to the end of a file, creating it when missing. */",
+          "matched": true
+        }
+      ]
+    },
+    {
+      "path": "packages/core/src/environment/local.ts",
+      "sha256": "5249c113cd775ff2268a6b09c16340d06ab3830e691a9c99bca5baee25f0a239",
+      "anchors": [
+        {
+          "text": "remove: (value) =\u003E attempt(value, () =\u003E fs.rm(value, { recursive: true, force: true })),",
+          "matched": true
+        }
+      ]
+    },
+    {
+      "path": "packages/cli/src/commands/handlers/machine/common.ts",
+      "sha256": "f2775e3b56e5ae7aa39bcd6ed1345cc6ffc195cfdb5a84fc810911737a1b1b83",
+      "anchors": [
+        {
+          "text": "const url = new URL(MACHINE_LINK_PATH, raw)",
+          "matched": true
+        }
+      ]
+    },
+    {
+      "path": "packages/core/src/tool/plugin/machine.ts",
+      "sha256": "6b68941e7c8e0a554dd8fcd769e484ce2c736feb76cea717499c58ce13c9c187",
+      "anchors": [
+        {
+          "text": ".opencode-copy-${randomUUID()}.tmp",
+          "matched": true
+        }
+      ]
     }
   ]
 }

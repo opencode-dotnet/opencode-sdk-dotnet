@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Tools.Tests.Packaging;
 /// compatibility asset on a runtime the packages do not target, and stay silent for every target
 /// they ship. NuGet's nearest-match asset selection is the subject, so the proof is a real
 /// consumer of the real package. The Extensions package depends on the core package, so its
-/// consumer meets both packages' warnings: each package states its own support, as the runtime's
+/// consumer meets each package's warning: each package states its own support, as the runtime's
 /// own packages do.
 /// </summary>
 [Category(TestCategories.Packaging)]
@@ -19,6 +19,8 @@ public sealed class UnsupportedTargetFrameworkWarningTests(PackedConsumerFeed fe
     private const string Core = "OpenCodeDotNet.Sdk";
 
     private const string Extensions = "OpenCodeDotNet.Sdk.Extensions";
+
+    private const string Machines = "OpenCodeDotNet.Sdk.Machines";
 
     /// <summary>
     /// A target framework the packages no longer ship, which falls back to the netstandard2.0
@@ -42,19 +44,22 @@ public sealed class UnsupportedTargetFrameworkWarningTests(PackedConsumerFeed fe
 
     [Test]
     [Timeout(300_000)]
-    public async Task An_Extensions_Consumer_On_An_Unsupported_Runtime_Should_Get_One_Warning_Per_Package(CancellationToken cancellationToken)
+    [Arguments(Extensions)]
+    [Arguments(Machines)]
+    public async Task A_Companion_Consumer_On_An_Unsupported_Runtime_Should_Get_One_Warning_Per_Package(string packageId, CancellationToken cancellationToken)
     {
-        var build = await feed.BuildConsumerAsync(Extensions, Unsupported, suppress: false, cancellationToken);
+        var build = await feed.BuildConsumerAsync(packageId, Unsupported, suppress: false, cancellationToken);
 
         await Assert.That(build.ExitCode).IsEqualTo(0).Because(build.Output);
         // Diagnostic membership and multiplicity matter, not report enumeration order.
-        await Assert.That(WarnedPackages(build)).IsEquivalentTo([Core, Extensions], CollectionOrdering.Any).Because(build.Output);
+        await Assert.That(WarnedPackages(build)).IsEquivalentTo([Core, packageId], CollectionOrdering.Any).Because(build.Output);
     }
 
     [Test]
     [Timeout(300_000)]
     [Arguments(Core)]
     [Arguments(Extensions)]
+    [Arguments(Machines)]
     public async Task A_Consumer_That_Suppresses_The_Warning_Should_Get_None(string packageId, CancellationToken cancellationToken)
     {
         var build = await feed.BuildConsumerAsync(packageId, Unsupported, suppress: true, cancellationToken);
@@ -72,6 +77,9 @@ public sealed class UnsupportedTargetFrameworkWarningTests(PackedConsumerFeed fe
     [Arguments(Extensions, "net472")]
     [Arguments(Extensions, "net10.0")]
     [Arguments(Extensions, "net11.0")]
+    [Arguments(Machines, "net472")]
+    [Arguments(Machines, "net10.0")]
+    [Arguments(Machines, "net11.0")]
     public async Task A_Consumer_On_A_Shipped_Target_Should_Get_No_Warning(string packageId, string targetFramework, CancellationToken cancellationToken)
     {
         var build = await feed.BuildConsumerAsync(packageId, targetFramework, suppress: false, cancellationToken);

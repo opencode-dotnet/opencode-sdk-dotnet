@@ -26,6 +26,7 @@ public sealed partial class PackedReadmeTests(PackedConsumerFeed feed)
     [Test]
     [Arguments("OpenCodeDotNet.Sdk")]
     [Arguments("OpenCodeDotNet.Sdk.Extensions")]
+    [Arguments("OpenCodeDotNet.Sdk.Machines")]
     public async Task The_Packed_Readme_Should_Link_The_Repository_At_The_Packed_Commit(string packageId)
     {
         var package = await ReadPackageAsync(packageId);
@@ -56,6 +57,7 @@ public sealed partial class PackedReadmeTests(PackedConsumerFeed feed)
     [Test]
     [Arguments("OpenCodeDotNet.Sdk")]
     [Arguments("OpenCodeDotNet.Sdk.Extensions")]
+    [Arguments("OpenCodeDotNet.Sdk.Machines")]
     public async Task The_Packed_Readme_Should_Be_The_Repository_Readme_Apart_From_Its_Links(string packageId)
     {
         var package = await ReadPackageAsync(packageId);

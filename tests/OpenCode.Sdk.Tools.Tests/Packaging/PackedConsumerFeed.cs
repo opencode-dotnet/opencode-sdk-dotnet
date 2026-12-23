@@ -33,6 +33,7 @@ public sealed class PackedConsumerFeed : IAsyncInitializer, IAsyncDisposable
     [
         "src/OpenCode.Sdk/OpenCode.Sdk.csproj",
         "src/OpenCode.Sdk.Extensions/OpenCode.Sdk.Extensions.csproj",
+        "src/OpenCode.Sdk.Machines/OpenCode.Sdk.Machines.csproj",
     ];
 
     private readonly CliWrapProcessRunner _runner = new();
@@ -86,7 +87,7 @@ public sealed class PackedConsumerFeed : IAsyncInitializer, IAsyncDisposable
         var package = FileSystem.Directory.EnumerateFiles(feed, "OpenCodeDotNet.Sdk.*.nupkg")
             .Select(FileSystem.Path.GetFileNameWithoutExtension)
             .OfType<string>()
-            .Single(name => !name.StartsWith("OpenCodeDotNet.Sdk.Extensions.", StringComparison.Ordinal) && !name.EndsWith(".symbols", StringComparison.Ordinal));
+            .Single(static name => char.IsAsciiDigit(name["OpenCodeDotNet.Sdk.".Length]) && !name.EndsWith(".symbols", StringComparison.Ordinal));
         Version = package["OpenCodeDotNet.Sdk.".Length..];
     }
 
@@ -113,7 +114,7 @@ public sealed class PackedConsumerFeed : IAsyncInitializer, IAsyncDisposable
     }
 
     /// <summary>
-    /// Publishes one consumer of both packages as a native AOT executable and returns the publish's
+    /// Publishes one consumer of all packages as a native AOT executable and returns the publish's
     /// exit code, its full output, and the native executable's path — once per test session, like
     /// the feed itself: the ILC compile loads every core of the machine for about a minute, so every
     /// native AOT test shares one publish. The consumer targets the repository's default framework
@@ -242,6 +243,7 @@ public sealed class PackedConsumerFeed : IAsyncInitializer, IAsyncDisposable
           <ItemGroup>
             <PackageReference Include="OpenCodeDotNet.Sdk" Version="{Version}" />
             <PackageReference Include="OpenCodeDotNet.Sdk.Extensions" Version="{Version}" />
+            <PackageReference Include="OpenCodeDotNet.Sdk.Machines" Version="{Version}" />
             <PackageReference Include="{DependencyInjection}" Version="{dependencyInjectionVersion}" />
           </ItemGroup>
         </Project>
@@ -275,6 +277,7 @@ public sealed class PackedConsumerFeed : IAsyncInitializer, IAsyncDisposable
         }
 
         {{ClientMcpSchemaProgram}}
+        {{MachineProgram}}
         using var wireClient = new OpenCodeClient(new OpenCodeClientOptions { Endpoint = new Uri(args[0]) });
         var response = await wireClient.Sessions.GetSessionClient("ses_reader").GetMessageAsync("msg_reader");
         Equal(response.IsError, false);
@@ -323,6 +326,29 @@ public sealed class PackedConsumerFeed : IAsyncInitializer, IAsyncDisposable
         }
         {{ClientMcpSchemaTypes}}
         {{RpcFacadeTypes}}
+        """;
+
+    /// <summary>
+    /// Saves and reads a pairing, which runs the curve code of the machine package's own dependency, and tries an address
+    /// that nobody listens on, which roots the connection and everything behind it.
+    /// </summary>
+    private const string MachineProgram =
+        """
+        #pragma warning disable OPENCODE001
+        var pairing = new OpenCode.Sdk.Machines.MachinePairing("ocmachine_" + Convert.ToBase64String([1, .. new byte[64], .. "http://127.0.0.1:9"u8])
+            .TrimEnd('=').Replace('+', '-').Replace('/', '_'));
+        try
+        {
+            await OpenCode.Sdk.Machines.OpenCodeMachine.ConnectAsync(pairing, new OpenCode.Sdk.Machines.MachineOptions
+            {
+                Files = OpenCode.Sdk.Machines.MachineFiles.From(new Microsoft.Extensions.FileProviders.NullFileProvider()),
+            });
+            throw new InvalidOperationException("Nobody listens there.");
+        }
+        catch (OpenCodeTransportException)
+        {
+        }
+        #pragma warning restore OPENCODE001
         """;
 
     private const string ClientMcpSchemaProgram =

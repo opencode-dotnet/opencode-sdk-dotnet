@@ -37,8 +37,8 @@ suspected vulnerability as a public issue.
 
 ## Scope
 
-This policy covers the SDK packages in this repository — `OpenCodeDotNet.Sdk` and
-`OpenCodeDotNet.Sdk.Extensions` — and the repository's own tooling and workflows.
+This policy covers the SDK packages in this repository — `OpenCodeDotNet.Sdk`,
+`OpenCodeDotNet.Sdk.Extensions` and, once it is published, `OpenCodeDotNet.Sdk.Machines` — and the repository's own tooling and workflows.
 
 Two things are explicitly **out of scope**:
 

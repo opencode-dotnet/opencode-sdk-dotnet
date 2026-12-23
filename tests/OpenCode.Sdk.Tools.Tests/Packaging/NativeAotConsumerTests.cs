@@ -14,7 +14,7 @@ namespace OpenCode.Sdk.Tools.Tests.Packaging;
 
 /// <summary>
 /// The packed packages publish a native AOT consumer cleanly, and the published consumer runs:
-/// one real consumer of both packages, compiled by ILC, proves the trim and AOT annotations the
+/// one real consumer of all packages, compiled by ILC, proves the trim and AOT annotations the
 /// packages carry — the configure-action registration, the source-generated serialization — hold
 /// for the shape a native consumer actually builds. The publish loads every core of the machine
 /// for about a minute, so the class carries the <see cref="TestCategories.NativeAot"/> category
