@@ -2476,6 +2476,178 @@
           }
         }
       ]
+    },
+    {
+      "path": "packages/core/src/config/plugin/skill-scan.ts",
+      "sha256": "5b995867c4082c55f0319623273ff1ec9d4b30cdd48872ff3288e280ea9b4aae",
+      "behaviors": [
+        {
+          "owner": "opencode-agents-ai",
+          "behavior": "Skills are looked for six folders deep.",
+          "anchor": {
+            "type": "contains",
+            "text": "const MAX_DEPTH = 6"
+          }
+        },
+        {
+          "owner": "opencode-agents-ai",
+          "behavior": "A folder with a `SKILL.md` is one skill, and nothing below it is another one. Other `.md` files count only at the top.",
+          "anchor": {
+            "type": "contains",
+            "text": "const skill = children.find((child) => child.type === \"File\" && child.name === \"SKILL.md\")"
+          }
+        }
+      ]
+    },
+    {
+      "path": "packages/core/src/config/plugin/skill-file.ts",
+      "sha256": "21046ab5318eab36f9c35dbe56fa4391db78cd6c385d25d424cc0411d168a0e1",
+      "behaviors": [
+        {
+          "owner": "opencode-agents-ai",
+          "behavior": "A skill's ID is its folder's name, or the file's name for a file at the top.",
+          "anchor": {
+            "type": "contains",
+            "text": "path.dirname(filepath) === directory && path.basename(filepath) !== \"SKILL.md\""
+          }
+        },
+        {
+          "owner": "opencode-agents-ai",
+          "behavior": "Two fields of the front matter decide whether the model may load the skill by itself; `opencode/autoinvoke` wins.",
+          "anchor": {
+            "type": "contains",
+            "text": "const autoinvoke = opencodeAutoinvoke ?? (disableModelInvocation ? false : undefined)"
+          }
+        }
+      ]
+    },
+    {
+      "path": "packages/core/src/config/plugin/agent.ts",
+      "sha256": "8318fef5810857989444e4f4857192e5ad7a4b68aad8804b092c2acd7085a524",
+      "behaviors": [
+        {
+          "owner": "opencode-agents-ai",
+          "behavior": "`~` and `$HOME` in a permission rule are replaced only for agents of the configuration. The provider refuses such a rule, except for `shell`.",
+          "anchor": {
+            "type": "contains",
+            "text": "if (resource === \"~\" || resource === \"$HOME\") return home"
+          }
+        },
+        {
+          "owner": "opencode-agents-ai",
+          "behavior": "An agent's request body is stored. OpenCode does not send it at this pin; the provider passes it on and says so.",
+          "anchor": {
+            "type": "contains",
+            "text": "Object.assign(agent.request.body, item.request.body ?? {})"
+          }
+        }
+      ]
+    },
+    {
+      "path": "packages/core/src/config/plugin/provider.ts",
+      "sha256": "4069309d425558b1794afd6a108d4b23da6a95cebff018ed6aa9b1fdb6671030",
+      "behaviors": [
+        {
+          "owner": "opencode-agents-ai",
+          "behavior": "How a model of the configuration becomes a model: capabilities are merged over the defaults.",
+          "anchor": {
+            "type": "contains",
+            "text": "model.capabilities = Model.mergeCapabilities(config.capabilities, model.capabilities)"
+          }
+        },
+        {
+          "owner": "opencode-agents-ai",
+          "behavior": "A missing cache price becomes zero, and one price becomes a list.",
+          "anchor": {
+            "type": "contains",
+            "text": "if (config.cost !== undefined) {"
+          }
+        }
+      ]
+    },
+    {
+      "path": "packages/schema/src/model.ts",
+      "sha256": "086a3d6fec10f84a427f17cf3b72e817f441a9c2c024223100796d49f6411f43",
+      "behaviors": [
+        {
+          "owner": "opencode-agents-ai",
+          "behavior": "The defaults of a model, among them its limits.",
+          "anchor": {
+            "type": "contains",
+            "text": "limit: { context: 200_000, output: 32_000 },"
+          }
+        }
+      ]
+    },
+    {
+      "path": "packages/core/src/state.ts",
+      "sha256": "4bf6907bc7ee9869e2d8c8aa5a5a29a62fd1e0bc9be1f2c75743069425f1161d",
+      "behaviors": [
+        {
+          "owner": "opencode-agents-ai",
+          "behavior": "Registered changes run in the order of their registration at every rebuild, so a later one wins.",
+          "anchor": {
+            "type": "contains",
+            "text": "for (const transform of transforms) {"
+          }
+        }
+      ]
+    },
+    {
+      "path": "packages/core/src/session/context-usage.ts",
+      "sha256": "290d239493729774398879cff9b605edb58105e8fab1e89504517ebe801e50f8",
+      "behaviors": [
+        {
+          "owner": "opencode-agents-ai",
+          "behavior": "Reading a session's prompt changes nothing in the session. The provider waits for its functions with this read.",
+          "anchor": {
+            "type": "contains",
+            "text": "Effect.flatMap(Instructions.diff),"
+          }
+        }
+      ]
+    },
+    {
+      "path": "packages/cli/src/acp/sessions.ts",
+      "sha256": "e2dbb9d7bda3e75c176dca09700a8fd8dd557587a84a8aff72d24412deaa9f96",
+      "behaviors": [
+        {
+          "owner": "opencode-agents-ai",
+          "behavior": "MCP servers of a client are added at the same time, not again when they are unchanged, and never removed.",
+          "anchor": {
+            "type": "contains",
+            "text": "if (isDeepStrictEqual(mcp.registered.get(name), config)) return Effect.void"
+          }
+        }
+      ]
+    },
+    {
+      "path": "packages/cli/src/acp/service.ts",
+      "sha256": "52a1a0cf0587c584e73933da35f65d37a5afc50ef12d70fcbd81b25cd0966200",
+      "behaviors": [
+        {
+          "owner": "opencode-agents-ai",
+          "behavior": "A session stays in its directory when the given one belongs to the same project.",
+          "anchor": {
+            "type": "contains",
+            "text": "if (location.project.id !== Project.ID.global && location.project.id === session.projectID) return session"
+          }
+        }
+      ]
+    },
+    {
+      "path": "packages/core/src/codemode/agents.ts",
+      "sha256": "143a62043ae3340f4a3c34ed758182a791616db02536ce1b028a666c89350d1b",
+      "behaviors": [
+        {
+          "owner": "opencode-agents-ai",
+          "behavior": "An agent that a script starts with a schema returns its answer through a tool of this name.",
+          "anchor": {
+            "type": "contains",
+            "text": "export const OUTPUT_TOOL = \"structured_output\""
+          }
+        }
+      ]
     }
   ]
 }
