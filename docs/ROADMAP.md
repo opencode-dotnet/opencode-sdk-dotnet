@@ -37,6 +37,10 @@ The work on both has begun.
 - **Fewer, stronger tests.** Tests that another test already covers are removed, with proof that the
   suite still catches the same defects.
 - **Faster CI** ([#967](https://github.com/opencode-dotnet/opencode-sdk-dotnet/issues/967)).
+- **Less memory, more speed, and a check for both.** CI compares the memory of the most frequent
+  operations with a recorded baseline, a weekly run compares all of them, and every release is measured
+  against the one before. The goal: the SDK allocates nothing beyond the object that the application
+  receives. Live events come first.
 - **Two products on top of the SDK**, each in its own repository with its own roadmap:
   [opencode-mcp](https://github.com/opencode-dotnet/opencode-mcp), an MCP server (ADR-0030), and
   [opencode-agents-ai](https://github.com/opencode-dotnet/opencode-agents-ai), a provider for
