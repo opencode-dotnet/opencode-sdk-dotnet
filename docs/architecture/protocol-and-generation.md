@@ -154,6 +154,8 @@ evidence and may contain superseded positions.
   re-proves that membership at every refresh. Selected
   operations are listed in `tools/generation-profile.txt`; admitting an upstream operation adds its
   id there, along with its naming and owner curation rows.
+- `dotnet pack` reads the pending count of that marker (`Directory.Build.targets`): it refuses when an
+  operation is pending, when the count cannot be read, and when the marker is missing.
 
 ## Curation boundary
 
