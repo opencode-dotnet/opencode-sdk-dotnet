@@ -151,7 +151,47 @@ await Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken);
 ```
 
 `ConnectClientMcp` returns immediately, not after upgrade or tool registration. There is no public
-ready task or connection-state API. The server refuses a client name with characters other than
+ready task or connection-state API.
+
+**A prompt that you send right after it can run without your tools, and nothing reports that.** The
+server connects, asks for the tools and takes them over a little later, and sends no event for it. On one
+machine it took 45 to 490 ms. When the first prompt needs a tool, wait until a session lists it:
+
+```csharp
+#pragma warning disable OPENCODE001 // accept the experimental context usage
+// This session may use nothing but the tools of "catalog", so it lists them by name.
+var probe = (await client.Sessions.CreateSessionAsync(new SessionCreateRequest
+{
+    Title = "Waiting for tools",
+    Location = new LocationPublicRef { Directory = worktree },
+    Permissions = new[]
+    {
+        new PermissionRule { Action = "*", Resource = "*", Effect = PermissionEffect.Deny },
+        new PermissionRule { Action = "catalog_*", Resource = "*", Effect = PermissionEffect.Allow },
+    },
+}, cancellationToken: cancellationToken)).Session.Id;
+using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+limit.CancelAfter(TimeSpan.FromSeconds(10));
+try
+{
+    while (!(await client.Experimental.GetSessionContextUsageAsync(probe, cancellationToken: limit.Token))
+        .SessionContextUsage.Prompt.Tools.Any(tool => tool.Label == "catalog_lookup"))
+    {
+        await Task.Delay(TimeSpan.FromMilliseconds(250), limit.Token);
+    }
+}
+finally
+{
+    await client.Sessions.GetSessionClient(probe).RemoveAsync(cancellationToken: CancellationToken.None);
+}
+#pragma warning restore OPENCODE001
+```
+
+If the limit passes, the connection has failed: the server may be unreachable, or it refused the name.
+Do not look for the tool in your own session. In Code Mode, which is the default, the model gets one tool
+`execute` for all of yours, and their names are not in that list.
+
+The server refuses a client name with characters other than
 letters, digits, `_` and `-`, and replaces those characters in a tool name with `_`; the SDK adds no
 name validator. A tool is exposed as `<client name>_<tool name>`. Tools retain
 declaration order, and the first duplicate name answers a call.
