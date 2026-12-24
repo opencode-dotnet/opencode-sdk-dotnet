@@ -56,15 +56,18 @@ internal sealed class ServerSentEventReader
         _maxBufferBytes = (int)Math.Min(int.MaxValue, (3L * maxFrameCharacters) + 3);
     }
 
-    public IAsyncEnumerable<ServerSentEvent> ReadAsync(Stream stream, CancellationToken cancellationToken)
+    public IAsyncEnumerable<ServerSentEvent> ReadAsync(Stream stream, CancellationToken cancellationToken) =>
+        ReadAsync(stream, onActivity: null, cancellationToken);
+
+    public IAsyncEnumerable<ServerSentEvent> ReadAsync(Stream stream, Action? onActivity, CancellationToken cancellationToken)
     {
         // The guard runs on the call, not on the first enumeration.
         ArgumentNullException.ThrowIfNull(stream);
 
-        return ReadCoreAsync(stream, cancellationToken);
+        return ReadCoreAsync(stream, onActivity, cancellationToken);
     }
 
-    private async IAsyncEnumerable<ServerSentEvent> ReadCoreAsync(Stream stream,
+    private async IAsyncEnumerable<ServerSentEvent> ReadCoreAsync(Stream stream, Action? onActivity,
         [EnumeratorCancellation] CancellationToken cancellationToken)
     {
         ResetEnumeration();
@@ -104,6 +107,8 @@ internal sealed class ServerSentEventReader
                 {
                     break;
                 }
+
+                onActivity?.Invoke();
 
                 // Validate the whole arrival before dispatching anything from it, including ignored fields.
                 Validate(read, flush: false);

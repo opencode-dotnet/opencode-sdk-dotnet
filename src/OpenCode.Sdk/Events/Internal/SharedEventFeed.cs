@@ -154,14 +154,30 @@ internal sealed class SharedEventFeed(IEventAttemptSource attempts, TimeProvider
         PublishLocked(marker, work);
     });
 
-    public void Publish(EventSource source, IEvent item) => WithGate(work =>
+    /// <summary>The path of every event: the source's one runner reuses its work, and nothing is captured.</summary>
+    public void Publish(EventSource source, IEvent item)
     {
-        if (!IsDisposed && ReferenceEquals(_current, source))
+        var work = source.Publication;
+        try
         {
-            probe.OnPublication();
-            PublishLocked(item, work);
+            lock (Gate)
+            {
+                if (!IsDisposed && ReferenceEquals(_current, source))
+                {
+                    probe.OnPublication();
+                    PublishLocked(item, work);
+                }
+            }
         }
-    });
+        catch (Exception exception)
+        {
+            work.RecordFailure(exception);
+        }
+        finally
+        {
+            work.Run();
+        }
+    }
 
     public void RecordDrop(EventSource source, Exception failure, int attempt) => WithGate(work =>
     {

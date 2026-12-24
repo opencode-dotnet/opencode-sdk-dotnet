@@ -14,6 +14,9 @@ internal sealed class EventSource : IDisposable
     public EventSource() => Token = _stop.Token;
 
     public CancellationToken Token { get; }
+
+    /// <summary>The deferred work of one publication; only this source's runner uses it.</summary>
+    public AfterGate Publication { get; } = new();
     public Task? RunnerObservation { get; private set; }
     public Task? CancellationObservation { get; private set; }
     public AggregateException? CancellationFailure { get; private set; }

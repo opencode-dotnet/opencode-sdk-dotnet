@@ -173,7 +173,7 @@ public sealed class ClientMcpResponderTests
         await Assert.That(message.Root.ValueKind).IsEqualTo(expected);
         if (expected is JsonValueKind.Object)
         {
-            await Assert.That(Encoding.UTF8.GetString(await Responder().RespondAsync(message))).IsEqualTo(entry["response"]!.ToJsonString());
+            await Assert.That(Encoding.UTF8.GetString(await Responder().RespondAsync(message, System.Buffers.ArrayPool<byte>.Shared))).IsEqualTo(entry["response"]!.ToJsonString());
         }
     }
 

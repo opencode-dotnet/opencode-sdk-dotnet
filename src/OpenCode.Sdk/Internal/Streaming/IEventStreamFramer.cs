@@ -7,5 +7,5 @@ namespace OpenCode.Sdk.Internal;
 internal interface IEventStreamFramer
 {
     /// <summary>Reads the body as an event stream; one enumeration frames one body.</summary>
-    public IAsyncEnumerable<ServerSentEvent> ReadAsync(Stream stream, CancellationToken cancellationToken);
+    public IAsyncEnumerable<ServerSentEvent> ReadAsync(Stream stream, Action? onActivity, CancellationToken cancellationToken);
 }
