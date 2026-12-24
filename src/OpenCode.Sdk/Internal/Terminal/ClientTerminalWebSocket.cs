@@ -8,9 +8,10 @@ namespace OpenCode.Sdk.Internal;
 /// On modern targets the upgrade uses the caller's handler when supplied; downlevel targets
 /// keep the socket's own transport because they cannot accept an invoker. The
 /// Basic credential rides the upgrade request's <c>Authorization</c> header, which is the
-/// designed non-browser path: the API's authentication middleware skips credentials only for a
-/// URL carrying a ticket, and the SDK never mints a ticket for its own connection (a single-use
-/// credential in a URL that reaches logs is strictly worse than the header it already holds).
+/// designed non-browser path. The API's authentication middleware skips it for an upgrade with a
+/// ticket. For a terminal or client-hosted MCP the SDK never mints one (a single-use credential in a
+/// URL that reaches logs is strictly worse than the header it already holds). The browser tunnel
+/// needs one, and carries it in a header too.
 /// </summary>
 internal sealed class ClientTerminalWebSocket : ITerminalWebSocket
 {

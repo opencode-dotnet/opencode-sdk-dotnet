@@ -29,7 +29,6 @@ No release work is in progress. The next item is below.
    machine and lends its own files to every session, such as documents from a database, without a server
    password. It completes the coverage. The door is written; its package, `OpenCodeDotNet.Sdk.Machines`, waits
    for a last security review before it is published. Whether a machine also runs commands is not decided.
-2. The browser tunnel on servers with default settings, which offer an older, slower way instead.
 
 ## Alongside
 

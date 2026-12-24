@@ -22,9 +22,9 @@ internal sealed class ServerConfigSeed
         return this;
     }
 
-    internal ServerConfigSeed WithBrowserTunnel()
+    internal ServerConfigSeed WithBrowserTunnel(bool offered)
     {
-        _root["experimental"] = new JsonObject { ["browser_stream_tunnel"] = true };
+        _root["experimental"] = new JsonObject { ["browser_stream_tunnel"] = offered };
         return this;
     }
 

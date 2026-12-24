@@ -6,7 +6,7 @@ namespace OpenCode.Sdk.Internal;
 /// One stream inside the tunnel: what the server may still send, what it may still receive, and which half has
 /// ended. Members that say so run under <see cref="BrowserTunnelMultiplexer.Gate"/>.
 /// </summary>
-internal sealed class BrowserTunnelChannel(BrowserTunnelMultiplexer tunnel, uint id)
+internal sealed class BrowserTunnelChannel(BrowserTunnelMultiplexer tunnel, uint id) : IBrowserTunnelChannel
 {
     private readonly Queue<ArraySegment<byte>> _inbound = new();
     private readonly TaskCompletionSource<bool> _finished = NewSignal();

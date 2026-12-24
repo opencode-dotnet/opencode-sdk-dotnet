@@ -36,6 +36,13 @@ internal static class BrowserTunnelLimits
     /// <summary>How long the goodbye waits for a send in front of it: long enough for one that is just ending.</summary>
     public static readonly TimeSpan GoodbyeTimeout = TimeSpan.FromSeconds(1);
 
+    /// <summary>How much one write call of the older way carries.</summary>
+    public const int CallChunk = 64 * 1024;
+
+    public static readonly TimeSpan WriteTimeout = TimeSpan.FromSeconds(30);
+
+    public static readonly TimeSpan CloseTimeout = TimeSpan.FromSeconds(5);
+
     public static readonly TimeSpan HeartbeatInterval = TimeSpan.FromSeconds(25);
 
     public static readonly TimeSpan HeartbeatTimeout = TimeSpan.FromSeconds(60);

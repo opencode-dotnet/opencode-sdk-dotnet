@@ -5,17 +5,24 @@ namespace OpenCode.Sdk;
 
 /// <summary>
 /// An open browser tunnel: network connections that the opencode server makes on its side, each as a stream.
-/// Disposing it also detaches the browser from its session, unless a newer tunnel of the same browser took its place.
+/// Disposing it also detaches the browser from its session, unless a newer tunnel of the same browser took its place or
+/// the server does not offer the tunnel's WebSocket. Then each step of a stream is an RPC call instead.
 /// </summary>
 [Experimental("OPENCODE001", UrlFormat = "https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/experimental.md#opencode001")]
 public class BrowserTunnelConnection : IAsyncDisposable
 {
     private readonly Task? _completion;
-    private readonly BrowserTunnelMultiplexer? _tunnel;
+    private readonly IBrowserTunnel? _tunnel;
 
     internal BrowserTunnelConnection(ITerminalWebSocket socket, TimeProvider time)
     {
         _tunnel = new BrowserTunnelMultiplexer(socket, time);
+        _completion = _tunnel.Completion;
+    }
+
+    internal BrowserTunnelConnection(BrowserTunnelRpc rpc)
+    {
+        _tunnel = new BrowserTunnelCalls(rpc);
         _completion = _tunnel.Completion;
     }
 
@@ -27,6 +34,7 @@ public class BrowserTunnelConnection : IAsyncDisposable
     /// <summary>
     /// Gets a task that ends when the tunnel has ended: well after <see cref="DisposeAsync"/>, and otherwise with an
     /// <see cref="OpenCodeTransportException"/> that names the reason, such as another browser that took over the session.
+    /// Without the WebSocket the server tells nothing on its own: only disposal ends the task, and the next call fails.
     /// </summary>
     public virtual Task Completion => _completion ?? throw MockSeam.CreateError(nameof(BrowserTunnelConnection), nameof(Completion));
 
@@ -37,7 +45,7 @@ public class BrowserTunnelConnection : IAsyncDisposable
     /// <returns>The connection as a stream, which the caller disposes.</returns>
     /// <remarks>By default the server refuses protected local ports, such as its own, and private networks without a grant for this browser.</remarks>
     /// <exception cref="ArgumentException"><paramref name="host"/> is not a host name or an IP address in ASCII, or <paramref name="port"/> is out of range.</exception>
-    /// <exception cref="OpenCodeTransportException">The server refused or could not connect, 128 streams are open, or the tunnel has ended.</exception>
+    /// <exception cref="OpenCodeTransportException">The server refused or could not connect, as many streams are open as it takes (128, or 64 without the WebSocket), or the tunnel has ended.</exception>
     /// <exception cref="ObjectDisposedException">The tunnel was disposed.</exception>
     public virtual Task<BrowserTunnelStream> OpenStreamAsync(string host, int port, CancellationToken cancellationToken = default)
     {

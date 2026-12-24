@@ -58,16 +58,18 @@ public sealed class BrowserTunnelConnectorTests : IDisposable
     }
 
     [Test]
-    public async Task ConnectBrowserTunnelAsync_Should_Say_Why_The_Server_Does_Not_Offer_A_Tunnel()
+    [Arguments("Browser attachment is unavailable; its network connections were closed.")]
+    [Arguments("Browser stream tunnel is disabled")]
+    public async Task ConnectBrowserTunnelAsync_Should_Not_Take_The_Older_Way_After_Another_Refusal(string message)
     {
         using var client = Client();
         var connecting = client.Experimental.ConnectBrowserTunnelAsync(Options());
 
         await AnswerAsync(await _server.Listener.GetContextAsync().WaitAsync(HangGuard.Bound), 400,
-            """{"_tag":"RpcError","type":"unavailable","message":"Browser stream tunnel is disabled.","data":{}}""");
+            $$$"""{"_tag":"RpcError","type":"unavailable","message":"{{{message}}}","data":{}}""");
 
         var failure = await Assert.That(connecting.WaitAsync(HangGuard.Bound)).Throws<OpenCodeRpcException>();
-        await Assert.That(failure!.Message).IsEqualTo("Browser stream tunnel is disabled.");
+        await Assert.That(failure!.Message).IsEqualTo(message);
     }
 
     [Test]

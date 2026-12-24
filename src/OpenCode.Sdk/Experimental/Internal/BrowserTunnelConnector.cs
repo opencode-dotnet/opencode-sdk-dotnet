@@ -10,8 +10,8 @@ internal sealed class BrowserTunnelConnector(Pipeline pipeline, BrowserTunnelOpt
 {
     private const string Path = "/api/experimental/browser/tunnel";
 
-    private static readonly RpcMethod<BrowserTunnelTicketRequest, BrowserTunnelTicket> IssueTicket = new RpcDefinition("experimental.browser")
-        .Method("tunnel.ticket", BrowserTunnelJsonContext.Default.BrowserTunnelTicketRequest, BrowserTunnelJsonContext.Default.BrowserTunnelTicket);
+    /// <summary>How the plugin refuses a ticket when the server does not offer the WebSocket, as with default settings.</summary>
+    private const string NotOffered = "Browser stream tunnel is disabled.";
 
     private readonly ConnectionSnapshot _connection = pipeline.Connection;
 
@@ -19,9 +19,17 @@ internal sealed class BrowserTunnelConnector(Pipeline pipeline, BrowserTunnelOpt
     {
         // The ticket is bound to the location, so both requests have to name the same one.
         var location = LocationMerge.Resolve(options.Location, _connection.Location);
-        var request = new BrowserTunnelTicketRequest { SessionId = options.SessionId, ConnectionId = options.ConnectionId };
-        var ticket = await InTimeAsync(token => new RpcMethodCaller(new RpcClient(pipeline))
-            .CallAsync(IssueTicket, request, location, requestOptions: null, token), cancellationToken).ConfigureAwait(false);
+        var rpc = new BrowserTunnelRpc(pipeline, options, location);
+        BrowserTunnelTicket? ticket;
+        try
+        {
+            ticket = await rpc.IssueTicketAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (OpenCodeRpcException exception) when (exception.Message is NotOffered)
+        {
+            return new BrowserTunnelConnection(rpc);
+        }
+
         if (ticket is not { Protocol: BrowserTunnelFrameDecoder.Version, Path: Path })
         {
             throw new OpenCodeTransportException("The opencode server offered a browser tunnel that this SDK does not know.");
@@ -49,28 +57,11 @@ internal sealed class BrowserTunnelConnector(Pipeline pipeline, BrowserTunnelOpt
         }
     }
 
-    private Task<bool> UpgradeAsync(ClientTerminalWebSocket socket, Uri address, CancellationToken cancellationToken) => InTimeAsync(async token =>
+    private Task<bool> UpgradeAsync(ClientTerminalWebSocket socket, Uri address, CancellationToken cancellationToken) => BrowserTunnelDeadline.RunAsync(async token =>
     {
         await socket.ConnectAsync(address, options.SessionId, new BrowserTunnelUpgradeFailurePolicy(), token).ConfigureAwait(false);
         return true;
-    }, cancellationToken);
-
-    private async Task<T> InTimeAsync<T>(Func<CancellationToken, Task<T>> answer, CancellationToken cancellationToken)
-    {
-        using var timeout = TimedCancellation.Create(BrowserTunnelLimits.OpeningTimeout, _connection.Time);
-        using var either = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, timeout.Token);
-        try
-        {
-            return await answer(either.Token).ConfigureAwait(false);
-        }
-        catch (OperationCanceledException exception)
-        {
-            throw cancellationToken.IsCancellationRequested
-                ? FailureClassification.CallerCancellation(exception, exception.Message, cancellationToken)
-                : new OpenCodeTransportException(
-                    "The opencode server did not open the browser tunnel in time.", new TimeoutException(exception.Message, exception));
-        }
-    }
+    }, BrowserTunnelLimits.OpeningTimeout, _connection.Time, cancellationToken);
 
     private Dictionary<string, string> Headers(BrowserTunnelTicket ticket) => new(StringComparer.Ordinal)
     {

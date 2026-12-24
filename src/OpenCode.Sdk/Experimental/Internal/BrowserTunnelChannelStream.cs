@@ -1,7 +1,7 @@
 namespace OpenCode.Sdk.Internal;
 
 /// <summary>One channel of the tunnel as the stream that a caller holds.</summary>
-internal sealed class BrowserTunnelChannelStream(BrowserTunnelChannel channel) : BrowserTunnelStream
+internal sealed class BrowserTunnelChannelStream(IBrowserTunnelChannel channel) : BrowserTunnelStream
 {
     private bool _disposed;
 

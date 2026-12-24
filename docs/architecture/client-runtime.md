@@ -578,6 +578,14 @@ byte streams over one WebSocket. The connection, options, stream and extension m
 - **End.** `Completion` ends well only through `DisposeAsync`. Every other end, a close by the server
   included, fails it with an `OpenCodeTransportException` that names the reason. Upstream's `closed` never
   fails (maintainer's decision, 2026-12-23).
+- **Older way.** A server with `browser_stream_tunnel` off, the default of a release, refuses the ticket
+  with "Browser stream tunnel is disabled.". Only then, `BrowserTunnelCalls` makes one RPC call per step
+  (`tunnel.open`, `read`, `write`, `close`) behind the same public types, with the desktop's limits of 15,
+  no, 30 and 5 seconds. The server drops a connection whose write was interrupted and reports a clean end to
+  its reader, so a write without an answer fails the whole stream here, and an end that arrives during a
+  write waits for it. A read that its caller canceled stays, and the next read takes its answer, because
+  those bytes have left the server; the desktop can lose them. Disposal waits for the closing calls, but
+  does not detach the browser. `Completion` does not learn of a takeover.
 
 ### Machine link
 

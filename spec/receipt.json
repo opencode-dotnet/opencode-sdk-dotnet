@@ -1948,6 +1948,16 @@
       ]
     },
     {
+      "path": "packages/plugin-browser/src/tunnel-machine.ts",
+      "sha256": "db500586b03d850c26880277e3faf7bbc6a6b111b170bbe0185e7ddb75842d85",
+      "anchors": [
+        {
+          "text": "if (event.outcome === \u0022interrupted\u0022 || (entry.readEnded \u0026\u0026 (writeEnded || event.socketClosed)))",
+          "matched": true
+        }
+      ]
+    },
+    {
       "path": "packages/server/src/handlers/experimental/browser-tunnel.ts",
       "sha256": "b1da3ef620a0309396552fb72e11092210903dd2cf06f2965c47405bd5b0a6f8",
       "anchors": [
