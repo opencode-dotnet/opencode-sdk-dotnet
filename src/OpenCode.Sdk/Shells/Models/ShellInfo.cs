@@ -40,7 +40,7 @@ public sealed record ShellInfo
     public required string Shell { get; init; }
 
     /// <summary>
-    /// Gets the file value.
+    /// Absolute path of the file on the server that captures the combined standard output and standard error. The shell output operation reads it in pages.
     /// </summary>
     [JsonPropertyName("file")]
     public required string File { get; init; }
@@ -67,7 +67,7 @@ public sealed record ShellInfo
     public string? Signal { get; init; }
 
     /// <summary>
-    /// Gets the metadata value.
+    /// Tags that the caller supplied, echoed back on the shell and on its events. An empty object when the caller supplied none.
     /// </summary>
     [JsonPropertyName("metadata")]
     public required IReadOnlyDictionary<string, JsonElement> Metadata { get; init; }

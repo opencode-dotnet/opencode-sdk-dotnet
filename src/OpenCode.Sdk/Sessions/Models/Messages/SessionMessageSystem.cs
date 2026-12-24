@@ -35,13 +35,13 @@ public sealed record SessionMessageSystem : ISessionMessageInfo
     public string Type => "system";
 
     /// <summary>
-    /// Gets the text value.
+    /// The update text that the model sees, as it was when it was emitted.
     /// </summary>
     [JsonPropertyName("text")]
     public required string Text { get; init; }
 
     /// <summary>
-    /// Gets the description value.
+    /// A short human-readable summary for transcript display.
     /// </summary>
     [JsonPropertyName("description")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

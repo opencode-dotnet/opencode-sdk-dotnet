@@ -25,3 +25,4 @@ OpenCodeClient.FileSystem
 FileSystemClient
 OpenCodeClient.Integrations
 IntegrationsClient
+ShellInfo.File

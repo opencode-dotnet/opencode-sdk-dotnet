@@ -47,7 +47,7 @@ public sealed record SessionMessageAssistant : ISessionMessageInfo
     public required ModelRef Model { get; init; }
 
     /// <summary>
-    /// Gets the credential id value.
+    /// The stored credential that served the step. Unset for an environment key or an identity token.
     /// </summary>
     [JsonPropertyName("credentialID")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -81,7 +81,7 @@ public sealed record SessionMessageAssistant : ISessionMessageInfo
     public string? RawFinish { get; init; }
 
     /// <summary>
-    /// Gets the native value.
+    /// The provider&apos;s own data about the whole step, such as its reason for blocking a response.
     /// </summary>
     [JsonPropertyName("native")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

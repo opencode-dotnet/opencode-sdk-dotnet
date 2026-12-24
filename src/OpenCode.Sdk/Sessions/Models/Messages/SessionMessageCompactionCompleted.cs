@@ -61,7 +61,7 @@ public sealed record SessionMessageCompactionCompleted : ISessionMessageCompacti
     public string? CredentialId { get; init; }
 
     /// <summary>
-    /// Gets the native value.
+    /// The provider&apos;s own data. A compaction by the provider stores its replacement window in the entry <c>messages</c>, which is replayed instead of Summary.
     /// </summary>
     [JsonPropertyName("native")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

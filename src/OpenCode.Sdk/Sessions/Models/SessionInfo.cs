@@ -62,7 +62,7 @@ public sealed record SessionInfo
     public required TokenUsageInfo Tokens { get; init; }
 
     /// <summary>
-    /// Gets the outcome value.
+    /// Outcome of the last completed execution, recorded at Time.Idle. Absent until an execution has ended.
     /// </summary>
     [JsonPropertyName("outcome")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -96,7 +96,7 @@ public sealed record SessionInfo
     public IReadOnlyDictionary<string, JsonElement>? Metadata { get; init; }
 
     /// <summary>
-    /// Gets the permissions value.
+    /// Permission rules of the session. They are evaluated after the agent&apos;s rules; the last matching rule wins.
     /// </summary>
     [JsonPropertyName("permissions")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

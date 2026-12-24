@@ -4,7 +4,7 @@ using System.Text.Json.Serialization;
 
 namespace OpenCode.Sdk.Models;
 /// <summary>
-/// Represents a form when value.
+/// One visibility condition on a field. The key must name a field earlier in the form, and the value must match the type of that field. All conditions of a field must hold against the current answers for the field to be active; an unanswered referenced field makes its condition false. Against a multiselect answer, <c>eq</c> means that the selection includes the value and <c>neq</c> that it does not. Inactive fields are neither required nor answerable.
 /// </summary>
 public sealed record FormWhen
 {
