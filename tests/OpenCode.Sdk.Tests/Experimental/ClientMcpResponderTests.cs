@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -89,6 +90,32 @@ public sealed class ClientMcpResponderTests
         }
     }
 
+    /// <summary>
+    /// A long value is written in pieces of 4,096 characters. The bytes stay those of the whole value, also when a
+    /// surrogate pair, an escaped character or a lone surrogate stands where two pieces meet.
+    /// </summary>
+    [Test]
+    [Arguments("\U0001F600")]
+    [Arguments("\n\"")]
+    [Arguments("\uD83Dx")]
+    [Arguments("x\uDE00")]
+    public async Task RespondAsync_Should_Write_A_Long_Value_As_One_String(string middle)
+    {
+        var text = new string('a', 4095) + middle + new string('b', 9000);
+        var result = new ClientMcpToolResult { Content = [ClientMcpContent.FromText(text), ClientMcpContent.FromImage(text, "image/png")] };
+        var responder = Responder([new ClientMcpTool { Name = "lookup", Handler = (_, _) => Task.FromResult(result) }]);
+        var entry = Cases("content")[0]!;
+        var expected = entry["response"]!.DeepClone();
+        expected["result"] = new JsonObject
+        {
+            ["content"] = new JsonArray(
+                new JsonObject { ["type"] = "text", ["text"] = text },
+                new JsonObject { ["type"] = "image", ["data"] = text, ["mimeType"] = "image/png" }),
+        };
+
+        await Assert.That(await ReplyAsync(entry, responder)).IsEqualTo(expected.ToJsonString());
+    }
+
     [Test]
     [Arguments(false)]
     [Arguments(true)]
@@ -173,7 +200,7 @@ public sealed class ClientMcpResponderTests
         await Assert.That(message.Root.ValueKind).IsEqualTo(expected);
         if (expected is JsonValueKind.Object)
         {
-            await Assert.That(Encoding.UTF8.GetString(await Responder().RespondAsync(message))).IsEqualTo(entry["response"]!.ToJsonString());
+            await Assert.That(Encoding.UTF8.GetString(await Responder().RespondAsync(message, ArrayPool<byte>.Shared))).IsEqualTo(entry["response"]!.ToJsonString());
         }
     }
 

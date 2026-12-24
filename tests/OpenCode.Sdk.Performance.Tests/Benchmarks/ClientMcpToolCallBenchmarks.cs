@@ -62,6 +62,7 @@ public class ClientMcpToolCallBenchmarks : IAsyncDisposable
         _socket = new MessageSocket();
         _connection = new ClientMcpConnection(options, TimeProvider.System, () => _socket, static (socket, _) => Task.FromResult(socket));
 
+        _socket.CopyNext = true;
         var sent = await _socket.ExchangeAsync(Request).ConfigureAwait(false);
         if (!sent.AsSpan().SequenceEqual(Fixture.Bytes))
         {
@@ -119,12 +120,16 @@ public class ClientMcpToolCallBenchmarks : IAsyncDisposable
 
     /// <summary>
     /// An open connection that delivers a message when the benchmark hands it one and hands back
-    /// what is sent. It keeps the sender's array and copies nothing.
+    /// what is sent. It keeps the sender's array and copies nothing, unless setup asks for one copy to read:
+    /// the SDK clears its array after the send and rents it again.
     /// </summary>
     private sealed class MessageSocket : ITerminalWebSocket
     {
         private readonly Channel<byte[]> _received = Channel.CreateUnbounded<byte[]>();
         private readonly Channel<ArraySegment<byte>> _sent = Channel.CreateUnbounded<ArraySegment<byte>>();
+
+        /// <summary>Gets or sets whether the next message is copied before the sender takes its array back.</summary>
+        public bool CopyNext { get; set; }
 
         public WebSocketCloseStatus? CloseStatus => null;
 
@@ -146,7 +151,8 @@ public class ClientMcpToolCallBenchmarks : IAsyncDisposable
 
         public Task SendAsync(ArraySegment<byte> buffer, WebSocketMessageType messageType, CancellationToken cancellationToken)
         {
-            _ = _sent.Writer.TryWrite(buffer);
+            _ = _sent.Writer.TryWrite(CopyNext ? new ArraySegment<byte>([.. buffer]) : buffer);
+            CopyNext = false;
             return Task.CompletedTask;
         }
 

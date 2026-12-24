@@ -4,8 +4,8 @@
 .NET 10.0	BlobContent/SendRawRequestAsync [Fixture=blob-1m]	936	2
 .NET 10.0	ClientConstruction/ConstructAndDisposeClient	3224	2
 .NET 10.0	ClientConstruction/RegisterBuildResolveClientAndDisposeProvider	17753	2
-.NET 10.0	ClientMcpToolCall/CallToolAsync [Fixture=text-100]	9677	2
-.NET 10.0	ClientMcpToolCall/CallToolAsync [Fixture=text-256k]	1040052	2
+.NET 10.0	ClientMcpToolCall/CallToolAsync [Fixture=text-100]	3918	2
+.NET 10.0	ClientMcpToolCall/CallToolAsync [Fixture=text-256k]	3918	2
 .NET 10.0	ClientMcpToolCall/ExchangeWithoutSdkAsync [Fixture=text-100]	376	2
 .NET 10.0	ClientMcpToolCall/ExchangeWithoutSdkAsync [Fixture=text-256k]	376	2
 .NET 10.0	Config/AdaptSuccess [Fixture=catalog-8x24]	881184	2
@@ -287,8 +287,8 @@
 .NET 11.0	BlobContent/SendRawRequestAsync [Fixture=blob-1m]	872	2
 .NET 11.0	ClientConstruction/ConstructAndDisposeClient	3232	2
 .NET 11.0	ClientConstruction/RegisterBuildResolveClientAndDisposeProvider	17737	2
-.NET 11.0	ClientMcpToolCall/CallToolAsync [Fixture=text-100]	9657	2
-.NET 11.0	ClientMcpToolCall/CallToolAsync [Fixture=text-256k]	1800621	2
+.NET 11.0	ClientMcpToolCall/CallToolAsync [Fixture=text-100]	3848	3
+.NET 11.0	ClientMcpToolCall/CallToolAsync [Fixture=text-256k]	3848	3
 .NET 11.0	ClientMcpToolCall/ExchangeWithoutSdkAsync [Fixture=text-100]	375	2
 .NET 11.0	ClientMcpToolCall/ExchangeWithoutSdkAsync [Fixture=text-256k]	375	2
 .NET 11.0	Config/AdaptSuccess [Fixture=catalog-8x24]	791232	2
@@ -570,8 +570,8 @@
 .NET Framework 4.7.2	BlobContent/SendRawRequestAsync [Fixture=blob-1m]	2110	2
 .NET Framework 4.7.2	ClientConstruction/ConstructAndDisposeClient	6070	2
 .NET Framework 4.7.2	ClientConstruction/RegisterBuildResolveClientAndDisposeProvider	21933	2
-.NET Framework 4.7.2	ClientMcpToolCall/CallToolAsync [Fixture=text-100]	12692	2
-.NET Framework 4.7.2	ClientMcpToolCall/CallToolAsync [Fixture=text-256k]	4123809	2
+.NET Framework 4.7.2	ClientMcpToolCall/CallToolAsync [Fixture=text-100]	6100	2
+.NET Framework 4.7.2	ClientMcpToolCall/CallToolAsync [Fixture=text-256k]	6100	2
 .NET Framework 4.7.2	ClientMcpToolCall/ExchangeWithoutSdkAsync [Fixture=text-100]	724	2
 .NET Framework 4.7.2	ClientMcpToolCall/ExchangeWithoutSdkAsync [Fixture=text-256k]	724	2
 .NET Framework 4.7.2	Config/AdaptSuccess [Fixture=catalog-8x24]	907127	2
