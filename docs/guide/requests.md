@@ -562,8 +562,9 @@ members are also epoch milliseconds as upstream's writers produce them at the pi
 (`double` or `long`, as the schema declares). A `CredentialOAuth.Expires` value of `0` means
 no expiry time is recorded. It does not tell you whether the credential is usable.
 
-`VoiceWebSocketTransport.ExpiresAt` is provider-specific in upstream's implementation at the pin
-(Gemini and direct WebSocket connections use seconds).
+`VoiceWebSocketTransport.ExpiresAt` is in **seconds** since the Unix epoch. At the pin, upstream
+computes seconds for Gemini and direct WebSocket connections, and passes on the value of OpenAI and
+xAI, which is in seconds too.
 `PersistentPtyHandoff.ExpiresAt` is milliseconds since the Unix epoch, as upstream's daemon writes
 it at the pin.
 

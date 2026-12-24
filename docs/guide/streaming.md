@@ -119,7 +119,7 @@ static async Task<IReadOnlyList<IEvent>> AnswerAsksAsync(
     await session.PromptAsync(new SessionPromptRequest { Text = prompt }, cancellationToken: token).ConfigureAwait(false);
     var observed = new List<IEvent>();
     var pending = new HashSet<string>();
-    var rejectedSessions = new HashSet<string>();
+    var rejected = false;
     while (await events.MoveNextAsync().ConfigureAwait(false))
     {
         var current = events.Current;
@@ -155,12 +155,11 @@ static async Task<IReadOnlyList<IEvent>> AnswerAsksAsync(
                     }, cancellationToken: token).ConfigureAwait(false);
                     if (ask.Data.Action != "shell")
                     {
-                        rejectedSessions.Add(created.Session.Id);
+                        rejected = true;
                     }
                     replies.Add((ask.Data.Id, "succeeded"));
                 }
-                catch (OpenCodeApiException error) when (error.Error is PermissionNotFoundError
-                    && rejectedSessions.Contains(created.Session.Id))
+                catch (OpenCodeApiException error) when (error.Error is PermissionNotFoundError && rejected)
                 {
                     // An earlier Reject may have settled this ask from the same message.
                     replies.Add((ask.Data.Id, "absorbed"));
