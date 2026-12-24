@@ -14,17 +14,17 @@ internal sealed class JsonElementDictionaryJsonConverter : JsonConverter<IReadOn
             throw new JsonException("A JsonElement dictionary must be an object.");
         }
 
-        var dictionary = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
         var probe = reader;
         if (probe.Read() && probe.TokenType == JsonTokenType.EndObject)
         {
             reader = probe;
-            return dictionary;
+            return new Dictionary<string, JsonElement>(StringComparer.Ordinal);
         }
 
         // Each value retains the shared document, bounded by the dictionary's own JSON, to avoid a
         // separate document and copy for every entry.
         var root = JsonElement.ParseValue(ref reader);
+        var dictionary = new Dictionary<string, JsonElement>(root.GetPropertyCount(), StringComparer.Ordinal);
         foreach (var property in root.EnumerateObject())
         {
             if (options.AllowDuplicateProperties)
@@ -46,12 +46,27 @@ internal sealed class JsonElementDictionaryJsonConverter : JsonConverter<IReadOn
         ArgumentNullException.ThrowIfNull(value);
         ArgumentNullException.ThrowIfNull(options);
         writer.WriteStartObject();
-        foreach (var entry in value)
+        if (value is Dictionary<string, JsonElement> dictionary)
         {
-            writer.WritePropertyName(entry.Key);
-            entry.Value.WriteTo(writer);
+            foreach (var entry in dictionary) // What Read makes: walked as itself, it needs no enumerator on the heap.
+            {
+                WriteEntry(writer, entry);
+            }
+        }
+        else
+        {
+            foreach (var entry in value)
+            {
+                WriteEntry(writer, entry);
+            }
         }
 
         writer.WriteEndObject();
+    }
+
+    private static void WriteEntry(Utf8JsonWriter writer, KeyValuePair<string, JsonElement> entry)
+    {
+        writer.WritePropertyName(entry.Key);
+        entry.Value.WriteTo(writer);
     }
 }

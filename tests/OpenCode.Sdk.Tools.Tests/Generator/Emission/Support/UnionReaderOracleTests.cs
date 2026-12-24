@@ -184,8 +184,9 @@ public sealed class UnionReaderOracleTests(PinnedBinding pinned)
         var names = plan.ReaderArms.Values.SelectMany(static arms => arms).ToHashSet(StringComparer.Ordinal);
         await Assert.That(rows.Where(row => row.IsSeed && names.Contains(row.RootType)).Select(static row => row.RootType + "/" + row.UnionType)
                 .Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal))
-            .IsEquivalentTo(plan.Unions.SelectMany(union => union.Variants.Where(arm => names.Contains(arm.TypeName, StringComparer.Ordinal))
-                .Select(arm => arm.TypeName + "/" + union.Name)).Order(StringComparer.Ordinal), CollectionOrdering.Matching);
+            .IsEquivalentTo(plan.Unions.SelectMany(union => union.Variants.Select(static arm => arm.TypeName)
+                .Concat(union.PrefixVariant is { } prefix ? [prefix.TypeName] : []).Where(names.Contains)
+                .Select(name => name + "/" + union.Name)).Order(StringComparer.Ordinal), CollectionOrdering.Matching);
     }
 
     [Test]

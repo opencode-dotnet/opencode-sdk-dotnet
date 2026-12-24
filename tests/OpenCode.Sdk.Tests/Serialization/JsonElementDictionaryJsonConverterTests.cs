@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using System.Text;
 using System.Text.Json;
 using OpenCode.Sdk.Internal;
@@ -202,6 +203,19 @@ public sealed class JsonElementDictionaryJsonConverterTests
         var written = _serializer.Serialize(request);
 
         await Assert.That(written).IsEqualTo(_fixtures.LoadJson("Serialization.json-element-dictionary-write-expected.json"));
+    }
+
+    /// <summary>An application can give a dictionary of its own kind; it is written as one that was read.</summary>
+    [Test]
+    public async Task Write_Should_Write_Every_Entry_Of_Another_Kind_Of_Dictionary()
+    {
+        var request = _serializer.Deserialize<SessionCreateRequest>(_fixtures.LoadJson("Serialization.json-element-dictionary-write-input.json"));
+
+        var other = new ReadOnlyDictionary<string, JsonElement>(request.Metadata.Value!.ToDictionary(static entry => entry.Key, static entry => entry.Value, StringComparer.Ordinal));
+
+        var written = _serializer.Serialize(request with { Metadata = other });
+
+        await Assert.That(written).IsEqualTo(_serializer.Serialize(request));
     }
 
     private static string RawTextOf(string key) =>

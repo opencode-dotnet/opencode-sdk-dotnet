@@ -236,6 +236,7 @@
 /Debug/Models/DebugHeapDumpMemory.cs linguist-generated
 /Events/EventSubscribeRequest.cs linguist-generated
 /Events/Internal/EventJsonConverter.cs linguist-generated
+/Events/Internal/EventRpcJsonReader.cs linguist-generated
 /Events/Internal/EventServerConnectedJsonReader.cs linguist-generated
 /Events/Internal/EventSubscribeResponseStreamAdapter.cs linguist-generated
 /Events/Internal/EventTypeJsonConverter.cs linguist-generated
