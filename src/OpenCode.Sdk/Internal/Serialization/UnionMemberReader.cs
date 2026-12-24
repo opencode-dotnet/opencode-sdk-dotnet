@@ -21,8 +21,16 @@ internal static class UnionMemberReader
     {
 #if NET11_0_OR_GREATER
         var info = options.GetTypeInfo<T>();
-#else
+#elif NET
         var info = (JsonTypeInfo<T>)options.GetTypeInfo(typeof(T));
+#else
+        // On .NET Framework, GetTypeInfo reads a struct's attributes again on each call, 700 to 900 bytes a member.
+        // Threads that ask first together store the same answer; the last one stays.
+        var info = LastInfo<T>.Value;
+        if (!ReferenceEquals(info?.Options, options))
+        {
+            LastInfo<T>.Value = info = (JsonTypeInfo<T>)options.GetTypeInfo(typeof(T));
+        }
 #endif
         return ((JsonConverter<T>)info.Converter).Read(ref reader, typeof(T), options);
     }
@@ -45,4 +53,11 @@ internal static class UnionMemberReader
         return JsonSerializer.Deserialize(ref reader, (JsonTypeInfo<T>)special.GetTypeInfo(typeof(T)));
 #endif
     }
+
+#if !NET
+    private static class LastInfo<T>
+    {
+        internal static JsonTypeInfo<T>? Value { get; set; }
+    }
+#endif
 }
