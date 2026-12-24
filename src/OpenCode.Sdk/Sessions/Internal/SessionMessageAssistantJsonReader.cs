@@ -191,7 +191,7 @@ internal static class SessionMessageAssistantJsonReader
             throw new JsonException("A non-nullable member was null.");
         }
 
-        state.value0 = reader.GetString();
+        state.value0 = SharedStrings.Read(ref reader);
         state.present0 |= 1UL;
         return true;
     }
@@ -224,7 +224,7 @@ internal static class SessionMessageAssistantJsonReader
             throw new JsonException("A non-nullable member was null.");
         }
 
-        state.value3 = reader.GetString();
+        state.value3 = SharedStrings.Read(ref reader);
         state.present0 |= 4UL;
         return true;
     }
@@ -245,7 +245,7 @@ internal static class SessionMessageAssistantJsonReader
     private static bool ReadCredentialId(ref Utf8JsonReader reader, ref State state, JsonSerializerOptions _)
     {
         AdvanceToValue(ref reader);
-        state.value5 = reader.TokenType == JsonTokenType.Null ? default : reader.GetString();
+        state.value5 = reader.TokenType == JsonTokenType.Null ? default : SharedStrings.Read(ref reader);
         return true;
     }
 
@@ -279,7 +279,7 @@ internal static class SessionMessageAssistantJsonReader
     private static bool ReadRawFinish(ref Utf8JsonReader reader, ref State state, JsonSerializerOptions _)
     {
         AdvanceToValue(ref reader);
-        state.value9 = reader.TokenType == JsonTokenType.Null ? default : reader.GetString();
+        state.value9 = reader.TokenType == JsonTokenType.Null ? default : SharedStrings.Read(ref reader);
         return true;
     }
 

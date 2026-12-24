@@ -130,7 +130,7 @@ internal static class SessionMessageLocationSwitchedJsonReader
             throw new JsonException("A non-nullable member was null.");
         }
 
-        state.value0 = reader.GetString();
+        state.value0 = SharedStrings.Read(ref reader);
         state.present0 |= 1UL;
         return true;
     }
@@ -158,14 +158,14 @@ internal static class SessionMessageLocationSwitchedJsonReader
     private static bool ReadProjectId(ref Utf8JsonReader reader, ref State state, JsonSerializerOptions _)
     {
         AdvanceToValue(ref reader);
-        state.value3 = reader.TokenType == JsonTokenType.Null ? default : reader.GetString();
+        state.value3 = reader.TokenType == JsonTokenType.Null ? default : SharedStrings.Read(ref reader);
         return true;
     }
 
     private static bool ReadSubpath(ref Utf8JsonReader reader, ref State state, JsonSerializerOptions _)
     {
         AdvanceToValue(ref reader);
-        state.value4 = reader.TokenType == JsonTokenType.Null ? default : reader.GetString();
+        state.value4 = reader.TokenType == JsonTokenType.Null ? default : SharedStrings.Read(ref reader);
         return true;
     }
 

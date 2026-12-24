@@ -109,7 +109,7 @@ internal static class EventServerConnectedJsonReader
             throw new JsonException("A non-nullable member was null.");
         }
 
-        state.value0 = reader.GetString();
+        state.value0 = SharedStrings.Read(ref reader);
         state.present0 |= 1UL;
         return true;
     }

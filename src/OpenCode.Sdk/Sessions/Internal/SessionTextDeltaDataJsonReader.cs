@@ -109,7 +109,7 @@ internal static class SessionTextDeltaDataJsonReader
             throw new JsonException("A non-nullable member was null.");
         }
 
-        state.value0 = reader.GetString();
+        state.value0 = SharedStrings.Read(ref reader);
         state.present0 |= 1UL;
         return true;
     }
@@ -122,7 +122,7 @@ internal static class SessionTextDeltaDataJsonReader
             throw new JsonException("A non-nullable member was null.");
         }
 
-        state.value1 = reader.GetString();
+        state.value1 = SharedStrings.Read(ref reader);
         state.present0 |= 2UL;
         return true;
     }
@@ -148,7 +148,7 @@ internal static class SessionTextDeltaDataJsonReader
             throw new JsonException("A non-nullable member was null.");
         }
 
-        state.value3 = reader.GetString();
+        state.value3 = SharedStrings.Read(ref reader);
         state.present0 |= 8UL;
         return true;
     }

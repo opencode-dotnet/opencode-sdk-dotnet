@@ -137,7 +137,7 @@ internal static class ProjectUpdatedDataJsonReader
             throw new JsonException("A non-nullable member was null.");
         }
 
-        state.value0 = reader.GetString();
+        state.value0 = SharedStrings.Read(ref reader);
         state.present0 |= 1UL;
         return true;
     }
@@ -150,7 +150,7 @@ internal static class ProjectUpdatedDataJsonReader
             throw new JsonException("A non-nullable member was null.");
         }
 
-        state.value1 = reader.GetString();
+        state.value1 = SharedStrings.Read(ref reader);
         state.present0 |= 2UL;
         return true;
     }
@@ -158,14 +158,14 @@ internal static class ProjectUpdatedDataJsonReader
     private static bool ReadVcs(ref Utf8JsonReader reader, ref State state, JsonSerializerOptions _)
     {
         AdvanceToValue(ref reader);
-        state.value2 = reader.TokenType == JsonTokenType.Null ? default : reader.GetString();
+        state.value2 = reader.TokenType == JsonTokenType.Null ? default : SharedStrings.Read(ref reader);
         return true;
     }
 
     private static bool ReadName(ref Utf8JsonReader reader, ref State state, JsonSerializerOptions _)
     {
         AdvanceToValue(ref reader);
-        state.value3 = reader.TokenType == JsonTokenType.Null ? default : reader.GetString();
+        state.value3 = reader.TokenType == JsonTokenType.Null ? default : SharedStrings.Read(ref reader);
         return true;
     }
 

@@ -77,7 +77,7 @@ internal static class VcsBranchUpdatedDataJsonReader
     private static bool ReadBranch(ref Utf8JsonReader reader, ref State state, JsonSerializerOptions _)
     {
         AdvanceToValue(ref reader);
-        state.value0 = reader.TokenType == JsonTokenType.Null ? default : reader.GetString();
+        state.value0 = reader.TokenType == JsonTokenType.Null ? default : SharedStrings.Read(ref reader);
         return true;
     }
 }

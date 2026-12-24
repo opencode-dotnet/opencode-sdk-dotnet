@@ -137,7 +137,7 @@ internal static class SessionMessageShellJsonReader
             throw new JsonException("A non-nullable member was null.");
         }
 
-        state.value0 = reader.GetString();
+        state.value0 = SharedStrings.Read(ref reader);
         state.present0 |= 1UL;
         return true;
     }
@@ -170,7 +170,7 @@ internal static class SessionMessageShellJsonReader
             throw new JsonException("A non-nullable member was null.");
         }
 
-        state.value3 = reader.GetString();
+        state.value3 = SharedStrings.Read(ref reader);
         state.present0 |= 4UL;
         return true;
     }
@@ -183,7 +183,7 @@ internal static class SessionMessageShellJsonReader
             throw new JsonException("A non-nullable member was null.");
         }
 
-        state.value4 = reader.GetString();
+        state.value4 = SharedStrings.Read(ref reader);
         state.present0 |= 8UL;
         return true;
     }
@@ -204,7 +204,7 @@ internal static class SessionMessageShellJsonReader
     private static bool ReadExit(ref Utf8JsonReader reader, ref State state, JsonSerializerOptions _)
     {
         AdvanceToValue(ref reader);
-        state.value6 = reader.TokenType == JsonTokenType.Null ? default(double?) : reader.TokenType == JsonTokenType.String ? reader.GetString() switch
+        state.value6 = reader.TokenType == JsonTokenType.Null ? default(double?) : reader.TokenType == JsonTokenType.String ? SharedStrings.Read(ref reader) switch
         {
             "NaN" => double.NaN,
             "Infinity" => double.PositiveInfinity,
