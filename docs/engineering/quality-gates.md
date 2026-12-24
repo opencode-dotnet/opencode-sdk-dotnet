@@ -484,6 +484,11 @@ often it waits: CI's Intel and AMD machines were up to 16% apart. The rows with 
 event path meanwhile. When the cost of live events is repaired, measure the row again, and give it a
 normal tolerance on each runtime where waiting no longer allocates.
 
+`ClientMcpToolCall/CallToolAsync [text-256k]` has 100% on .NET 10 and .NET 11, because the shared pool
+there keeps arrays for each thread: a pool thread that joins during the measurement makes its own nine,
+1.08 MB together, which is 0.5 to 1.1 KB per call. The row guards only that the cost does not grow with
+the answer, which would add at least 256 KB per call; `text-100` guards the fixed cost of a call at 2 to 3%.
+
 The SDK guard selects changes under `src/`, `tools/OpenCode.Sdk.Tools/`, `spec/` and the performance
 project, plus `tools/curation.json`, `tools/generation-profile.txt`, the shared `BenchmarkExitPolicy.cs`,
 `GeneratorPeakMemoryPolicy.cs`, `tests/Directory.Build.props`, `Directory.Build.props`,
