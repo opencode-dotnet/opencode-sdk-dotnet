@@ -18,6 +18,11 @@ Nightly builds of `master` are on
   `experimental.browser_stream_tunnel` switched on. It is experimental (`OPENCODE001`). The
   [guide](docs/guide/experimental.md#browser-tunnel) shows how to use it with `HttpClient`.
 
+### 🔧 Changes
+
+- Live events allocate less memory. An event that one subscriber reads costs 128 bytes less on .NET 10 and
+  .NET 11, and about 180 bytes less on .NET Framework.
+
 ## [2.2.2] - 2026-12-23
 
 **`2.2.2` pins opencode `2.6.7`, up from `2.6.6`.** opencode ended three experiments, so this patch
