@@ -12,9 +12,6 @@ internal sealed class ClientMcpResponder(ClientMcpOptions options)
 {
     private const int InitialBytes = 1024;
 
-    /// <summary>The JSON writer reserves up to six bytes for each character of a value at once, so a long value goes in pieces.</summary>
-    private const int PieceCharacters = 4096;
-
     private readonly ClientMcpTool[] _tools = [.. options.Tools.Select(static tool => tool with { InputSchema = tool.InputSchema?.Clone() })];
 
     /// <summary>Answers one request in an array rented from the pool, which the caller owns.</summary>
@@ -134,12 +131,14 @@ internal sealed class ClientMcpResponder(ClientMcpOptions options)
             if (part.Type is "text")
             {
                 writer.WriteString("type", "text");
-                WriteInPieces(writer, "text", part.Text);
+                writer.WritePropertyName("text");
+                JsonStringPieces.Write(writer, part.Text);
             }
             else
             {
                 writer.WriteString("type", "image");
-                WriteInPieces(writer, "data", part.Data);
+                writer.WritePropertyName("data");
+                JsonStringPieces.Write(writer, part.Data);
                 writer.WriteString("mimeType", part.MimeType);
             }
 
@@ -153,25 +152,6 @@ internal sealed class ClientMcpResponder(ClientMcpOptions options)
         }
 
         writer.WriteEndObject();
-    }
-
-    private static void WriteInPieces(Utf8JsonWriter writer, string name, string? value)
-    {
-        writer.WritePropertyName(name);
-        if (value is null || value.Length <= PieceCharacters)
-        {
-            writer.WriteStringValue(value);
-            return;
-        }
-
-        var rest = value.AsSpan();
-        while (rest.Length > PieceCharacters)
-        {
-            writer.WriteStringValueSegment(rest[..PieceCharacters], isFinalSegment: false);
-            rest = rest[PieceCharacters..];
-        }
-
-        writer.WriteStringValueSegment(rest, isFinalSegment: true);
     }
 
     private static async Task<ClientMcpToolResult> InvokeAsync(JsonElement args, ClientMcpToolContext context, ClientMcpTool tool)
