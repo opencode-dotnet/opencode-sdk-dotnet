@@ -55,7 +55,7 @@ internal sealed class BrowserTunnelForwarder : IDisposable
                 // A client can leave before it is accepted. Any other error stays, such as a system without free handles: the
                 // port closes, so that whoever waits for it fails with this reason, and the next request opens another one.
                 Refusal = exception;
-                IsListening = exception is SocketException { SocketErrorCode: SocketError.ConnectionReset };
+                IsListening = HasClientLeft(exception);
             }
         }
 
@@ -122,6 +122,9 @@ internal sealed class BrowserTunnelForwarder : IDisposable
             await remote.DisposeAsync().ConfigureAwait(false);
         }
     }
+
+    private static bool HasClientLeft(Exception exception) =>
+        exception is SocketException { SocketErrorCode: SocketError.ConnectionReset or SocketError.ConnectionAborted };
 
     /// <summary>What a socket, a stream or a listener throws that was closed in the middle of its work.</summary>
     private static bool IsClosed(Exception exception) =>
