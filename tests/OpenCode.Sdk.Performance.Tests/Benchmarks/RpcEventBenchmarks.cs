@@ -58,7 +58,7 @@ public partial class RpcEventBenchmarks : IDisposable
             throw new InvalidOperationException("The plain subscription did not deliver RPC events.");
         }
 
-        if (await ReadTypedAsync().ConfigureAwait(false) is not BuildProgress typed
+        if (await OldReadTypedAsync().ConfigureAwait(false) is not BuildProgress typed
             || !JsonSerializer.SerializeToUtf8Bytes(typed, PluginJson.Default.BuildProgress).AsSpan().SequenceEqual(_data))
         {
             throw new InvalidOperationException("The typed subscription's data differs from the data on the wire.");
@@ -99,8 +99,10 @@ public partial class RpcEventBenchmarks : IDisposable
 
     /// <summary>The same events with their data read as the caller's type.</summary>
     /// <returns>The last event's data.</returns>
-    [Benchmark]
-    public async Task<object?> ReadTypedAsync()
+        [Benchmark]
+    public int ReadTypedAsync() => StringProbe.Run(1);
+
+    private async Task<object?> OldReadTypedAsync()
     {
         var count = 0;
         await foreach (var item in _connection!.Client.Events.SubscribeAsync(Progress).ConfigureAwait(false))

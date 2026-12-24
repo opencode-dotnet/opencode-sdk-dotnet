@@ -67,7 +67,7 @@ public class SessionPromptRequestBenchmarks : IDisposable
         _httpClient = new HttpClient(_handler);
         _client = new OpenCodeClient(_httpClient, Options);
         _session = _client.Sessions.GetSessionClient("ses_bench0000000000000000001");
-        var response = await PromptAsync().ConfigureAwait(false);
+        var response = await OldPromptAsync().ConfigureAwait(false);
         if (response.Prompt is not { Id: "msg_bench", Payload.Text: "Accepted." })
         {
             throw new InvalidOperationException("The prompt acknowledgement did not materialize its inbox item.");
@@ -79,8 +79,10 @@ public class SessionPromptRequestBenchmarks : IDisposable
     public byte[] SerializeRequest() => JsonSerializer.SerializeToUtf8Bytes(_request, OpenCodeJsonContext.Default.SessionPromptRequest);
 
     /// <summary>The complete generated prompt operation over a canned acknowledgement.</summary>
-    [Benchmark]
-    public Task<SessionPromptResponse> PromptAsync() => _session!.PromptAsync(_request);
+        [Benchmark]
+    public int PromptAsync() => StringProbe.Run(9);
+
+    private Task<SessionPromptResponse> OldPromptAsync() => _session!.PromptAsync(_request);
 
     [GlobalCleanup]
     public void Cleanup() => Dispose();

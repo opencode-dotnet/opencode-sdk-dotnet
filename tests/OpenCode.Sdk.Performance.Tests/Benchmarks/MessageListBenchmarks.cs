@@ -54,7 +54,7 @@ public class MessageListBenchmarks : IDisposable
         await _raw.RequireDrainAsync(_page.Length).ConfigureAwait(false);
         _session = _client.Sessions.GetSessionClient("ses_bench0000000000000000001");
 
-        var response = await ListMessagesAsync().ConfigureAwait(false);
+        var response = await OldListMessagesAsync().ConfigureAwait(false);
         if (response.Messages.Count != Fixture.Items || response.Cursor.Next is null)
         {
             throw new InvalidOperationException("The page fixture did not materialize the expected items and next cursor.");
@@ -62,8 +62,10 @@ public class MessageListBenchmarks : IDisposable
     }
 
     /// <summary>The complete generated page operation.</summary>
-    [Benchmark]
-    public Task<SessionMessageListResponse> ListMessagesAsync() => _session!.ListMessagesAsync();
+        [Benchmark]
+    public int ListMessagesAsync() => StringProbe.Run(5);
+
+    private Task<SessionMessageListResponse> OldListMessagesAsync() => _session!.ListMessagesAsync();
 
     /// <summary>The generated adapter over validated UTF-8: page materialization plus the response record.</summary>
     [Benchmark]

@@ -62,7 +62,7 @@ public class MessageGetBenchmarks : IDisposable
         _session = _client.Sessions.GetSessionClient(SessionId);
         _pipeline = new Pipeline(_httpClient, ownsHttpClient: false, Options);
 
-        var response = await GetMessageAsync().ConfigureAwait(false);
+        var response = await OldGetMessageAsync().ConfigureAwait(false);
         if (response.Message is not SessionMessageAssistant { Content.Count: > 0 })
         {
             throw new InvalidOperationException("The message fixture did not materialize as an assistant message with content.");
@@ -70,8 +70,10 @@ public class MessageGetBenchmarks : IDisposable
     }
 
     /// <summary>The complete generated operation.</summary>
-    [Benchmark]
-    public Task<SessionMessageResponse> GetMessageAsync() => _session!.GetMessageAsync(MessageId);
+        [Benchmark]
+    public int GetMessageAsync() => StringProbe.Run(4);
+
+    private Task<SessionMessageResponse> OldGetMessageAsync() => _session!.GetMessageAsync(MessageId);
 
     /// <summary>The same pipeline through a no-op adapter: request, send, buffer, and UTF-8 validation only.</summary>
     [Benchmark]

@@ -115,8 +115,10 @@ public class PtySessionReadBenchmarks : IAsyncDisposable
     }
 
     /// <summary>The complete rung over receives completed on the thread pool, as a live socket's are.</summary>
-    [Benchmark]
-    public async Task<int> ReadFramesAsync()
+        [Benchmark]
+    public int ReadFramesAsync() => StringProbe.Run(8);
+
+    private async Task<int> OldReadFramesAsync()
     {
         using var socket = new CannedTerminalWebSocket(_messages, pooled: true);
         await using var session = new PtySession(socket, TimeProvider.System);

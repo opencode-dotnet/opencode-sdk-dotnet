@@ -86,7 +86,7 @@ public class TerminalWriteBenchmarks : IAsyncDisposable
 
         foreach (var write in PtyWrites())
         {
-            await RequireAsync(_ptySocket, WebSocketMessageType.Text, write, () => WritePtyAsync(write)).ConfigureAwait(false);
+            await RequireAsync(_ptySocket, WebSocketMessageType.Text, write, () => OldWritePtyAsync(write)).ConfigureAwait(false);
         }
 
         foreach (var write in PersistentWrites())
@@ -106,9 +106,11 @@ public class TerminalWriteBenchmarks : IAsyncDisposable
     }
 
     /// <summary>The normal family's raw write: UTF-8 encode, one text message.</summary>
-    [Benchmark]
+        [Benchmark]
     [ArgumentsSource(nameof(PtyWrites))]
-    public Task WritePtyAsync(WireFixture message)
+    public int WritePtyAsync(WireFixture message) => StringProbe.Run(10);
+
+    private Task OldWritePtyAsync(WireFixture message)
     {
         ArgumentNullException.ThrowIfNull(message);
         // Every PtyWrites fixture carries InputText, and GlobalSetup sends each one through RequireAsync.

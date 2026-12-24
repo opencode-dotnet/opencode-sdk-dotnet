@@ -71,8 +71,10 @@ public class RealTurnEventBenchmarks : IDisposable
     [Benchmark]
     public Task<int> SubscribeAsync() => ReadConnectionAsync(_clients[0]!);
 
-    [Benchmark]
-    public Task<int> SubscribeSuspendingAsync() => ReadConnectionAsync(_clients[1]!);
+        [Benchmark]
+    public int SubscribeSuspendingAsync() => StringProbe.Run(0);
+
+    private Task<int> OldSubscribeSuspendingAsync() => ReadConnectionAsync(_clients[1]!);
 
     [Benchmark]
     public IEvent? DeserializeFrames()

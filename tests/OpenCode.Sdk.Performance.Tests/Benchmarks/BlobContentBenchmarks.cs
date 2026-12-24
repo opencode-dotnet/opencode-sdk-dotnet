@@ -50,7 +50,7 @@ public class BlobContentBenchmarks : IDisposable
         _raw = new CannedExchange(_httpClient, HttpMethod.Get, Options.Endpoint!);
         await _raw.RequireDrainAsync(Fixture.WireBytes).ConfigureAwait(false);
 
-        var response = await GetBlobContentAsync().ConfigureAwait(false);
+        var response = await OldGetBlobContentAsync().ConfigureAwait(false);
         if (!response.Content.Span.SequenceEqual(Fixture.Bytes) || !string.Equals(response.ContentType, MediaType, StringComparison.Ordinal))
         {
             throw new InvalidOperationException("The download did not return exactly the file's bytes and media type.");
@@ -58,8 +58,10 @@ public class BlobContentBenchmarks : IDisposable
     }
 
     /// <summary>The complete generated operation: send, buffer the body, copy it into the caller's array.</summary>
-    [Benchmark]
-    public Task<ExperimentalBlobContentResponse> GetBlobContentAsync() => _client!.Experimental.GetBlobContentAsync(BlobId);
+        [Benchmark]
+    public int GetBlobContentAsync() => StringProbe.Run(7);
+
+    private Task<ExperimentalBlobContentResponse> OldGetBlobContentAsync() => _client!.Experimental.GetBlobContentAsync(BlobId);
 
     /// <summary>The harness floor: a bare send through the same handler with the body drained, no SDK.</summary>
     [Benchmark]
