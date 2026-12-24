@@ -1,4 +1,5 @@
 using System.Net.Http.Headers;
+using System.Net.WebSockets;
 
 namespace OpenCode.Sdk.Internal;
 
@@ -45,4 +46,16 @@ internal sealed class ConnectionSnapshot
 
     /// <summary>Gets the client's clock for waits and deadlines outside the HTTP policies.</summary>
     public TimeProvider Time { get; }
+
+    /// <summary>Wraps the caller's fresh socket, which keeps its own transport, or a new one that uses the caller's handler.</summary>
+    /// <param name="factory">The caller's factory, or null for a socket of the SDK.</param>
+    /// <param name="headers">The handshake headers beside the credential.</param>
+    /// <param name="onDisposed">Observes the disposal of the socket.</param>
+    /// <returns>The unconnected socket, which carries the credential.</returns>
+    public ClientTerminalWebSocket CreateSocket(Func<ClientWebSocket>? factory, IReadOnlyDictionary<string, string>? headers = null,
+        Action<ClientWebSocket>? onDisposed = null) =>
+        factory is null
+            ? new ClientTerminalWebSocket(Authorization, headers, onDisposed, HttpHandler)
+            : new ClientTerminalWebSocket(factory() ?? throw new InvalidOperationException("The WebSocketFactory returned null."),
+                Authorization, headers, onDisposed);
 }

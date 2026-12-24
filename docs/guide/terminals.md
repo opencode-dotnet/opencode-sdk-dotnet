@@ -385,6 +385,10 @@ your request or credential was wrong, not that the daemon is missing.
 
 Normal PTYs are unaffected and work on all supported platforms.
 
+**A socket of your own.** `WebSocketFactory` on both options supplies the connection's socket, for example to
+check the server's certificate on .NET 9 and earlier. See
+[supplying a handler](connection-modes.md#-supplying-a-handler).
+
 ## 🎫 Connect tokens
 
 Both families expose `CreateConnectTokenAsync`, which mints a short-lived single-use ticket for

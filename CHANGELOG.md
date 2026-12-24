@@ -18,6 +18,10 @@ Nightly builds of `master` are on
   `experimental.browser_stream_tunnel` switched on, and also works without. It is experimental (`OPENCODE001`). The
   [guide](docs/guide/experimental.md#browser-tunnel) shows how to use it. `CreateHandler()` gives you an `HttpClient`
   that works through the tunnel, on .NET Framework too.
+- **A socket of your own for terminals.** `PtyConnectOptions`, `PersistentPtyConnectOptions` and
+  `BrowserTunnelOptions` take a `WebSocketFactory`, as `ClientMcpOptions` already did. On .NET 9 and earlier, where a
+  terminal does not use your `HttpHandler`, it is the place to check the server's certificate or to set a proxy. The
+  [guide](docs/guide/connection-modes.md#-supplying-a-handler) has an example, and says what to do on .NET Framework.
 
 ### 🔧 Changes
 

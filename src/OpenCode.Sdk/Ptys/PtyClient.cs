@@ -102,7 +102,8 @@ public class PtyClient
         Raw.CreateConnectTokenAsync(request, xOpencodeTicket: PtyTicketHeader.Sentinel, requestOptions, cancellationToken);
 
     /// <summary>
-    /// Opens the PTY's live WebSocket session. The upgrade uses
+    /// Opens the PTY's live WebSocket session. The upgrade uses the socket of
+    /// <see cref="PtyConnectOptions.WebSocketFactory"/> when that is set. Otherwise it uses
     /// <see cref="OpenCodeClientOptions.HttpHandler"/>, when set, on modern targets, but its own
     /// transport on downlevel targets. The client's Basic credential rides the upgrade
     /// request's <c>Authorization</c> header — the designed non-browser path — and the SDK never
@@ -117,7 +118,7 @@ public class PtyClient
     /// The upgrade was refused or never completed. A platform that cannot construct the
     /// underlying <see cref="System.Net.WebSockets.ClientWebSocket"/> (pre-Windows-8) maps here
     /// too, naming the platform as the cause, rather than escaping as a raw
-    /// <see cref="PlatformNotSupportedException"/>.
+    /// <see cref="PlatformNotSupportedException"/>. What a factory of the caller throws comes through unchanged.
     /// </exception>
     /// <remarks>
     /// Operation <c>pty.connect</c>: <c>GET /api/pty/{ptyID}/connect</c>.
@@ -131,9 +132,9 @@ public class PtyClient
         ClientTerminalWebSocket socket;
         try
         {
-            socket = new ClientTerminalWebSocket(connection.Authorization, connection.HttpHandler);
+            socket = connection.CreateSocket(options?.WebSocketFactory);
         }
-        catch (PlatformNotSupportedException exception)
+        catch (PlatformNotSupportedException exception) when (options?.WebSocketFactory is null)
         {
             throw new OpenCodeTransportException(
                 $"The opencode PTY '{ptyId}' WebSocket could not be constructed on this platform.", exception);

@@ -51,8 +51,9 @@ public sealed class OpenCodeClientOptions
     /// On .NET Framework, and on .NET 9 and earlier, terminals, client-hosted MCP and the browser tunnel do not
     /// use this handler. Its proxy, credentials, cookies and client certificates have no effect on them, and code
     /// in front of it does not run. <b>Its certificate callback is not asked for them: they connect to every
-    /// server whose certificate the system trusts, and send it the password.</b> On .NET Framework,
-    /// <c>ServicePointManager.ServerCertificateValidationCallback</c> is asked, for the whole process.
+    /// server whose certificate the system trusts, and send it the password.</b> Their options take a
+    /// <c>WebSocketFactory</c> for a socket that you set up yourself. .NET Framework has no certificate callback on a
+    /// socket; there <c>ServicePointManager.ServerCertificateValidationCallback</c> is asked, for the whole process.
     /// </remarks>
     public HttpMessageHandler? HttpHandler { get; set; }
 

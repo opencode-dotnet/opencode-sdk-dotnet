@@ -220,8 +220,12 @@ public sealed class BrowserTunnelCallsTests : IDisposable
 
     private async Task<BrowserTunnelConnection> ConnectAsync()
     {
-        var connecting = new BrowserTunnelConnector(_pipeline, new BrowserTunnelOptions { SessionId = "ses_1", ConnectionId = "browser-1" })
-            .ConnectAsync(CancellationToken.None);
+        var connecting = new BrowserTunnelConnector(_pipeline, new BrowserTunnelOptions
+        {
+            SessionId = "ses_1",
+            ConnectionId = "browser-1",
+            WebSocketFactory = () => throw new InvalidOperationException("The calls need no socket."),
+        }).ConnectAsync(CancellationToken.None);
         (await _plugin.NextAsync("ticket")).Refuse("Browser stream tunnel is disabled.");
         return await connecting.WaitAsync(HangGuard.Bound);
     }

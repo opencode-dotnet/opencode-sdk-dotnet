@@ -49,9 +49,12 @@ upstream's behaviour. Each one is listed, with its reason, in the section it con
   | Progress window, cancellation, disposal, status walls, errors, SSE framing/reconnect, buffering, headers | SDK |
 
   Terminal and default client-MCP upgrades use the same handler on `net10.0` and `net11.0`, through
-  a non-owning invoker. A caller's client-MCP `WebSocketFactory` socket keeps its own transport.
-  Recorded divergence: on both sockets, `net472` and `netstandard2.0` keep their own transport because they
-  cannot accept an invoker; revisit if those assets gain that API.
+  a non-owning invoker. A socket from a caller's `WebSocketFactory` keeps its own transport on every
+  target. Terminals, client MCP and the browser tunnel take one, as upstream's clients let the caller
+  supply the socket (`packages/client/src/solid/pty.ts:52,79` and `packages/client/src/mcp.ts:11,72` at
+  the pin); upstream's `fetch` option has no effect on a socket either. Without a factory, `net472` and
+  `netstandard2.0` keep the socket's own transport because they cannot accept an invoker; revisit if
+  those assets gain that API.
 - The idle timeout keeps the transport from reusing a socket the server has already closed. The
   pinned server sets `keepAliveTimeout` to 60 000 ms (`packages/server/src/process.ts:262-264` at
   the pin) and advertises the HTTP/1.1 hint `Keep-Alive: timeout=60`

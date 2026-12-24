@@ -38,9 +38,9 @@ internal sealed class BrowserTunnelConnector(Pipeline pipeline, BrowserTunnelOpt
         ClientTerminalWebSocket socket;
         try
         {
-            socket = new ClientTerminalWebSocket(_connection.Authorization, Headers(ticket), onDisposed: null, _connection.HttpHandler);
+            socket = _connection.CreateSocket(options.WebSocketFactory, Headers(ticket));
         }
-        catch (PlatformNotSupportedException exception)
+        catch (PlatformNotSupportedException exception) when (options.WebSocketFactory is null)
         {
             throw new OpenCodeTransportException("The opencode browser tunnel could not be constructed on this platform.", exception);
         }
