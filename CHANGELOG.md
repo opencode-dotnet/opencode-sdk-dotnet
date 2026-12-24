@@ -49,6 +49,9 @@ Nightly builds of `master` are on
   timeout or lost its client just as it went on reading the answer, it could go on with the part that had arrived.
   A cut JSON answer then failed as invalid JSON; an answer that is not JSON, such as a sound, could come back cut
   without an error. Such a call now reports the cancellation, the timeout or the disposed client.
+- On .NET Framework, a terminal that the server refuses says why. The exception names the HTTP status, as on
+  .NET 10, so a wrong password (401) and a missing terminal (404) are told apart. The same holds for client-hosted
+  MCP and the browser tunnel.
 
 ### 📚 Documentation
 

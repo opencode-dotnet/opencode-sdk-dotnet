@@ -102,6 +102,7 @@ public sealed class ClientTerminalWebSocketTests
         await Assert.That(handler.Requests).IsEmpty();
         await Assert.That(fallback.Requests.Single().Headers["Upgrade"]).IsEqualTo("websocket");
         await Assert.That(failure!.InnerException).IsTypeOf<WebSocketException>();
+        await Assert.That(failure.Message).Contains("404");
 #endif
         client.Dispose();
         await Assert.That(handler.IsDisposed).IsFalse();
@@ -134,6 +135,7 @@ public sealed class ClientTerminalWebSocketTests
         await Assert.That(failure!.Message).IsEqualTo(RecordingUpgradeFailurePolicy.Message);
         await Assert.That(policy.Calls).IsEqualTo(1);
         await Assert.That(policy.MappedTerminalId).IsEqualTo(TerminalId);
+        await Assert.That(policy.MappedStatus).IsNull();
     }
 
     /// <summary>Records what the adapter handed the upgrade-failure seam.</summary>
@@ -147,10 +149,13 @@ public sealed class ClientTerminalWebSocketTests
 
         public string? MappedTerminalId { get; private set; }
 
+        public int? MappedStatus { get; private set; }
+
         public OpenCodeTransportException Map(WebSocketException exception, int? status, string terminalId)
         {
             Calls++;
             MappedTerminalId = terminalId;
+            MappedStatus = status;
             return new OpenCodeTransportException(Message, exception);
         }
     }

@@ -291,9 +291,9 @@ resolves the message's network window from those carried traits.
   has no response spine, so it cannot ride ADR-0007's envelope machinery: the transport plane is the
   honest channel and every case throws `OpenCodeTransportException` naming the PTY and the cause.
   Modern targets read the status from `ClientWebSocket.HttpStatusCode` (enabled by
-  `CollectHttpResponseDetails`); `net472` and `netstandard2.0` cannot report it, so the failure
-  names the connect context instead of guessing a status. `platform-and-packaging.md` owns the
-  target-framework detail.
+  `CollectHttpResponseDetails`), and .NET Framework carries it in the inner `WebException`. The
+  `netstandard2.0` asset on .NET cannot read it, so there the failure names the connect context
+  instead of guessing a status. `platform-and-packaging.md` owns the target-framework detail.
 - **Frames.** Server output rides text frames and decodes as `PtyOutputFrame`. The one binary
   control frame is a `0x00` marker byte followed by UTF-8 JSON `{"cursor": n}`, sent once after
   replay, and decodes as `PtyCursorFrame`; a control body that is not a JSON object carrying an
