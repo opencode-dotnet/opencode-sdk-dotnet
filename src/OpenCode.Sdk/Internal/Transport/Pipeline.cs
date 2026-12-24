@@ -302,18 +302,39 @@ internal sealed class Pipeline : IDisposable
         }
     }
 
-    private async Task<TResponse> ExecuteCoreAsync<TResponse>(OperationRequest request, ResponseAdapter<TResponse> adapter,
+    private Task<TResponse> ExecuteCoreAsync<TResponse>(in OperationRequest request, ResponseAdapter<TResponse> adapter,
         CancellationToken cancellationToken)
         where TResponse : OpenCodeResponse
     {
-        _lifetime.ThrowIfDisposed();
-        request.Validate();
-        ArgumentNullException.ThrowIfNull(adapter);
+        // Not async: the send does not need the description, and a state machine would carry it through the wait. A refusal still arrives with the task.
+        PipelineMessage? message = null;
+        try
+        {
+            _lifetime.ThrowIfDisposed();
+            request.Validate();
+            ArgumentNullException.ThrowIfNull(adapter);
 
-        // Refused before sending: an undefined value must never silently pick an error channel.
-        var errorBehavior = ErrorBehaviorPolicy.Resolve(request.Options);
+            // Refused before sending: an undefined value must never silently pick an error channel.
+            var errorBehavior = ErrorBehaviorPolicy.Resolve(request.Options);
+            message = _exchange.CreateMessage(request, bufferBody: true, request.Options?.NetworkTimeout, cancellationToken);
+            var sending = SendAsync(message, adapter, errorBehavior);
+            message = null;
+            return sending;
+        }
+        catch (Exception exception)
+        {
+            return Task.FromException<TResponse>(exception);
+        }
+        finally
+        {
+            message?.Dispose();
+        }
+    }
 
-        using (var message = _exchange.CreateMessage(request, bufferBody: true, request.Options?.NetworkTimeout, cancellationToken))
+    private async Task<TResponse> SendAsync<TResponse>(PipelineMessage message, ResponseAdapter<TResponse> adapter, ErrorBehavior errorBehavior)
+        where TResponse : OpenCodeResponse
+    {
+        using (message)
         {
             await _exchange.SendThroughPoliciesAsync(message).ConfigureAwait(false);
             var adapted = ResponseMaterializer.Materialize(message, adapter);
