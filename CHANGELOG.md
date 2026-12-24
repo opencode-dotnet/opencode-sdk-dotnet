@@ -45,6 +45,9 @@ Nightly builds of `master` are on
 
 - `SessionInfoTime.Busy` and `Idle` say what they mean: `Busy` is the start of the most recent execution, and
   while it runs, `Idle` still holds the end of the one before. The metadata of a session says who inherits it.
+- `SessionInfo.Outcome` says that it is the outcome of the last completed execution, and `SessionInfo.Permissions`
+  that its rules come after the agent's and the last matching rule wins. Eleven more descriptions of sessions,
+  shells, agents and forms say what the value means, such as `SessionStructuredError.RetryAfterMs`.
 
 ## [2.2.2] - 2026-12-23
 

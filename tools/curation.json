@@ -2371,6 +2371,193 @@
         { "location": "packages/core/src/session/blob.ts:313", "excerpt": "/** Adds each kept ref's blob size and dimensions to files decoded from {@link keepRefs} or {@link keepInboxRefs}. */" },
         { "location": "packages/core/src/session/blob.ts:323", "excerpt": "      ...(blob.height === null ? {} : { height: blob.height })," }
       ]
+    },
+    {
+      "type": "SessionInfo",
+      "member": "Outcome",
+      "summary": "Outcome of the last completed execution, recorded at Time.Idle. Absent until an execution has ended.",
+      "reason": "Upstream documents this declaration in its schema source, which the OpenAPI projection does not carry.",
+      "sources": [
+        {
+          "location": "packages/schema/src/session.ts:44",
+          "excerpt": "  /** Outcome of the last completed execution, recorded at `time.idle`. Absent until a run reaches a terminal transition. */"
+        }
+      ]
+    },
+    {
+      "type": "SessionInfo",
+      "member": "Permissions",
+      "summary": "Permission rules of the session. They are evaluated after the agent's rules; the last matching rule wins.",
+      "reason": "Upstream documents this declaration in its schema source, which the OpenAPI projection does not carry.",
+      "sources": [
+        {
+          "location": "packages/schema/src/session.ts:60",
+          "excerpt": "  /** Evaluated after the agent's rules; the last matching rule wins. */"
+        }
+      ]
+    },
+    {
+      "type": "SessionMessageAssistant",
+      "member": "CredentialId",
+      "summary": "The stored credential that served the step. Unset for an environment key or an identity token.",
+      "reason": "Upstream documents this declaration in its schema source, which the OpenAPI projection does not carry.",
+      "sources": [
+        {
+          "location": "packages/schema/src/session-message.ts:231",
+          "excerpt": "  /** The stored credential that served the step. Unset for an environment key or an identity token. */"
+        }
+      ]
+    },
+    {
+      "type": "SessionMessageAssistant",
+      "member": "Native",
+      "summary": "The provider's own data about the whole step, such as its reason for blocking a response.",
+      "reason": "Upstream documents this declaration in its schema source, which the OpenAPI projection does not carry.",
+      "sources": [
+        {
+          "location": "packages/schema/src/session-message.ts:242",
+          "excerpt": "  /** Step-level native data, such as a provider's reason for blocking a response. */"
+        }
+      ]
+    },
+    {
+      "type": "SessionMessageAssistantTime",
+      "member": "FirstToken",
+      "summary": "Time the provider streamed the first output token, before the rest of the response, in milliseconds since the Unix epoch.",
+      "reason": "Upstream documents the member in its schema only; the codec declares the unit.",
+      "sources": [
+        {
+          "location": "packages/schema/src/session-message.ts:250",
+          "excerpt": "    /** When the provider streamed the first output token, before the rest of the response. */"
+        },
+        {
+          "location": "packages/schema/src/schema.ts:39",
+          "excerpt": "    encode: SchemaGetter.transform((value) => DateTime.toEpochMillis(value)),"
+        }
+      ]
+    },
+    {
+      "type": "SessionMessageCompactionCompleted",
+      "member": "Native",
+      "summary": "The provider's own data. A compaction by the provider stores its replacement window in the entry `messages`, which is replayed instead of Summary.",
+      "reason": "Upstream documents this declaration in its schema source, which the OpenAPI projection does not carry.",
+      "sources": [
+        {
+          "location": "packages/schema/src/session-message.ts:283",
+          "excerpt": "  /** A provider compaction stores its replacement window in `native.messages`, replayed instead of `summary`. */"
+        }
+      ]
+    },
+    {
+      "type": "SessionMessageSystem",
+      "member": "Text",
+      "summary": "The update text that the model sees, as it was when it was emitted.",
+      "reason": "Upstream documents this declaration in its schema source, which the OpenAPI projection does not carry.",
+      "sources": [
+        {
+          "location": "packages/schema/src/session-message.ts:107",
+          "excerpt": "  /** The model-facing update text, frozen at emit time. */"
+        }
+      ]
+    },
+    {
+      "type": "SessionMessageSystem",
+      "member": "Description",
+      "summary": "A short human-readable summary for transcript display.",
+      "reason": "Upstream documents this declaration in its schema source, which the OpenAPI projection does not carry.",
+      "sources": [
+        {
+          "location": "packages/schema/src/session-message.ts:109",
+          "excerpt": "  /** A short human-readable summary for transcript display. */"
+        }
+      ]
+    },
+    {
+      "type": "SessionStructuredError",
+      "member": "RetryAfterMs",
+      "summary": "How long the provider asked to wait before trying again, in milliseconds, counted from when the failure was recorded.",
+      "reason": "Upstream documents this declaration in its schema source, which the OpenAPI projection does not carry.",
+      "sources": [
+        {
+          "location": "packages/schema/src/session-error.ts:12",
+          "excerpt": "  /** How long the provider asked to wait before trying again, counted from when the failure was recorded. */"
+        }
+      ]
+    },
+    {
+      "type": "ShellInfo",
+      "member": "File",
+      "summary": "Absolute path of the file on the server that captures the combined standard output and standard error. The shell output operation reads it in pages.",
+      "reason": "Upstream documents this declaration in its schema source, which the OpenAPI projection does not carry.",
+      "sources": [
+        {
+          "location": "packages/schema/src/shell.ts:47",
+          "excerpt": "  // Absolute path of the file capturing combined stdout/stderr. Page through it via `output`."
+        }
+      ]
+    },
+    {
+      "type": "ShellInfo",
+      "member": "Metadata",
+      "summary": "Tags that the caller supplied, echoed back on the shell and on its events. An empty object when the caller supplied none.",
+      "reason": "Upstream documents this declaration in its schema source, which the OpenAPI projection does not carry.",
+      "sources": [
+        {
+          "location": "packages/schema/src/shell.ts:36",
+          "excerpt": "// Opaque caller-supplied tags echoed back on Info and events. The Shell service never interprets"
+        },
+        {
+          "location": "packages/schema/src/shell.ts:52",
+          "excerpt": "  // Always present; defaults to an empty object when the creator supplies no metadata."
+        }
+      ]
+    },
+    {
+      "type": "AgentInfo",
+      "member": "Instructions",
+      "summary": "Added to the default prompt while the agent is selected, without replacing it as System does. A text is introduced as this agent's instructions, and the model is told when they stop applying. A pair of texts is sent exactly as written: Selected while the agent is selected, Unselected once when the session switches away.",
+      "reason": "Upstream documents this declaration in its schema source, which the OpenAPI projection does not carry.",
+      "sources": [
+        {
+          "location": "packages/schema/src/agent.ts:30",
+          "excerpt": "   * Added to the default prompt while the agent is selected, without replacing it like `system`. A string is"
+        },
+        {
+          "location": "packages/schema/src/agent.ts:31",
+          "excerpt": "   * introduced as this agent's instructions, and core tells the model when they stop applying. `{ selected, unselected }`"
+        },
+        {
+          "location": "packages/schema/src/agent.ts:32",
+          "excerpt": "   * sends both texts exactly as written: `selected` while the agent is selected, `unselected` once when the session"
+        },
+        {
+          "location": "packages/schema/src/agent.ts:33",
+          "excerpt": "   * switches away."
+        }
+      ]
+    },
+    {
+      "type": "FormWhen",
+      "summary": "One visibility condition on a field. The key must name a field earlier in the form, and the value must match the type of that field. All conditions of a field must hold against the current answers for the field to be active; an unanswered referenced field makes its condition false. Against a multiselect answer, `eq` means that the selection includes the value and `neq` that it does not. Inactive fields are neither required nor answerable.",
+      "reason": "Upstream documents this declaration in its schema source, which the OpenAPI projection does not carry.",
+      "sources": [
+        {
+          "location": "packages/schema/src/form.ts:28",
+          "excerpt": "// One visibility condition on a field. A field's `when` is a list of conditions that must all"
+        },
+        {
+          "location": "packages/schema/src/form.ts:30",
+          "excerpt": "// - `value` must match the referenced field's type; against a multiselect answer, `eq` means"
+        },
+        {
+          "location": "packages/schema/src/form.ts:32",
+          "excerpt": "// - An unanswered referenced field makes the condition false for both ops."
+        },
+        {
+          "location": "packages/schema/src/form.ts:33",
+          "excerpt": "// - `key` must reference a field defined earlier in the form's field list."
+        }
+      ]
     }
   ],
   "sessionScopedEvent": {

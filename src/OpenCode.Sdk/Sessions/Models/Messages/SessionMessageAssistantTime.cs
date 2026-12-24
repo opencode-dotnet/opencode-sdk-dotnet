@@ -15,7 +15,7 @@ public sealed record SessionMessageAssistantTime
     public required double Created { get; init; }
 
     /// <summary>
-    /// Gets the first token value.
+    /// Time the provider streamed the first output token, before the rest of the response, in milliseconds since the Unix epoch.
     /// </summary>
     [JsonPropertyName("firstToken")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

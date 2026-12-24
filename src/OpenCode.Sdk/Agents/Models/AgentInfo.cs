@@ -41,7 +41,7 @@ public sealed record AgentInfo
     public string? System { get; init; }
 
     /// <summary>
-    /// Gets the instructions value.
+    /// Added to the default prompt while the agent is selected, without replacing it as System does. A text is introduced as this agent&apos;s instructions, and the model is told when they stop applying. A pair of texts is sent exactly as written: Selected while the agent is selected, Unselected once when the session switches away.
     /// </summary>
     [JsonPropertyName("instructions")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

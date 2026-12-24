@@ -35,7 +35,7 @@ public sealed record SessionStructuredError
     public SessionStructuredErrorResponse? Response { get; init; }
 
     /// <summary>
-    /// Gets the retry after ms value.
+    /// How long the provider asked to wait before trying again, in milliseconds, counted from when the failure was recorded.
     /// </summary>
     [JsonPropertyName("retryAfterMs")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
