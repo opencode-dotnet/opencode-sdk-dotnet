@@ -80,11 +80,16 @@ public sealed class LoopbackUpgradeListenerTests
 
     private static async Task AssertStartsOnTheNextPortAsync(int blocked)
     {
-        var next = EnsureServiceContext.ReserveUnguardedPort(LoopbackPortReservation.Hold);
-        var ports = new Queue<int>([blocked, next]);
-        using var scenario = new LoopbackUpgradeListener(ports.Dequeue);
+        // Another process can take a reserved port before the listener does, so the supply goes on after the blocked one.
+        var asked = new List<int>();
+        using var scenario = new LoopbackUpgradeListener(() =>
+        {
+            asked.Add(asked.Count is 0 ? blocked : EnsureServiceContext.ReserveUnguardedPort(LoopbackPortReservation.Hold));
+            return asked[^1];
+        });
         await Assert.That(() => scenario.Listener).ThrowsNothing();
-        await Assert.That(new Uri(scenario.Listener.Prefixes.Single()).Port).IsEqualTo(next);
+        await Assert.That(asked.Count).IsGreaterThan(1);
+        await Assert.That(new Uri(scenario.Listener.Prefixes.Single()).Port).IsEqualTo(asked[^1]);
         await Assert.That(scenario.Listener.IsListening).IsTrue();
     }
 
