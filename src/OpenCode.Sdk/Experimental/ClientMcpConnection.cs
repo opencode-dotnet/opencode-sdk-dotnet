@@ -99,7 +99,7 @@ public sealed class ClientMcpConnection : IAsyncDisposable
         {
             var socket = await _upgrade(prepared, _lifetime.Token).ConfigureAwait(false);
             var core = new TerminalSocketCore<ClientMcpMessage>(socket, new ClientMcpFrameDecoder(), new ClientMcpClosePolicy(_name),
-                typeof(ClientMcpConnection), _time, label: "MCP")
+                typeof(ClientMcpConnection), _time, ResponseBufferingPolicy.DefaultPool, label: "MCP")
             { SendTimeout = Timeout.InfiniteTimeSpan };
             await using var coreDisposal = core.ConfigureAwait(false);
             var dispatch = new ClientMcpDispatch(core, _responder, ResetBackoff);
