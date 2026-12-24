@@ -26,6 +26,9 @@ internal sealed class BrowserTunnelForwarder : IDisposable
 
     public int Port { get; }
 
+    /// <summary>Gets whether the port still takes connections.</summary>
+    public bool IsListening { get; private set; } = true;
+
     /// <summary>Gets why the last connection failed. The client only sees that its own one closed.</summary>
     public Exception? Refusal { get; private set; }
 
@@ -41,7 +44,7 @@ internal sealed class BrowserTunnelForwarder : IDisposable
 
     private async Task AcceptAsync()
     {
-        while (!_stopped.IsCancellationRequested)
+        while (IsListening)
         {
             try
             {
@@ -49,10 +52,14 @@ internal sealed class BrowserTunnelForwarder : IDisposable
             }
             catch (Exception exception) when (IsClosed(exception))
             {
-                // The listener stopped, or a client left before it was accepted.
+                // A client can leave before it is accepted. Any other error stays, such as a system without free handles: the
+                // port closes, so that whoever waits for it fails with this reason, and the next request opens another one.
                 Refusal = exception;
+                IsListening = exception is SocketException { SocketErrorCode: SocketError.ConnectionReset };
             }
         }
+
+        _listener.Stop();
     }
 
     private async Task ForwardAsync(TcpClient client)

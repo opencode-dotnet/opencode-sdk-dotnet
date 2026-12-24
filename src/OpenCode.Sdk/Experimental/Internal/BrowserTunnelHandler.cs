@@ -152,10 +152,10 @@ internal sealed class BrowserTunnelHandler : DelegatingHandler
         {
             ObjectDisposedException.ThrowIf(_disposed, this);
             var target = (Host: address.IdnHost, address.Port);
-            if (!_forwarders.TryGetValue(target, out var forwarder))
+            if (!_forwarders.TryGetValue(target, out var forwarder) || !forwarder.IsListening)
             {
-                forwarder = new BrowserTunnelForwarder(token => _open(target.Host, target.Port, token));
-                _forwarders.Add(target, forwarder);
+                forwarder?.Dispose();
+                _forwarders[target] = forwarder = new BrowserTunnelForwarder(token => _open(target.Host, target.Port, token));
             }
 
             return forwarder;
