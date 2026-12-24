@@ -63,10 +63,26 @@ public sealed class BrowserTunnelCallsTests : IDisposable
         read.Answer("""{"data":"","eof":true}""");
         await Assert.That(await reading).IsEmpty();
         await Assert.That(await stream.ReadAsync(2)).IsEmpty();
+        await Assert.That((await _plugin.NextAsync("close")).Input).IsEqualTo("{" + Ids + ",\"tunnelID\":\"none\"}");
 
         stream.Close();
         await Assert.That((await _plugin.NextAsync("close")).Input).IsEqualTo("{" + Ids + ",\"tunnelID\":\"t1\"}");
         await Assert.That(stream.ReadAsync(1)).Throws<ObjectDisposedException>();
+    }
+
+    [Test]
+    public async Task An_End_Should_Not_Look_Complete_When_The_Browser_Is_No_Longer_Attached()
+    {
+        await using var tunnel = await ConnectAsync();
+        var stream = await OpenAsync(tunnel);
+        const string reason = "Browser attachment is unavailable; its network connections were closed.";
+        _plugin.Automatic["close"] = static call => call.Refuse(reason);
+        var reading = stream.ReadAsync(1);
+
+        (await _plugin.NextAsync("read")).Answer("""{"data":"","eof":true}""");
+
+        await Assert.That(reading).Throws<IOException>().WithMessage(reason, StringComparison.Ordinal);
+        await Assert.That(stream.ReadAsync(1)).Throws<IOException>().WithMessage(reason, StringComparison.Ordinal);
     }
 
     [Test]

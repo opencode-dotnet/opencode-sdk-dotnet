@@ -43,6 +43,10 @@ internal sealed class BrowserTunnelCallChannel(BrowserTunnelRpc rpc, string id, 
                     }
 
                     _ = await writing.WaitAsync(cancellationToken).ConfigureAwait(false);
+
+                    // The server also ends it when another browser takes over, and no longer knows this one then. It refuses even an ID
+                    // that no connection has (its own are UUIDs), while a browser that is still attached gets an answer.
+                    await rpc.CloseAsync("none", cancellationToken).ConfigureAwait(false);
                 }
 
                 _reading = null;
