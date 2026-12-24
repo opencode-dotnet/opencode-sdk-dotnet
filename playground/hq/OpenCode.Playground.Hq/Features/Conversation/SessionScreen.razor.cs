@@ -1,6 +1,5 @@
 using Markdig;
 using Microsoft.AspNetCore.Components;
-using OpenCode.Sdk.Models;
 
 namespace OpenCode.Playground.Hq.Features.Conversation;
 
@@ -11,13 +10,11 @@ public sealed partial class SessionScreen : IDisposable
     internal static MarkupString Rendered(string text) => new(Markdown.ToHtml(text, Pipeline));
     private CancellationTokenSource _lifetime = new();
     private string _prompt = "";
-    private string? _agent;
-    private ModelRef? _model;
     private bool _forking;
     private string ModelChoice
     {
-        get => _model is { } model ? $"{model.ProviderId}/{model.Id}" : "";
-        set => _model = Conversation.Models.Keys.FirstOrDefault(model => $"{model.ProviderId}/{model.Id}" == value);
+        get => Conversation.Model is { } model ? $"{model.ProviderId}/{model.Id}" : "";
+        set => Conversation.Model = Conversation.Models.Keys.FirstOrDefault(model => $"{model.ProviderId}/{model.Id}" == value);
     }
     private bool _followLost;
     private bool _terminalTab;
@@ -65,8 +62,6 @@ public sealed partial class SessionScreen : IDisposable
         _ = Board.ResyncAsync(SessionId, _lifetime.Token).ContinueWith(
             ResyncFaulted, CancellationToken.None, TaskContinuationOptions.OnlyOnFaulted, TaskScheduler.Default);
         await Conversation.LoadChoicesAsync(_lifetime.Token);
-        _agent = Conversation.Agent;
-        _model = Conversation.Model;
     }
 
     private void ResyncFaulted(Task resync) =>
@@ -75,13 +70,7 @@ public sealed partial class SessionScreen : IDisposable
     private void OnChanged(object? sender, EventArgs args)
     {
         // The renderer owns this work: a render failure reaches its own error handling, which logs it.
-        _ = InvokeAsync(() =>
-        {
-            // Choices the server lists late fill a picker that has no choice yet.
-            _agent ??= Conversation.Agent;
-            _model ??= Conversation.Model;
-            StateHasChanged();
-        });
+        _ = InvokeAsync(StateHasChanged);
     }
 
     private void FollowFaulted(Task follow)
@@ -95,7 +84,7 @@ public sealed partial class SessionScreen : IDisposable
     {
         var text = _prompt;
         _prompt = "";
-        if (!await Conversation.SendAsync(text, _lifetime.Token, _agent, _model) && _prompt.Length == 0)
+        if (!await Conversation.SendAsync(text, _lifetime.Token, Conversation.Agent, Conversation.Model) && _prompt.Length == 0)
         {
             // As in upstream's app, a refused prompt goes back into the box, unless something else was typed there.
             _prompt = text;
@@ -120,7 +109,7 @@ public sealed partial class SessionScreen : IDisposable
         }
     }
 
-    private Task CompactAsync() => Conversation.CompactAsync(_model, _lifetime.Token);
+    private Task CompactAsync() => Conversation.CompactAsync(Conversation.Model, _lifetime.Token);
     private Task StopAsync() => Conversation.StopAsync(_lifetime.Token);
     private void OnDeleted() => Navigation.NavigateTo("/");
 }

@@ -91,7 +91,7 @@
         }
         <form class="composer" @onsubmit="SendAsync" @onsubmit:preventDefault>
             <div class="composer-choices">
-                <select aria-label="Choose agent" @bind="_agent">
+                <select aria-label="Choose agent" @bind="Conversation.Agent">
                     @foreach (var agent in Conversation.Agents)
                     {
                         @* The server addresses an agent by its id, as upstream's app does; the name is its label. *@
