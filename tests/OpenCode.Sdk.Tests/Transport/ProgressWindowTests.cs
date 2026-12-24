@@ -87,6 +87,88 @@ public sealed class ProgressWindowTests
         await Assert.That(clock.Due).IsEqualTo(TimeSpan.FromMilliseconds(1));
     }
 
+    [Test]
+    public async Task A_Canceled_Window_Should_Not_Serve_Another_Exchange()
+    {
+        using var caller = new CancellationTokenSource();
+        using var window = new ProgressWindow(Window, new HandFiredClock(), caller.Token);
+        await caller.CancelOnWorkerAsync();
+
+        await Assert.That(window.TryReset()).IsFalse();
+    }
+
+#if NET
+    [Test]
+    public async Task A_Callback_Queued_Before_A_Reset_Should_Not_Reach_The_Next_Exchange()
+    {
+        var clock = new HandFiredClock();
+        using var window = new ProgressWindow(Window, clock, CancellationToken.None);
+        window.Restart();
+        clock.Now += Window;
+
+        await Assert.That(window.TryReset()).IsTrue();
+        clock.Fire();
+        await Assert.That(window.IsCancellationRequested).IsFalse().Because("nothing runs under the window now");
+
+        window.Begin(Window, CancellationToken.None, CancellationToken.None);
+        window.Restart();
+        clock.Fire();
+        await Assert.That(window.IsCancellationRequested).IsFalse().Because("the callback belongs to the exchange before");
+        await Assert.That(clock.Due).IsEqualTo(Window);
+    }
+
+    [Test]
+    public async Task A_Reset_Should_Drop_What_A_Transport_Left_On_The_Token()
+    {
+        var left = 0;
+        using var caller = new CancellationTokenSource();
+        using var window = new ProgressWindow(Window, new HandFiredClock(), CancellationToken.None);
+        using var registration = window.Token.UnsafeRegister(_ => left++, state: null);
+
+        await Assert.That(window.TryReset()).IsTrue();
+        window.Begin(Window, caller.Token, CancellationToken.None);
+        await caller.CancelOnWorkerAsync();
+
+        await Assert.That(window.IsCancellationRequested).IsTrue();
+        await Assert.That(left).IsEqualTo(0);
+    }
+#endif
+
+    [Test]
+    public async Task A_Reset_Should_Wait_For_A_Cancellation_That_Is_Running()
+    {
+        var entered = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var release = new ManualResetEventSlim();
+        using var caller = new CancellationTokenSource();
+        using var window = new ProgressWindow(Window, new HandFiredClock(), caller.Token);
+        using var registration = window.Token.Register(() =>
+        {
+            _ = entered.TrySetResult(true);
+            release.Wait();
+        });
+        var invocation = Task.Factory.StartNew(caller.CancelOnWorkerAsync,
+            CancellationToken.None, TaskCreationOptions.DenyChildAttach, TaskScheduler.Default);
+        var reset = Task.CompletedTask;
+        var served = true;
+        try
+        {
+            _ = await entered.Task.WaitAsync(HangGuard.Bound);
+            reset = Task.Run(() => served = window.TryReset());
+#if NET
+            await Assert.That(reset.WaitAsync(TimeSpan.FromMilliseconds(100))).Throws<TimeoutException>();
+#endif
+        }
+        finally
+        {
+            release.Set();
+            var canceling = await invocation.WaitAsync(HangGuard.Bound);
+            await canceling.WaitAsync(HangGuard.Bound);
+            await reset.WaitAsync(HangGuard.Bound);
+        }
+
+        await Assert.That(served).IsFalse();
+    }
+
     /// <summary>A clock whose one timer runs only when the test fires it, and reports what it was last armed for.</summary>
     private sealed class HandFiredClock : TimeProvider
     {

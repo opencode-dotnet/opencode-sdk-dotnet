@@ -694,7 +694,10 @@ connecting side of upstream's `core/src/machine/link.ts` and answers the message
   by progress as well. The pipeline owns this timer — the owned transport is an
   `HttpMessageInvoker`, which has no limit of its own, so two mechanisms cannot race, and a
   caller-supplied client's own timeout bounds only its send. A connection error after the interruption
-  counts as the interruption, as `HttpClient` has it. A stalled read no token can reach is interrupted by disposing the content.
+  counts as the interruption, as `HttpClient` has it. On .NET 10 and later, calls over the SDK's own
+  transport take one progress window after another call has finished with it: a cut window, an event
+  stream's, one that a raw-byte request body can still restart, and one that a caller's handler has seen
+  are never used again. A stalled read no token can reach is interrupted by disposing the content.
   `experimental.generate.speech` uses the ordinary window for the send and each buffered body read.
   The SDK returns the audio bytes and content type after reading the whole body.
   An error body returned while opening a stream buffers under the same window; a successful SSE body remains live

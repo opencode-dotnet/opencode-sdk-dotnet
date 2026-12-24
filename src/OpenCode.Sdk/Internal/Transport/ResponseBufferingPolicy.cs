@@ -11,7 +11,7 @@ namespace OpenCode.Sdk.Internal;
 /// dead. Knowledge source: BCL-derived — HttpClient's timeout linking and dotnet/runtime's
 /// pooled response buffering are the reference designs.
 /// </summary>
-internal sealed class ResponseBufferingPolicy : PipelinePolicy
+internal sealed class ResponseBufferingPolicy : PipelinePolicy, IDisposable
 {
     /// <summary>The smallest rent, used when the response declares no usable length.</summary>
     private const int InitialRentBytes = 256;
@@ -39,15 +39,21 @@ internal sealed class ResponseBufferingPolicy : PipelinePolicy
 
     private readonly ArrayPool<byte> _pool;
     private readonly TimeProvider _time;
+    private readonly bool _reusesWindow;
+    private ProgressWindow? _idleWindow;
 
-    public ResponseBufferingPolicy(ArrayPool<byte> pool, TimeProvider time)
+    /// <summary>Creates the policy. Only the SDK's own transport reuses the window: it keeps no token after a call, a caller's handler may.</summary>
+    public ResponseBufferingPolicy(ArrayPool<byte> pool, TimeProvider time, bool reusesWindow)
     {
         ArgumentNullException.ThrowIfNull(pool);
         ArgumentNullException.ThrowIfNull(time);
 
         _pool = pool;
         _time = time;
+        _reusesWindow = reusesWindow;
     }
+
+    public void Dispose() => Interlocked.Exchange(ref _idleWindow, null)?.Dispose();
 
 #if NET
     [System.Runtime.CompilerServices.AsyncMethodBuilder(typeof(System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder))]
@@ -57,26 +63,42 @@ internal sealed class ResponseBufferingPolicy : PipelinePolicy
         // The window is linked over caller and client lifetime and armed before the send, so a
         // server that never answers headers is bounded exactly like a stalled body. The
         // transport sends under NetworkToken; classification keeps caller and lifetime apart.
-        using var progress = new ProgressWindow(message.NetworkTimeout, _time, message.CancellationToken, message.LifetimeToken);
-        message.NetworkToken = progress.Token;
-        progress.Restart();
-
-        // A streamed request body restarts the window as each chunk goes out, so the send is
-        // bounded by progress exactly like the read.
-        message.ProgressWindow = progress;
+        var progress = Interlocked.Exchange(ref _idleWindow, null) ?? new ProgressWindow(_time);
+        var done = progress;
         try
         {
-            await ProcessNextAsync(message, remaining).ConfigureAwait(false);
+            progress.Begin(message.NetworkTimeout, message.CancellationToken, message.LifetimeToken);
+            message.NetworkToken = progress.Token;
+            progress.Restart();
+
+            // A streamed request body restarts the window as each chunk goes out, so the send is
+            // bounded by progress exactly like the read.
+            message.ProgressWindow = progress;
+            try
+            {
+                await ProcessNextAsync(message, remaining).ConfigureAwait(false);
+            }
+            finally
+            {
+                message.ProgressWindow = null;
+            }
+
+            Debug.Assert(message.Response is not null, "The transport writes the response before this policy resumes.");
+            if (ShouldBuffer(message))
+            {
+                await ReadAsync(message, progress).ConfigureAwait(false);
+            }
+
+            // Only after a call that is over in every part: a live stream goes on under its transport, and a caller's
+            // request body may still restart the window that it was sent under.
+            if (_reusesWindow && message.BufferBody && message.Request.Content is not CallerStreamContent && progress.TryReset())
+            {
+                done = Interlocked.Exchange(ref _idleWindow, progress);
+            }
         }
         finally
         {
-            message.ProgressWindow = null;
-        }
-
-        Debug.Assert(message.Response is not null, "The transport writes the response before this policy resumes.");
-        if (ShouldBuffer(message))
-        {
-            await ReadAsync(message, progress).ConfigureAwait(false);
+            done?.Dispose();
         }
     }
 

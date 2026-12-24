@@ -77,11 +77,13 @@ internal sealed class Pipeline : IDisposable
             ? null
             : new AuthenticationHeaderValue("Basic", Convert.ToBase64String(Encoding.UTF8.GetBytes($"{username}:{password}")));
         _transport = new TransportPolicy(httpClient, ownsHttpClient, ownsHttpHandler: httpHandler is null);
+        var buffering = new ResponseBufferingPolicy(bufferPool ?? ResponseBufferingPolicy.DefaultPool, time, reusesWindow: httpHandler is null);
+        _ownedResources.Add(buffering);
         PipelinePolicy[] policies =
         [
             new RequestDecorationPolicy(authorization, options.Location, UserAgentPolicy.Resolve(),
                 RequestDecorationPolicy.SnapshotHeaders(options.Headers, "OpenCodeClientOptions.Headers", nameof(options)), options.MediaReferences),
-            new ResponseBufferingPolicy(bufferPool ?? ResponseBufferingPolicy.DefaultPool, time),
+            buffering,
             _transport,
         ];
 
