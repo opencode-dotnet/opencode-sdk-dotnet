@@ -91,14 +91,14 @@ internal static class SessionMessageAssistantSnapshotJsonReader
     private static bool ReadStart(ref Utf8JsonReader reader, ref State state, JsonSerializerOptions _)
     {
         AdvanceToValue(ref reader);
-        state.value0 = reader.TokenType == JsonTokenType.Null ? default : reader.GetString();
+        state.value0 = reader.TokenType == JsonTokenType.Null ? default : SharedStrings.Read(ref reader);
         return true;
     }
 
     private static bool ReadEnd(ref Utf8JsonReader reader, ref State state, JsonSerializerOptions _)
     {
         AdvanceToValue(ref reader);
-        state.value1 = reader.TokenType == JsonTokenType.Null ? default : reader.GetString();
+        state.value1 = reader.TokenType == JsonTokenType.Null ? default : SharedStrings.Read(ref reader);
         return true;
     }
 

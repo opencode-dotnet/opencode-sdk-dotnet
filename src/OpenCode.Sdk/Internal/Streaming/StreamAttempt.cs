@@ -34,6 +34,9 @@ internal sealed class StreamAttempt : IDisposable
     /// <summary>Gets whether somebody takes a frame's event; without it, every frame is read.</summary>
     public Func<ReadOnlyMemory<byte>, bool>? Wants { private get; init; }
 
+    /// <summary>Gets the strings that this connection's events share.</summary>
+    public SharedStrings Strings { get; } = new();
+
     /// <summary>Gets whether the attempt has been established on its <c>server.connected</c>.</summary>
     public bool IsEstablished { get; private set; }
 
