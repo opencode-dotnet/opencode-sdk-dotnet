@@ -160,6 +160,10 @@ internal sealed class ResponseBufferingPolicy : PipelinePolicy
                 var read = await body.ReadAsync(bytes.AsMemory(filled), progress.Token).ConfigureAwait(false);
                 if (read is 0)
                 {
+                    // A body whose content the interruption disposed can also end this way (observed on .NET 10
+                    // and 11 with a chunked body), so its end counts only while nothing has interrupted the read.
+                    progress.Token.ThrowIfCancellationRequested();
+
                     // Ownership moves to the message; PipelineMessage.Dispose returns the array.
                     message.AdoptBody(_pool, bytes, filled);
                     return;
