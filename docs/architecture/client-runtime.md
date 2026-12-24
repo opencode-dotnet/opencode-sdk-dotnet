@@ -586,6 +586,11 @@ byte streams over one WebSocket. The connection, options, stream and extension m
   write waits for it. A read that its caller canceled stays, and the next read takes its answer, because
   those bytes have left the server; the desktop can lose them. Disposal waits for the closing calls, but
   does not detach the browser. `Completion` does not learn of a takeover.
+  Recorded divergence: after a clean end the SDK sends one `tunnel.close` with an ID that no connection has. The
+  server also answers a waiting read with a clean end when another browser takes over
+  (`packages/plugin-browser/src/tunnel.ts`, `read`), and then refuses every call of the old one, so the refusal turns
+  that end into a failure. Upstream's desktop does not ask. Reason: a cut answer must not look complete. Revisit when
+  the server tells the two ends apart (maintainer's decision, 2026-12-24).
 
 ### Machine link
 

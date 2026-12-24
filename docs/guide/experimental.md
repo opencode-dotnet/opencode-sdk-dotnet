@@ -342,8 +342,8 @@ Console.WriteLine(await http.GetStringAsync("http://localhost:3000/"));
 - **Disposing the tunnel also detaches the browser from its session,** unless a newer tunnel of the same
   browser took its place.
 - **Without the fast form** three things differ. Disposing the tunnel closes its streams but leaves the browser
-  attached. `tunnel.Completion` does not notice that another browser took over or the session was deleted: the next call
-  fails, but a read that already waits can end as if the other side had finished, so also watch your `attach` call.
+  attached. `tunnel.Completion` does not notice that another browser took over or the session was deleted, but your
+  next call and a read that already waits fail.
   And canceling a write while it runs breaks its stream.
 - `tunnel.Completion` fails with the reason when the tunnel ends by itself, for example when another browser
   takes over the session. It ends well after `DisposeAsync`.

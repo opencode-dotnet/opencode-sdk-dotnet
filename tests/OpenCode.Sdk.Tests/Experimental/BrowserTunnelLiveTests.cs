@@ -56,8 +56,12 @@ public sealed partial class BrowserTunnelLiveTests(PinnedOpenCodeServerFixture o
         using var http = new HttpClient(tunnel.CreateHandler());
         await Assert.That(await http.GetStringAsync(new UriBuilder(page.Endpoint) { Host = "localhost" }.Uri, cancellationToken)).IsEqualTo("from the server's side");
 
+        using var waiting = await tunnel.OpenStreamAsync("localhost", page.Endpoint.Port, cancellationToken);
+        var cut = waiting.ReadAsync(new byte[1].AsMemory(), cancellationToken).AsTask();
+
         var second = await AttachAsync(client, session.Id, attached.Reader, ending.Token);
         await Assert.That(await first.Ended.WaitAsync(cancellationToken)).IsEqualTo("replaced");
+        await Assert.That(cut).Throws<IOException>();
         if (offered)
         {
             await Assert.That(tunnel.Completion.WaitAsync(cancellationToken)).Throws<OpenCodeTransportException>()
