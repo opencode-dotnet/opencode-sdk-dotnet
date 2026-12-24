@@ -5,7 +5,7 @@ using OpenCode.Sdk.Models;
 
 namespace OpenCode.Sdk;
 /// <summary>
-/// Provides experimental generation, session, integration, MCP, filesystem, configuration and migration operations.
+/// Provides upstream&apos;s experimental operations, among them artifacts, automations, images, video, speech, machines, MCP servers, push notifications, spaces, jobs, files and usage limits. Each may change without notice.
 /// </summary>
 [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat = "https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/experimental.md#opencode001")]
 public class ExperimentalClient

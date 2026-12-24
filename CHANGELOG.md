@@ -33,6 +33,11 @@ Nightly builds of `master` are on
   A cut JSON answer then failed as invalid JSON; an answer that is not JSON, such as a sound, could come back cut
   without an error. Such a call now reports the cancellation, the timeout or the disposed client.
 
+### 📚 Documentation
+
+- `SessionInfoTime.Busy` and `Idle` say what they mean: `Busy` is the start of the most recent execution, and
+  while it runs, `Idle` still holds the end of the one before. The metadata of a session says who inherits it.
+
 ## [2.2.2] - 2026-12-23
 
 **`2.2.2` pins opencode `2.6.7`, up from `2.6.6`.** opencode ended three experiments, so this patch
