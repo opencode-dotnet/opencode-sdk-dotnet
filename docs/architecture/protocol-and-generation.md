@@ -551,3 +551,9 @@ grows by one group call per twelve members and no other method grows with a reco
 construction: the object initializer that sets every required member keeps a reader within the
 analyzer wall up to 65 members.
 A base64 binary member reads a JSON null through its registered converter, as the metadata path does.
+
+A success body that wraps one non-nullable payload is read without materializing its envelope:
+`EnvelopePayloadReader` finds the payload's member and hands it to the payload's own converter. A
+body that it refuses is read again through the envelope's metadata, so every refusal keeps that
+path's exception, message and path. Envelopes with a cursor or a location beside the payload, and
+those whose payload may be null, keep their metadata.

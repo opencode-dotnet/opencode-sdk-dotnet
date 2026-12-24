@@ -119,10 +119,7 @@ internal static class RecordReaderEmitter
         var statements = new List<StatementSyntax>();
         foreach (var property in properties)
         {
-            var utf8 = SyntaxFactory.LiteralExpression(SyntaxKind.Utf8StringLiteralExpression,
-                SyntaxFactory.Token(default, SyntaxKind.Utf8StringLiteralToken,
-                    SymbolDisplay.FormatLiteral(property.WireName, quote: true) + "u8", property.WireName, default));
-            statements.Add(SyntaxFactory.IfStatement(Call("ValueTextEquals", SyntaxFactory.Argument(utf8)),
+            statements.Add(SyntaxFactory.IfStatement(Call("ValueTextEquals", SyntaxFactory.Argument(EmissionSyntax.Utf8Literal(property.WireName))),
                 SyntaxFactory.Block(SyntaxFactory.ReturnStatement(GroupCall("Read" + property.Name)))));
         }
         statements.Add(SyntaxFactory.ReturnStatement(SyntaxFactory.LiteralExpression(SyntaxKind.FalseLiteralExpression)));

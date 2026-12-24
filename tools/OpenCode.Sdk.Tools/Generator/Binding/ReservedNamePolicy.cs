@@ -251,6 +251,7 @@ internal static class ReservedNamePolicy
             "EncodedResponseBody",
             "EndpointPolicy",
             "EnsureRequest",
+            "EnvelopePayloadReader",
             "ErrorBehaviorPolicy",
             "EventAttemptSource",
             "EventFeedBounds",
