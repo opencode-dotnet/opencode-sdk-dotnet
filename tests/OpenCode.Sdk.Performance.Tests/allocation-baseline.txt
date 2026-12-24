@@ -5,7 +5,7 @@
 .NET 10.0	ClientConstruction/ConstructAndDisposeClient	3224	2
 .NET 10.0	ClientConstruction/RegisterBuildResolveClientAndDisposeProvider	17753	2
 .NET 10.0	ClientMcpToolCall/CallToolAsync [Fixture=text-100]	3918	2
-.NET 10.0	ClientMcpToolCall/CallToolAsync [Fixture=text-256k]	3918	2
+.NET 10.0	ClientMcpToolCall/CallToolAsync [Fixture=text-256k]	3918	100
 .NET 10.0	ClientMcpToolCall/ExchangeWithoutSdkAsync [Fixture=text-100]	376	2
 .NET 10.0	ClientMcpToolCall/ExchangeWithoutSdkAsync [Fixture=text-256k]	376	2
 .NET 10.0	Config/AdaptSuccess [Fixture=catalog-8x24]	881184	2
@@ -288,7 +288,7 @@
 .NET 11.0	ClientConstruction/ConstructAndDisposeClient	3232	2
 .NET 11.0	ClientConstruction/RegisterBuildResolveClientAndDisposeProvider	17737	2
 .NET 11.0	ClientMcpToolCall/CallToolAsync [Fixture=text-100]	3848	3
-.NET 11.0	ClientMcpToolCall/CallToolAsync [Fixture=text-256k]	3848	3
+.NET 11.0	ClientMcpToolCall/CallToolAsync [Fixture=text-256k]	3848	100
 .NET 11.0	ClientMcpToolCall/ExchangeWithoutSdkAsync [Fixture=text-100]	375	2
 .NET 11.0	ClientMcpToolCall/ExchangeWithoutSdkAsync [Fixture=text-256k]	375	2
 .NET 11.0	Config/AdaptSuccess [Fixture=catalog-8x24]	791232	2
