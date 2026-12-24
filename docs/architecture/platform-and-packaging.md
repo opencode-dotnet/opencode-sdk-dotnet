@@ -59,7 +59,7 @@ dependency refresh reads the table again (`../engineering/workflow.md`).
 | Gap | What a user sees | What was tried |
 |---|---|---|
 | Terminals, client-hosted MCP and the browser tunnel do not use the caller's `HttpHandler` | Its proxy, credentials, cookies and client certificates have no effect on them, and code in front of it does not run. **Its certificate callback is not asked: they connect to every server that the system trusts, and send the password** | Copying the settings to `ClientWebSocket.Options` works for all of these except the callback and code in front, not built. On .NET Framework `ServicePointManager.ServerCertificateValidationCallback` is asked, for the whole process |
-| A refused WebSocket upgrade has no HTTP status | A missing terminal and a wrong password look the same | On .NET Framework the status is in the `WebException` inside the `WebSocketException`, not read yet |
+| On .NET 9 and earlier, a refused WebSocket upgrade has no HTTP status | A missing terminal and a wrong password look the same, except in the text of the inner exception | `ClientWebSocket.HttpStatusCode` exists there, but the `netstandard2.0` asset cannot see it. On .NET Framework the status comes from the `WebException` inside |
 | Closes with 1012, 1013 and 1014 on .NET Framework | A socket fault instead of the code and the reason | A filter in front of the native component works and would take about 220 lines, not built ([#943](https://github.com/opencode-dotnet/opencode-sdk-dotnet/issues/943)) |
 | A closed loopback port is not reported as refused | An ordinary call says "did not answer", and later | `HttpClientHandler` gives no access to the socket. The discovery probe connects once by itself first; on every call that would be a second mechanism |
 | `HttpClient` cannot be given a connection | The browser tunnel's handler opens a port on `127.0.0.1` for each target, which other programs on the machine can reach until it is disposed | A proxy inside the handler: .NET Framework skips it for `localhost`. `Docker.DotNet.Enhanced.LegacyHttp` sends bodies with blocking writes |
@@ -85,8 +85,9 @@ Two separate API vintages shape the downlevel legs, and conflating them would mi
   `netstandard2.0` and `net472`, so those legs use the `ArraySegment` overloads. This is a
   buffer-shape difference only.
 - `ClientWebSocketOptions.CollectHttpResponseDetails` and `ClientWebSocket.HttpStatusCode` — the
-  pair that recovers a refused upgrade's HTTP status — are .NET 7 and later. Both downlevel legs
-  therefore report a failed upgrade without its status (`client-runtime.md`).
+  pair that recovers a refused upgrade's HTTP status — are .NET 7 and later. On .NET Framework the
+  status comes from the response of the `WebException` inside the `WebSocketException`; the
+  `netstandard2.0` asset on .NET reports a failed upgrade without it (`client-runtime.md`).
 - Terminal upgrades use `OpenCodeClientOptions.HttpHandler` on `net10.0` and `net11.0` through
   `ConnectAsync(Uri, HttpMessageInvoker, CancellationToken)`. `net472` and `netstandard2.0` lack
   that overload and keep the socket's own transport; HTTP and event streams still use the handler.

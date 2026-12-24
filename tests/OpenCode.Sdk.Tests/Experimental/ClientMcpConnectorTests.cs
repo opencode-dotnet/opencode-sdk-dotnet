@@ -117,11 +117,7 @@ public sealed class ClientMcpConnectorTests
             else
             {
                 await Assert.That(failure).IsNotNull();
-#if NET
                 await Assert.That(failure!.Message).IsEqualTo("The opencode client MCP 'app' WebSocket upgrade failed with HTTP 403.");
-#else
-                await Assert.That(failure!.Message).IsEqualTo("The opencode client MCP 'app' WebSocket upgrade failed before the connection was established.");
-#endif
             }
 
             await Assert.That(disposals.Single()).IsSameReferenceAs(raw);

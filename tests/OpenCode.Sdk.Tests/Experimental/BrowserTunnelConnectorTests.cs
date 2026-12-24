@@ -96,9 +96,7 @@ public sealed class BrowserTunnelConnectorTests : IDisposable
 
         var failure = await Assert.That(connecting.WaitAsync(HangGuard.Bound)).Throws<OpenCodeTransportException>();
         await Assert.That(failure!.ToString()).DoesNotContain(Ticket);
-#if NET
         await Assert.That(failure.Message).Contains("HTTP 403");
-#endif
     }
 
     [Test]

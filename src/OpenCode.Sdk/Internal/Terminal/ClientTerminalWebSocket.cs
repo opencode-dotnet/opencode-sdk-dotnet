@@ -1,3 +1,6 @@
+#if !NET
+using System.Net;
+#endif
 using System.Net.Http.Headers;
 using System.Net.WebSockets;
 
@@ -108,10 +111,10 @@ internal sealed class ClientTerminalWebSocket : ITerminalWebSocket
             var status = (int)_socket.HttpStatusCode;
             throw policy.Map(exception, status is 0 ? null : status, terminalId);
 #else
-            // CollectHttpResponseDetails and ClientWebSocket.HttpStatusCode are .NET 7 and later,
-            // so neither downlevel leg can surface a refused upgrade's response status; the
-            // failure names the connect context instead of guessing one.
-            throw policy.Map(exception, status: null, terminalId);
+            // ClientWebSocket.HttpStatusCode is .NET 7 and later. On .NET Framework the WebException inside carries the
+            // response; anywhere else the failure names the connect context instead of guessing a status.
+            var response = (exception.InnerException as WebException)?.Response as HttpWebResponse;
+            throw policy.Map(exception, (int?)response?.StatusCode, terminalId);
 #endif
         }
     }
