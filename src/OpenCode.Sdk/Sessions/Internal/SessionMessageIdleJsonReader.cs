@@ -136,7 +136,7 @@ internal static class SessionMessageIdleJsonReader
             throw new JsonException("A non-nullable member was null.");
         }
 
-        state.value2 = UnionMemberReader.Read<SessionMessageIdleTime>(ref reader, options);
+        state.value2 = SessionMessageIdleTimeJsonReader.Read(ref reader, options);
         state.present0 |= 2UL;
         return true;
     }

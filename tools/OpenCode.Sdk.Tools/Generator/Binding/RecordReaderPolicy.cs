@@ -41,7 +41,9 @@ internal static class RecordReaderPolicy
     public static IReadOnlyDictionary<string, IReadOnlySet<string>> NestedCallSites { get; } =
         new Dictionary<string, IReadOnlySet<string>>(StringComparer.Ordinal)
         {
-            ["SessionMessageAssistant"] = new HashSet<string>(StringComparer.Ordinal) { "Time", "Model", "Tokens" },
+            ["SessionMessageAssistant"] = new HashSet<string>(StringComparer.Ordinal) { "Time", "Model", "Tokens", "Snapshot" },
+            ["SessionMessageUser"] = new HashSet<string>(StringComparer.Ordinal) { "Time" },
+            ["SessionMessageIdle"] = new HashSet<string>(StringComparer.Ordinal) { "Time" },
             ["SessionStepStartedData"] = new HashSet<string>(StringComparer.Ordinal) { "Model" },
             ["SessionCreatedData"] = new HashSet<string>(StringComparer.Ordinal) { "Model", "Location" },
             ["SessionStepEndedData"] = new HashSet<string>(StringComparer.Ordinal) { "Tokens" },
