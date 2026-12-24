@@ -20,8 +20,8 @@ Nightly builds of `master` are on
 
 ### 🔧 Changes
 
-- Live events allocate less memory. An event that one subscriber reads costs 128 bytes less on .NET 10 and
-  .NET 11, and about 180 bytes less on .NET Framework.
+- Live events allocate less memory. An event that one subscriber reads as it arrives costs 272 bytes less on
+  .NET 10 and .NET 11, and nearly 400 bytes less on .NET Framework.
 - The answer of a client-hosted tool no longer allocates memory for its length. An answer of 256,000 characters
   allocated 1.0 MB on .NET 10, 1.8 MB on .NET 11 and 4.1 MB on .NET Framework; now it is 4 to 6 KB.
 

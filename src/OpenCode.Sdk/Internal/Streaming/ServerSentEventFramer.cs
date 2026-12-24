@@ -6,6 +6,6 @@ namespace OpenCode.Sdk.Internal;
 /// </summary>
 internal sealed class ServerSentEventFramer : IEventStreamFramer
 {
-    public IAsyncEnumerable<ServerSentEvent> ReadAsync(Stream stream, CancellationToken cancellationToken) =>
-        new ServerSentEventReader().ReadAsync(stream, cancellationToken);
+    public IAsyncEnumerable<ServerSentEvent> ReadAsync(Stream stream, Action? onActivity, CancellationToken cancellationToken) =>
+        new ServerSentEventReader(onActivity: onActivity).ReadAsync(stream, cancellationToken);
 }

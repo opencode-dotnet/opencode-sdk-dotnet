@@ -191,7 +191,6 @@ internal static class ReservedNamePolicy
     /// </summary>
     public static readonly FrozenSet<string> InternalTypeNames = FrozenSet.ToFrozenSet(
         [
-            "ActivityStream",
             "AfterGate",
             "BatchCommandLine",
             "BoundedLineBuffer",
