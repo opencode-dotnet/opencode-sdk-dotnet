@@ -33,7 +33,6 @@ internal sealed class MachineConnection : IAsyncDisposable
     private readonly CancellationTokenSource _closed = new();
     private readonly Lock _gate = new();
     private readonly HashSet<Task> _calls = [];
-    private readonly SemaphoreSlim _finished = new(0, 1);
     private Task? _disposal;
     private long _held;
     private volatile bool _closing;
@@ -79,8 +78,8 @@ internal sealed class MachineConnection : IAsyncDisposable
             finally
             {
                 // How the connection ended is what Completion says; closing it does not fail with that.
-                await _finished.WaitAsync(CancellationToken.None).ConfigureAwait(false);
-                _finished.Dispose();
+                await Completion.ContinueWith(static _ => { }, CancellationToken.None,
+                    TaskContinuationOptions.None, TaskScheduler.Default).ConfigureAwait(false);
                 _sending.Dispose();
                 _reads.Dispose();
                 _ended.Dispose();
@@ -120,7 +119,7 @@ internal sealed class MachineConnection : IAsyncDisposable
         }
     }
 
-    /// <summary>Whatever fails on the way, the changes are waited for, the keys go, and a dispose that waits goes on.</summary>
+    /// <summary>Whatever fails on the way, the changes are waited for and the keys go.</summary>
     private async Task EndAsync()
     {
         _session.End();
@@ -136,10 +135,9 @@ internal sealed class MachineConnection : IAsyncDisposable
             }
             finally
             {
-                // No call fails; WhenAny keeps the last two steps certain even if one did.
+                // No call fails; WhenAny keeps the last step certain even if one did.
                 _ = await Task.WhenAny(Task.WhenAll(Calls())).ConfigureAwait(false);
                 _session.Dispose();
-                _ = _finished.Release();
             }
         }
     }

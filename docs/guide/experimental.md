@@ -480,6 +480,7 @@ sealed class FolderFiles(string root) : MachineFiles
 - **`DeleteAsync` gets folders too, and deletes everything in them.** `MoveAsync` replaces a file that is already at the
   destination; when the destination is a folder, the source goes into it.
 - **Calls overlap.** The agent can read several files at once.
+- **Do not wait for the machine's `DisposeAsync` in one of these methods.** It would wait for its own end, for ever.
 - **opencode also asks for files that nobody named:** with each read it looks for `AGENTS.md` and `CLAUDE.md` in the
   folders above.
 - The machine runs no commands. The shell tool gets the answer that this machine only lends files.

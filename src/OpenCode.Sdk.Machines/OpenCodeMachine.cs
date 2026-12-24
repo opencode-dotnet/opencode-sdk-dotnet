@@ -68,6 +68,6 @@ public sealed class OpenCodeMachine : IAsyncDisposable
     /// Closes the connection, cancels what the application's files still do, and waits for it. A method of
     /// <see cref="MachineFiles"/> must not wait for this itself: it would wait for its own end, for ever.
     /// </summary>
-    /// <returns>A task that ends when nothing of the machine runs any more.</returns>
+    /// <returns>A task that ends when nothing of the machine runs any more and <see cref="Completion"/> has ended.</returns>
     public ValueTask DisposeAsync() => _connection.DisposeAsync();
 }
