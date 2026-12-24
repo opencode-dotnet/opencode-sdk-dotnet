@@ -1,15 +1,26 @@
 using System.Runtime.ExceptionServices;
 using System.Threading.Channels;
+using System.Threading.Tasks.Sources;
 using OpenCode.Sdk.Models;
 
 namespace OpenCode.Sdk.Internal;
 
 /// <summary>A lightweight recipe or one enumerator's queue, tokens, pending move and first ending under the feed gate.</summary>
+/// <remarks>
+/// A move that finds a result is over before <see cref="MoveNextAsync"/> returns. A move that has to wait uses the
+/// enumerator itself as its wait source, so a plain await allocates nothing on modern .NET. The rules of that source:
+/// only the caller that holds <see cref="_moving"/> resets it, and it is reset and completed only under the feed's
+/// gate, so a fast reader cannot start the next move while the completing thread is still inside it. One reader takes
+/// a result: <see cref="_unread"/> names the move whose result is still there.
+/// </remarks>
 internal sealed class EventSubscription<T>(SharedEventFeed feed, EventSelection? selection,
-    CancellationToken callToken, CancellationToken enumeratorToken, bool enumerableOnly = false) : IAsyncEnumerable<T>, IAsyncEnumerator<T> where T : class
+    CancellationToken callToken, CancellationToken enumeratorToken, bool enumerableOnly = false) : IAsyncEnumerable<T>, IAsyncEnumerator<T>, IValueTaskSource<bool> where T : class
 {
     internal const string EnumerateRecipeMessage =
         "Enumerate the returned sequence with GetAsyncEnumerator before calling MoveNextAsync.";
+
+    /// <summary>No move has this number: a source's version is a <see cref="short"/>.</summary>
+    private const int NothingUnread = int.MinValue;
 
     private readonly Channel<T>? _queue = selection is null || enumerableOnly ? null : Channel.CreateBounded<T>(
         new BoundedChannelOptions(EventFeedBounds.SubscriberCapacity)
@@ -20,8 +31,13 @@ internal sealed class EventSubscription<T>(SharedEventFeed feed, EventSelection?
             AllowSynchronousContinuations = false,
         });
     private readonly List<CancellationTokenRegistration>? _leases = enumerableOnly ? null : [];
+    private readonly AfterGate _moveWork = new();
+    private ManualResetValueTaskSourceCore<bool> _source = new() { RunContinuationsAsynchronously = true };
+    private MoveState _move;
+    private T? _delivered;
+    private ExceptionDispatchInfo? _fault;
+    private int _unread = NothingUnread;
     private T? _latest;
-    private EventPendingMove<T>? _pending;
     private SubscriptionEnd? _end;
     private bool _started;
     private bool _admitted;
@@ -67,7 +83,59 @@ internal sealed class EventSubscription<T>(SharedEventFeed feed, EventSelection?
             throw new InvalidOperationException("An event enumeration cannot have concurrent moves.");
         }
 
-        return MoveCoreAsync();
+        try
+        {
+            if (!_started)
+            {
+                _started = true;
+                Precheck();
+                RegisterTokens();
+            }
+
+            return Move();
+        }
+        catch (Exception exception)
+        {
+            Volatile.Write(ref _moving, 0);
+            return FaultedAsync(ExceptionDispatchInfo.Capture(exception));
+        }
+    }
+
+    bool IValueTaskSource<bool>.GetResult(short token)
+    {
+        // One step decides who reads: only a settled move whose result is still there has its number in this field.
+        if (Interlocked.CompareExchange(ref _unread, NothingUnread, token) != token)
+        {
+            _ = _source.GetResult(token); // Refuses the number of another move, and of one that still waits.
+            throw new InvalidOperationException("The result of an event move can be read only once.");
+        }
+
+        var moved = EndMove(out var fault);
+        fault?.Throw();
+        return moved;
+    }
+
+    ValueTaskSourceStatus IValueTaskSource<bool>.GetStatus(short token)
+    {
+        var status = _source.GetStatus(token);
+        if (status is not ValueTaskSourceStatus.Succeeded || _fault is not { SourceException: var exception })
+        {
+            return status;
+        }
+
+        return exception is OperationCanceledException ? ValueTaskSourceStatus.Canceled : ValueTaskSourceStatus.Faulted;
+    }
+
+    void IValueTaskSource<bool>.OnCompleted(Action<object?> continuation, object? state, short token, ValueTaskSourceOnCompletedFlags flags)
+    {
+        // The source completes under the feed's gate, where nothing of the caller's may run: not its context or
+        // scheduler, and not the value-changed handlers that restoring its ExecutionContext calls.
+        if (CallerContextContinuation.Capture(continuation, state, flags) is { } captured)
+        {
+            (continuation, state) = (CallerContextContinuation.Post, captured);
+        }
+
+        _source.OnCompleted(continuation, state, token, ValueTaskSourceOnCompletedFlags.None);
     }
 
     public ValueTask DisposeAsync()
@@ -103,19 +171,27 @@ internal sealed class EventSubscription<T>(SharedEventFeed feed, EventSelection?
         }
     }
 
-    internal void MoveLocked(EventPendingMove<T> move, AfterGate work)
+    private void MoveLocked(AfterGate work)
     {
-        SelectLocked(move, offered: null, work);
-        if (!move.IsSettled && !_admitted)
+        _move = MoveState.Choosing;
+        SelectLocked(offered: null, work);
+        if (_move is MoveState.Choosing && !_admitted)
         {
             if (feed.IsDisposed)
             {
                 EndLocked(new SubscriptionEnd(FailureClassification.DisposedClient(), false, false), work);
-                return;
             }
+            else
+            {
+                _admitted = true;
+                feed.AdmitLocked(this, work);
+            }
+        }
 
-            _admitted = true;
-            feed.AdmitLocked(this, work);
+        if (_move is MoveState.Choosing)
+        {
+            _source.Reset();
+            _move = MoveState.Waiting;
         }
     }
 
@@ -128,9 +204,9 @@ internal sealed class EventSubscription<T>(SharedEventFeed feed, EventSelection?
             return;
         }
 
-        if (_pending is { } pending)
+        if (_move is not MoveState.Settled)
         {
-            SelectLocked(pending, item, work);
+            SelectLocked(item, work);
         }
         else if (TryObserveCancellation(out var token))
         {
@@ -170,40 +246,65 @@ internal sealed class EventSubscription<T>(SharedEventFeed feed, EventSelection?
             feed.RemoveLocked(this, ending, work);
         }
 
-        if (_pending is { } pending)
+        if (_move is not MoveState.Settled)
         {
-            _pending = null;
-            SelectLocked(pending, offered: null, work);
+            SelectLocked(offered: null, work);
         }
     }
 
-    private async ValueTask<bool> MoveCoreAsync()
+    /// <summary>One move after the entry checks; the live tokens are checked again under the gate.</summary>
+    internal ValueTask<bool> Move()
     {
+        bool waits;
         try
         {
-            if (!_started)
+            lock (feed.Gate)
             {
-                _started = true;
-                Precheck();
-                RegisterTokens();
+                MoveLocked(_moveWork);
+                waits = _move is MoveState.Waiting;
             }
-
-            var completion = new TaskCompletionSource<Delivery<T>>(TaskCreationOptions.RunContinuationsAsynchronously);
-            var move = new EventPendingMove<T>(completion);
-            feed.WithGate(work => MoveLocked(move, work));
-            var delivery = await completion.Task.ConfigureAwait(false);
-            if (delivery.Error is { } error)
-            {
-                (delivery.Dispatch ?? ExceptionDispatchInfo.Capture(error)).Throw();
-            }
-
-            Current = delivery.Item!;
-            return delivery.Item is not null;
+        }
+        catch (Exception exception)
+        {
+            waits = false;
+            _moveWork.RecordFailure(exception);
         }
         finally
         {
-            Volatile.Write(ref _moving, 0);
+            _moveWork.Run();
         }
+
+        if (waits)
+        {
+            return new ValueTask<bool>(this, _source.Version);
+        }
+
+        var moved = EndMove(out var fault);
+        return fault is null ? new ValueTask<bool>(moved) : FaultedAsync(fault);
+    }
+
+    /// <summary>Takes the settled result and lets the next move begin.</summary>
+    private bool EndMove(out ExceptionDispatchInfo? fault)
+    {
+        var item = _delivered;
+        fault = _fault;
+        _delivered = null;
+        _fault = null;
+        if (fault is null)
+        {
+            Current = item!; // Null only at the end, where the enumerator promises no value.
+        }
+
+        Volatile.Write(ref _moving, 0);
+        return item is not null;
+    }
+
+    /// <summary>A finished move that failed: a throw inside an async method keeps the stored fault's own stack and makes a cancellation a cancelled task.</summary>
+    private static async ValueTask<bool> FaultedAsync(ExceptionDispatchInfo fault)
+    {
+        await Task.CompletedTask.ConfigureAwait(false);
+        fault.Throw();
+        return false;
     }
 
     private void RegisterTokens()
@@ -236,47 +337,40 @@ internal sealed class EventSubscription<T>(SharedEventFeed feed, EventSelection?
         return token.IsCancellationRequested;
     }
 
-    private void SelectLocked(EventPendingMove<T> move, T? offered, AfterGate work)
+    private void SelectLocked(T? offered, AfterGate work)
     {
-        if (move.IsSettled)
-        {
-            return;
-        }
-
         if (TryObserveCancellation(out var token))
         {
-            // Detach before ending: ending resolves a pending move through this same routine.
-            _pending = null;
+            // Settle before ending: ending resolves an unsettled move through this same routine.
             DrainLocked();
+            SettleLocked(item: null, ExceptionDispatchInfo.Capture(Canceled(token)));
             EndLocked(new SubscriptionEnd(Canceled(token), false, true), work);
-            SettleLocked(move, new Delivery<T>(null, Canceled(token)));
         }
         else if (offered is null && TryTakeLocked(out var item))
         {
-            SettleLocked(move, new Delivery<T>(item, null));
+            SettleLocked(item, fault: null);
         }
         else if (_disposed || _end is not null)
         {
-            SettleLocked(move, new Delivery<T>(null, _disposed ? null : _end!.Error, _disposed ? null : _end!.Dispatch));
+            SettleLocked(item: null, _disposed ? null : _end!.Dispatch);
         }
         else if (offered is not null)
         {
-            SettleLocked(move, new Delivery<T>(offered, null));
-        }
-        else
-        {
-            _pending = move;
+            SettleLocked(offered, fault: null);
         }
     }
 
-    private void SettleLocked(EventPendingMove<T> move, Delivery<T> delivery)
+    private void SettleLocked(T? item, ExceptionDispatchInfo? fault)
     {
-        if (ReferenceEquals(_pending, move))
+        var waited = _move is MoveState.Waiting;
+        _move = MoveState.Settled;
+        _delivered = item;
+        _fault = fault;
+        if (waited)
         {
-            _pending = null;
+            Volatile.Write(ref _unread, _source.Version);
+            _source.SetResult(item is not null);
         }
-
-        _ = move.Settle(delivery);
     }
 
     private OperationCanceledException Canceled(CancellationToken token) => selection is null
@@ -301,5 +395,12 @@ internal sealed class EventSubscription<T>(SharedEventFeed feed, EventSelection?
         {
             // Only SourceFault keeps unread references; every discarding trigger releases them here.
         }
+    }
+
+    private enum MoveState
+    {
+        Settled,
+        Choosing,
+        Waiting,
     }
 }

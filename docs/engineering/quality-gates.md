@@ -478,11 +478,11 @@ gh run download <run-id> --name benchmark-sdk-<leg>-<pull request number> --dir 
 dotnet run --file tools/opencode-tool.cs -- check-allocations .benchmarks/ci/ci-sdk-<leg>-allocations --write
 ```
 
-The 40% of `SharedEventFeed/EightSubscribersAsync` switches this row off in practice, on every runtime. A
-subscriber that must wait for the next event allocates more, and the speed of the machine decides how
-often it waits: CI's Intel and AMD machines were up to 16% apart. The rows with one subscriber guard the
-event path meanwhile. When the cost of live events is repaired, measure the row again, and give it a
-normal tolerance on each runtime where waiting no longer allocates.
+`SharedEventFeed/EightSubscribersAsync` has 11% on .NET 10 and .NET 11. What moves it is the array of each
+subscriber's queue, which grows while the subscriber is slow: at most 133 KB for the eight queues of the large
+fixture and 9 KB for those of the small one. On .NET Framework its 40% switches the row off in practice: a
+subscriber that waits still allocates there, and the speed of the machine decides how often it waits. The rows
+with one subscriber guard the event path on every runtime.
 
 `ClientMcpToolCall/CallToolAsync [text-256k]` has 100% on .NET 10 and .NET 11, because the shared pool
 there keeps arrays for each thread: a pool thread that joins during the measurement makes its own nine,

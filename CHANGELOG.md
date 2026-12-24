@@ -21,8 +21,14 @@ Nightly builds of `master` are on
 
 ### 🔧 Changes
 
-- Live events allocate less memory. An event that one subscriber reads as it arrives costs about
-  500 bytes less on .NET 10 and .NET 11, and about 600 bytes less on .NET Framework.
+- Live events allocate much less memory. For an event of a normal turn that arrives while one subscriber waits, the
+  SDK allocated about 1,850 bytes on .NET 10 and .NET 11; now it is about 830, and that is the event itself. With
+  eight subscribers it was about 5,800 bytes and is now the same 830. On .NET Framework a rest stays.
+- **The result of one `MoveNextAsync` of an event enumeration can be read only once,** as .NET requires for a
+  `ValueTask`. `await foreach` does that, and `MoveNextAsync().AsTask()` with a timeout goes on to work. Two uses
+  that .NET does not allow now fail with an `InvalidOperationException`: awaiting the same result twice, which
+  worked by accident, and beginning the next move without reading a result that you had to wait for, which lost
+  that event without a word.
 - On .NET Framework, a prompt with a large picture or a long text no longer allocates memory for its length. A
   picture of 1 MB allocated 16 MB for each prompt; now the prompt allocates 7 KB, like a short one.
 - The answer of a client-hosted tool no longer allocates memory for its length. An answer of 256,000 characters
