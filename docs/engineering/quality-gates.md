@@ -185,12 +185,16 @@ The project path is absolute, as in CI. The pinned SDK, `11.0.100`, resolves a r
 `--project` path, file or directory, the same way for a project with more than one target framework
 and no `-f`.
 
-Changes to the protocol, generator, curation, or generated output also run:
+Changes to the protocol, `spec/`, generator, curation, or generated output also run:
 
 ```bash
 dotnet run --file tools/opencode-tool.cs -- --help
 dotnet run --file tools/opencode-tool.cs -- generate --verify
+dotnet run --file tools/opencode-tool.cs -- refresh-spec --verify
 ```
+
+The last one compares `spec/` with its receipt and with the initialized `external/opencode` checkout. It
+refuses a source-watch entry that the receipt does not record.
 
 Verify generates and formats in a staging mirror of the repository root in the temp directory, never modifying the working tree.
 Stale output is reported with exit 1 and fixed by running `generate`.

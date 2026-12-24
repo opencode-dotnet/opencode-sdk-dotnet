@@ -208,8 +208,8 @@ jobs:
   # The OS-independent gates run once, beside the matrix instead of inside its Linux leg, where
   # they delayed that leg's tests by about 5 minutes (2026-09-26, run 36231256172). None of them
   # needs the pinned server: the formatter compiles in memory from the restored projects, and
-  # generation reads only committed inputs. The submodule is checked out only for the pinned Bun
-  # version the clone detector installs with.
+  # generation reads only committed inputs. The submodule is checked out for the pinned Bun version
+  # the clone detector installs with, and for the watched files that the snapshot check hashes.
   #
   # The analyzer wall also runs here, once, for every target compilation. Every OS compiles the
   # same LF-normalized sources (.gitattributes), and the one OS-conditioned setting that reaches a
@@ -227,7 +227,7 @@ jobs:
       IncludeNet472Tests: true
 
     steps:
-      # The submodule carries the pinned Bun version the clone detector installs with.
+      # The submodule carries the pinned Bun version the clone detector installs with, and the watched files.
       - name: Checkout
         uses: actions/checkout@v7
         with:
@@ -298,6 +298,10 @@ jobs:
       # Regenerating the pinned profile must be a byte-identical no-op on a clean checkout.
       - name: Verify generated output
         run: dotnet run --file tools/opencode-tool.cs -- generate --verify
+
+      # The accepted snapshot must still reproduce its receipt: a source-watch entry without its pin fails here.
+      - name: Verify accepted snapshot
+        run: dotnet run --file tools/opencode-tool.cs -- refresh-spec --verify
 
       # Hand-written src/, tools/ and tests/ may not gain a clone their committed baselines do not hold;
       # generated output is reported.
