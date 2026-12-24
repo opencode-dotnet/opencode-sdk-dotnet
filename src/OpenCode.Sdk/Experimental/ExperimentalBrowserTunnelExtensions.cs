@@ -14,8 +14,10 @@ public static class ExperimentalBrowserTunnelExtensions
     /// <returns>The tunnel, which the caller disposes.</returns>
     /// <remarks>
     /// The browser has to be attached first. A server that has <c>experimental.browser_stream_tunnel</c> switched off, as a
-    /// released one by default, carries the streams by RPC calls, which is slower. On modern targets the upgrade uses
-    /// <see cref="OpenCodeClientOptions.HttpHandler"/> when it is set; downlevel targets use their own transport. The root credential goes to the server with the upgrade.
+    /// released one by default, carries the streams by RPC calls, which is slower. The upgrade uses the
+    /// socket of <see cref="BrowserTunnelOptions.WebSocketFactory"/> when that is set, and what this factory throws comes through
+    /// unchanged. Otherwise modern targets use <see cref="OpenCodeClientOptions.HttpHandler"/> when it is set, and downlevel
+    /// targets their own transport. The root credential goes to the server with the upgrade.
     /// </remarks>
     /// <exception cref="ArgumentException">The session ID or the connection ID is empty, or the connection ID holds a character that a header cannot carry.</exception>
     /// <exception cref="OpenCodeRpcException">The browser is not attached.</exception>

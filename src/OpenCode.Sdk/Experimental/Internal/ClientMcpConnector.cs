@@ -11,9 +11,7 @@ internal sealed class ClientMcpConnector(ConnectionSnapshot connection, ClientMc
     {
         try
         {
-            return options.WebSocketFactory is { } factory
-                ? new ClientTerminalWebSocket(factory() ?? throw new InvalidOperationException("The client MCP WebSocket factory returned null."), connection.Authorization, options.Headers, disposed)
-                : new ClientTerminalWebSocket(connection.Authorization, options.Headers, disposed, connection.HttpHandler);
+            return connection.CreateSocket(options.WebSocketFactory, options.Headers, disposed);
         }
         catch (PlatformNotSupportedException exception) when (options.WebSocketFactory is null)
         {

@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using System.Net.WebSockets;
 using OpenCode.Sdk.Internal;
 using OpenCode.Sdk.Models;
 
@@ -123,8 +124,10 @@ public class PersistentPtyClient
 
     /// <summary>
     /// Opens the terminal's live WebSocket session and returns once the server has attached this
-    /// connection. The upgrade uses <see cref="OpenCodeClientOptions.HttpHandler"/>, when set, on
-    /// modern targets, but its own transport on downlevel targets.
+    /// connection. The upgrade uses the socket of
+    /// <see cref="PersistentPtyConnectOptions.WebSocketFactory"/> when that is set. Otherwise it uses
+    /// <see cref="OpenCodeClientOptions.HttpHandler"/>, when set, on modern targets, but its own
+    /// transport on downlevel targets.
     /// The client's Basic credential rides the upgrade request's <c>Authorization</c> header — the
     /// designed non-browser path — and the SDK never mints a ticket for its own connection;
     /// <see cref="CreateConnectTokenAsync"/> stays the door for handing a browser one. Unlike the
@@ -139,9 +142,9 @@ public class PersistentPtyClient
     /// <exception cref="OpenCodeTransportException">
     /// The upgrade was refused, never completed, or the server closed before attaching. A platform
     /// that cannot construct the underlying
-    /// <see cref="System.Net.WebSockets.ClientWebSocket"/> (pre-Windows-8) maps here too, naming
+    /// <see cref="ClientWebSocket"/> (pre-Windows-8) maps here too, naming
     /// the platform as the cause, rather than escaping as a raw
-    /// <see cref="PlatformNotSupportedException"/>.
+    /// <see cref="PlatformNotSupportedException"/>. What a factory of the caller throws comes through unchanged.
     /// </exception>
     /// <remarks>
     /// Operation <c>experimental.persistentPty.connect</c>: <c>GET /api/experimental/persistent-pty/{ptyID}/connect</c>.
@@ -158,7 +161,7 @@ public class PersistentPtyClient
         ClientTerminalWebSocket? socket = null;
         try
         {
-            socket = CreateSocket(connection, ptyId);
+            socket = CreateSocket(connection, ptyId, options?.WebSocketFactory);
             await socket
                 .ConnectAsync(address, ptyId, PersistentPtyUpgradeFailurePolicy.Instance, cancellationToken)
                 .ConfigureAwait(false);
@@ -174,13 +177,13 @@ public class PersistentPtyClient
         }
     }
 
-    private static ClientTerminalWebSocket CreateSocket(ConnectionSnapshot connection, string ptyId)
+    private static ClientTerminalWebSocket CreateSocket(ConnectionSnapshot connection, string ptyId, Func<ClientWebSocket>? factory)
     {
         try
         {
-            return new ClientTerminalWebSocket(connection.Authorization, connection.HttpHandler);
+            return connection.CreateSocket(factory);
         }
-        catch (PlatformNotSupportedException exception)
+        catch (PlatformNotSupportedException exception) when (factory is null)
         {
             throw new OpenCodeTransportException(
                 $"The opencode persistent PTY '{ptyId}' WebSocket could not be constructed on this platform.", exception);

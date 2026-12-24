@@ -48,6 +48,7 @@ namespace OpenCode.Sdk
         public required string ConnectionId { get; init; }
         public OpenCode.Sdk.LocationSelector? Location { get; init; }
         public required string SessionId { get; init; }
+        public System.Func<System.Net.WebSockets.ClientWebSocket>? WebSocketFactory { get; init; }
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
@@ -1925,6 +1926,7 @@ namespace OpenCode.Sdk
         public OpenCode.Sdk.PersistentPtyRole Role { get; init; }
         public System.TimeSpan SendTimeout { get; init; }
         public bool Takeover { get; init; }
+        public System.Func<System.Net.WebSockets.ClientWebSocket>? WebSocketFactory { get; init; }
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE002", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode002")]
@@ -2234,6 +2236,7 @@ namespace OpenCode.Sdk
         public long? Cursor { get; init; }
         public OpenCode.Sdk.LocationSelector? Location { get; init; }
         public System.TimeSpan SendTimeout { get; init; }
+        public System.Func<System.Net.WebSockets.ClientWebSocket>? WebSocketFactory { get; init; }
     }
     public sealed class PtyConnectTokenRequest : System.IEquatable<OpenCode.Sdk.PtyConnectTokenRequest>
     {

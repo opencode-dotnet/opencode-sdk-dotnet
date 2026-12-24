@@ -78,17 +78,7 @@ public sealed class ClientTerminalWebSocketTests
             Password = "secret",
             HttpHandler = handler,
         });
-        var failure = await Assert.That(async () =>
-        {
-            if (persistent)
-            {
-                await using var session = await client.PersistentPtys.GetPersistentPtyClient(TerminalId).ConnectAsync();
-            }
-            else
-            {
-                await using var session = await client.Ptys.GetPtyClient(TerminalId).ConnectAsync();
-            }
-        }).Throws<OpenCodeTransportException>();
+        var failure = await Assert.That(() => ConnectAsync(client, persistent)).Throws<OpenCodeTransportException>();
 
 #if NET
         await Assert.That(handler.Requests.Count).IsEqualTo(1);
@@ -106,6 +96,52 @@ public sealed class ClientTerminalWebSocketTests
 #endif
         client.Dispose();
         await Assert.That(handler.IsDisposed).IsFalse();
+    }
+
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task WebSocketFactory_Should_Supply_An_Owned_Socket_That_Does_Not_Use_The_Handler(bool persistent)
+    {
+        await using var server = LoopbackHttpServer.Start(static _ => new LoopbackHttpResponse { StatusCode = System.Net.HttpStatusCode.NotFound });
+        using var handler = new RecordingHttpHandler(static _ => new HttpResponseMessage(System.Net.HttpStatusCode.Forbidden));
+        using var client = new OpenCodeClient(new OpenCodeClientOptions { Endpoint = server.Endpoint, Password = "secret", HttpHandler = handler });
+        using var socket = new ClientWebSocket();
+        socket.Options.SetRequestHeader("X-Own", "yes");
+
+        await Assert.That(() => ConnectAsync(client, persistent, () => socket)).Throws<OpenCodeTransportException>();
+
+        var upgrade = server.Requests.Single();
+        await Assert.That(upgrade.Headers["X-Own"]).IsEqualTo("yes");
+        await Assert.That(upgrade.Headers["Authorization"]).IsEqualTo("Basic b3BlbmNvZGU6c2VjcmV0");
+        await Assert.That(handler.Requests).IsEmpty();
+        await Assert.That(socket.State).IsEqualTo(WebSocketState.Closed);
+    }
+
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task WebSocketFactory_Should_Fail_The_Connect_With_Its_Own_Failure(bool persistent)
+    {
+        using var client = new OpenCodeClient(new OpenCodeClientOptions { Endpoint = new Uri("http://127.0.0.1:1") });
+        var mine = new PlatformNotSupportedException("mine");
+
+        var thrown = await Assert.That(() => ConnectAsync(client, persistent, () => throw mine)).ThrowsExactly<PlatformNotSupportedException>();
+        await Assert.That(thrown).IsSameReferenceAs(mine);
+        await Assert.That(() => ConnectAsync(client, persistent, static () => null!)).Throws<InvalidOperationException>();
+    }
+
+    private static async Task ConnectAsync(OpenCodeClient client, bool persistent, Func<ClientWebSocket>? factory = null)
+    {
+        if (persistent)
+        {
+            await using var session = await client.PersistentPtys.GetPersistentPtyClient(TerminalId)
+                .ConnectAsync(new PersistentPtyConnectOptions { WebSocketFactory = factory });
+        }
+        else
+        {
+            await using var session = await client.Ptys.GetPtyClient(TerminalId).ConnectAsync(new PtyConnectOptions { WebSocketFactory = factory });
+        }
     }
 
     [Test]

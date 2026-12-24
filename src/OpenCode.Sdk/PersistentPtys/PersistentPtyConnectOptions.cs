@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using System.Net.WebSockets;
 using OpenCode.Sdk.Internal;
 
 namespace OpenCode.Sdk;
@@ -82,4 +83,12 @@ public sealed record PersistentPtyConnectOptions
     /// <see cref="PersistentPtyClient.ConnectAsync"/> throws <see cref="OpenCodeTransportException"/>.
     /// </summary>
     public bool Takeover { get; init; }
+
+    /// <summary>
+    /// Gets a factory for a fresh, unconnected socket for this connection, for example to check the server's certificate where
+    /// <see cref="OpenCodeClientOptions.HttpHandler"/> has no effect. The SDK owns the socket and sends the client's credential
+    /// through it, in place of an <c>Authorization</c> header that the factory set. The socket keeps its own transport, so the
+    /// handler is not used for it on any target.
+    /// </summary>
+    public Func<ClientWebSocket>? WebSocketFactory { get; init; }
 }

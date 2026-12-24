@@ -225,7 +225,8 @@ An explicit `Url` is a base URL: its path and query are retained, and the SDK ap
 `api/experimental/client-mcp`, sets `name`, and replaces `location[directory]` only when
 `Location.Directory` is supplied. It maps `http`/`ws` to `ws` and `https`/`wss` to `wss`.
 Handshake `Headers` override the root Authorization default. A `WebSocketFactory` must return a
-fresh, unconnected socket on each attempt; the SDK owns each returned socket.
+fresh, unconnected socket on each attempt; the SDK owns each returned socket. It is also the place for a
+[certificate check](connection-modes.md#-supplying-a-handler) on .NET 9 and earlier.
 
 **Credential destination:** an explicit `Url` receives the root credential unless
 an `Authorization` entry in `Headers` overrides it. Select only a destination you intend to trust
@@ -348,6 +349,9 @@ Console.WriteLine(await http.GetStringAsync("http://localhost:3000/"));
 - `tunnel.Completion` fails with the reason when the tunnel ends by itself, for example when another browser
   takes over the session. It ends well after `DisposeAsync`.
 - Opening makes one attempt, and the server has 15 seconds for the ticket and 15 for the upgrade. After a failure, attach the browser again and open a new tunnel.
+- `BrowserTunnelOptions.WebSocketFactory` supplies the socket of the fast form, for example for a
+  [certificate check](connection-modes.md#-supplying-a-handler). Without the fast form there is no socket: the tunnel
+  runs over ordinary calls and uses your `HttpHandler`.
 - A stream is asynchronous only, and disposing it early drops the connection. Call `CompleteWritesAsync`
   first when everything you wrote has to arrive.
 - `localhost` works without further permission, except for protected ports such as the opencode server's own. By default

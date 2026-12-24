@@ -89,13 +89,18 @@ public sealed class BrowserTunnelConnectorTests : IDisposable
     public async Task ConnectBrowserTunnelAsync_Should_Report_A_Refused_Upgrade_Without_The_Ticket()
     {
         using var client = Client();
-        var connecting = client.Experimental.ConnectBrowserTunnelAsync(Options());
+        using var socket = new ClientWebSocket();
+        socket.Options.SetRequestHeader("X-Own", "yes");
+        var connecting = client.Experimental.ConnectBrowserTunnelAsync(Options() with { WebSocketFactory = () => socket });
         await AnswerAsync(await _server.Listener.GetContextAsync().WaitAsync(HangGuard.Bound), 200, TicketBody());
 
-        await AnswerAsync(await _server.Listener.GetContextAsync().WaitAsync(HangGuard.Bound), 403, string.Empty);
+        var upgrade = await _server.Listener.GetContextAsync().WaitAsync(HangGuard.Bound);
+        await Assert.That(upgrade.Request.Headers["X-Own"]).IsEqualTo("yes");
+        await AnswerAsync(upgrade, 403, string.Empty);
 
         var failure = await Assert.That(connecting.WaitAsync(HangGuard.Bound)).Throws<OpenCodeTransportException>();
         await Assert.That(failure!.ToString()).DoesNotContain(Ticket);
+        await Assert.That(socket.State).IsEqualTo(WebSocketState.Closed);
         await Assert.That(failure.Message).Contains("HTTP 403");
     }
 

@@ -949,7 +949,8 @@ var info = await client.Server.GetInfoAsync();
 Console.WriteLine(info.ServerInfo.Version);
 ```
 
-Every HTTP call and event-stream reconnect uses it, and on .NET 10 and later every terminal too. The SDK
+Every HTTP call and event-stream reconnect uses it, and on .NET 10 and later every terminal too, unless its options
+supply a `WebSocketFactory`. The SDK
 applies none of its handler settings to yours. If yours follows redirects, the SDK sees only the final response; a returned
 3xx is still refused. The SDK's progress window and cancellation rules remain unchanged. On .NET
 Framework, also raise the endpoint's connection limit: a desktop or console app's default of 2 per
@@ -964,13 +965,43 @@ the client certificates of your handler have no effect on them, and code in fron
 `DelegatingHandler`, does not run.
 
 **Your certificate callback is not asked for them either. They connect to every server whose certificate
-the system trusts, and send it the password.** If you accept only certain certificates:
+the system trusts, and send it the password.** Give them a socket of your own instead. `WebSocketFactory`
+is on `PtyConnectOptions`, `PersistentPtyConnectOptions`, `ClientMcpOptions` and `BrowserTunnelOptions`, and
+the socket's options take a proxy, credentials, cookies and client certificates on every target:
 
-- On .NET Framework, set `ServicePointManager.ServerCertificateValidationCallback` too. It is asked for
-  terminals, and also lets them reach a server with a self-signed certificate that you accept. It holds
-  for the whole process, for every connection that has no callback of its own.
-- On .NET 9 and earlier there is no such place. Use .NET 10 or later, or open no terminal over a
-  connection that you do not trust.
+```csharp
+using System.Net.WebSockets;
+using System.Security.Cryptography;
+using OpenCode.Sdk;
+
+var expected = "SHA256_OF_YOUR_SERVER_CERTIFICATE"; // hexadecimal, without separators
+using var client = new OpenCodeClient(new OpenCodeClientOptions
+{
+    Endpoint = new Uri("https://opencode.example"),
+    Password = Environment.GetEnvironmentVariable("OPENCODE_PASSWORD"),
+});
+await using var session = await client.Ptys.GetPtyClient("pty_example").ConnectAsync(new PtyConnectOptions
+{
+    WebSocketFactory = () =>
+    {
+        var socket = new ClientWebSocket();
+        socket.Options.RemoteCertificateValidationCallback = (_, certificate, _, _) =>
+            string.Equals(certificate?.GetCertHashString(HashAlgorithmName.SHA256), expected, StringComparison.OrdinalIgnoreCase);
+        return socket;
+    },
+});
+```
+
+- The example accepts this one certificate, whatever its host name, issuer and expiry date are. To keep the
+  system's checks as well, name the callback's last parameter `errors` and also ask for
+  `errors == SslPolicyErrors.None` (`System.Net.Security`).
+- Return a fresh, unconnected socket each time. The SDK owns it, sends your password through it, and disposes it.
+  For a terminal and the browser tunnel, that password replaces an `Authorization` header of your own.
+- Such a socket does not use your `HttpHandler` on .NET 10 and later either.
+- **.NET Framework has no certificate callback on a socket.** Set
+  `ServicePointManager.ServerCertificateValidationCallback` there. It is asked for terminals, and also lets
+  them reach a server with a self-signed certificate that you accept. It holds for the whole process, for
+  every connection that has no callback of its own.
 
 ## 🧩 Registering with dependency injection
 
