@@ -143,10 +143,16 @@ public sealed class EventsClientIdleWindowTests
         await Assert.That(first.IsDisposed).IsTrue();
     }
 
-    /// <summary>Any byte counts as activity, even one that does not finish a line, as upstream's <c>onActivity</c> fires on every chunk.</summary>
+    /// <summary>
+    /// Any byte counts as activity, even one that does not finish a line, as upstream's <c>onActivity</c> fires on
+    /// every chunk: the first byte of a heartbeat, or of an event that arrives in pieces.
+    /// </summary>
     [Test]
-    public async Task A_Single_Byte_Should_Start_The_Idle_Window_Again()
+    [Arguments(": heartbeat\n\n")]
+    [Arguments("")]
+    public async Task A_Single_Byte_Should_Start_The_Idle_Window_Again(string before)
     {
+        var bytes = before + SessionCreatedFrame;
         using var body = new LiveEventBody(ConnectedFrame);
         using var server = new ScriptedEventServer(_ => ScriptedEventServer.Stream(body));
         await using var events = server.Events.SubscribeAsync().GetAsyncEnumerator();
@@ -155,11 +161,11 @@ public sealed class EventsClientIdleWindowTests
         var next = PendingNext(events);
         await server.Time.WaitForArmedAsync(IdleWindow, HangGuard.Bound);
         server.Time.Advance(TimeSpan.FromSeconds(30));
-        body.Append(":");
+        body.Append(bytes[..1]);
         await server.Time.WaitForArmedAsync(IdleWindow, HangGuard.Bound);
         server.Time.Advance(IdleWindow - OneTick);
         await Assert.That(next.IsCompleted).IsFalse();
-        body.Append(" heartbeat\n\n" + SessionCreatedFrame);
+        body.Append(bytes[1..]);
 
         await AssertSessionCreatedAsync(await next.WaitAsync(HangGuard.Bound), events, server);
     }

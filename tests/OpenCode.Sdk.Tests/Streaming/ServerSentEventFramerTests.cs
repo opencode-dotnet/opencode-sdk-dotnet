@@ -32,8 +32,8 @@ public sealed class ServerSentEventFramerTests
         var framer = new ServerSentEventFramer();
         using var firstBody = ChunkedStream.Of(WireBodyData.Frames("alpha1", "alpha2"));
         using var secondBody = ChunkedStream.Of(WireBodyData.Frames("bravo1", "bravo2"));
-        await using var first = framer.ReadAsync(firstBody, CancellationToken.None).GetAsyncEnumerator();
-        await using var second = framer.ReadAsync(secondBody, CancellationToken.None).GetAsyncEnumerator();
+        await using var first = framer.ReadAsync(firstBody, onActivity: null, CancellationToken.None).GetAsyncEnumerator();
+        await using var second = framer.ReadAsync(secondBody, onActivity: null, CancellationToken.None).GetAsyncEnumerator();
         await Assert.That(await first.MoveNextAsync()).IsTrue();
         var held = first.Current.Data;
         await Assert.That(TestFrames.ReadText(held)).IsEqualTo("alpha1");
@@ -62,7 +62,7 @@ public sealed class ServerSentEventFramerTests
     private static async Task<List<ServerSentEvent>> CollectAsync(ServerSentEventFramer framer, Stream body)
     {
         var frames = new List<ServerSentEvent>();
-        await foreach (var frame in framer.ReadAsync(body, CancellationToken.None))
+        await foreach (var frame in framer.ReadAsync(body, onActivity: null, CancellationToken.None))
         {
             frames.Add(TestFrames.Copy(frame));
         }

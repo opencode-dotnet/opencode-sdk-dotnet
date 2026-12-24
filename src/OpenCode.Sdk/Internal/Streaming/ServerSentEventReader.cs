@@ -30,6 +30,7 @@ internal sealed class ServerSentEventReader
     /// <summary>Stores the name after the data so both share one rental until the frame is dispatched.</summary>
     private byte[] _data = [];
     private byte[] _line = [];
+    private readonly Action? _onActivity;
     private readonly int _maxFrameCharacters;
     private readonly int _maxBufferBytes;
     private int _dataLength;
@@ -42,16 +43,16 @@ internal sealed class ServerSentEventReader
     private bool _frameHasData;
     private bool _sawCarriageReturn;
 
-    public ServerSentEventReader()
-        : this(DefaultMaxFrameCharacters)
-    {
-    }
-
-    public ServerSentEventReader(int maxFrameCharacters)
+    /// <param name="maxFrameCharacters">The pending-frame ceiling.</param>
+    /// <param name="onActivity">Runs after each read that brought bytes, whether or not they finish a frame, so an
+    /// idle window sees keepalive comments and the pieces of a large event. Knowledge source: upstream-observed — the
+    /// pinned client re-arms its idle watchdog on any received bytes (<c>onActivity</c>), not on decoded events.</param>
+    public ServerSentEventReader(int maxFrameCharacters = DefaultMaxFrameCharacters, Action? onActivity = null)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(maxFrameCharacters, 1);
 
         _maxFrameCharacters = maxFrameCharacters;
+        _onActivity = onActivity;
         // A UTF-16 unit needs at most three UTF-8 bytes; an unfinished character adds at most three.
         _maxBufferBytes = (int)Math.Min(int.MaxValue, (3L * maxFrameCharacters) + 3);
     }
@@ -104,6 +105,8 @@ internal sealed class ServerSentEventReader
                 {
                     break;
                 }
+
+                _onActivity?.Invoke();
 
                 // Validate the whole arrival before dispatching anything from it, including ignored fields.
                 Validate(read, flush: false);

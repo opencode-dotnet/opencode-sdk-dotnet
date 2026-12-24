@@ -17,7 +17,7 @@ internal sealed class ScriptedFramer : IEventStreamFramer
 
     public Stream? FramedStream { get; private set; }
 
-    public IAsyncEnumerable<ServerSentEvent> ReadAsync(Stream stream, CancellationToken cancellationToken)
+    public IAsyncEnumerable<ServerSentEvent> ReadAsync(Stream stream, Action? onActivity, CancellationToken cancellationToken)
     {
         FramedStream = stream;
         return EnumerateAsync(cancellationToken);

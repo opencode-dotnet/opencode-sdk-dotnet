@@ -52,16 +52,15 @@ internal sealed class StreamPlane(PipelineExchange exchange, IEventStreamFramer 
         using var cancellation = RegisterStreamCancellation(response, linked.Token);
 #endif
 
-        // The body is read through a view that reports each read bringing bytes to the reconnect
-        // loop's idle window; disposing the view disposes the body a moment before the message would.
+        // Disposing the body here comes a moment before the message would dispose it.
         // API-shape divergence, not algorithm: a stream has no DisposeAsync downlevel.
-        var body = new ActivityStream(await ReadBodyStreamAsync(message, linked.Token).ConfigureAwait(false), attempt is null ? null : attempt.OnActivity);
+        var body = await ReadBodyStreamAsync(message, linked.Token).ConfigureAwait(false);
 #if NET
         await using var observation = body.ConfigureAwait(false);
 #else
         using var observation = body;
 #endif
-        var frames = framer.ReadAsync(body, linked.Token).GetAsyncEnumerator(linked.Token);
+        var frames = framer.ReadAsync(body, attempt is null ? null : attempt.OnActivity, linked.Token).GetAsyncEnumerator(linked.Token);
         await using var enumeration = frames.ConfigureAwait(false);
         while (true)
         {
