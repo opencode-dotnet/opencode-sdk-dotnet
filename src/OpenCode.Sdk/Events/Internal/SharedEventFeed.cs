@@ -1,3 +1,4 @@
+using System.Text.Json;
 using OpenCode.Sdk.Models;
 
 namespace OpenCode.Sdk.Internal;
@@ -177,6 +178,75 @@ internal sealed class SharedEventFeed(IEventAttemptSource attempts, TimeProvider
         {
             work.Run();
         }
+    }
+
+    /// <summary>
+    /// Answers whether a subscription takes a frame's event, so that one nobody selected is never made. It refuses only what
+    /// the real read would accept and no subscription would get: a whole, well-formed object whose every type is unselected.
+    /// </summary>
+    public bool Wants(ReadOnlyMemory<byte> utf8Payload)
+    {
+        var reader = new Utf8JsonReader(utf8Payload.Span);
+        var refused = false;
+        try
+        {
+            if (!reader.Read() || reader.TokenType is not JsonTokenType.StartObject)
+            {
+                return true;
+            }
+
+            // The last read finds nothing after the object, or throws.
+            while (reader.Read())
+            {
+                if (reader.TokenType is not JsonTokenType.PropertyName)
+                {
+                    continue;
+                }
+
+                var isType = reader.ValueTextEquals("type"u8);
+                _ = reader.Read();
+                if (!isType)
+                {
+                    reader.Skip();
+                }
+                else if (IsSelected(ref reader))
+                {
+                    return true;
+                }
+                else
+                {
+                    refused = true;
+                }
+            }
+        }
+        catch (JsonException)
+        {
+            return true; // The real read reports it.
+        }
+
+        return !refused;
+    }
+
+    /// <summary>Asks under the gate, as a publication does. A type that is no plain text counts as selected: the real read judges it.</summary>
+    private bool IsSelected(ref Utf8JsonReader type)
+    {
+        if (type.TokenType is not JsonTokenType.String || type.ValueIsEscaped || type.ValueSpan is not [> (byte)' ' and < 0x7F, ..])
+        {
+            return true;
+        }
+
+        lock (Gate)
+        {
+            foreach (var subscription in _subscriptions)
+            {
+                if (subscription.Includes(ref type))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     public void RecordDrop(EventSource source, Exception failure, int attempt) => WithGate(work =>

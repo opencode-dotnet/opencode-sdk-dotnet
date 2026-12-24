@@ -85,8 +85,10 @@ internal sealed class StreamPlane(PipelineExchange exchange, IEventStreamFramer 
                 throw FailureClassification.MapFault(exception, FailurePhase.EventStreamRead, cancellationToken, lifetime.Token);
             }
 
-            attempt?.OnFrame(frames.Current);
-            yield return FrameDispatch.ReadPayload(frames.Current, adapter);
+            if (attempt?.OnFrame(frames.Current) is not false)
+            {
+                yield return FrameDispatch.ReadPayload(frames.Current, adapter);
+            }
         }
     }
 

@@ -1,4 +1,5 @@
 using System.Reflection;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Threading.Channels;
@@ -47,6 +48,47 @@ public sealed class SharedEventFeedTests
         await scenario.PublishAsync("later-business");
         await Assert.That((await EventStreamSteps.NextAsync(late)).Id).IsEqualTo("later-business");
         await Assert.That(scenario.Attempts.OpenCount).IsEqualTo(1);
+    }
+
+    /// <summary>A frame may be refused only when the real read would accept it and no subscription would get its event.</summary>
+    [Test]
+    [Arguments("""{"id":"1","type":"rpc.other","data":{"type":"rpc.one"}}""", false)]
+    [Arguments("""{"type":"rpc.one","type":"rpc.other"}""", true)]
+    [Arguments("""{"type":"rpc.other","type":"rpc.one"}""", true)]
+    [Arguments("""{"type":"rpc.one"}""", true)]
+    [Arguments("""{"type":"rpc.two"}""", true)]
+    [Arguments("""{"type":"server.connected"}""", true)]
+    [Arguments("""{"type":"rpc.\u006fne"}""", true)]
+    [Arguments("""{"type":"\u0020"}""", true)]
+    [Arguments("""{"type":"\u3000"}""", true)]
+    [Arguments("""{"type":""}""", true)]
+    [Arguments("""{"type":1}""", true)]
+    [Arguments("""{"id":"1"}""", true)]
+    [Arguments("""["rpc.other"]""", true)]
+    [Arguments("""{"type":"rpc.other"} rest""", true)]
+    [Arguments("""{"type":"rpc.other"} 123""", true)]
+    [Arguments("""{"type":"rpc.other",}""", true)]
+    [Arguments("""/**/{"type":"rpc.other"}""", true)]
+    [Arguments("\ufeff{\"type\":\"rpc.other\"}", true)]
+    [Arguments("""{"\u0074ype":"rpc.other"}""", false)]
+    [Arguments("""{"type":"rpc.other",""", true)]
+    [Arguments("", true)]
+    public async Task Wants_Should_Refuse_Only_A_Whole_Event_That_No_Subscription_Selected(string payload, bool wanted)
+    {
+        await using var scenario = new SharedEventFeedScenario();
+        await using var one = scenario.Feed.Subscribe(EventSelection.Capture([new("rpc.one")]), default).GetAsyncEnumerator();
+        await using var two = scenario.Feed.Subscribe(EventSelection.Capture([new("rpc.two")]), default).GetAsyncEnumerator();
+        Task<bool>[] admissions = [one.MoveNextAsync().AsTask(), two.MoveNextAsync().AsTask()];
+        await (await scenario.Attempts.NextOpenAsync()).PublishAsync(SharedEventFeedScenario.Marker("M"));
+        _ = await Task.WhenAll(admissions).WaitAsync(HangGuard.Bound);
+
+        await Assert.That(scenario.Feed.Wants(Encoding.UTF8.GetBytes(payload))).IsEqualTo(wanted);
+        await using (await scenario.AdmitAsync("everything"))
+        {
+            await Assert.That(scenario.Feed.Wants(Encoding.UTF8.GetBytes(payload))).IsTrue();
+        }
+
+        await Assert.That(scenario.Feed.Wants(Encoding.UTF8.GetBytes(payload))).IsEqualTo(wanted);
     }
 
     [Test]
