@@ -22,7 +22,8 @@ public sealed class TransportParityLiveTests(PinnedOpenCodeServerFixture server)
 
         // The request carries no credential, so the hint below is read from the response this
         // fixture's server gives an uncredentialed request; the status assertion names that response.
-        using var response = await http.GetAsync(new Uri(server.Endpoint, "/api/info"), cancellationToken);
+        using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(server.Endpoint, "/api/info"));
+        using var response = await http.SendAsync(request, cancellationToken);
         var hint = response.Headers.TryGetValues("Keep-Alive", out var values) ? string.Join(", ", values) : null;
 
         if (server.IsExternal)

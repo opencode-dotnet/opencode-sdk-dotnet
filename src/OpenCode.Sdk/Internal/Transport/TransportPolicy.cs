@@ -26,13 +26,13 @@ internal sealed class TransportPolicy : PipelinePolicy, IDisposable
     /// </summary>
     internal const int ConnectionIdleMilliseconds = 3_000;
 
-    private readonly HttpClient _httpClient;
+    private readonly HttpMessageInvoker _httpClient;
     private readonly bool _ownsHttpClient;
 #if !NET
     private readonly bool _ownsHttpHandler;
 #endif
 
-    public TransportPolicy(HttpClient httpClient, bool ownsHttpClient, bool ownsHttpHandler = true)
+    public TransportPolicy(HttpMessageInvoker httpClient, bool ownsHttpClient, bool ownsHttpHandler = true)
     {
         ArgumentNullException.ThrowIfNull(httpClient);
 
@@ -60,9 +60,15 @@ internal sealed class TransportPolicy : PipelinePolicy, IDisposable
             // The send runs under the network token — the caller's token with the progress
             // window and client lifetime linked over it — while classification keeps their
             // identities apart, so only a window expiry reports as the transport timing out.
-            message.Response = await _httpClient
-                .SendAsync(message.Request, HttpCompletionOption.ResponseHeadersRead, message.NetworkToken)
-                .ConfigureAwait(false);
+            message.Response = await (_httpClient is HttpClient client
+                ? client.SendAsync(message.Request, HttpCompletionOption.ResponseHeadersRead, message.NetworkToken)
+                : _httpClient.SendAsync(message.Request, message.NetworkToken)).ConfigureAwait(false);
+        }
+        catch (HttpRequestException exception) when (message.NetworkToken.IsCancellationRequested)
+        {
+            // An interrupted connection can fail before it reports the interruption. HttpClient makes a cancellation of it; an invoker does not.
+            throw FailureClassification.Map(new OperationCanceledException(exception.Message, exception, message.NetworkToken),
+                FailurePhase.Send, message.CancellationToken, message.LifetimeToken);
         }
         catch (Exception exception) when (FailureClassification.Handles(exception, FailurePhase.Send))
         {
@@ -84,21 +90,19 @@ internal sealed class TransportPolicy : PipelinePolicy, IDisposable
     public static HttpClient CreateHttpClient(HttpMessageHandler handler) =>
         new(handler, disposeHandler: false) { Timeout = Timeout.InfiniteTimeSpan };
 
-    /// <summary>Builds the non-redirecting owned transport with endpoint rotation on every runtime.</summary>
-    public static HttpClient CreateOwnedHttpClient(Uri endpoint)
+    /// <summary>
+    /// Builds the non-redirecting owned transport with endpoint rotation on every runtime. It is no <see cref="HttpClient"/>, whose
+    /// own time limit, linked token and task the pipeline does not need: its progress window is the only limit.
+    /// </summary>
+    public static HttpMessageInvoker CreateOwnedHttpClient(Uri endpoint)
     {
         HttpMessageHandler? handler = null;
         try
         {
             handler = CreateOwnedHttpHandler(endpoint);
-            var httpClient = new HttpClient(handler, disposeHandler: true)
-            {
-                // The pipeline owns timeouts through the progress window; two mechanisms
-                // must not race on the owned transport.
-                Timeout = Timeout.InfiniteTimeSpan,
-            };
+            var transport = new HttpMessageInvoker(handler, disposeHandler: true);
             handler = null;
-            return httpClient;
+            return transport;
         }
         finally
         {
