@@ -10,21 +10,24 @@ namespace OpenCode.Sdk.Internal;
 /// <summary>Answers only the four first-party client-MCP request methods.</summary>
 internal sealed class ClientMcpResponder(ClientMcpOptions options)
 {
+    private const int InitialBytes = 1024;
+    private const int PieceCharacters = 4096;
     private readonly ClientMcpTool[] _tools = [.. options.Tools.Select(static tool => tool with { InputSchema = tool.InputSchema?.Clone() })];
 
-    public async Task<byte[]> RespondAsync(ClientMcpMessage message)
+    public async Task<ArraySegment<byte>> RespondAsync(ClientMcpMessage message, ArrayPool<byte> pool)
     {
         var method = ReadString(message.Root.GetProperty("method"));
         var parameters = Get(message.Root, "params");
+        ClientMcpToolResult? called = null;
         var reply = method switch
         {
             "initialize" => Initialize(parameters),
             "ping" => new JsonObject { ["result"] = new JsonObject() },
             "tools/list" => new JsonObject { ["result"] = new JsonObject { ["tools"] = new JsonArray([.. _tools.Select(Tool)]) } },
-            "tools/call" => await CallAsync(parameters).ConfigureAwait(false),
+            "tools/call" => (called = await CallAsync(parameters).ConfigureAwait(false)) is null ? Error(-32602, $"Unknown tool: {Text(Get(parameters, "name"))}") : [],
             _ => Error(-32601, $"Method not found: {method}"),
         };
-        var buffer = new ArrayBufferWriter<byte>();
+        var buffer = new PooledBufferWriter(pool, InitialBytes);
         var writer = new Utf8JsonWriter(buffer);
         await using var writerDisposal = writer.ConfigureAwait(false);
         writer.WriteStartObject();
@@ -38,9 +41,14 @@ internal sealed class ClientMcpResponder(ClientMcpOptions options)
             property.Value!.WriteTo(writer);
         }
 
+        if (called is not null)
+        {
+            WriteResult(writer, called);
+        }
+
         writer.WriteEndObject();
         await writer.FlushAsync().ConfigureAwait(false);
-        return buffer.WrittenSpan.ToArray();
+        return buffer.Take();
     }
 
     internal static JsonElement Get(JsonElement value, string name) =>
@@ -94,37 +102,68 @@ internal sealed class ClientMcpResponder(ClientMcpOptions options)
         return declaration;
     }
 
-    private async Task<JsonObject> CallAsync(JsonElement parameters)
+    private async Task<ClientMcpToolResult?> CallAsync(JsonElement parameters)
     {
         var name = Get(parameters, "name");
         var tool = _tools.FirstOrDefault(tool => string.Equals(tool.Name, ReadString(name), StringComparison.Ordinal));
         if (tool is null)
         {
-            return Error(-32602, $"Unknown tool: {Text(name)}");
+            return null;
         }
 
         var arguments = Get(parameters, "arguments");
         using var empty = arguments.ValueKind is JsonValueKind.Undefined or JsonValueKind.Null ? JsonDocument.Parse("{}") : null;
         var args = empty is null ? arguments.Clone() : empty.RootElement.Clone();
         var session = Get(Get(parameters, "_meta"), "ai.opencode/sessionID");
-        var result = await InvokeAsync(args,
-            new ClientMcpToolContext(ReadString(session)), tool).ConfigureAwait(false);
-        var content = new JsonArray();
+        return await InvokeAsync(args, new ClientMcpToolContext(ReadString(session)), tool).ConfigureAwait(false);
+    }
+
+    private static void WriteResult(Utf8JsonWriter writer, ClientMcpToolResult result)
+    {
+        writer.WriteStartObject("result");
+        writer.WriteStartArray("content");
         foreach (var part in result.Content)
         {
-            JsonNode node = part.Type is "text"
-                ? new JsonObject { ["type"] = "text", ["text"] = part.Text }
-                : new JsonObject { ["type"] = "image", ["data"] = part.Data, ["mimeType"] = part.MimeType };
-            content.Add(node);
+            writer.WriteStartObject();
+            if (part.Type is "text")
+            {
+                writer.WriteString("type", "text");
+                WriteLong(writer, "text", part.Text);
+            }
+            else
+            {
+                writer.WriteString("type", "image");
+                WriteLong(writer, "data", part.Data);
+                writer.WriteString("mimeType", part.MimeType);
+            }
+
+            writer.WriteEndObject();
         }
 
-        var body = new JsonObject { ["content"] = content };
+        writer.WriteEndArray();
         if (result.IsError is { } error)
         {
-            body["isError"] = error;
+            writer.WriteBoolean("isError", error);
         }
 
-        return new JsonObject { ["result"] = body };
+        writer.WriteEndObject();
+    }
+
+    /// <summary>In pieces, because the writer asks its buffer for the worst case of each whole value.</summary>
+    private static void WriteLong(Utf8JsonWriter writer, string name, string? value)
+    {
+        writer.WritePropertyName(name);
+        if (value is null || value.Length <= PieceCharacters)
+        {
+            writer.WriteStringValue(value);
+            return;
+        }
+
+        for (var start = 0; start < value.Length; start += PieceCharacters)
+        {
+            var length = Math.Min(PieceCharacters, value.Length - start);
+            writer.WriteStringValueSegment(value.AsSpan(start, length), start + length == value.Length);
+        }
     }
 
     private static async Task<ClientMcpToolResult> InvokeAsync(JsonElement args, ClientMcpToolContext context, ClientMcpTool tool)

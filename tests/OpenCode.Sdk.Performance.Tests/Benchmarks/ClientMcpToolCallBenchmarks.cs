@@ -126,6 +126,8 @@ public class ClientMcpToolCallBenchmarks : IAsyncDisposable
         private readonly Channel<byte[]> _received = Channel.CreateUnbounded<byte[]>();
         private readonly Channel<ArraySegment<byte>> _sent = Channel.CreateUnbounded<ArraySegment<byte>>();
 
+        private bool _checked;
+
         public WebSocketCloseStatus? CloseStatus => null;
 
         public string? CloseStatusDescription => null;
@@ -146,7 +148,8 @@ public class ClientMcpToolCallBenchmarks : IAsyncDisposable
 
         public Task SendAsync(ArraySegment<byte> buffer, WebSocketMessageType messageType, CancellationToken cancellationToken)
         {
-            _ = _sent.Writer.TryWrite(buffer);
+            _ = _sent.Writer.TryWrite(_checked ? buffer : new ArraySegment<byte>([.. buffer]));
+            _checked = true;
             return Task.CompletedTask;
         }
 
