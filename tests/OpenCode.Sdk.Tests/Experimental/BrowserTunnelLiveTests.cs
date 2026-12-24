@@ -53,12 +53,8 @@ public sealed partial class BrowserTunnelLiveTests(PinnedOpenCodeServerFixture o
         await stream.CompleteWritesAsync(cancellationToken);
         using var reader = new StreamReader(stream);
         await Assert.That(await reader.ReadToEndAsync(cancellationToken)).EndsWith("from the server's side");
-#if NET
-        using var handler = new SocketsHttpHandler();
-        handler.ConnectCallback = async (context, token) => await tunnel.OpenStreamAsync(context.DnsEndPoint.Host, context.DnsEndPoint.Port, token);
-        using var http = new HttpClient(handler);
+        using var http = new HttpClient(tunnel.CreateHandler());
         await Assert.That(await http.GetStringAsync(new UriBuilder(page.Endpoint) { Host = "localhost" }.Uri, cancellationToken)).IsEqualTo("from the server's side");
-#endif
 
         var second = await AttachAsync(client, session.Id, attached.Reader, ending.Token);
         await Assert.That(await first.Ended.WaitAsync(cancellationToken)).IsEqualTo("replaced");

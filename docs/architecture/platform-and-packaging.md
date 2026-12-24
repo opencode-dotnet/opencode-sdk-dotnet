@@ -62,6 +62,7 @@ dependency refresh reads the table again (`../engineering/workflow.md`).
 | A refused WebSocket upgrade has no HTTP status | A missing terminal and a wrong password look the same | Nothing beyond the missing `HttpStatusCode` |
 | Closes with 1012, 1013 and 1014 on .NET Framework | A socket fault instead of the code and the reason | A filter in front of the native component would take 350 to 500 lines, not built ([#943](https://github.com/opencode-dotnet/opencode-sdk-dotnet/issues/943)) |
 | A closed loopback port is not reported as refused | An ordinary call says "did not answer", and later | `HttpClientHandler` gives no access to the socket. The discovery probe connects once by itself first; on every call that would be a second mechanism |
+| `HttpClient` cannot be given a connection | The browser tunnel's handler opens a port on `127.0.0.1` for each target, which other programs on the machine can reach until it is disposed | A proxy inside the handler: .NET Framework skips it for `localhost`. `Docker.DotNet.Enhanced.LegacyHttp` sends bodies with blocking writes |
 | Files for the owner alone get their mode after they are created | Nothing on Windows; only Mono on Unix takes this path | Polyfill's `SetUnixFileMode`; no supported runtime needs more |
 
 [client-runtime.md](client-runtime.md) owns the exact behavior of each. What only costs more memory

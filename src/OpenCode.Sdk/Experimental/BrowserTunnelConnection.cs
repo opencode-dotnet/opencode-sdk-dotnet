@@ -54,6 +54,28 @@ public class BrowserTunnelConnection : IAsyncDisposable
         return tunnel.OpenStreamAsync(host, port, cancellationToken);
     }
 
+    /// <summary>
+    /// Creates a handler for an <see cref="HttpClient"/> whose requests all go through the tunnel, redirects included. On .NET
+    /// Framework, and on .NET 9 and earlier, every program on this machine can use the ports that it opens while it lives.
+    /// </summary>
+    /// <returns>The handler, which the caller or its <see cref="HttpClient"/> disposes.</returns>
+    /// <remarks>
+    /// The handler uses no proxy, and keeps its cookies to itself. On .NET 10 and later it opens no port. The older assets have no
+    /// way to give <see cref="HttpClient"/> a connection, so there it opens a port on 127.0.0.1 for each host and port that it is
+    /// asked for, until it is disposed. Nothing tells it who connects, but a port leads only to its one host and port.
+    /// </remarks>
+    public virtual HttpMessageHandler CreateHandler() =>
+#if NET
+        new SocketsHttpHandler
+        {
+            UseProxy = false,
+            ConnectCallback = async (context, cancellationToken) =>
+                await OpenStreamAsync(context.DnsEndPoint.Host, context.DnsEndPoint.Port, cancellationToken).ConfigureAwait(false),
+        };
+#else
+        new BrowserTunnelHandler(OpenStreamAsync);
+#endif
+
     /// <summary>Ends every stream and closes the tunnel.</summary>
     /// <returns>A task that ends once the connection is closed.</returns>
     public virtual async ValueTask DisposeAsync()
