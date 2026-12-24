@@ -341,6 +341,7 @@ internal static class ReservedNamePolicy
             "PipelineMessage",
             "PipelinePolicy",
             "PluginWait",
+            "PooledBufferWriter",
             "PooledJsonContent",
             "PosixChildExitWatch",
             "PosixInterop",

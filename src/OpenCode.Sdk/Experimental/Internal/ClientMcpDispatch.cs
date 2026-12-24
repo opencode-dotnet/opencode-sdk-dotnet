@@ -69,7 +69,7 @@ internal sealed class ClientMcpDispatch(TerminalSocketCore<ClientMcpMessage> cor
 
     private async Task SendResponseAsync(ClientMcpMessage message)
     {
-        var payload = await responder.RespondAsync(message).ConfigureAwait(false);
+        var payload = await responder.RespondAsync(message, core.SendPool).ConfigureAwait(false);
         Task send;
         lock (_gate)
         {
@@ -78,8 +78,9 @@ internal sealed class ClientMcpDispatch(TerminalSocketCore<ClientMcpMessage> cor
                 return;
             }
 
-            // Socket lifetime owns reply I/O; disconnect never cancels application handlers.
-            send = core.SendAsync(new ArraySegment<byte>(payload), WebSocketMessageType.Text, CancellationToken.None);
+            // Socket lifetime owns reply I/O; disconnect never cancels application handlers. The core returns the
+            // array after the send; a reply that is never sent leaves its array to the garbage collector.
+            send = core.SendAsync(static reply => reply, payload, WebSocketMessageType.Text, TerminalSendActions.Rented, CancellationToken.None);
         }
 
         await send.ConfigureAwait(false);
