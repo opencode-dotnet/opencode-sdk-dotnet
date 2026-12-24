@@ -23,6 +23,8 @@ Nightly builds of `master` are on
 
 - Live events allocate less memory. An event that one subscriber reads as it arrives costs about
   500 bytes less on .NET 10 and .NET 11, and about 600 bytes less on .NET Framework.
+- On .NET Framework, a prompt with a large picture or a long text no longer allocates memory for its length. A
+  picture of 1 MB allocated 16 MB for each prompt; now the prompt allocates 7 KB, like a short one.
 - The answer of a client-hosted tool no longer allocates memory for its length. An answer of 256,000 characters
   allocated 1.0 MB on .NET 10, 1.8 MB on .NET 11 and 4.1 MB on .NET Framework; now it is 4 to 6 KB.
 - On .NET Framework, reading a session's messages allocates about 690 bytes less for each finished answer of the

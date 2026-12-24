@@ -55,6 +55,9 @@ internal sealed class JsonBodyWriter
         try
         {
             _writer.Reset(_sink);
+#if !NET
+            typeInfo = LongStringJsonConverter.ForRequest(typeInfo);
+#endif
             JsonSerializer.Serialize(_writer, body, typeInfo);
             var written = _sink.Take();
             return new PooledJsonContent(pool, written.Array!, written.Count); // The writer always holds the array it rented.

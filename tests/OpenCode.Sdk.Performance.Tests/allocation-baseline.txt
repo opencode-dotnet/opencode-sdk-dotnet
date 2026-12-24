@@ -786,13 +786,13 @@
 .NET Framework 4.7.2	SessionLogStream/SendRawSuspendingRequestAsync [Fixture=synced-x1]	2846	2
 .NET Framework 4.7.2	SessionLogStream/SendRawSuspendingRequestAsync [Fixture=tool-success-16-x64]	29350	2
 .NET Framework 4.7.2	SessionPromptRequest/PromptAsync [Fixture=all-set]	7881	2
-.NET Framework 4.7.2	SessionPromptRequest/PromptAsync [Fixture=newlines-2m]	25173046	2
-.NET Framework 4.7.2	SessionPromptRequest/PromptAsync [Fixture=newlines-8m]	100674836	2
+.NET Framework 4.7.2	SessionPromptRequest/PromptAsync [Fixture=newlines-2m]	6520	2
+.NET Framework 4.7.2	SessionPromptRequest/PromptAsync [Fixture=newlines-8m]	6528	2
 .NET Framework 4.7.2	SessionPromptRequest/PromptAsync [Fixture=plain-2m]	6520	2
 .NET Framework 4.7.2	SessionPromptRequest/PromptAsync [Fixture=plain-8m]	6528	2
 .NET Framework 4.7.2	SessionPromptRequest/PromptAsync [Fixture=text-code]	6507	2
 .NET Framework 4.7.2	SessionPromptRequest/PromptAsync [Fixture=text-files]	6852	2
-.NET Framework 4.7.2	SessionPromptRequest/PromptAsync [Fixture=text-newlines-512k]	6300704	2
+.NET Framework 4.7.2	SessionPromptRequest/PromptAsync [Fixture=text-newlines-512k]	6510	2
 .NET Framework 4.7.2	SessionPromptRequest/PromptAsync [Fixture=text-only]	6507	2
 .NET Framework 4.7.2	SessionPromptRequest/PromptAsync [Fixture=text-plain-512k]	6510	2
 .NET Framework 4.7.2	SessionPromptRequest/SerializeRequest [Fixture=all-set]	1886	2

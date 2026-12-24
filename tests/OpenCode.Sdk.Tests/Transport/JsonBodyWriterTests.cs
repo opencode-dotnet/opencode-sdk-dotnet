@@ -16,6 +16,11 @@ public sealed class JsonBodyWriterTests
     [Arguments("escaped")]
     [Arguments("metadata")]
     [Arguments("large")]
+    [Arguments("picture")]
+    [Arguments("cut-pair")]
+    [Arguments("cut-escape")]
+    [Arguments("cut-lone-high")]
+    [Arguments("cut-lone-low")]
     [Arguments("empty")]
     public async Task Write_Should_Match_SerializeToUtf8Bytes(string shape)
     {
@@ -26,6 +31,46 @@ public sealed class JsonBodyWriterTests
 
         using var content = writer.Write(body, typeInfo, pool);
         await AssertSerializedBodyAsync(content, body, typeInfo);
+    }
+
+    /// <summary>
+    /// On .NET Framework requests have a JSON table of their own, and this holds the two together; elsewhere there is one table, and it compares only
+    /// the writer. Each request is filled from its metadata, so a new one is in it by itself.
+    /// </summary>
+    [Test]
+    public async Task Write_Should_Match_SerializeToUtf8Bytes_For_Every_Request()
+    {
+        var requests = typeof(OpenCodeJsonContext).GetProperties().Where(static property => property.Name.EndsWith("Request", StringComparison.Ordinal)).ToArray();
+        await Assert.That(requests.Length).IsGreaterThan(70);
+        foreach (var typeInfo in requests.Select(static property => (JsonTypeInfo)property.GetValue(OpenCodeJsonContext.Default)!))
+        {
+            var body = JsonSerializer.Deserialize(Sample(typeInfo, depth: 0), typeInfo)!;
+            using var content = WriteBody(body, typeInfo, new TrackingByteArrayPool());
+            await AssertSerializedBodyAsync(content, body, typeInfo);
+        }
+    }
+
+    /// <summary>A member with a converter of its own, such as an optional one, stays away: it is written the same way in both tables.</summary>
+    private static string Sample(JsonTypeInfo typeInfo, int depth) => typeInfo switch
+    {
+        { Kind: JsonTypeInfoKind.Object } => "{" + string.Join(',', typeInfo.Properties
+            .Where(property => property is { Set: not null, CustomConverter: null } && (property.IsRequired || depth < 4))
+            .Select(property => $"\"{property.Name}\":{Sample(typeInfo.Options.GetTypeInfo(property.PropertyType), depth + 1)}")) + "}",
+        { Kind: JsonTypeInfoKind.Enumerable } => "[" + Sample(typeInfo.Options.GetTypeInfo(typeInfo.ElementType!), depth + 1) + "]",
+        { Kind: JsonTypeInfoKind.Dictionary } => """{"é\n":""" + Sample(typeInfo.Options.GetTypeInfo(typeInfo.ElementType!), depth + 1) + "}",
+        _ => Array.Find(["\"é\\n+\"", "1", "true", """{"é":["+"]}""", """{"type":"é"}"""], json => CanRead(json, typeInfo)) ?? throw new InvalidOperationException($"No sample fits {typeInfo.Type}."),
+    };
+
+    private static bool CanRead(string json, JsonTypeInfo typeInfo)
+    {
+        try
+        {
+            return JsonSerializer.Deserialize(json, typeInfo) is not null;
+        }
+        catch (Exception exception) when (exception is JsonException or InvalidOperationException or FormatException)
+        {
+            return false;
+        }
     }
 
     [Test]
@@ -84,7 +129,7 @@ public sealed class JsonBodyWriterTests
     {
         var bytes = await content.ReadAsByteArrayAsync();
 
-        await Assert.That(bytes).IsEquivalentTo(JsonSerializer.SerializeToUtf8Bytes(body, typeInfo), CollectionOrdering.Matching);
+        await Assert.That(bytes).IsEquivalentTo(JsonSerializer.SerializeToUtf8Bytes(body, typeInfo), CollectionOrdering.Matching).Because(typeInfo.Type.Name);
     }
 
     [Test]
@@ -161,10 +206,23 @@ public sealed class JsonBodyWriterTests
                 Metadata = new Dictionary<string, JsonElement>(StringComparer.Ordinal) { ["é\"\n"] = value.RootElement.Clone() },
             },
             "large" => new SessionPromptRequest { Text = new string('x', 2 * 1024 * 1024) },
+            "picture" => new SessionPromptRequest
+            {
+                Text = "Look.",
+                Files = [new PromptInputFileAttachment { Uri = "data:image/png;base64," + new string('+', 200_000), Name = "a.png" }],
+            },
+            "cut-pair" => AroundTheCut("\U0001F600"),
+            "cut-escape" => AroundTheCut("\n\""),
+            "cut-lone-high" => AroundTheCut("\uD83Dx"),
+            "cut-lone-low" => AroundTheCut("x\uDE00"),
             "empty" => new SessionCreateRequest(),
             _ => throw new ArgumentOutOfRangeException(nameof(shape)),
         };
     }
+
+    /// <summary>On .NET Framework a long string goes out in pieces of 4,096 characters; both times, the second character begins the next piece.</summary>
+    private static SessionPromptRequest AroundTheCut(string middle) =>
+        new() { Text = new string('a', 4095) + middle + new string('b', 4094) + middle + "end" };
 
     private sealed class FailingConverter : JsonConverter<string>
     {
