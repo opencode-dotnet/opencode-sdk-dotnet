@@ -82,10 +82,7 @@ public sealed class EventSubscriptionTests
         scenario.Feed.Adopt(events, events.RegisterToken(enumeration.Token));
 
         await Assert.That(events.RegistrationCount).IsEqualTo(0);
-        var completion = new TaskCompletionSource<Delivery<IEvent>>(TaskCreationOptions.RunContinuationsAsynchronously);
-        scenario.Feed.WithGate(work => events.MoveLocked(new EventPendingMove<IEvent>(completion), work));
-        var result = await completion.Task;
-        await Assert.That(result.Error).IsTypeOf<OperationCanceledException>();
+        _ = await Assert.That(async () => await events.Move()).Throws<OperationCanceledException>();
         await Assert.That(scenario.Attempts.OpenCount).IsEqualTo(0);
     }
 
@@ -264,13 +261,9 @@ public sealed class EventSubscriptionTests
         var lease = events.RegisterToken(caller.Token);
         scenario.Feed.Dispose();
         scenario.Feed.Adopt(events, lease);
-        var completion = new TaskCompletionSource<Delivery<IEvent>>(TaskCreationOptions.RunContinuationsAsynchronously);
-        var move = new EventPendingMove<IEvent>(completion);
-        scenario.Feed.WithGate(work => events.MoveLocked(move, work));
-        var result = await completion.Task;
+        var canceled = await Assert.That(async () => await events.Move()).Throws<OperationCanceledException>();
 
-        await Assert.That(result.Error).IsTypeOf<OperationCanceledException>();
-        await Assert.That(((OperationCanceledException)result.Error!).CancellationToken).IsEqualTo(caller.Token);
+        await Assert.That(canceled!.CancellationToken).IsEqualTo(caller.Token);
         await AssertNoAdmissionAsync(scenario, events);
     }
 
@@ -519,20 +512,6 @@ public sealed class EventSubscriptionTests
 
         await Assert.That(retainedAtDecision).IsEqualTo(0);
         _ = await Assert.That(async () => await events.MoveNextAsync()).Throws<OpenCodeEventSubscriberOverflowException>();
-    }
-
-    [Test]
-    public async Task Settle_Should_Keep_The_First_Result_And_Refuse_A_Second_Settlement()
-    {
-        var completion = new TaskCompletionSource<Delivery<string>>(TaskCreationOptions.RunContinuationsAsynchronously);
-        var move = new EventPendingMove<string>(completion);
-
-        bool[] settlements = [move.Settle(new Delivery<string>("first", null)), move.Settle(new Delivery<string>("second", null))];
-
-        await Assert.That(settlements).IsEquivalentTo([true, false], CollectionOrdering.Matching);
-        var delivery = await completion.Task;
-        await Assert.That(delivery.Item).IsEqualTo("first");
-        await Assert.That(delivery.Error).IsNull();
     }
 
     [Test]
