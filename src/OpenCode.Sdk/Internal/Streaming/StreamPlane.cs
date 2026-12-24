@@ -87,6 +87,12 @@ internal sealed class StreamPlane(PipelineExchange exchange, IEventStreamFramer 
             }
 
             attempt?.OnFrame(frames.Current);
+            if (attempt is { IsEstablished: true, Wants: { } wants }
+                && string.Equals(frames.Current.Name, ServerSentEvent.DefaultName, StringComparison.Ordinal) && !wants(frames.Current.Data.Span))
+            {
+                continue;
+            }
+
             yield return FrameDispatch.ReadPayload(frames.Current, adapter);
         }
     }

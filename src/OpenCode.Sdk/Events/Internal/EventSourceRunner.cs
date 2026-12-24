@@ -29,6 +29,7 @@ internal sealed class EventSourceRunner(IEventAttemptSource attempts, TimeProvid
     private async Task<AttemptResult> ReadAttemptAsync(SharedEventFeed feed, EventSource source)
     {
         using var attempt = new StreamAttempt(time, _idleWindow, source.Token);
+        attempt.Wants = feed.Wants;
         var events = attempts.OpenAsync(attempt, attempt.Token).GetAsyncEnumerator(attempt.Token);
         await using var enumeration = events.ConfigureAwait(false);
         long? connectedAt = null;

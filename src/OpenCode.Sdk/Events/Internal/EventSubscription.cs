@@ -1,4 +1,5 @@
 using System.Runtime.ExceptionServices;
+using System.Text.Json;
 using System.Threading.Channels;
 using System.Threading.Tasks.Sources;
 using OpenCode.Sdk.Models;
@@ -158,6 +159,8 @@ internal sealed class EventSubscription<T>(SharedEventFeed feed, EventSelection?
             feed.AdmitLocked(this, work);
         }
     }
+
+    internal bool Includes(ref Utf8JsonReader type) => selection is not null && selection.Includes(ref type);
 
     internal bool Includes(IEvent item) => selection is not null && selection.Includes(item.Type);
 

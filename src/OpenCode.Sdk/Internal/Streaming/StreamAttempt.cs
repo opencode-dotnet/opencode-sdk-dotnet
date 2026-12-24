@@ -5,6 +5,8 @@ namespace OpenCode.Sdk.Internal;
 /// from a response without a first event; once established, every byte restarts the idle window.
 /// Its owning source's token cuts the attempt too; subscriber tokens never reach physical I/O.
 /// </summary>
+internal delegate bool WantsFrame(ReadOnlySpan<byte> utf8Payload);
+
 internal sealed class StreamAttempt : IDisposable
 {
     private readonly ProgressWindow _window;
@@ -27,6 +29,9 @@ internal sealed class StreamAttempt : IDisposable
         _window = new ProgressWindow(idleWindow, time, sourceToken);
         _window.Restart(StreamReconnect.ConnectBound);
     }
+
+    /// <summary>Whether anybody wants a frame; one that nobody wants is not read into an object.</summary>
+    public WantsFrame? Wants { get; set; }
 
     /// <summary>Gets the token the attempt's network I/O runs under.</summary>
     public CancellationToken Token => _window.Token;

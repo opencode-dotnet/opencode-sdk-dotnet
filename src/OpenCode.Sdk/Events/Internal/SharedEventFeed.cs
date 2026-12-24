@@ -1,3 +1,4 @@
+using System.Text.Json;
 using OpenCode.Sdk.Models;
 
 namespace OpenCode.Sdk.Internal;
@@ -299,6 +300,61 @@ internal sealed class SharedEventFeed(IEventAttemptSource attempts, TimeProvider
             _marker = null;
             SetStateLocked(new EventConnectionState(EventConnectionStatus.Idle, 0, null), work);
         }
+    }
+
+    /// <summary>Walks the whole frame, so a malformed one still fails; decides under the gate, as a publication does.</summary>
+    public bool Wants(ReadOnlySpan<byte> utf8Payload)
+    {
+        var reader = new Utf8JsonReader(utf8Payload);
+        bool? wanted = null;
+        try
+        {
+            if (!reader.Read() || reader.TokenType is not JsonTokenType.StartObject)
+            {
+                return true;
+            }
+
+            while (reader.Read() && reader.TokenType is JsonTokenType.PropertyName)
+            {
+                var isType = wanted is null && reader.ValueTextEquals("type"u8);
+                _ = reader.Read();
+                if (isType && reader.TokenType is JsonTokenType.String)
+                {
+                    wanted = WantsType(ref reader);
+                    if (wanted is true)
+                    {
+                        return true;
+                    }
+                }
+                else
+                {
+                    reader.Skip();
+                }
+            }
+        }
+        catch (JsonException)
+        {
+            // The real read reports it.
+            return true;
+        }
+
+        return wanted ?? true;
+    }
+
+    private bool WantsType(ref Utf8JsonReader type)
+    {
+        lock (Gate)
+        {
+            foreach (var subscription in _subscriptions)
+            {
+                if (subscription.Includes(ref type))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     private void PublishLocked(IEvent item, AfterGate work)
