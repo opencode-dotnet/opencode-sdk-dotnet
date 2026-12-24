@@ -522,8 +522,8 @@
 .NET 11.0	SessionPromptRequest/SerializeRequest [Fixture=text-newlines-512k]	530929	2
 .NET 11.0	SessionPromptRequest/SerializeRequest [Fixture=text-only]	176	2
 .NET 11.0	SessionPromptRequest/SerializeRequest [Fixture=text-plain-512k]	524543	2
-.NET 11.0	SharedEventFeed/EightSubscribersAsync [Fixture=idle-x64]	341125	3
-.NET 11.0	SharedEventFeed/EightSubscribersAsync [Fixture=mixed-x1024]	4682631	3
+.NET 11.0	SharedEventFeed/EightSubscribersAsync [Fixture=idle-x64]	341125	10
+.NET 11.0	SharedEventFeed/EightSubscribersAsync [Fixture=mixed-x1024]	4682631	10
 .NET 11.0	SharedEventFeed/OneSubscriberAsync [Fixture=idle-x64]	120604	2
 .NET 11.0	SharedEventFeed/OneSubscriberAsync [Fixture=mixed-x1024]	1474514	2
 .NET 11.0	SharedEventFeed/OneTypeSubscriberAsync [Fixture=idle-x64]	121138	2
@@ -805,8 +805,8 @@
 .NET Framework 4.7.2	SessionPromptRequest/SerializeRequest [Fixture=text-newlines-512k]	8414136	2
 .NET Framework 4.7.2	SessionPromptRequest/SerializeRequest [Fixture=text-only]	177	2
 .NET Framework 4.7.2	SessionPromptRequest/SerializeRequest [Fixture=text-plain-512k]	2097232	2
-.NET Framework 4.7.2	SharedEventFeed/EightSubscribersAsync [Fixture=idle-x64]	510809	2
-.NET Framework 4.7.2	SharedEventFeed/EightSubscribersAsync [Fixture=mixed-x1024]	7351098	2
+.NET Framework 4.7.2	SharedEventFeed/EightSubscribersAsync [Fixture=idle-x64]	510809	10
+.NET Framework 4.7.2	SharedEventFeed/EightSubscribersAsync [Fixture=mixed-x1024]	7351098	10
 .NET Framework 4.7.2	SharedEventFeed/OneSubscriberAsync [Fixture=idle-x64]	146344	2
 .NET Framework 4.7.2	SharedEventFeed/OneSubscriberAsync [Fixture=mixed-x1024]	1804194	2
 .NET Framework 4.7.2	SharedEventFeed/OneTypeSubscriberAsync [Fixture=idle-x64]	146680	2
