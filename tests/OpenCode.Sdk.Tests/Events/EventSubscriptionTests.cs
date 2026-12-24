@@ -557,5 +557,9 @@ public sealed class EventSubscriptionTests
         Exception[] expectedFailures = [gateFailure, cleanupFailure];
         await Assert.That(exception!.InnerExceptions).IsEquivalentTo(expectedFailures, CollectionOrdering.Matching);
         await Assert.That(ledger).IsEquivalentTo(["cleanup", "stop"], CollectionOrdering.Matching);
+
+        // A source reuses its instance for every event: the next one repeats neither the work nor the failure.
+        work.Run();
+        await Assert.That(ledger.Count).IsEqualTo(2);
     }
 }

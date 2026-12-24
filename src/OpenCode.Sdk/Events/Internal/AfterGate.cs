@@ -27,11 +27,13 @@ internal sealed class AfterGate
         }
     }
 
+    /// <summary>Runs what was deferred and forgets it, so one instance can serve one gate section after another.</summary>
     public void Run()
     {
-        if (_items is not null)
+        if (_items is { } items)
         {
-            foreach (var item in _items)
+            _items = null;
+            foreach (var item in items)
             {
                 try
                 {
@@ -44,9 +46,10 @@ internal sealed class AfterGate
             }
         }
 
-        if (_failures is not null)
+        if (_failures is { } failures)
         {
-            throw new AggregateException(_failures);
+            _failures = null;
+            throw new AggregateException(failures);
         }
     }
 }
