@@ -69,7 +69,7 @@ public sealed record SessionCreatedData
     public ModelRef? Model { get; init; }
 
     /// <summary>
-    /// Gets the metadata value.
+    /// Host-supplied session annotations, durable and opaque to core. Keys are arbitrary; values must be JSON-serializable. Children and forks inherit the parent&apos;s current metadata unless the creator supplies its own.
     /// </summary>
     [JsonPropertyName("metadata")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

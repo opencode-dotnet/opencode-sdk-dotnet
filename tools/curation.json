@@ -687,6 +687,50 @@
       ]
     },
     {
+      "type": "SessionInfo",
+      "member": "Metadata",
+      "summary": "Host-supplied session annotations, durable and opaque to core. Keys are arbitrary; values must be JSON-serializable. Children and forks inherit the parent's current metadata unless the creator supplies its own.",
+      "reason": "The OpenAPI document drops the description that upstream's schema declares; the text is upstream's own. Remove these rows when the document carries it (#219).",
+      "sources": [
+        { "location": "packages/schema/src/session-metadata.ts:4", "excerpt": " * Host-supplied session annotations, durable and opaque to core. Keys are" },
+        { "location": "packages/schema/src/session-metadata.ts:5", "excerpt": " * arbitrary; values must be JSON-serializable. Children and forks inherit" },
+        { "location": "packages/schema/src/session-metadata.ts:6", "excerpt": " * the parent's current metadata unless the creator supplies its own." }
+      ]
+    },
+    {
+      "type": "SessionUpdateRequest",
+      "member": "Metadata",
+      "summary": "Host-supplied session annotations, durable and opaque to core. Keys are arbitrary; values must be JSON-serializable. Children and forks inherit the parent's current metadata unless the creator supplies its own.",
+      "reason": "The OpenAPI document drops the description that upstream's schema declares; the text is upstream's own. Remove these rows when the document carries it (#219).",
+      "sources": [
+        { "location": "packages/schema/src/session-metadata.ts:4", "excerpt": " * Host-supplied session annotations, durable and opaque to core. Keys are" },
+        { "location": "packages/schema/src/session-metadata.ts:5", "excerpt": " * arbitrary; values must be JSON-serializable. Children and forks inherit" },
+        { "location": "packages/schema/src/session-metadata.ts:6", "excerpt": " * the parent's current metadata unless the creator supplies its own." }
+      ]
+    },
+    {
+      "type": "SessionCreatedData",
+      "member": "Metadata",
+      "summary": "Host-supplied session annotations, durable and opaque to core. Keys are arbitrary; values must be JSON-serializable. Children and forks inherit the parent's current metadata unless the creator supplies its own.",
+      "reason": "The OpenAPI document drops the description that upstream's schema declares; the text is upstream's own. Remove these rows when the document carries it (#219).",
+      "sources": [
+        { "location": "packages/schema/src/session-metadata.ts:4", "excerpt": " * Host-supplied session annotations, durable and opaque to core. Keys are" },
+        { "location": "packages/schema/src/session-metadata.ts:5", "excerpt": " * arbitrary; values must be JSON-serializable. Children and forks inherit" },
+        { "location": "packages/schema/src/session-metadata.ts:6", "excerpt": " * the parent's current metadata unless the creator supplies its own." }
+      ]
+    },
+    {
+      "type": "SessionMetadataUpdatedData",
+      "member": "Metadata",
+      "summary": "Host-supplied session annotations, durable and opaque to core. Keys are arbitrary; values must be JSON-serializable. Children and forks inherit the parent's current metadata unless the creator supplies its own.",
+      "reason": "The OpenAPI document drops the description that upstream's schema declares; the text is upstream's own. Remove these rows when the document carries it (#219).",
+      "sources": [
+        { "location": "packages/schema/src/session-metadata.ts:4", "excerpt": " * Host-supplied session annotations, durable and opaque to core. Keys are" },
+        { "location": "packages/schema/src/session-metadata.ts:5", "excerpt": " * arbitrary; values must be JSON-serializable. Children and forks inherit" },
+        { "location": "packages/schema/src/session-metadata.ts:6", "excerpt": " * the parent's current metadata unless the creator supplies its own." }
+      ]
+    },
+    {
       "type": "SessionInfoTime",
       "member": "Created",
       "summary": "Creation time in milliseconds since the Unix epoch.",
@@ -722,14 +766,24 @@
     },
     {
       "type": "SessionInfoTime",
+      "member": "Busy",
+      "summary": "Start of the most recent execution, in milliseconds since the Unix epoch. While it runs, Idle still holds the previous execution's end. Resuming after a restart starts a new execution.",
+      "reason": "Upstream documents the member in its schema only; the codec declares the unit.",
+      "sources": [
+        { "location": "packages/schema/src/session.ts:49", "excerpt": "    /** Start of the most recent execution. While it runs, `idle` still holds the previous execution's end. Resuming after a restart starts a new execution. */" },
+        { "location": "packages/schema/src/schema.ts:39", "excerpt": "    encode: SchemaGetter.transform((value) => DateTime.toEpochMillis(value))," }
+      ]
+    },
+    {
+      "type": "SessionInfoTime",
       "member": "Idle",
-      "summary": "Idle time in milliseconds since the Unix epoch.",
+      "summary": "End of the most recent completed execution, in milliseconds since the Unix epoch.",
       "remarks": null,
-      "reason": "The named schema codec declares the encoded timestamp unit.",
+      "reason": "Upstream documents the member in its schema only; the codec declares the unit.",
       "sources": [
         {
-          "location": "packages/schema/src/session.ts:52",
-          "excerpt": "    idle: DateTimeUtcFromMillis.pipe(optional),"
+          "location": "packages/schema/src/session.ts:51",
+          "excerpt": "    /** End of the most recent completed execution. */"
         },
         {
           "location": "packages/schema/src/schema.ts:39",
@@ -1819,7 +1873,7 @@
     {
       "type": "OpenCodeClient",
       "member": "Experimental",
-      "summary": "Provides experimental generation, session, integration, MCP, filesystem, configuration and migration operations.",
+      "summary": "Provides upstream's experimental operations, among them artifacts, automations, images, video, speech, machines, MCP servers, push notifications, spaces, jobs, files and usage limits. Each may change without notice.",
       "remarks": null,
       "reason": "Describe the purpose of the generated family rather than repeat its name.",
       "sources": [
@@ -1844,7 +1898,7 @@
     {
       "type": "ExperimentalClient",
       "member": null,
-      "summary": "Provides experimental generation, session, integration, MCP, filesystem, configuration and migration operations.",
+      "summary": "Provides upstream's experimental operations, among them artifacts, automations, images, video, speech, machines, MCP servers, push notifications, spaces, jobs, files and usage limits. Each may change without notice.",
       "remarks": null,
       "reason": "Describe the purpose of the generated family rather than repeat its name.",
       "sources": [

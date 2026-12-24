@@ -850,6 +850,20 @@
       ]
     },
     {
+      "path": "packages/schema/src/session-metadata.ts",
+      "sha256": "b0cce5377a68425f80e8aea614829431f770c73d2de8d3aa460a789efe83eaf4",
+      "behaviors": [
+        {
+          "owner": "opencode-sdk-dotnet",
+          "behavior": "Session metadata is a record of string keys to JSON values. Its description is copied to four generated members (tools/curation.json), because the OpenAPI document drops it (#219).",
+          "anchor": {
+            "type": "contains",
+            "text": "export const SessionMetadata = Schema.Record(Schema.String, Schema.Json).annotate({"
+          }
+        }
+      ]
+    },
+    {
       "path": "packages/schema/src/session.ts",
       "sha256": "ababb9964a090e1d70a0cc7b88d66da048c6c201b2e22aea49075f247dd20fde",
       "behaviors": [

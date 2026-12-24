@@ -21,14 +21,14 @@ public sealed record SessionInfoTime
     public required double Updated { get; init; }
 
     /// <summary>
-    /// Gets the busy value.
+    /// Start of the most recent execution, in milliseconds since the Unix epoch. While it runs, Idle still holds the previous execution&apos;s end. Resuming after a restart starts a new execution.
     /// </summary>
     [JsonPropertyName("busy")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public double? Busy { get; init; }
 
     /// <summary>
-    /// Idle time in milliseconds since the Unix epoch.
+    /// End of the most recent completed execution, in milliseconds since the Unix epoch.
     /// </summary>
     [JsonPropertyName("idle")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

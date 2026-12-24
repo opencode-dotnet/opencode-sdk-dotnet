@@ -634,6 +634,16 @@
       ]
     },
     {
+      "path": "packages/schema/src/session-metadata.ts",
+      "sha256": "b0cce5377a68425f80e8aea614829431f770c73d2de8d3aa460a789efe83eaf4",
+      "anchors": [
+        {
+          "text": "export const SessionMetadata = Schema.Record(Schema.String, Schema.Json).annotate({",
+          "matched": true
+        }
+      ]
+    },
+    {
       "path": "packages/schema/src/session.ts",
       "sha256": "ababb9964a090e1d70a0cc7b88d66da048c6c201b2e22aea49075f247dd20fde",
       "anchors": [
