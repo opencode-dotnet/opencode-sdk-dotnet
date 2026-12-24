@@ -47,13 +47,11 @@ internal sealed class AssistantMessageComposer
         return Encoding.UTF8.GetBytes(without.Insert(without.Length - 1, LateMarker));
     }
 
-    /// <summary>Keeps an early foreign marker and adds the real one last, so only the last-value rule selects the known variant.</summary>
-    public byte[] DuplicateMarkerLastKnown()
+    /// <summary>Keeps the real marker early and adds a foreign one last, so only the first-value rule selects the known variant.</summary>
+    public byte[] DuplicateMarkerFirstKnown()
     {
         var text = Encoding.UTF8.GetString(_seed);
-        var index = text.IndexOf(EarlyMarker, StringComparison.Ordinal);
-        var replaced = text.Remove(index, EarlyMarker.Length).Insert(index, "\"type\":\"user\",");
-        return Encoding.UTF8.GetBytes(replaced.Insert(replaced.Length - 1, LateMarker));
+        return Encoding.UTF8.GetBytes(text.Insert(text.Length - 1, ",\"type\":\"user\""));
     }
 
     /// <summary>Renames the marker to a value no generated variant owns, so the unknown carrier retains the DOM.</summary>

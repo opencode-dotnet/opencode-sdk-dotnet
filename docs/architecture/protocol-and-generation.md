@@ -375,7 +375,11 @@ materializable.
   equals a declared literal tag or, where the union carries a prefix-tagged arm, starts with that
   arm's prefix; the carrier refuses a tag the prefix claims. Unknown frame names are not payload
   variants and remain framing failures (ADR-0009).
-- Known tagged-union arms scan a copied UTF-8 reader for the last top-level discriminator.
+- Known tagged-union arms scan a copied UTF-8 reader for the first top-level discriminator.
+  Recorded divergence: with two of them, upstream's `JSON.parse` takes the last. Its server writes with
+  `JSON.stringify`, which cannot write two. Reason: a search for the last one reads every payload to its
+  end, once for each union around it, which was a third of the time of a session's messages (maintainer's
+  decision, 2026-12-25). Revisit when a server of upstream's can send two.
   Generated record readers materialize, once each, every known variant of
   `ISessionMessageToolState`, `IToolContent` and `ISessionMessageAssistantContent`; the ten record
   variants of `ISessionMessageInfo`; and 38 of `IEvent`'s literal variants: the four prompt-stream

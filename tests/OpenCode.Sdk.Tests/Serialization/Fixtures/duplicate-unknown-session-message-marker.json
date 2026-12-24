@@ -1,1 +1,1 @@
-{"type":"user","id":"msg_2","future":{"enabled":true},"type":"future-message"}
+{"type":"future-message","id":"msg_2","future":{"enabled":true},"type":"user"}

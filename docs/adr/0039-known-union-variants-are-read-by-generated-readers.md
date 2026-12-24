@@ -31,8 +31,9 @@ so no runtime change in hand closes the gap.
 ## The semantic contract
 
 A generated reader accepts and refuses exactly what the metadata path accepts and refuses, under the
-context's options: case-sensitive names, `RespectNullableAnnotations`, duplicates last-wins,
-unmapped members skipped, strict number handling by default, the default depth.
+context's options: case-sensitive names, `RespectNullableAnnotations`, duplicates last-wins except
+for the discriminator, which both paths take from its first occurrence, unmapped members skipped,
+strict number handling by default, the default depth.
 - **Refusals:** a missing required member, a JSON `null` for a non-nullable member without an in-band
   null representation, and a wrong token kind refuse. A `null` is refused at once, even when a later
   duplicate would have replaced it. A failure reports the same exception, path and message as the
