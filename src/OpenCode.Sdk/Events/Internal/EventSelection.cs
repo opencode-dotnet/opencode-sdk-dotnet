@@ -1,4 +1,5 @@
 using System.Collections.Frozen;
+using System.Text.Json;
 using OpenCode.Sdk.Models;
 
 namespace OpenCode.Sdk.Internal;
@@ -15,6 +16,25 @@ internal sealed class EventSelection
 
     public bool Includes(string type) =>
         _types is null || string.Equals(type, StreamReconnect.ConnectedEventType, StringComparison.Ordinal) || _types.Contains(type);
+
+    /// <summary>The same answer for a type that is still in its frame, without making a string of it.</summary>
+    public bool Includes(ref Utf8JsonReader type)
+    {
+        if (_types is null || type.ValueTextEquals(StreamReconnect.ConnectedEventType))
+        {
+            return true;
+        }
+
+        foreach (var selected in _types.Items)
+        {
+            if (type.ValueTextEquals(selected))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     private static string CaptureValue(EventType value, string parameterName) => value.Equals(default)
         ? throw new ArgumentException("A default EventType has no wire value.", parameterName)

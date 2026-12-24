@@ -244,7 +244,7 @@
 .NET 10.0	SharedEventFeed/OneSubscriberAsync [Fixture=idle-x64]	67784	2
 .NET 10.0	SharedEventFeed/OneSubscriberAsync [Fixture=mixed-x1024]	630024	2
 .NET 10.0	SharedEventFeed/OneTypeSubscriberAsync [Fixture=idle-x64]	67691	2
-.NET 10.0	SharedEventFeed/OneTypeSubscriberAsync [Fixture=mixed-x1024]	628483	2
+.NET 10.0	SharedEventFeed/OneTypeSubscriberAsync [Fixture=mixed-x1024]	67631	2
 .NET 10.0	StructuralUnion/DeserializeConcreteRunningStatus [fixture=running-second-claim]	928	2
 .NET 10.0	StructuralUnion/DeserializeFormValue [fixture=boolean]	56	2
 .NET 10.0	StructuralUnion/DeserializeFormValue [fixture=number]	56	2
@@ -527,7 +527,7 @@
 .NET 11.0	SharedEventFeed/OneSubscriberAsync [Fixture=idle-x64]	66853	2
 .NET 11.0	SharedEventFeed/OneSubscriberAsync [Fixture=mixed-x1024]	627887	2
 .NET 11.0	SharedEventFeed/OneTypeSubscriberAsync [Fixture=idle-x64]	67339	2
-.NET 11.0	SharedEventFeed/OneTypeSubscriberAsync [Fixture=mixed-x1024]	627975	2
+.NET 11.0	SharedEventFeed/OneTypeSubscriberAsync [Fixture=mixed-x1024]	67410	2
 .NET 11.0	StructuralUnion/DeserializeConcreteRunningStatus [fixture=running-second-claim]	880	2
 .NET 11.0	StructuralUnion/DeserializeFormValue [fixture=boolean]	56	2
 .NET 11.0	StructuralUnion/DeserializeFormValue [fixture=number]	56	2
@@ -810,7 +810,7 @@
 .NET Framework 4.7.2	SharedEventFeed/OneSubscriberAsync [Fixture=idle-x64]	78694	2
 .NET Framework 4.7.2	SharedEventFeed/OneSubscriberAsync [Fixture=mixed-x1024]	892564	2
 .NET Framework 4.7.2	SharedEventFeed/OneTypeSubscriberAsync [Fixture=idle-x64]	79030	2
-.NET Framework 4.7.2	SharedEventFeed/OneTypeSubscriberAsync [Fixture=mixed-x1024]	675094	2
+.NET Framework 4.7.2	SharedEventFeed/OneTypeSubscriberAsync [Fixture=mixed-x1024]	80225	2
 .NET Framework 4.7.2	StructuralUnion/DeserializeConcreteRunningStatus [fixture=running-second-claim]	955	2
 .NET Framework 4.7.2	StructuralUnion/DeserializeFormValue [fixture=boolean]	56	2
 .NET Framework 4.7.2	StructuralUnion/DeserializeFormValue [fixture=number]	56	2

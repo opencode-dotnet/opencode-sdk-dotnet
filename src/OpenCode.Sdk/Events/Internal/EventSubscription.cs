@@ -1,4 +1,5 @@
 using System.Runtime.ExceptionServices;
+using System.Text.Json;
 using System.Threading.Channels;
 using System.Threading.Tasks.Sources;
 using OpenCode.Sdk.Models;
@@ -194,6 +195,8 @@ internal sealed class EventSubscription<T>(SharedEventFeed feed, EventSelection?
             _move = MoveState.Waiting;
         }
     }
+
+    internal bool Includes(ref Utf8JsonReader type) => selection is not null && selection.Includes(ref type);
 
     internal bool Includes(IEvent item) => selection is not null && selection.Includes(item.Type);
 

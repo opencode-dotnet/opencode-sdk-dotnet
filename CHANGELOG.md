@@ -24,6 +24,9 @@ Nightly builds of `master` are on
 - Live events allocate much less memory. For an event of a normal turn that arrives while one subscriber waits, the
   SDK allocated about 1,850 bytes on .NET 10 and .NET 11; now it is about 830, and that is the event itself. With
   eight subscribers it was about 5,800 bytes and is now the same 830. On .NET Framework a rest stays.
+- An event that no subscription selects through `Types` is no longer turned into an object. On .NET 10 it cost about
+  830 bytes and now costs 14. A plugin event that the SDK cannot read and that nobody selected no longer makes
+  every subscriber reconnect.
 - **The result of one `MoveNextAsync` of an event enumeration can be read only once,** as .NET requires for a
   `ValueTask`. `await foreach` does that, and `MoveNextAsync().AsTask()` with a timeout goes on to work. Two uses
   that .NET does not allow now fail with an `InvalidOperationException`: awaiting the same result twice, which

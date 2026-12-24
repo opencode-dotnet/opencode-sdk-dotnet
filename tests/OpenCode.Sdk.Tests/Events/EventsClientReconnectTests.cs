@@ -19,7 +19,13 @@ namespace OpenCode.Sdk.Tests.Events;
 public sealed class EventsClientReconnectTests
 {
     [Test]
-    public async Task SubscribeAsync_Should_Decode_Unselected_Frames_And_Reconnect_All_Subscribers_On_Invalid_Json()
+    [Arguments("data: {not json")]
+    [Arguments("""data: {"type":"rpc.other","data":{}""")]
+    [Arguments("""data: {"type":"rpc.other"} rest""")]
+    [Arguments("""data: {"type":" "}""")]
+    [Arguments("""data: {"id":"no-type"}""")]
+    [Arguments("event: undeclared\ndata: {\"type\":\"rpc.other\"}")]
+    public async Task SubscribeAsync_Should_Reconnect_All_Subscribers_On_A_Broken_Unselected_Frame(string frame)
     {
         using var initial = new LiveEventBody(ConnectedFrame);
         using var replacement = new LiveEventBody(ConnectedFrame);
@@ -30,7 +36,7 @@ public sealed class EventsClientReconnectTests
         var oldMarker = await NextAsync(first);
         await Assert.That(await NextAsync(second)).IsSameReferenceAs(oldMarker);
         await Assert.That(server.RequestCount).IsEqualTo(1);
-        Drop(initial, "malformed-frame");
+        initial.Append(frame + "\n\n");
         await server.Time.WaitForArmedAsync(Delay, HangGuard.Bound);
         server.Time.Advance(Delay);
         var newMarker = await NextAsync(first);
@@ -47,6 +53,36 @@ public sealed class EventsClientReconnectTests
         await Assert.That(right).IsSameReferenceAs(left);
         await Assert.That(server.RequestCount).IsEqualTo(2);
         await Assert.That(server.EarlierResponsesReleased).IsEquivalentTo([true, true], CollectionOrdering.Matching);
+    }
+
+    /// <summary>
+    /// A plugin event without its envelope cannot be read, not even as an unknown event. As in upstream's promise client,
+    /// that is no concern of a subscriber that did not select it.
+    /// </summary>
+    [Test]
+    public async Task SubscribeAsync_Should_Give_Each_Subscriber_Its_Types_And_Pass_Over_An_Unreadable_Unselected_Event()
+    {
+        static string Plugin(string type) => $$$"""{"id":"evt_rpc","created":1,"type":"{{{type}}}","location":{"directory":"/test"},"data":{}}""";
+        var session = _fixtures.LoadJson("Events.session-created.json");
+        using var body = new LiveEventBody(ConnectedFrame);
+        using var server = new ScriptedEventServer(_ => ScriptedEventServer.Stream(body));
+        await using var one = server.Events.SubscribeAsync(new() { Types = [new("rpc.one")] }).GetAsyncEnumerator();
+        await using var two = server.Events.SubscribeAsync(new() { Types = [EventType.SessionCreated] }).GetAsyncEnumerator();
+        _ = await NextAsync(one);
+        _ = await NextAsync(two);
+
+        body.Append(WireBodyData.Frames("""{"type":"rpc.other"}""", ScriptedEventServer.Connected, Plugin("rpc.one")));
+        await Assert.That((await NextAsync(one)).Type).IsEqualTo("server.connected");
+        await Assert.That(await NextAsync(one)).IsTypeOf<EventRpc>();
+        await Assert.That((await NextAsync(two)).Type).IsEqualTo("server.connected");
+
+        await using var all = server.Events.SubscribeAsync().GetAsyncEnumerator();
+        _ = await NextAsync(all);
+        body.Append(WireBodyData.Frames(Plugin("rpc.other"), session));
+        await Assert.That((await NextAsync(all)).Type).IsEqualTo("rpc.other");
+        await Assert.That(await NextAsync(all)).IsSameReferenceAs(await NextAsync(two));
+        await Assert.That(server.RequestCount).IsEqualTo(1);
+        await Assert.That(server.Events.GetConnectionState().Status).IsEqualTo(EventConnectionStatus.Connected);
     }
 
     private readonly FixtureLoader _fixtures = new();
@@ -616,7 +652,7 @@ public sealed class EventsClientReconnectTests
         using var server = new ScriptedEventServer(index => ScriptedEventServer.StreamOf(index == 1
             ? WireBodyData.Frames(_fixtures.LoadJson("Events.session-created.json"))
             : ConnectedFrame));
-        await using var events = server.Events.SubscribeAsync().GetAsyncEnumerator();
+        await using var events = server.Events.SubscribeAsync(new() { Types = [new("rpc.one")] }).GetAsyncEnumerator(); // The frame is refused though nobody selected it.
         var first = PendingNext(events);
 
         await server.Time.WaitForArmedAsync(Delay, HangGuard.Bound);

@@ -721,13 +721,15 @@ connecting side of upstream's `core/src/machine/link.ts` and answers the message
 - The first `server.connected` marks admission, not liveness; earlier business events are not replayed.
   From admission on, every selected event fanned out by the feed is offered in source read order until
   the subscription ends. An event read before admission but published through the gate afterwards is
-  included. A cached marker is handed over before later publications and may share its Id with other
+  included, unless no subscription selected its type when it was read. A cached marker is handed over before later publications and may share its Id with other
   subscriptions; it is the latest marker published by the source. A join during a drop waits for
   the next validated marker. No business history is replayed.
 - A later marker announces a possible gap: refresh authoritative state. Event objects are shared references; treat them as read-only.
-  Payload graphs and metadata dictionaries are not deep-frozen. Sharing also shifts wire and decode
-  cost to the whole bus, once per client. Invalid JSON in unselected traffic fails the shared attempt
-  for every subscriber; tolerated payload skew still arrives through the existing unknown arm.
+  Payload graphs and metadata dictionaries are not deep-frozen. Sharing also shifts the wire cost to
+  the whole bus, once per client. An event that no subscription selects is walked as JSON and never made
+  (ADR-0041). Invalid JSON in unselected traffic fails the shared attempt for every subscriber; an
+  unselected event of an unexpected shape does not. Tolerated payload skew in a selected event still
+  arrives through the existing unknown arm.
 - EventSubscribeRequest.Types is local selection captured and validated at the call. Null or an
   empty list selects everything; comparisons are exact ordinal spellings, RPC names have no wildcard,
   and typed or drifted server.connected markers are always selected. No physical attempt sends types.

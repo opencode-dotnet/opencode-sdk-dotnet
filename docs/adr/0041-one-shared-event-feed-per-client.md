@@ -21,9 +21,15 @@ for the others, and several consumers do not duplicate wire traffic and decoding
   its buffered tail idempotently and restarts if that replacement overflows. Exactly-once and
   cross-operation transactional snapshots are not promised.
 - Types are copied and validated at the call and matched locally, ordinally, with markers always
-  included. The source sends no Types query and only the ambient Location header. It decodes the
-  whole bus once, shares event/metadata references and couples malformed unselected traffic to the
-  shared attempt. Consumers treat payload graphs as read-only.
+  included. The source sends no Types query and only the ambient Location header. It reads the
+  whole bus once and shares event/metadata references. Consumers treat payload graphs as read-only.
+- An event that no subscription selects is never made. Upstream's promise client parses each frame as
+  JSON without checking its shape (`client/src/promise/generated/client.ts:538`) and drops an unselected
+  event afterwards (`client/src/shared-events.ts:107`), so broken JSON ends the attempt for everybody and
+  an unselected event of an unexpected shape does not. The feed does the same: it passes over a frame
+  only after it has walked all of it and asked for its type under the gate, and leaves every frame that it
+  cannot judge to the real read, an escaped type included. Upstream's Effect client is stricter: it checks
+  each event against its schema (`protocol/src/groups/event.ts:71`) before it selects.
 - Ordinary failures retry forever with fixed connect, idle and retry windows. Virtual snapshot and
   coalescing-watch members expose the last classified Exception, the retry counter and Idle when
   no source exists. They are not a transition log, cursor or liveness barrier. Watchers neither

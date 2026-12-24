@@ -31,6 +31,9 @@ internal sealed class StreamAttempt : IDisposable
     /// <summary>Gets the token the attempt's network I/O runs under.</summary>
     public CancellationToken Token => _window.Token;
 
+    /// <summary>Gets whether somebody takes a frame's event; without it, every frame is read.</summary>
+    public Func<ReadOnlyMemory<byte>, bool>? Wants { private get; init; }
+
     /// <summary>Gets whether the attempt has been established on its <c>server.connected</c>.</summary>
     public bool IsEstablished { get; private set; }
 
@@ -39,7 +42,12 @@ internal sealed class StreamAttempt : IDisposable
 
     /// <summary>Reports a frame the attempt received; only the first decides whether it can be established.</summary>
     /// <param name="frame">The frame, as the wire wrote it.</param>
-    public void OnFrame(ServerSentEvent frame) => _startedConnected ??= StreamReconnect.IsConnected(frame);
+    /// <returns>Whether the frame is to be read: false only for an event that nobody takes, once established.</returns>
+    public bool OnFrame(ServerSentEvent frame)
+    {
+        _startedConnected ??= StreamReconnect.IsConnected(frame);
+        return !IsEstablished || Wants is null || !string.Equals(frame.Name, ServerSentEvent.DefaultName, StringComparison.Ordinal) || Wants(frame.Data);
+    }
 
     /// <summary>
     /// Establishes the attempt once its first event has been read: the idle window takes over from

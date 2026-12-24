@@ -383,9 +383,10 @@ await foreach (var @event in client.Events.SubscribeAsync(
   ends only that subscriber with `OpenCodeEventSubscriberOverflowException` and discards its backlog.
   Direct delivery to a pending move takes no queue slot. The bound counts events, not bytes;
   subscriber count and payload sizes are unbounded.
-- The whole bus is decoded once per client and event/metadata objects are shared references.
-  Treat those graphs as read-only. Malformed unselected traffic can reconnect every subscriber;
-  the existing payload-skew tolerance remains.
+- The whole bus is read once per client. An event that no subscription selects costs almost no memory,
+  so name the types you need. Event/metadata objects are shared references; treat those graphs as
+  read-only. Broken JSON reconnects every subscriber, whoever selected it; the existing payload-skew
+  tolerance remains.
 
 ### 🔁 A live bus that reconnects
 
