@@ -33,6 +33,9 @@ internal static class BrowserTunnelLimits
     /// <summary>How long the server may take for the ticket, and again for the upgrade.</summary>
     public static readonly TimeSpan OpeningTimeout = TimeSpan.FromSeconds(15);
 
+    /// <summary>How long the goodbye waits for a send in front of it: long enough for one that is just ending.</summary>
+    public static readonly TimeSpan GoodbyeTimeout = TimeSpan.FromSeconds(1);
+
     public static readonly TimeSpan HeartbeatInterval = TimeSpan.FromSeconds(25);
 
     public static readonly TimeSpan HeartbeatTimeout = TimeSpan.FromSeconds(60);

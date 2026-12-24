@@ -143,7 +143,7 @@ internal sealed class BrowserTunnelMultiplexer : IAsyncDisposable
 
     private async Task RunAsync(TerminalSocketCore<BrowserTunnelFrame> core)
     {
-        Task loops, goodbye;
+        Task loops;
         var heartbeat = _time.CreateTimer(_ => Beat(), null, BrowserTunnelLimits.HeartbeatInterval, BrowserTunnelLimits.HeartbeatInterval);
         await using (core.ConfigureAwait(false))
         await using (heartbeat.ConfigureAwait(false))
@@ -152,13 +152,18 @@ internal sealed class BrowserTunnelMultiplexer : IAsyncDisposable
             var ended = _completion.Task;
             _ = await Task.WhenAny(ended).ConfigureAwait(false);
 
-            // Best effort, as upstream: the frame leaves unless a send is stuck in front of it, and the close follows in any case.
-            goodbye = _goAway is { } frame ? SendFrameAsync(core, frame) : Task.CompletedTask;
+            if (_goAway is { } frame)
+            {
+                // The core's disposal cancels a send that waits for its turn, so the goodbye goes first. Best effort, as
+                // upstream: behind a stuck send it gives up, and the close follows in any case.
+                using var limit = TimedCancellation.Create(BrowserTunnelLimits.GoodbyeTimeout, _time);
+                var goodbye = SendFrameAsync(core, frame, limit.Token);
+                _ = await Task.WhenAny(goodbye).ConfigureAwait(false);
+                _ = goodbye.Exception;
+            }
         }
 
         await loops.ConfigureAwait(false);
-        _ = await Task.WhenAny(goodbye).ConfigureAwait(false);
-        _ = goodbye.Exception;
     }
 
     private async Task ReceiveFramesAsync(TerminalSocketCore<BrowserTunnelFrame> core)
@@ -185,7 +190,7 @@ internal sealed class BrowserTunnelMultiplexer : IAsyncDisposable
                 _ = _work.Reader.TryRead(out _);
                 while (TryTakeFrame(out var frame))
                 {
-                    await SendFrameAsync(core, frame).ConfigureAwait(false);
+                    await SendFrameAsync(core, frame, CancellationToken.None).ConfigureAwait(false);
                 }
             }
         }
@@ -195,8 +200,8 @@ internal sealed class BrowserTunnelMultiplexer : IAsyncDisposable
         }
     }
 
-    private static Task SendFrameAsync(TerminalSocketCore<BrowserTunnelFrame> core, ArraySegment<byte> frame) =>
-        core.SendAsync(static frame => frame, frame, WebSocketMessageType.Binary, TerminalSendActions.Rented, CancellationToken.None);
+    private static Task SendFrameAsync(TerminalSocketCore<BrowserTunnelFrame> core, ArraySegment<byte> frame, CancellationToken cancellationToken) =>
+        core.SendAsync(static frame => frame, frame, WebSocketMessageType.Binary, TerminalSendActions.Rented, cancellationToken);
 
     private bool TryTakeFrame(out ArraySegment<byte> frame)
     {

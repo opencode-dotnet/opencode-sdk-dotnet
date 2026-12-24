@@ -112,16 +112,19 @@ internal sealed class BrowserTunnelPeer : ITerminalWebSocket
     public async Task SendAsync(ArraySegment<byte> buffer, WebSocketMessageType messageType, CancellationToken cancellationToken)
     {
         await Assert.That(messageType).IsEqualTo(WebSocketMessageType.Binary);
+        // The test goes on as soon as it has the message, and may then hold the sends that follow this one.
+        var gate = _sendGate;
         _ = _received.Writer.TryWrite(BrowserTunnelMessage.Parse([.. buffer]));
-        if (_sendGate is not null)
+        if (gate is not null)
         {
-            _ = await _sendGate.Reader.WaitToReadAsync(cancellationToken);
+            _ = await gate.Reader.WaitToReadAsync(cancellationToken);
         }
     }
 
     public Task CloseOutputAsync(CancellationToken cancellationToken)
     {
         IsClosed = true;
+        _ = _received.Writer.TryComplete();
         return Task.CompletedTask;
     }
 

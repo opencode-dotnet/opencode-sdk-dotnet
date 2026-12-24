@@ -289,6 +289,38 @@ public sealed class BrowserTunnelMultiplexerTests
     }
 
     [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task DisposeAsync_Should_Say_Goodbye_Behind_A_Running_Send_And_Give_Up_Behind_A_Stuck_One(bool stuck)
+    {
+        using var peer = new BrowserTunnelPeer();
+        var tunnel = new BrowserTunnelMultiplexer(peer, _time);
+        var stream = await OpenAsync(tunnel, peer);
+        peer.HoldSends();
+        await Start(() => stream.WriteAsync(new byte[1].AsMemory()));
+        _ = await peer.NextAsync(BrowserTunnelMessage.Data);
+
+        var disposing = tunnel.DisposeAsync().AsTask();
+        if (stuck)
+        {
+            await _time.WaitForArmedAsync(TimeSpan.FromSeconds(1), HangGuard.Bound);
+            _time.Advance(TimeSpan.FromSeconds(1));
+            await _time.WaitForArmedAsync(TimeSpan.FromSeconds(5), HangGuard.Bound);
+            _time.Advance(TimeSpan.FromSeconds(5));
+        }
+        else
+        {
+            await Assert.That(disposing.WaitAsync(TimeSpan.FromMilliseconds(100))).Throws<TimeoutException>();
+            peer.ReleaseSends();
+            _ = await peer.NextAsync(BrowserTunnelMessage.GoAway);
+        }
+
+        await disposing.WaitAsync(HangGuard.Bound);
+        await Assert.That(peer.IsClosed).IsEqualTo(!stuck);
+        await Assert.That(peer.IsDisposed).IsTrue();
+    }
+
+    [Test]
     [Arguments("goaway", "replaced")]
     [Arguments("goaway without a reason", "closed by server")]
     [Arguments("close", "code 4002 (replaced)")]
