@@ -263,6 +263,11 @@ internal sealed class LoopbackHttpServer : IAsyncDisposable
             _ = headers.Append("Location: ").Append(response.Location).Append("\r\n");
         }
 
+        if (response.SetCookie is not null)
+        {
+            _ = headers.Append("Set-Cookie: ").Append(response.SetCookie).Append("\r\n");
+        }
+
         if (response.KeepOpen)
         {
             _ = headers.Append("Transfer-Encoding: chunked\r\nConnection: keep-alive\r\n\r\n");

@@ -280,8 +280,8 @@ public static class BrowserPlugin
 ```
 
 Subscribe to `BrowserPlugin.Control`, call `BrowserPlugin.Attach` with version `4` and a connection ID of
-your own, and wait for the event with `Type` `attached` and that ID. Then open the tunnel. On .NET 5 and
-later, `HttpClient` can use it directly:
+your own, and wait for the event with `Type` `attached` and that ID. Then open the tunnel. `CreateHandler`
+gives you an `HttpClient` that works through it:
 
 ```csharp
 using System.Net.Http;
@@ -294,11 +294,7 @@ await using var tunnel = await client.Experimental.ConnectBrowserTunnelAsync(new
     SessionId = "ses_example",
     ConnectionId = "my-browser",
 });
-using var http = new HttpClient(new SocketsHttpHandler
-{
-    ConnectCallback = async (context, cancellationToken) =>
-        await tunnel.OpenStreamAsync(context.DnsEndPoint.Host, context.DnsEndPoint.Port, cancellationToken),
-});
+using var http = new HttpClient(tunnel.CreateHandler());
 Console.WriteLine(await http.GetStringAsync("http://localhost:3000/"));
 #pragma warning restore OPENCODE001
 ```
@@ -317,7 +313,13 @@ Console.WriteLine(await http.GetStringAsync("http://localhost:3000/"));
 - `localhost` works without further permission, except for protected ports such as the opencode server's own. By default
   the server refuses addresses in private networks. Your application can allow one for its attached browser
   with the plugin's `tunnel.grant`.
-- On .NET Framework, `HttpClient` has no hook for a connection of your own. You get the stream itself there.
+- For anything other than HTTP, `OpenStreamAsync` gives you the connection itself.
+- `CreateHandler` follows redirects through the tunnel too, never uses a proxy, and keeps cookies to itself. On .NET 5
+  and later you can set up a `SocketsHttpHandler` of your own with `OpenStreamAsync` as its `ConnectCallback`.
+- **On .NET 10 and later the handler opens no port.** On .NET Framework, and on .NET 9 and earlier, it opens one on
+  `127.0.0.1` for each host and port that you ask for. **While it is open, every program and every user of that machine can
+  reach that one host and port through it.** It closes when the handler is disposed, so dispose the `HttpClient` or the
+  handler when you are done. Disposing only the tunnel leaves the port open, but it leads nowhere then.
 
 ### An application as a machine
 

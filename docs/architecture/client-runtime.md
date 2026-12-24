@@ -607,6 +607,12 @@ connecting side of upstream's `core/src/machine/link.ts` and answers the message
 - **End.** Both directions stop, the changes that had started end, then the keys are wiped, and `Completion` ends. The end of
   the connection cancels reading but not a change. `Completion` fails unless the application disposed the machine;
   upstream's library ends without a word (maintainer's decision, 2026-12-23). The SDK does not connect again by itself.
+- **`CreateHandler()`.** `SocketsHttpHandler` with `ConnectCallback`, and without a proxy, which would get the target's
+  requests. The older assets have no such hook, and .NET Framework skips a proxy for local addresses without a word. There
+  `BrowserTunnelHandler` sends each request to a `BrowserTunnelForwarder`, a port on `127.0.0.1` for one target, and keeps
+  the target in the `Host` header, which .NET Framework also checks a certificate against. Redirects and cookies are its own,
+  because the transport below would follow an absolute redirect to the caller's own machine. A connection that did not end
+  well is reset, never closed, so that a cut answer does not look complete.
 
 ## Error channels
 

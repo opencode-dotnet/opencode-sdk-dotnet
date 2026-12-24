@@ -36,6 +36,7 @@ namespace OpenCode.Sdk
     {
         protected BrowserTunnelConnection() { }
         public virtual System.Threading.Tasks.Task Completion { get; }
+        public virtual System.Net.Http.HttpMessageHandler CreateHandler() { }
         public virtual System.Threading.Tasks.ValueTask DisposeAsync() { }
         public virtual System.Threading.Tasks.Task<OpenCode.Sdk.BrowserTunnelStream> OpenStreamAsync(string host, int port, System.Threading.CancellationToken cancellationToken = default) { }
     }

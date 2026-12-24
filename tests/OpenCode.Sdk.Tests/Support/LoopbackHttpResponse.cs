@@ -13,5 +13,7 @@ internal sealed record LoopbackHttpResponse
 
     public string? Location { get; init; }
 
+    public string? SetCookie { get; init; }
+
     public bool KeepOpen { get; init; }
 }
