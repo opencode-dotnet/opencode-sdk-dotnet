@@ -258,6 +258,34 @@ public sealed class ResponseBufferingPolicyTests
         await Assert.That(pool.OutstandingCount).IsEqualTo(0);
     }
 
+    /// <summary>The next read after an interruption returns 0 bytes instead of failing, as .NET's own handler can for a chunked body.</summary>
+    [Test]
+    [Arguments("caller", typeof(OperationCanceledException))]
+    [Arguments("window", typeof(OpenCodeTransportException))]
+    [Arguments("client", typeof(ObjectDisposedException))]
+    public async Task ExecuteAsync_Should_Not_Take_An_Interrupted_Body_As_Complete(string interruption, Type expected)
+    {
+        var time = new ManualTimeProvider();
+        using var caller = new CancellationTokenSource();
+        using var body = new GatedStream(Encoding.UTF8.GetBytes("{\"healthy\":"), chunkCount: 1, ignoresToken: true);
+        using var content = new StreamContent(body);
+        using var scenario = PipelineScenario.Responding(_ => new HttpResponseMessage(HttpStatusCode.OK) { Content = content }, time: time);
+        var execution = scenario.Pipeline.ExecuteAsync(OperationId, HttpMethod.Get, "/api/info",
+            new RecordingResponseAdapter(), options: null, caller.Token);
+
+        await body.WaitForReadAsync(HangGuard.Bound);
+        await (interruption switch
+        {
+            "caller" => caller.CancelOnWorkerAsync(),
+            "window" => Task.Run(() => time.Advance(NetworkTimeouts.DefaultNetworkTimeout)),
+            _ => Task.Run(scenario.Pipeline.Dispose),
+        });
+        body.Release();
+
+        var failure = await Assert.That(execution.WaitAsync(HangGuard.Bound)).Throws<Exception>();
+        await Assert.That(failure!.GetType()).IsEqualTo(expected);
+    }
+
     [Test]
     [NotInParallel]
     public async Task ExecuteAsync_Should_Own_No_Arrays_After_Caller_Cancellation()

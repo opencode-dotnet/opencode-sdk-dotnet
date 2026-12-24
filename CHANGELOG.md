@@ -25,6 +25,13 @@ Nightly builds of `master` are on
 - The answer of a client-hosted tool no longer allocates memory for its length. An answer of 256,000 characters
   allocated 1.0 MB on .NET 10, 1.8 MB on .NET 11 and 4.1 MB on .NET Framework; now it is 4 to 6 KB.
 
+### 🐛 Fixes
+
+- **An interrupted call no longer takes a cut answer as complete.** When a call was canceled, ran into its network
+  timeout or lost its client just as it went on reading the answer, it could go on with the part that had arrived.
+  A cut JSON answer then failed as invalid JSON; an answer that is not JSON, such as a sound, could come back cut
+  without an error. Such a call now reports the cancellation, the timeout or the disposed client.
+
 ## [2.2.2] - 2026-12-23
 
 **`2.2.2` pins opencode `2.6.7`, up from `2.6.6`.** opencode ended three experiments, so this patch
