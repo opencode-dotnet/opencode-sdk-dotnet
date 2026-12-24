@@ -27,6 +27,8 @@ Nightly builds of `master` are on
   allocated 1.0 MB on .NET 10, 1.8 MB on .NET 11 and 4.1 MB on .NET Framework; now it is 4 to 6 KB.
 - On .NET Framework, reading a session's messages allocates about 690 bytes less for each finished answer of the
   model. A list of 440 answers saves 300 KB of 3.15 MB.
+- Reading a session's messages allocates less on every runtime: 528 bytes for each answer of the model that has a
+  snapshot of the files, and 144 bytes for each message of the user and each end of a turn.
 
 ### 🐛 Fixes
 

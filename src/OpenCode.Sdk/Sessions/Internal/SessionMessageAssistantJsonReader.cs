@@ -265,7 +265,7 @@ internal static class SessionMessageAssistantJsonReader
     private static bool ReadSnapshot(ref Utf8JsonReader reader, ref State state, JsonSerializerOptions options)
     {
         AdvanceToValue(ref reader);
-        state.value7 = reader.TokenType == JsonTokenType.Null ? default : UnionMemberReader.Read<SessionMessageAssistantSnapshot?>(ref reader, options);
+        state.value7 = reader.TokenType == JsonTokenType.Null ? default : SessionMessageAssistantSnapshotJsonReader.Read(ref reader, options);
         return true;
     }
 

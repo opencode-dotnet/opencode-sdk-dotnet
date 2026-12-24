@@ -12,7 +12,7 @@ namespace OpenCode.Sdk.Tests.Serialization;
 
 public sealed class MessageReaderParityTests
 {
-    private static readonly string[] NestedPaths = ["time", "model", "tokens", "tokens/cache"];
+    private static readonly string[] NestedPaths = ["time", "model", "tokens", "tokens/cache", "snapshot"];
 
     public static IEnumerable<string> Arms() => ["agent-switched", "assistant", "idle", "location-switched", "model-switched",
         "shell", "skill", "synthetic", "system", "user", "reasoning", "text", "tool"];
@@ -110,7 +110,7 @@ public sealed class MessageReaderParityTests
         {
             await RefusalAsync(await ToolUnionCaseBuilder.ChangeAsync(seed, key, "omit"), row, row + "/missing/" + key);
         }
-        if (row is "tool" or "reasoning")
+        if (row is "tool" or "reasoning" or "user" or "idle")
         {
             await RefusalAsync(await PromptEventReaderParityTests.ChangeAsync(seed, "time", "created", "omit"), row, row + "/time/missing/created");
         }
@@ -145,7 +145,7 @@ public sealed class MessageReaderParityTests
                 await CompareAsync(await ReplaceAsync(seed, key, value, last ? "last" : "first"), row, row + "/duplicate/" + key + (last ? "/last" : "/first"));
             }
         }
-        if (row is "tool" or "reasoning")
+        if (row is "tool" or "reasoning" or "user" or "idle")
         {
             await CompareAsync(await ReplaceAsync(seed, "time", await MinimalElementAsync(seed.GetProperty("time"), ["created"])), row, row + "/time/minimal");
             await RefusalAsync(await PromptEventReaderParityTests.ChangeAsync(seed, "time", "created", "wrong"), row, row + "/time/wrong");
