@@ -122,6 +122,7 @@ internal sealed class BrowserTunnelPeer : ITerminalWebSocket
     public Task CloseOutputAsync(CancellationToken cancellationToken)
     {
         IsClosed = true;
+        _ = _received.Writer.TryComplete();
         return Task.CompletedTask;
     }
 
