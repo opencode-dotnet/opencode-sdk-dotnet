@@ -13,6 +13,7 @@ internal sealed class SessionConversation(OpenCodeClient client, ILogger<Session
     private int _sending;
     private string? _choicesFolder;
     private int _choicesLoad;
+    private (string? Agent, ModelRef? Model) _current;
 
     public event EventHandler? Changed;
     public string SessionId { get; private set; } = "";
@@ -24,8 +25,10 @@ internal sealed class SessionConversation(OpenCodeClient client, ILogger<Session
     public string? LastError { get; private set; }
     public IReadOnlyList<AgentInfo> Agents { get; private set; } = [];
     public IReadOnlyDictionary<ModelRef, string> Models { get; private set; } = new Dictionary<ModelRef, string>();
-    public string? Agent { get; private set; }
-    public ModelRef? Model { get; private set; }
+    /// <summary>Gets or sets the agent for the next prompt: the user's pick, else the session's or the default as last read.</summary>
+    public string? Agent { get => field ?? _current.Agent; set; }
+    /// <summary>Gets or sets the model for the next prompt. As in upstream's app, a default is never kept as if the user had picked it.</summary>
+    public ModelRef? Model { get => field ?? _current.Model; set; }
 
     public async Task LoadChoicesAsync(CancellationToken cancellationToken)
     {
@@ -57,8 +60,7 @@ internal sealed class SessionConversation(OpenCodeClient client, ILogger<Session
             Agents = [.. agents.Agents.Where(static agent => agent.Mode != AgentInfoMode.Subagent && !agent.Hidden)];
             Models = models.Models.Where(listed => listed.Status != ModelInfoStatus.Deprecated && names.ContainsKey(listed.ProviderId))
                 .ToDictionary(static listed => new ModelRef { Id = listed.Id, ProviderId = listed.ProviderId }, listed => $"{listed.Name} ({names[listed.ProviderId]})");
-            Agent = current.Session.Agent ?? (Agents.Count > 0 ? Agents[0].Id : null);
-            Model = model;
+            _current = (current.Session.Agent ?? (Agents.Count > 0 ? Agents[0].Id : null), model);
         }
         catch (OpenCodeException exception)
         {
@@ -159,6 +161,7 @@ internal sealed class SessionConversation(OpenCodeClient client, ILogger<Session
             LastError = null;
             Ready = false;
             _choicesFolder = null;
+            (Agent, Model) = (null, null);
         }
         SessionId = sessionId;
         while (true)

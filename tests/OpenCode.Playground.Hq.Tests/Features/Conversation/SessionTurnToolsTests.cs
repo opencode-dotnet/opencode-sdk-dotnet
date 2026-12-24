@@ -105,6 +105,31 @@ public sealed class SessionTurnToolsTests
     }
 
     [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task FollowAsync_Should_Replace_A_Default_The_Server_Replaced_But_Not_A_Pick(bool picks)
+    {
+        using var scenario = new ConversationScenario();
+        await scenario.FollowAsync();
+        (scenario.AgentCalls.Items, scenario.ModelCalls.Items) = ([Agent("build", AgentInfoMode.Primary)], [Model("first")]);
+        await scenario.Conversation.LoadChoicesAsync(CancellationToken.None);
+        if (picks)
+        {
+            (scenario.Conversation.Agent, scenario.Conversation.Model) = ("build", new ModelRef { Id = "first", ProviderId = "provider" });
+        }
+
+        scenario.EventCalls.Items = [Connected, () =>
+        {
+            (scenario.AgentCalls.Items, scenario.ModelCalls.Items) = ([Agent("plan", AgentInfoMode.Primary)], [Model("second")]);
+            return Catalog("model.updated", "workspace");
+        }];
+        await scenario.Conversation.FollowAsync(SessionId, CancellationToken.None);
+
+        await Assert.That(scenario.Conversation.Agent).IsEqualTo(picks ? "build" : "plan");
+        await Assert.That(scenario.Conversation.Model?.Id).IsEqualTo(picks ? "first" : "second");
+    }
+
+    [Test]
     public async Task FollowAsync_Should_Not_Read_The_Choices_For_A_Location_Less_Catalog_Before_They_Are_Loaded()
     {
         using var scenario = new ConversationScenario();
