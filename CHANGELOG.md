@@ -26,8 +26,9 @@ Nightly builds of `master` are on
 ### 🔧 Changes
 
 - Live events allocate much less memory. For an event of a normal turn that arrives while one subscriber waits, the
-  SDK allocated about 1,850 bytes on .NET 10 and .NET 11; now it is about 830, and that is the event itself. With
-  eight subscribers it was about 5,800 bytes and is now the same 830. On .NET Framework a rest stays.
+  SDK allocated about 1,850 bytes on .NET 10 and .NET 11; now it is about 560. With eight subscribers it was about
+  5,800 bytes and is now the same 560. What is left is the event itself, and a session ID, folder or model that comes
+  again in a connection's events is the same string instead of a new one. On .NET Framework a rest stays.
 - An event that no subscription selects through `Types` is no longer turned into an object. On .NET 10 it cost about
   830 bytes and now costs 14. A plugin event that the SDK cannot read and that nobody selected no longer makes
   every subscriber reconnect.

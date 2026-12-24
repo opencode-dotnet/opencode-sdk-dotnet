@@ -440,6 +440,7 @@ internal static class ReservedNamePolicy
             "SessionCostTotal",
             "SignalDelivery",
             "SharedEventFeed",
+            "SharedStrings",
             "SlopwatchSuppressAttribute",
             "StatusVerdict",
             "StatusVerdictFailures",

@@ -103,9 +103,13 @@ internal static class RecordMemberReaderEmitter
             return SpecialNumber();
         }
 
+        if (property.Type is NamedTypeReferencePlan { Name: "string" })
+        {
+            return EmissionSyntax.Invocation(EmissionSyntax.MemberAccess(SyntaxFactory.IdentifierName("SharedStrings"), "Read"), ReaderArgument());
+        }
+
         var method = property.Type is NamedTypeReferencePlan named ? named.Name switch
         {
-            "string" => "GetString",
             "bool" => "GetBoolean",
             "long" => "GetInt64",
             "double" => "GetDouble",

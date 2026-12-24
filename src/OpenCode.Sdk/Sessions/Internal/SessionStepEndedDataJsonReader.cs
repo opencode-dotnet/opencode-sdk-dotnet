@@ -144,7 +144,7 @@ internal static class SessionStepEndedDataJsonReader
             throw new JsonException("A non-nullable member was null.");
         }
 
-        state.value0 = reader.GetString();
+        state.value0 = SharedStrings.Read(ref reader);
         state.present0 |= 1UL;
         return true;
     }
@@ -157,7 +157,7 @@ internal static class SessionStepEndedDataJsonReader
             throw new JsonException("A non-nullable member was null.");
         }
 
-        state.value1 = reader.GetString();
+        state.value1 = SharedStrings.Read(ref reader);
         state.present0 |= 2UL;
         return true;
     }
@@ -178,7 +178,7 @@ internal static class SessionStepEndedDataJsonReader
     private static bool ReadRawFinish(ref Utf8JsonReader reader, ref State state, JsonSerializerOptions _)
     {
         AdvanceToValue(ref reader);
-        state.value3 = reader.TokenType == JsonTokenType.Null ? default : reader.GetString();
+        state.value3 = reader.TokenType == JsonTokenType.Null ? default : SharedStrings.Read(ref reader);
         return true;
     }
 
@@ -218,7 +218,7 @@ internal static class SessionStepEndedDataJsonReader
     private static bool ReadSnapshot(ref Utf8JsonReader reader, ref State state, JsonSerializerOptions _)
     {
         AdvanceToValue(ref reader);
-        state.value7 = reader.TokenType == JsonTokenType.Null ? default : reader.GetString();
+        state.value7 = reader.TokenType == JsonTokenType.Null ? default : SharedStrings.Read(ref reader);
         return true;
     }
 
