@@ -45,10 +45,15 @@ public sealed class OpenCodeClientOptions
     /// connection lifetime, a 3-second idle timeout, Windows loopback connect, or downlevel
     /// ServicePoint configuration. The first three settings are recommended; a 3xx response
     /// returned by the handler is still refused.
-    /// Terminal upgrades use this handler in the net10.0 and net11.0 builds; the net472 and
-    /// netstandard2.0 builds keep the SDK's own socket, since the handler-taking connect is not in
-    /// their compile surface, including when a newer runtime loads the netstandard2.0 build.
+    /// Terminal upgrades use this handler in the net10.0 and net11.0 builds.
     /// </summary>
+    /// <remarks>
+    /// On .NET Framework, and on .NET 9 and earlier, terminals, client-hosted MCP and the browser tunnel do not
+    /// use this handler. Its proxy, credentials, cookies and client certificates have no effect on them, and code
+    /// in front of it does not run. <b>Its certificate callback is not asked for them: they connect to every
+    /// server whose certificate the system trusts, and send it the password.</b> On .NET Framework,
+    /// <c>ServicePointManager.ServerCertificateValidationCallback</c> is asked, for the whole process.
+    /// </remarks>
     public HttpMessageHandler? HttpHandler { get; set; }
 
     /// <summary>
