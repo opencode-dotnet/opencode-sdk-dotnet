@@ -949,15 +949,28 @@ var info = await client.Server.GetInfoAsync();
 Console.WriteLine(info.ServerInfo.Version);
 ```
 
-Every HTTP call and event-stream reconnect uses it. Terminal upgrades do too on .NET 10/11;
-`net472` and `netstandard2.0` keep their own socket transport. The SDK applies none of its handler
-settings to yours. If yours follows redirects, the SDK sees only the final response; a returned
+Every HTTP call and event-stream reconnect uses it, and on .NET 10 and later every terminal too. The SDK
+applies none of its handler settings to yours. If yours follows redirects, the SDK sees only the final response; a returned
 3xx is still refused. The SDK's progress window and cancellation rules remain unchanged. On .NET
 Framework, also raise the endpoint's connection limit: a desktop or console app's default of 2 per
 server lets the event stream and one more stream hold every connection. Set
 `ServicePointManager.DefaultConnectionLimit` before the first request to the endpoint, or raise
 `ServicePointManager.FindServicePoint(endpoint, proxy).ConnectionLimit` afterwards, with the proxy
 your handler uses.
+
+**On .NET Framework, and on .NET 9 and earlier, a terminal does not use your handler.** The same holds for
+persistent terminals, client-hosted MCP and the browser tunnel. The proxy, the credentials, the cookies and
+the client certificates of your handler have no effect on them, and code in front of it, such as a
+`DelegatingHandler`, does not run.
+
+**Your certificate callback is not asked for them either. They connect to every server whose certificate
+the system trusts, and send it the password.** If you accept only certain certificates:
+
+- On .NET Framework, set `ServicePointManager.ServerCertificateValidationCallback` too. It is asked for
+  terminals, and also lets them reach a server with a self-signed certificate that you accept. It holds
+  for the whole process, for every connection that has no callback of its own.
+- On .NET 9 and earlier there is no such place. Use .NET 10 or later, or open no terminal over a
+  connection that you do not trust.
 
 ## 🧩 Registering with dependency injection
 
