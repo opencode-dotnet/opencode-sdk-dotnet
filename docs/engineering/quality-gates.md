@@ -474,11 +474,11 @@ gh run download <run-id> --name benchmark-sdk-<leg>-<pull request number> --dir 
 dotnet run --file tools/opencode-tool.cs -- check-allocations .benchmarks/ci/ci-sdk-<leg>-allocations --write
 ```
 
-The 10% of `SharedEventFeed/EightSubscribersAsync` is provisional, on every runtime. Its bytes depend on
-the machine's processor model, very likely because a subscriber that must wait for the next event
-allocates more: CI's Intel and AMD machines are up to 10% apart. So this row does not see 100 bytes more
-for each event; the rows with one subscriber do. When the cost of live events is repaired, measure
-the row again; if it still varies, give it a fixture that sends an event only when every subscriber waits.
+The 40% of `SharedEventFeed/EightSubscribersAsync` switches this row off in practice, on every runtime. A
+subscriber that must wait for the next event allocates more, and the speed of the machine decides how
+often it waits: CI's Intel and AMD machines were up to 16% apart. The rows with one subscriber guard the
+event path meanwhile. When the cost of live events is repaired, measure the row again, and give it a
+normal tolerance on each runtime where waiting no longer allocates.
 
 The SDK guard selects changes under `src/`, `tools/OpenCode.Sdk.Tools/`, `spec/` and the performance
 project, plus `tools/curation.json`, `tools/generation-profile.txt`, the shared `BenchmarkExitPolicy.cs`,
