@@ -5,7 +5,7 @@ the choices of OpenCode's desktop app: Deny and Allow once, or, when the server 
 request's `Save`), Deny and Allow always with Allow once in the menu beside it; question forms can be submitted or dismissed in place on both screens. HQ answers
 text questions (radio options and custom text), multiselect questions (checkboxes), numbers and yes or no. A field
 that depends on another answer appears with that answer. A form with a link to open directs you to opencode. A session's page shows
-its conversation with rendered Markdown, streamed answer, prompt box, asks and changed files; New session picks a directory.
+its conversation with rendered Markdown, streamed answer, one line for each tool call, prompt box, asks and changed files; New session picks a directory.
 While a turn runs, Stop interrupts it with resumption enabled, as in upstream's app. A failed turn keeps its
 reason in the conversation. While the server waits to try again, the page says why and which attempt comes next.
 There is no login, database or settings UI.

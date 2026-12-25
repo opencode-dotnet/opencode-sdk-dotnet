@@ -99,12 +99,12 @@ public sealed class SessionConversationTests
     }
 
     [Test]
-    public async Task FollowAsync_Should_Load_Only_User_And_Assistant_Text_Oldest_First()
+    public async Task FollowAsync_Should_Load_User_Text_Assistant_Text_And_Tools_Oldest_First()
     {
         using var scenario = new ConversationScenario().WithHistory(Assistant(Text("answer"), Reasoning(), Tool()), SystemMessage(), User());
         await scenario.FollowAsync();
         await Assert.That(scenario.Conversation.Lines.Select(static line => $"{line.Author}: {line.Text}"))
-            .IsEquivalentTo(["you: question", "assistant: answer"], CollectionOrdering.Matching);
+            .IsEquivalentTo(["you: question", "assistant: answer", "tool: "], CollectionOrdering.Matching);
     }
 
     [Test]

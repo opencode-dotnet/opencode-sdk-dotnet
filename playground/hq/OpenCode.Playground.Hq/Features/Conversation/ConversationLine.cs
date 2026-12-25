@@ -5,4 +5,4 @@ namespace OpenCode.Playground.Hq.Features.Conversation;
 /// is pending until the server takes it. A failure carries the id of the message that failed.
 /// </summary>
 internal sealed record ConversationLine(string Author, string Text, string? PromptId = null, bool Pending = false, CompactionMarker? Compaction = null,
-    string? FailureId = null);
+    string? FailureId = null, ToolCall? Tool = null);
