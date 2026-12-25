@@ -283,9 +283,10 @@ jobs:
         env:
           DOTNET_TieredPGO: 0
 
-      # The solution lists HQ's AppHost but does not build it, because that build fetches Aspire's command line.
+      # The solution lists HQ's AppHost but neither restores nor builds it, because that build fetches Aspire's
+      # command line. This restore is also the one that checks its packages for advisories.
       - name: Build HQ's AppHost
-        run: dotnet build playground/hq/OpenCode.Playground.Hq.AppHost --configuration Release --no-restore
+        run: dotnet build playground/hq/OpenCode.Playground.Hq.AppHost --configuration Release
 
       # The Release build above produces every shipped asset; validate every package before merge.
       - name: Validate packages
