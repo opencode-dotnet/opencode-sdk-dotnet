@@ -151,6 +151,10 @@ header.top { position: sticky; top: 0; z-index: 3; display: flex; align-items: c
 .compaction details .md, .compaction-usage { margin-top: var(--s2); }
 .compaction-usage { color: var(--muted); font-size: var(--t-small); }
 .compaction-error, .turn-error { border-inline-start: 2px solid var(--remove); margin-top: var(--s2); padding: var(--s2); white-space: pre-wrap; overflow-wrap: anywhere; }
+.tool { min-width: 0; }
+.tool > p:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--t-small); }
+.tool .tool { margin: var(--s1) 0 0 var(--s4); }
+.transcript > .tool + .tool { margin-top: calc(var(--s2) - var(--s5)); }
 .md > * + * { margin-top: var(--s3); }
 .md h1, .md h2 { font-size: var(--t-title); line-height: 24px; }
 .md h3, .md h4, .md h5, .md h6 { margin-bottom: 0; font-size: var(--t-body); line-height: 22px; font-weight: 600; }

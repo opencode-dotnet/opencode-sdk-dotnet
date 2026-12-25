@@ -394,7 +394,7 @@ internal sealed class SessionConversation(OpenCodeClient client, ILogger<Session
                 Retry = (retry.Error.Message, retry.Attempt);
                 return true;
             default:
-                return false;
+                return ApplyTool(item);
         }
     }
 
@@ -415,6 +415,37 @@ internal sealed class SessionConversation(OpenCodeClient client, ILogger<Session
         {
             AddFailure(lines, id, error);
         }
+    }
+
+    private bool ApplyTool(IEvent item)
+    {
+        switch (item)
+        {
+            case SessionToolInputStarted { Data: var tool } when !_lines.Exists(line => line.Tool is { } known && known.Id == tool.Id && known.AssistantMessageId == tool.AssistantMessageId):
+                _lines.Add(new ConversationLine("tool", "", Tool: new ToolCall(tool.AssistantMessageId, tool.Id, tool.Name)));
+                return true;
+            case SessionToolCalled { Data: var called }:
+                return UpdateTool(called.AssistantMessageId, called.Id, call => call.WithInput(called.Input));
+            case SessionToolProgress { Data: var progress }:
+                return UpdateTool(progress.AssistantMessageId, progress.Id, call => call.WithMetadata(progress.Metadata));
+            case SessionToolSuccess { Data: var done }:
+                return UpdateTool(done.AssistantMessageId, done.Id, call => call.Complete(done.Metadata, done.Content));
+            case SessionToolFailed { Data: var broken }:
+                return UpdateTool(broken.AssistantMessageId, broken.Id, call => call.WithMetadata(broken.Metadata) with { Status = "error", Error = broken.Error.Message });
+            default:
+                return false;
+        }
+    }
+
+    private bool UpdateTool(string assistantMessageId, string id, Func<ToolCall, ToolCall> change)
+    {
+        var index = _lines.FindLastIndex(line => line.Tool is { } call && call.Id == id && call.AssistantMessageId == assistantMessageId);
+        if (index >= 0)
+        {
+            _lines[index] = _lines[index] with { Tool = change(_lines[index].Tool!) };
+        }
+
+        return index >= 0;
     }
 
     private bool TakeBack(string promptId)
@@ -508,10 +539,17 @@ internal sealed class SessionConversation(OpenCodeClient client, ILogger<Session
                     break;
                 case SessionMessageAssistant assistant:
                     long ordinal = 0;
-                    foreach (var text in assistant.Content.OfType<SessionMessageAssistantText>())
+                    foreach (var content in assistant.Content)
                     {
-                        live[(assistant.Id, ordinal++)] = stored.Count;
-                        stored.Add(new ConversationLine("assistant", text.Text));
+                        if (content is SessionMessageAssistantText text)
+                        {
+                            live[(assistant.Id, ordinal++)] = stored.Count;
+                            stored.Add(new ConversationLine("assistant", text.Text));
+                        }
+                        else if (content is SessionMessageAssistantTool tool)
+                        {
+                            stored.Add(new ConversationLine("tool", "", Tool: ToolCall.FromStored(assistant.Id, tool)));
+                        }
                     }
 
                     AddFailure(stored, assistant.Id, assistant.Error);

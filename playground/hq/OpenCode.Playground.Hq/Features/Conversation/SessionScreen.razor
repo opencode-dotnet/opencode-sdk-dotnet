@@ -56,6 +56,10 @@
                 {
                     <CompactionRow @key="marker.Id" Marker="marker" Text="@line.Text" />
                 }
+                else if (line.Tool is { } tool)
+                {
+                    <ToolRow Call="tool" />
+                }
                 else if (line.FailureId is not null)
                 {
                     <p class="turn-error"><span class="sr">Error: </span>@line.Text</p>

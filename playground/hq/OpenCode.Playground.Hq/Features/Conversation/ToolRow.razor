@@ -1,0 +1,24 @@
+<div class="tool">
+    <p>@if (Call.Status == "running")
+    {
+        <span class="mark running"></span><span class="sr">Running: </span>
+    }
+    else
+    {
+        @(Call.Status switch { "completed" => "✓ ", "interrupted" => "– ", _ => "✗ " })
+    }@Call.Name<span class="meta">@Call.Arguments</span></p>
+    @foreach (var call in Call.Calls)
+    {
+        <ToolRow Call="call" />
+    }
+    @if (Call.Error is { } error)
+    {
+        <p class="turn-error">@error</p>
+    }
+</div>
+
+@code {
+    /// <summary>Gets or sets the call shown; a script's row holds a row for each call that it made.</summary>
+    [Parameter, EditorRequired]
+    public ToolCall Call { get; set; } = null!;
+}
