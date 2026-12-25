@@ -687,9 +687,14 @@ jobs:
           '*.ClientMcpToolCallBenchmarks.CallToolAsync(*text-256k)'
           '*.RpcEventBenchmarks.ReadTypedAsync(*small-x1024)'
           '*.BlobContentBenchmarks.GetBlobContentAsync(*blob-1m)'
+          '*.InfoBenchmarks.GetInfoAsync(*)'
+          '*.SessionActiveBenchmarks.GetActiveAsync(*entries-1)'
+          '*.SmallAnswerBenchmarks.GetAsync(*session)'
+          '*.SmallAnswerBenchmarks.GetAsync(*inbox-1)'
+          '*.SmallAnswerBenchmarks.GetAsync(*jobs-1)'
 
       - name: Check allocations (${{ matrix.leg }})
-        run: dotnet run --file tools/opencode-tool.cs -- check-allocations .benchmarks/ci-sdk-${{ matrix.leg }}-allocations --expect-cases 12
+        run: dotnet run --file tools/opencode-tool.cs -- check-allocations .benchmarks/ci-sdk-${{ matrix.leg }}-allocations --expect-cases 17
 
       - name: Upload SDK Dry artifacts
         if: always()

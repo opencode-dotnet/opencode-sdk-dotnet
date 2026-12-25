@@ -45,6 +45,9 @@ Nightly builds of `master` are on
   model. A list of 440 answers saves 300 KB of 3.15 MB.
 - Reading a session's messages allocates less on every runtime: 528 bytes for each answer of the model that has a
   snapshot of the files, and 144 bytes for each message of the user and each end of a turn.
+- Reading an answer that wraps one value or one list allocates about 150 bytes less on every runtime, for example a
+  session. On .NET 10 and .NET 11 the inbox and the job list allocate 616 bytes less: an empty one took 696 bytes and
+  now takes 80.
 
 ### 🐛 Fixes
 

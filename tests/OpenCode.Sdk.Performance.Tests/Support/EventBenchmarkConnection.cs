@@ -2,7 +2,7 @@ using OpenCode.Sdk.Internal;
 
 namespace OpenCode.Sdk.Performance.Tests.Support;
 
-/// <summary>Owns setup and cleanup of a canned event connection and decodes setup frames.</summary>
+/// <summary>Owns setup and cleanup of a canned connection, by default one of events, and decodes setup frames.</summary>
 internal sealed class EventBenchmarkConnection : IDisposable
 {
     private readonly HttpClient _httpClient;
@@ -12,9 +12,9 @@ internal sealed class EventBenchmarkConnection : IDisposable
     internal CannedResponseHandler Handler { get; }
     internal OpenCodeClient Client { get; }
 
-    internal EventBenchmarkConnection(byte[] bytes, OpenCodeClientOptions options, int? suspendingChunkBytes)
+    internal EventBenchmarkConnection(byte[] bytes, OpenCodeClientOptions options, int? suspendingChunkBytes, string mediaType = "text/event-stream")
     {
-        Handler = new CannedResponseHandler(bytes, "text/event-stream", suspendingChunkBytes: suspendingChunkBytes);
+        Handler = new CannedResponseHandler(bytes, mediaType, suspendingChunkBytes: suspendingChunkBytes);
         _httpClient = new HttpClient(Handler);
         Client = new OpenCodeClient(_httpClient, options);
     }

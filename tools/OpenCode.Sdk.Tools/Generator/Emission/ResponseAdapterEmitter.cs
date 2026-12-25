@@ -89,6 +89,11 @@ internal static class ResponseAdapterEmitter
             usings.Add(namespaces.Models);
         }
 
+        if (ReadsEnvelopePayload(envelope))
+        {
+            usings.AddRange(["System.Collections.Generic", namespaces.Models]);
+        }
+
         var unit = EmissionSyntax.CompilationUnit(
             namespaces.Internal,
             usings,
@@ -147,7 +152,9 @@ internal static class ResponseAdapterEmitter
                         SyntaxFactory.PredefinedType(SyntaxFactory.Token(SyntaxKind.ByteKeyword)))),
             ])))
             .WithExpressionBody(SyntaxFactory.ArrowExpressionClause(
-                EmitSuccessCreation(envelope, SyntaxFactory.IdentifierName("utf8Body"))))
+                ReadsEnvelopePayload(envelope)
+                    ? EmitSuccessInitializer(envelope, EmitEnvelopePayloadRead(envelope))
+                    : EmitSuccessCreation(envelope, SyntaxFactory.IdentifierName("utf8Body"))))
             .WithSemicolonToken(SyntaxFactory.Token(SyntaxKind.SemicolonToken))
             .WithLeadingTrivia(DocumentationSyntax.Documentation(
                 envelope.Kind switch
@@ -335,18 +342,6 @@ internal static class ResponseAdapterEmitter
     /// </summary>
     private static ExpressionSyntax EmitSuccessCreation(EnvelopePlan envelope, ExpressionSyntax body)
     {
-        ExpressionSyntax Read()
-        {
-            var readTypeName = envelope.EnvelopeDtoTypeName
-                               ?? SerializerTypeNamePolicy.ContextPropertyName(envelope.PayloadType!);
-            return EmissionSyntax.Invocation(
-                SyntaxFactory.IdentifierName("ReadBarePayload"),
-                SyntaxFactory.Argument(body),
-                SyntaxFactory.Argument(EmissionSyntax.MemberAccess(
-                    RegistryNames.Default,
-                    readTypeName)));
-        }
-
         return envelope.Kind switch
         {
             // The materializer hands a binary success to AdaptBinary with its raw bytes; the text
@@ -357,16 +352,47 @@ internal static class ResponseAdapterEmitter
                     SyntaxFactory.Argument(SyntaxFactory.LiteralExpression(
                         SyntaxKind.StringLiteralExpression,
                         SyntaxFactory.Literal("A binary success is adapted from its raw bytes, not from text."))))))),
-            EnvelopeKind.Bare => EmitSuccessInitializer(envelope, Read()),
-            EnvelopeKind.Data => EmitSuccessInitializer(envelope, EmissionSyntax.MemberAccess(Read(), "Data")),
+            EnvelopeKind.Bare => EmitSuccessInitializer(envelope, EmitMetadataRead(envelope, body)),
+            EnvelopeKind.Data => EmitSuccessInitializer(envelope, EmissionSyntax.MemberAccess(EmitMetadataRead(envelope, body), "Data")),
             EnvelopeKind.NoContent => EmitNoContentSuccess(envelope),
             EnvelopeKind.CursorList or EnvelopeKind.DataLocation or EnvelopeKind.DataLocationList or _ =>
                 EmissionSyntax.Invocation(
                     SyntaxFactory.IdentifierName("CreateSuccess"),
                     SyntaxFactory.Argument(SyntaxFactory.IdentifierName("status")),
-                    SyntaxFactory.Argument(Read())),
+                    SyntaxFactory.Argument(EmitMetadataRead(envelope, body))),
         };
     }
+
+    private static InvocationExpressionSyntax EmitMetadataRead(EnvelopePlan envelope, ExpressionSyntax body)
+    {
+        var readTypeName = envelope.EnvelopeDtoTypeName
+                           ?? SerializerTypeNamePolicy.ContextPropertyName(envelope.PayloadType!);
+        return EmissionSyntax.Invocation(
+            SyntaxFactory.IdentifierName("ReadBarePayload"),
+            SyntaxFactory.Argument(body),
+            SyntaxFactory.Argument(EmissionSyntax.MemberAccess(
+                RegistryNames.Default,
+                readTypeName)));
+    }
+
+    /// <summary>
+    /// A wrapper around one payload is read without materializing it. A null payload is in band for a nullable one,
+    /// so that envelope keeps its metadata.
+    /// </summary>
+    private static bool ReadsEnvelopePayload(EnvelopePlan envelope) =>
+        envelope.Kind is EnvelopeKind.Data && !envelope.PayloadType!.IsNullable;
+
+    private static BinaryExpressionSyntax EmitEnvelopePayloadRead(EnvelopePlan envelope) =>
+        SyntaxFactory.BinaryExpression(
+            SyntaxKind.CoalesceExpression,
+            EmissionSyntax.Invocation(
+                SyntaxFactory.MemberAccessExpression(
+                    SyntaxKind.SimpleMemberAccessExpression,
+                    SyntaxFactory.IdentifierName("EnvelopePayloadReader"),
+                    TypeSyntaxEmitter.Generic("ReadOrNull", TypeSyntaxEmitter.Emit(envelope.PayloadType!))),
+                SyntaxFactory.Argument(SyntaxFactory.IdentifierName("utf8Body")),
+                SyntaxFactory.Argument(EmissionSyntax.Utf8Literal(envelope.WireMemberName))),
+            EmissionSyntax.MemberAccess(EmitMetadataRead(envelope, SyntaxFactory.IdentifierName("utf8Body")), "Data"));
 
     /// <summary>A declared no-content status determines success regardless of an unexpected body.</summary>
     private static ObjectCreationExpressionSyntax EmitNoContentSuccess(EnvelopePlan envelope) =>

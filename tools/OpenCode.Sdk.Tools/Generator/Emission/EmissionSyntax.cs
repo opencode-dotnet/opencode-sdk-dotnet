@@ -63,6 +63,10 @@ internal static class EmissionSyntax
         string.Equals(usingName, namespaceName, StringComparison.Ordinal)
         || namespaceName.StartsWith($"{usingName}.", StringComparison.Ordinal);
 
+    public static LiteralExpressionSyntax Utf8Literal(string value) => SyntaxFactory.LiteralExpression(
+        SyntaxKind.Utf8StringLiteralExpression,
+        SyntaxFactory.Token(default, SyntaxKind.Utf8StringLiteralToken, SymbolDisplay.FormatLiteral(value, quote: true) + "u8", value, default));
+
     public static NameSyntax QualifiedName(string dottedName)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(dottedName);

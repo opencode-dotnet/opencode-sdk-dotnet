@@ -463,7 +463,7 @@ bytes and the tolerance in percent (never less than 16 bytes). Its numbers come 
 is recorded and cannot be lost again. A measured case without a line fails, and so does an expected
 case that was not measured. Time is never judged in CI. Three checks use it or stand beside it:
 
-- **On each change** the `benchmark-sdk` legs measure the twelve frequent operations that `ci.yml`
+- **On each change** the `benchmark-sdk` legs measure the seventeen frequent operations that `ci.yml`
   names, with `--job short`, because a Dry run's single call counts the warm-up.
 - **Weekly** `weekly-allocations.yml` measures every SDK case. A red run opens an issue, or adds a
   comment to the one that is still open.
