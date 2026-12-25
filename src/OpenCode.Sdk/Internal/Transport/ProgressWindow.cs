@@ -16,10 +16,18 @@ internal sealed class ProgressWindow : IDisposable
     private const long NoDeadline = long.MaxValue;
 
     private readonly Lock _gate = new();
-    private readonly CancellationTokenSource _source;
+#if NET
+    private readonly CancellationTokenSource _source = new();
+    private CancellationTokenRegistration _callerLink;
+    private CancellationTokenRegistration _lifetimeLink;
+#else
+    /// <summary>Stands in until <see cref="Begin"/> links a source of the window's own; nothing cancels it.</summary>
+    private static readonly CancellationTokenSource Unlinked = new();
+    private CancellationTokenSource _source = Unlinked;
+#endif
     private readonly ITimer _timer;
     private readonly TimeProvider _time;
-    private readonly TimeSpan _length;
+    private TimeSpan _length;
     private long _deadline = NoDeadline;
 
     /// <summary>Creates a window over the caller's token; it is armed by the first <see cref="Restart()"/>.</summary>
@@ -27,23 +35,64 @@ internal sealed class ProgressWindow : IDisposable
     /// <param name="time">The clock the window runs on.</param>
     /// <param name="callerToken">The caller's token, which cancels the window's token too.</param>
     public ProgressWindow(TimeSpan length, TimeProvider time, CancellationToken callerToken)
-        : this(length, time, callerToken, default)
-    {
-    }
+        : this(time) =>
+        Begin(length, callerToken, CancellationToken.None);
 
-    /// <summary>Creates a window over caller and lifetime tokens; it is armed by the first <see cref="Restart()"/>.</summary>
-    /// <param name="length">How long the exchange may go without progress.</param>
+    /// <summary>Creates a window that <see cref="Begin"/> links to its first exchange.</summary>
     /// <param name="time">The clock the window runs on.</param>
-    /// <param name="callerToken">The caller's token, which cancels the window's token too.</param>
-    /// <param name="lifetimeToken">The client lifetime token, which cancels the window's token too.</param>
-    public ProgressWindow(TimeSpan length, TimeProvider time, CancellationToken callerToken, CancellationToken lifetimeToken)
+    public ProgressWindow(TimeProvider time)
     {
         ArgumentNullException.ThrowIfNull(time);
 
-        _length = length;
         _time = time;
+
+#if NET
+        // The window can go on to other calls, so its timer must not keep the execution context of the one that made it. Downlevel it
+        // serves one, and suppressing the flow would copy the context for each.
+        if (ExecutionContext.IsFlowSuppressed())
+        {
+            _timer = CreateTimer();
+        }
+        else
+        {
+            using (ExecutionContext.SuppressFlow())
+            {
+                _timer = CreateTimer();
+            }
+        }
+#else
+        _timer = CreateTimer();
+#endif
+
+        ITimer CreateTimer() =>
+            time.CreateTimer(static state => (state as ProgressWindow)?.OnTimer(), this, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
+    }
+
+    /// <summary>Links a new or cleared window to an exchange; it is armed by the first <see cref="Restart()"/>.</summary>
+    /// <param name="length">How long the exchange may go without progress.</param>
+    /// <param name="callerToken">The caller's token, which cancels the window's token too.</param>
+    /// <param name="lifetimeToken">The client lifetime token, which cancels the window's token too.</param>
+    public void Begin(TimeSpan length, CancellationToken callerToken, CancellationToken lifetimeToken)
+    {
+        _length = length;
+#if NET
+        _callerLink = callerToken.UnsafeRegister(static state => Cancel(((ProgressWindow)state!)._source), this);
+        _lifetimeLink = lifetimeToken.UnsafeRegister(static state => Cancel(((ProgressWindow)state!)._source), this);
+#else
         _source = CancellationTokenSource.CreateLinkedTokenSource(callerToken, lifetimeToken);
-        _timer = time.CreateTimer(static state => (state as ProgressWindow)?.OnTimer(), this, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
+#endif
+    }
+
+    /// <summary>Clears the window for another exchange; false when it was canceled, and downlevel, where a source cannot drop what a transport registered.</summary>
+    public bool TryReset()
+    {
+        Stop();
+#if NET
+        Unlink();
+        return _source.TryReset();
+#else
+        return false;
+#endif
     }
 
     /// <summary>Gets the token network I/O runs under: canceled by a linked token or by the window passing.</summary>
@@ -78,9 +127,25 @@ internal sealed class ProgressWindow : IDisposable
 
     public void Dispose()
     {
+#if NET
+        Unlink();
+#endif
         _timer.Dispose();
         _source.Dispose();
     }
+
+#if NET
+    /// <summary>Waits for a link that is canceling right now, so afterwards no token of this exchange can reach the source.</summary>
+    private void Unlink()
+    {
+        _callerLink.Dispose();
+        _lifetimeLink.Dispose();
+
+        // A disposed registration still refers to the source it was on, which belongs to the caller.
+        _callerLink = default;
+        _lifetimeLink = default;
+    }
+#endif
 
     /// <summary>
     /// Cancels once the deadline has passed. A callback that runs for a deadline since moved later
