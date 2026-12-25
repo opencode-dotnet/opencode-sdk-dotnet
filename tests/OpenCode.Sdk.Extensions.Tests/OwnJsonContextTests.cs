@@ -92,6 +92,9 @@ public sealed partial class OwnJsonContextTests
         var held = JsonSerializer.Serialize(new Held(new Dictionary<string, AgentInfoMode>(StringComparer.Ordinal), Mode: null, [], read), StoreJson.Default.Held);
 
         await Assert.That(held).IsEqualTo("{\"Modes\":{},\"Mode\":null,\"Answers\":[],\"Direct\":" + message + "}");
+        // The guide says it: a union reads a protected map in every context, a model that the context reads itself does not.
+        await Assert.That((object?)read.Metadata).IsNotTypeOf<Dictionary<string, JsonElement>>();
+        await Assert.That((object?)JsonSerializer.Deserialize(held, StoreJson.Default.Held)!.Direct.Metadata).IsTypeOf<Dictionary<string, JsonElement>>();
     }
 
     private static async Task AssertRoundTripAsync<T>(T value, JsonTypeInfo<T> metadata, string json)
