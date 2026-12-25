@@ -12,7 +12,9 @@
     <Project Path="playground/quickstart/OpenCode.Playground.QuickStart/OpenCode.Playground.QuickStart.csproj" />
     <Project Path="playground/worker/OpenCode.Playground.Worker/OpenCode.Playground.Worker.csproj" />
     <Project Path="playground/hq/OpenCode.Playground.Hq/OpenCode.Playground.Hq.csproj" />
-    <Project Path="playground/hq/OpenCode.Playground.Hq.AppHost/OpenCode.Playground.Hq.AppHost.csproj" />
+    <Project Path="playground/hq/OpenCode.Playground.Hq.AppHost/OpenCode.Playground.Hq.AppHost.csproj">
+      <Build Project="false" />
+    </Project>
   </Folder>
   <Folder Name="/spec/">
     <File Path="spec/SNAPSHOT.md" />

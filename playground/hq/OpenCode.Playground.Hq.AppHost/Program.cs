@@ -12,7 +12,7 @@ var opencode = builder.AddExecutable("opencode", "opencode", builder.AppHostDire
     })
     .WithEnvironment("OPENCODE_PASSWORD", password);
 
-builder.AddProject<Projects.OpenCode_Playground_Hq>("hq")
+builder.AddDotnetProject("hq", "../OpenCode.Playground.Hq/OpenCode.Playground.Hq.csproj")
     .WithEnvironment("OpenCode__Endpoint", opencode.GetEndpoint("http"))
     .WithEnvironment("OpenCode__Password", password)
     .WaitFor(opencode)
