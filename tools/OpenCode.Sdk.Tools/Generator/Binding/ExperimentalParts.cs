@@ -38,14 +38,18 @@ internal sealed record ExperimentalParts(IReadOnlyDictionary<string, string> Eve
                 continue;
             }
 
-            string?[] ids = families.Contains(family) ? [.. families[family].Distinct(StringComparer.Ordinal)] : [memberDiagnostic];
-            if (ids is [{ } id])
+            string[] ids = [.. families[family].OfType<string>().Distinct(StringComparer.Ordinal)];
+            if (ids.Length > 1)
+            {
+                errors.Add(BindingErrorCategory.Curation, type, $"experimental event '{type}' belongs to operations with different diagnostic ids: {string.Join(", ", ids)}");
+            }
+            else if ((ids.SingleOrDefault() ?? memberDiagnostic) is { } id)
             {
                 events.Add(type, id);
             }
             else
             {
-                errors.Add(BindingErrorCategory.Curation, type, $"experimental event '{type}' needs one diagnostic id from the groups of its operations");
+                errors.Add(BindingErrorCategory.Curation, type, $"experimental event '{type}' needs the diagnostic id of its operations' group", BindingErrorKind.MissingRow);
             }
         }
 
