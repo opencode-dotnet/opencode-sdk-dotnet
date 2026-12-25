@@ -8,7 +8,7 @@ Each app has its own README explaining what it shows and how to run it.
 | I want to | App | Shape |
 |---|---|---|
 | Start in five minutes without an API key | [QuickStart](quickstart/) | Console app |
-| See live sessions and answer permission asks | [HQ](hq/) | Blazor Server with Aspire |
+| See live sessions and answer permission requests | [HQ](hq/) | Blazor Server with Aspire |
 | Run the SDK in a hosted service | [Worker](worker/) | Generic Host console app |
 | Ship a Native AOT tool | [AotCli](aotcli/) | Native AOT console app |
 

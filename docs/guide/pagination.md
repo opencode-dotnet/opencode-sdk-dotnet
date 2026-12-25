@@ -32,7 +32,7 @@ Previous  the cursor for the preceding page, available on explicit page calls
 empty page that still carries a `Next` means "keep going". And do not read a cursor: it is opaque,
 never to be decoded, compared, incremented, or deduplicated. Hand it back exactly as you got it.
 
-Both responses are ordinary [response envelopes](errors-and-responses.md#-the-response-spine), so a
+Both responses are ordinary [response envelopes](errors-and-responses.md#-what-every-response-contains), so a
 page carries `Status`, `IsError`, `Error`, and `RawBody` and accepts per-call `NoThrow`:
 
 ```csharp

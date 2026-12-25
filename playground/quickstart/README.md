@@ -26,4 +26,4 @@ and [Streaming](https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/mast
 
 This sample matches a turn's end by its typed event, so a server whose events have drifted from the SDK
 can leave it waiting until its 5-minute deadline; [Waiting for a turn to end](https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/streaming.md#-waiting-for-a-turn-to-end) shows the safer match.
-It answers no permission asks, so a folder whose config makes the agent ask leaves it waiting the same way.
+It answers no permission requests, so a folder whose config makes the agent ask leaves it waiting the same way.
