@@ -12,6 +12,9 @@ There is no login, database or settings UI.
 The board can rename, archive and delete a session; the session page can rename and delete it.
 Fork from here opens a new session with that sent user message in its prompt box.
 Compact session summarizes the conversation using the composer's chosen model.
+The conversation shows a compaction while it runs, its summary when it is done, and the reason when it
+fails, also after a reload. Nothing appears between the press and the start: during a turn, the
+compaction waits, and opencode's desktop app shows it as queued.
 Choose agent and Choose model switch the session's selection when you send a prompt.
 
 A session's page can open a **terminal** in the session's folder: one shell, its output as plain

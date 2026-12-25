@@ -1,0 +1,38 @@
+@{
+    var label = CompactionPresentation.Label(Marker);
+    var summary = Text.Trim();
+    var usage = CompactionPresentation.Usage(Marker);
+}
+<div class="compaction">
+    @if (Marker.State == CompactionState.Completed && summary.Length > 0)
+    {
+        <details><summary class="compaction-divider">@label</summary>
+            <div class="md">@SessionScreen.Rendered(summary)</div>
+            @if (usage is not null)
+            {
+                <p class="compaction-usage">@usage</p>
+            }
+        </details>
+    }
+    else
+    {
+        var failed = Marker.State == CompactionState.Failed;
+        var divider = failed && usage is not null ? $"{label} · {usage}" : label;
+        <p class="compaction-divider" role="@(Marker.State == CompactionState.Running ? "status" : null)">@divider</p>
+        @if (failed && CompactionPresentation.ErrorText(Marker) is { } error)
+        {
+            <p class="compaction-error">@error</p>
+        }
+    }
+</div>
+
+@code {
+    /// <summary>The record attached to this transcript position.</summary>
+    /// <remarks>The transcript supplies the marker before the component renders.</remarks>
+    [Parameter, EditorRequired]
+    public CompactionMarker Marker { get; set; } = null!;
+
+    /// <summary>The stored or final summary of the compaction.</summary>
+    [Parameter]
+    public string Text { get; set; } = "";
+}

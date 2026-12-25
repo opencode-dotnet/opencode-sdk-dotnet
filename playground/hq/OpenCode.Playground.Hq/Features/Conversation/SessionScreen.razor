@@ -52,7 +52,11 @@
         <div class="transcript">
             @foreach (var line in Conversation.Lines)
             {
-                @if (line.Author == "you")
+                @if (line.Compaction is { } marker)
+                {
+                    <CompactionRow @key="marker.Id" Marker="marker" Text="@line.Text" />
+                }
+                else if (line.Author == "you")
                 {
                     <div class="turn you @(line.Pending ? "pending" : null)">
                         <span class="sr">You: </span>@line.Text
@@ -68,7 +72,7 @@
                 }
             }
         </div>
-        @if (Conversation.Running)
+        @if (Conversation.ShowWorking)
         {
             <p class="status running"><span class="mark running"></span>Working</p>
         }
