@@ -4,13 +4,14 @@ using System.Text.Json;
 namespace OpenCode.Sdk.Internal;
 
 /// <summary>
-/// The short strings of one connection's recent events: a session, folder or model that comes again is the same string, not a
-/// new one. A string has one of 128 places and a newcomer takes it over, so a table holds at most 128 strings of 64 characters.
+/// The short strings of one connection's recent events, or of one large answer: a session, folder or model that comes again is
+/// the same string, not a new one. A string has one of 128 places and a newcomer takes it over, so a table holds at most 128
+/// strings of 64 characters.
 /// </summary>
 internal sealed class SharedStrings
 {
     private const ulong Mixer = 0x9E3779B97F4A7C15;
-    private readonly string?[] _places = new string?[128];
+    private string?[]? _places;
 
     /// <summary>Gets or sets the table of the read that runs on this thread: the generated readers are static, and other reads have none.</summary>
     [field: ThreadStatic]
@@ -25,7 +26,7 @@ internal sealed class SharedStrings
             return reader.GetString();
         }
 
-        ref var place = ref table._places[PlaceOf(value)];
+        ref var place = ref (table._places ??= new string?[128])[PlaceOf(value)];
         var known = place;
         if (known is null || !IsSame(value, known))
         {

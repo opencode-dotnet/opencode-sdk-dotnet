@@ -760,7 +760,9 @@ connecting side of upstream's `core/src/machine/link.ts` and answers the message
   arrives through the existing unknown arm.
 - Short strings that repeat in a connection's events, such as its session and folder, are one object each.
   The table (`SharedStrings`, 128 places, at most 64 characters a string) belongs to the physical attempt
-  and its one reader; a string leaves it only after every byte was compared.
+  and its one reader; a string leaves it only after every byte was compared. A JSON answer of 16 KiB or more
+  gets a table of its own while it is read (`ResponseMaterializer`), and nothing keeps the table afterwards. The
+  body is complete before the read, so its length is known however the server sent it.
 - EventSubscribeRequest.Types is local selection captured and validated at the call. Null or an
   empty list selects everything; comparisons are exact ordinal spellings, RPC names have no wildcard,
   and typed or drifted server.connected markers are always selected. No physical attempt sends types.
