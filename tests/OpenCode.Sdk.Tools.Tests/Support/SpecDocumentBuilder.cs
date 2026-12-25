@@ -131,21 +131,13 @@ internal sealed class SpecDocumentBuilder
         return this;
     }
 
-    public SpecDocumentBuilder WithRawTopLevel(string key, string rawJson)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(key);
-        ArgumentNullException.ThrowIfNull(rawJson);
-
-        _root[key] = JsonNode.Parse(rawJson);
-        return this;
-    }
-
     public SpecDocumentBuilder WithRawTopLevelFromFixture(string key, string fixtureName)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(key);
         ArgumentException.ThrowIfNullOrWhiteSpace(fixtureName);
 
-        return WithRawTopLevel(key, _fixtureLoader.Load(fixtureName));
+        _root[key] = JsonNode.Parse(_fixtureLoader.Load(fixtureName));
+        return this;
     }
 
     public string BuildJson() => _root.ToJsonString();

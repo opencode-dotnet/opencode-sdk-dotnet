@@ -1,10 +1,12 @@
+using System.Text;
 using System.Text.Json;
+using OpenCode.Sdk.Internal;
 using OpenCode.Sdk.Models;
 using OpenCode.Sdk.Tests.Serialization.Support;
 
 namespace OpenCode.Sdk.Tests.Serialization;
 
-/// <summary>Holds the readers of what the inbox, the jobs and a fork contain to the metadata-only configuration, on every target.</summary>
+/// <summary>Holds the readers of what the inbox, the jobs, a fork and the price of a model contain to the metadata-only configuration, on every target.</summary>
 public sealed class SmallAnswerReaderParityTests
 {
     private static readonly string[] Changes = ["omit", "null", "wrong"];
@@ -26,6 +28,7 @@ public sealed class SmallAnswerReaderParityTests
         ["codemode"] = (typeof(IJobInfo), """{"kind":"codemode","id":"job_1","sessionID":"ses_1","status":"running","time":{"started":1}}"""),
         ["before"] = (typeof(ISessionForkBoundary), """{"type":"before","messageID":"msg_1"}"""),
         ["through"] = (typeof(ISessionForkBoundary), """{"type":"through","messageID":"msg_1"}"""),
+        ["price"] = (typeof(ConfigModelPricing), """{"tier":{"type":"context","size":200000},"input":1.5,"output":2,"cache":{"read":0.1,"write":0.2}}"""),
     };
 
     public static IEnumerable<string> Names() => Items.Keys;
@@ -47,5 +50,31 @@ public sealed class SmallAnswerReaderParityTests
                     await ToolUnionCaseBuilder.ChangeAsync(document.RootElement, member.Name, change), state: false, $"{name}/{member.Name}/{change}", union);
             }
         }
+    }
+
+    [Test]
+    [Arguments("""[{"input":1,"output":2},null]""")]
+    [Arguments("""[]""")]
+    [Arguments("""[{"input":1,"output":2},{"output":2}]""")]
+    [Arguments("""[{"input":1,"output":2},{"input":"1","output":2}]""")]
+    [Arguments("""[{"input":1,"output":2},[]]""")]
+    [Arguments("""{"input":"1","input":1,"output":2}""")]
+    [Arguments("""{"input":1,"input":3,"output":2}""")]
+    [Arguments("""{"\ud800":1,"input":1,"output":2}""")]
+    [Arguments("""{"input":1,"output":2,"tier":{"type":"other","size":1}}""")]
+    [Arguments("""{"input":1,"output":2,"tier":{"type":"context","size":1.5}}""")]
+    [Arguments("""{"input":1,"output":2,"cache":{"read":null,"write":true}}""")]
+    public async Task Read_Should_Match_Metadata_For_A_Price(string json) =>
+        await UnionReaderParityTests.CompareAsync(Encoding.UTF8.GetBytes(json), state: false, json, typeof(ConfigModelPricing));
+
+    [Test]
+    public async Task A_Broken_Price_Should_Name_Its_Place_In_A_Whole_Configuration()
+    {
+        const string body = """[{"type":"document","info":{"providers":{"p":{"models":{"m":{"cost":[{"input":1,"output":2},{"input":"1","output":2}]}}}}}}]""";
+
+        var refusal = await Assert.That(() => JsonSerializer.Deserialize(body, OpenCodeJsonContext.Default.IConfigEntryList)).Throws<JsonException>();
+
+        await Assert.That(refusal!.Message).StartsWith("The JSON value could not be converted to ");
+        await Assert.That(refusal.Message).Contains(". Path: $[1].input | LineNumber: 0 | ");
     }
 }
