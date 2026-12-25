@@ -8,7 +8,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// Settings for the generate_image tool, which is offered while a connected provider has an image model.
 /// </summary>
-[JsonConverter(typeof(ConfigInfoExperimentalImageGenerateJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(ConfigInfoExperimentalImageGenerateJsonConverter))]
 public sealed record ConfigInfoExperimentalImageGenerate
 {
     private readonly object _value;

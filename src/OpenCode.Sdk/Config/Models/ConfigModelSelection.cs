@@ -8,7 +8,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// Represents a config model selection structural union.
 /// </summary>
-[JsonConverter(typeof(ConfigModelSelectionJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(ConfigModelSelectionJsonConverter))]
 public sealed record ConfigModelSelection
 {
     private readonly object _value;

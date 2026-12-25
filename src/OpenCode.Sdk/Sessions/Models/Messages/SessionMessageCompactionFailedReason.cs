@@ -7,7 +7,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// The session message compaction failed reason. The pinned server&apos;s values are the static properties; a value a newer server sends is kept as it arrived, and IsKnown tells the two apart.
 /// </summary>
-[JsonConverter(typeof(SessionMessageCompactionFailedReasonJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(SessionMessageCompactionFailedReasonJsonConverter))]
 public readonly struct SessionMessageCompactionFailedReason : IEquatable<SessionMessageCompactionFailedReason>
 {
     private readonly string? _value;

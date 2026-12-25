@@ -8,7 +8,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// Preserves an unknown config entry payload.
 /// </summary>
-[JsonConverter(typeof(UnknownConfigEntryJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(UnknownConfigEntryJsonConverter))]
 public sealed record UnknownConfigEntry : IConfigEntry
 {
     private readonly string _marker;

@@ -7,7 +7,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// The vcs file status. The pinned server&apos;s values are the static properties; a value a newer server sends is kept as it arrived, and IsKnown tells the two apart.
 /// </summary>
-[JsonConverter(typeof(VcsFileStatusStatusJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(VcsFileStatusStatusJsonConverter))]
 public readonly struct VcsFileStatusStatus : IEquatable<VcsFileStatusStatus>
 {
     private readonly string? _value;

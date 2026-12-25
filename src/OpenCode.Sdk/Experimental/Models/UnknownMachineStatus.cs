@@ -9,7 +9,8 @@ namespace OpenCode.Sdk.Models;
 /// Preserves an unknown machine status payload.
 /// </summary>
 [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat = "https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/experimental.md#opencode001")]
-[JsonConverter(typeof(UnknownMachineStatusJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(UnknownMachineStatusJsonConverter))]
 public sealed record UnknownMachineStatus : IMachineStatus
 {
     private readonly string _marker;

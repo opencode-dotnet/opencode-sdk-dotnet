@@ -8,7 +8,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// Preserves an unknown form field payload.
 /// </summary>
-[JsonConverter(typeof(UnknownFormFieldJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(UnknownFormFieldJsonConverter))]
 public sealed record UnknownFormField : IFormField
 {
     private readonly string _marker;

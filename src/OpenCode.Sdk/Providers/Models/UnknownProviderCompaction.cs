@@ -8,7 +8,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// Preserves an unknown provider compaction payload.
 /// </summary>
-[JsonConverter(typeof(UnknownProviderCompactionJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(UnknownProviderCompactionJsonConverter))]
 public sealed record UnknownProviderCompaction : IProviderCompaction
 {
     private readonly string _marker;

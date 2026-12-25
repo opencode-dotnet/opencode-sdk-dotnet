@@ -8,7 +8,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// Enable built-in formatters or configure formatter overrides
 /// </summary>
-[JsonConverter(typeof(ConfigInfoFormatterJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(ConfigInfoFormatterJsonConverter))]
 public sealed record ConfigInfoFormatter
 {
     private readonly object _value;

@@ -9,7 +9,8 @@ namespace OpenCode.Sdk.Models;
 /// Choice values are typed: true and &quot;true&quot; are different values
 /// </summary>
 [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat = "https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/experimental.md#opencode001")]
-[JsonConverter(typeof(GenerateChoiceValueJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(GenerateChoiceValueJsonConverter))]
 public sealed record GenerateChoiceValue
 {
     private readonly object _value;

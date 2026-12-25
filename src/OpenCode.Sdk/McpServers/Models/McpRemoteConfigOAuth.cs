@@ -8,7 +8,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// Represents an MCP remote config OAuth structural union.
 /// </summary>
-[JsonConverter(typeof(McpRemoteConfigOAuthJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(McpRemoteConfigOAuthJsonConverter))]
 public sealed record McpRemoteConfigOAuth
 {
     private readonly object _value;

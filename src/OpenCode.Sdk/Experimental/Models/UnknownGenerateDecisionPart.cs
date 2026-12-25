@@ -9,7 +9,8 @@ namespace OpenCode.Sdk.Models;
 /// Preserves an unknown generate decision part payload.
 /// </summary>
 [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat = "https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/experimental.md#opencode001")]
-[JsonConverter(typeof(UnknownGenerateDecisionPartJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(UnknownGenerateDecisionPartJsonConverter))]
 public sealed record UnknownGenerateDecisionPart : IGenerateDecisionPart
 {
     private readonly string _marker;

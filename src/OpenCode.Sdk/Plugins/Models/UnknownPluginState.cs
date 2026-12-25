@@ -8,7 +8,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// Preserves an unknown plugin state payload.
 /// </summary>
-[JsonConverter(typeof(UnknownPluginStateJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(UnknownPluginStateJsonConverter))]
 public sealed record UnknownPluginState : IPluginState
 {
     private readonly string _marker;

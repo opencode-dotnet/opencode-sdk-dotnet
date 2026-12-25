@@ -8,7 +8,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// Preserves an unknown prompt file source payload.
 /// </summary>
-[JsonConverter(typeof(UnknownPromptFileSourceJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(UnknownPromptFileSourceJsonConverter))]
 public sealed record UnknownPromptFileSource : IPromptFileSource
 {
     private readonly string _marker;

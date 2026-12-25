@@ -7,7 +7,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// The config info policies effect. The pinned server&apos;s values are the static properties; a value a newer server sends is kept as it arrived, and IsKnown tells the two apart.
 /// </summary>
-[JsonConverter(typeof(ConfigInfoPoliciesEffectJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(ConfigInfoPoliciesEffectJsonConverter))]
 public readonly struct ConfigInfoPoliciesEffect : IEquatable<ConfigInfoPoliciesEffect>
 {
     private readonly string? _value;

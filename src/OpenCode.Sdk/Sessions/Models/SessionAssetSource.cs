@@ -7,7 +7,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// Where it came from: a user attachment (inline, or sent as a path), a tool&apos;s output (a file it returned, or a document the read tool read), an image or video generation, a file a finished reply names, or a file the write tool wrote. The pinned server&apos;s values are the static properties; a value a newer server sends is kept as it arrived, and IsKnown tells the two apart.
 /// </summary>
-[JsonConverter(typeof(SessionAssetSourceJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(SessionAssetSourceJsonConverter))]
 public readonly struct SessionAssetSource : IEquatable<SessionAssetSource>
 {
     private readonly string? _value;

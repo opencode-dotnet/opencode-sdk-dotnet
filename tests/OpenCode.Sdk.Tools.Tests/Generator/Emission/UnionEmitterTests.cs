@@ -32,7 +32,7 @@ public sealed class UnionEmitterTests
         var source = EmitterSnapshot.Content(sources, "Example/Models/IStreamFailureCause.cs");
 
         await Assert.That(source).Contains("public interface IStreamFailureCause : IOpenCodeStreamFailureCause");
-        await Assert.That(source).Contains("JsonConverter(typeof(StreamFailureCauseJsonConverter))");
+        await Assert.That(source).Contains("ModelConverter(typeof(StreamFailureCauseJsonConverter))");
         await Assert.That(source).DoesNotContain("string Tag");
     }
 

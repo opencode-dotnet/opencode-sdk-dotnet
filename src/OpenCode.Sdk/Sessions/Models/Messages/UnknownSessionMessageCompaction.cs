@@ -8,7 +8,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// Preserves an unknown session message compaction payload.
 /// </summary>
-[JsonConverter(typeof(UnknownSessionMessageCompactionJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(UnknownSessionMessageCompactionJsonConverter))]
 public sealed record UnknownSessionMessageCompaction : ISessionMessageCompaction
 {
     private readonly string _marker;

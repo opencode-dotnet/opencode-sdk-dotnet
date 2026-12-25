@@ -7,7 +7,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// The session message assistant finish. The pinned server&apos;s values are the static properties; a value a newer server sends is kept as it arrived, and IsKnown tells the two apart.
 /// </summary>
-[JsonConverter(typeof(SessionMessageAssistantFinishJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(SessionMessageAssistantFinishJsonConverter))]
 public readonly struct SessionMessageAssistantFinish : IEquatable<SessionMessageAssistantFinish>
 {
     private readonly string? _value;

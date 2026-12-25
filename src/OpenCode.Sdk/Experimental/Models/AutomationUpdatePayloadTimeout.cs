@@ -9,7 +9,8 @@ namespace OpenCode.Sdk.Models;
 /// Max run duration for code and shell only, like &quot;10 minutes&quot;, or false to remove.
 /// </summary>
 [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat = "https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/experimental.md#opencode001")]
-[JsonConverter(typeof(AutomationUpdatePayloadTimeoutJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(AutomationUpdatePayloadTimeoutJsonConverter))]
 public sealed record AutomationUpdatePayloadTimeout
 {
     private readonly object _value;

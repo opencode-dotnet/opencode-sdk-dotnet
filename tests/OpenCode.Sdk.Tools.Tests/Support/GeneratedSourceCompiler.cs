@@ -56,6 +56,7 @@ internal static class GeneratedSourceCompiler
     /// </summary>
     internal static readonly (string Consumer, string RequiredEmission)[] GeneratedSurfaceConsumers =
     [
+        ("Common/OptionalJsonConverter.cs", "Internal/Serialization/OptionalConverters.cs"),
         ("Events/EventsClient.cs", "Events/Internal/EventsRawClient.cs"),
         ("Events/Internal/Abstractions/IEventAttemptSource.cs", "Events/Internal/EventsRawClient.cs"),
         ("Events/Internal/EventAttemptSource.cs", "Events/Internal/EventsRawClient.cs"),

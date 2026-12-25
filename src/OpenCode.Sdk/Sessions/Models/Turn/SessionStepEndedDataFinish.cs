@@ -7,7 +7,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// The session step ended data finish. The pinned server&apos;s values are the static properties; a value a newer server sends is kept as it arrived, and IsKnown tells the two apart.
 /// </summary>
-[JsonConverter(typeof(SessionStepEndedDataFinishJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(SessionStepEndedDataFinishJsonConverter))]
 public readonly struct SessionStepEndedDataFinish : IEquatable<SessionStepEndedDataFinish>
 {
     private readonly string? _value;

@@ -8,7 +8,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// Preserves an unknown session event durable payload.
 /// </summary>
-[JsonConverter(typeof(UnknownSessionEventDurableJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(UnknownSessionEventDurableJsonConverter))]
 public sealed record UnknownSessionEventDurable : ISessionEventDurable
 {
     private readonly string _marker;

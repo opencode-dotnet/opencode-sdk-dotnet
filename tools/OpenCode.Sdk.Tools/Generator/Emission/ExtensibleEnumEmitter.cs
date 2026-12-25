@@ -63,8 +63,7 @@ internal static class ExtensibleEnumEmitter
                 SyntaxFactory.Token(SyntaxKind.ReadOnlyKeyword)))
             .WithBaseList(SyntaxFactory.BaseList(SyntaxFactory.SingletonSeparatedList<BaseTypeSyntax>(
                 SyntaxFactory.SimpleBaseType(TypeSyntaxEmitter.Generic("IEquatable", type)))))
-            .AddAttributeLists(EmissionSyntax.Attribute("JsonConverter", SyntaxFactory.AttributeArgument(
-                SyntaxFactory.TypeOfExpression(TypeSyntaxEmitter.EmitNamed(converterName)))))
+            .AddAttributeLists(ConverterSyntax.ModelAttributes(converterName))
             .WithMembers(SyntaxFactory.List(members))
             .WithLeadingTrivia(DocumentationSyntax.Documentation(StructSummary(model)));
         declaration = DocumentationSyntax.DocumentedType(declaration, model.Documentation);

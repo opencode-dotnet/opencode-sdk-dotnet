@@ -7,7 +7,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// How to read the gateway&apos;s model list: `openai` reads model IDs, `openrouter` also limits, modalities, tool and reasoning support and prices, `litellm` reads LiteLLM&apos;s `/v1/model/info`. The pinned server&apos;s values are the static properties; a value a newer server sends is kept as it arrived, and IsKnown tells the two apart.
 /// </summary>
-[JsonConverter(typeof(ConfigProviderDiscoveryFormatJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(ConfigProviderDiscoveryFormatJsonConverter))]
 public readonly struct ConfigProviderDiscoveryFormat : IEquatable<ConfigProviderDiscoveryFormat>
 {
     private readonly string? _value;

@@ -8,7 +8,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// Preserves an unknown credential value payload.
 /// </summary>
-[JsonConverter(typeof(UnknownCredentialValueJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(UnknownCredentialValueJsonConverter))]
 public sealed record UnknownCredentialValue : ICredentialValue
 {
     private readonly string _marker;

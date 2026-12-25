@@ -14,7 +14,7 @@ public sealed record IntegrationOAuthCompleteRequest
     /// </summary>
     [JsonPropertyName("code")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    [JsonConverter(typeof(OptionalOfStringJsonConverter))]
+    [JsonConverter(typeof(OptionalJsonConverter))]
     public Optional<string?> Code { get; init; }
 
     /// <summary>

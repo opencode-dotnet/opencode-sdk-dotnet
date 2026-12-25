@@ -2,7 +2,6 @@
 // Do not edit by hand — change tools/curation.json or the emitters, then regenerate.
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using OpenCode.Sdk.Internal;
 
 namespace OpenCode.Sdk.Models;
 /// <summary>
@@ -15,7 +14,7 @@ public sealed record SessionCreateRequest
     /// </summary>
     [JsonPropertyName("id")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    [JsonConverter(typeof(OptionalOfStringJsonConverter))]
+    [JsonConverter(typeof(OptionalJsonConverter))]
     public Optional<string?> Id { get; init; }
 
     /// <summary>
@@ -23,7 +22,7 @@ public sealed record SessionCreateRequest
     /// </summary>
     [JsonPropertyName("parentID")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    [JsonConverter(typeof(OptionalOfStringJsonConverter))]
+    [JsonConverter(typeof(OptionalJsonConverter))]
     public Optional<string?> ParentId { get; init; }
 
     /// <summary>
@@ -31,7 +30,7 @@ public sealed record SessionCreateRequest
     /// </summary>
     [JsonPropertyName("title")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    [JsonConverter(typeof(OptionalOfStringJsonConverter))]
+    [JsonConverter(typeof(OptionalJsonConverter))]
     public Optional<string?> Title { get; init; }
 
     /// <summary>
@@ -39,7 +38,7 @@ public sealed record SessionCreateRequest
     /// </summary>
     [JsonPropertyName("agent")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    [JsonConverter(typeof(OptionalOfStringJsonConverter))]
+    [JsonConverter(typeof(OptionalJsonConverter))]
     public Optional<string?> Agent { get; init; }
 
     /// <summary>
@@ -47,7 +46,7 @@ public sealed record SessionCreateRequest
     /// </summary>
     [JsonPropertyName("model")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    [JsonConverter(typeof(OptionalOfModelRefJsonConverter))]
+    [JsonConverter(typeof(OptionalJsonConverter))]
     public Optional<ModelRef?> Model { get; init; }
 
     /// <summary>
@@ -55,7 +54,7 @@ public sealed record SessionCreateRequest
     /// </summary>
     [JsonPropertyName("location")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    [JsonConverter(typeof(OptionalOfLocationPublicRefJsonConverter))]
+    [JsonConverter(typeof(OptionalJsonConverter))]
     public Optional<LocationPublicRef?> Location { get; init; }
 
     /// <summary>
@@ -63,7 +62,7 @@ public sealed record SessionCreateRequest
     /// </summary>
     [JsonPropertyName("metadata")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    [JsonConverter(typeof(OptionalOfJsonElementDictionaryJsonConverter))]
+    [JsonConverter(typeof(OptionalJsonConverter))]
     public Optional<IReadOnlyDictionary<string, JsonElement>?> Metadata { get; init; }
 
     /// <summary>
@@ -71,6 +70,6 @@ public sealed record SessionCreateRequest
     /// </summary>
     [JsonPropertyName("permissions")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    [JsonConverter(typeof(OptionalOfPermissionRuleListJsonConverter))]
+    [JsonConverter(typeof(OptionalJsonConverter))]
     public Optional<IReadOnlyList<PermissionRule>?> Permissions { get; init; }
 }

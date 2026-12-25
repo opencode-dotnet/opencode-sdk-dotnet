@@ -8,7 +8,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// Preserves an unknown config info identities payload.
 /// </summary>
-[JsonConverter(typeof(UnknownConfigInfoIdentitiesJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(UnknownConfigInfoIdentitiesJsonConverter))]
 public sealed record UnknownConfigInfoIdentities : IConfigInfoIdentities
 {
     private readonly string _marker;

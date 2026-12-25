@@ -7,7 +7,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// The provider info activation. The pinned server&apos;s values are the static properties; a value a newer server sends is kept as it arrived, and IsKnown tells the two apart.
 /// </summary>
-[JsonConverter(typeof(ProviderInfoActivationJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(ProviderInfoActivationJsonConverter))]
 public readonly struct ProviderInfoActivation : IEquatable<ProviderInfoActivation>
 {
     private readonly string? _value;

@@ -8,7 +8,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// Preserves an unknown or unmaterializable event payload.
 /// </summary>
-[JsonConverter(typeof(UnknownEventJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(UnknownEventJsonConverter))]
 public sealed record UnknownEvent : IEvent
 {
     private readonly string _marker;

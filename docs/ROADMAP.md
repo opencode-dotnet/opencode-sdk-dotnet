@@ -21,8 +21,8 @@ for the internal backlog (`engineering/workflow.md`, Findings).
 
 ## Now
 
-No release work is in progress. In work: a library on top of the SDK can send the SDK's types on as JSON
-([#1027](https://github.com/opencode-dotnet/opencode-sdk-dotnet/issues/1027)).
+No release work is in progress. In work: descriptions for members that the pinned document leaves without
+one ([#478](https://github.com/opencode-dotnet/opencode-sdk-dotnet/issues/478)).
 
 ## Next
 
@@ -30,7 +30,6 @@ No release work is in progress. In work: a library on top of the SDK can send th
    machine and lends its own files to every session, such as documents from a database, without a server
    password. It completes the coverage. The door is written; its package, `OpenCodeDotNet.Sdk.Machines`, waits
    for a last security review before it is published. Whether a machine also runs commands is not decided.
-2. Descriptions for members that the pinned document leaves without one.
 
 ## Alongside
 

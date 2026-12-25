@@ -8,7 +8,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// Preserves an unknown form state payload.
 /// </summary>
-[JsonConverter(typeof(UnknownFormStateJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(UnknownFormStateJsonConverter))]
 public sealed record UnknownFormState : IFormState
 {
     private readonly string _marker;

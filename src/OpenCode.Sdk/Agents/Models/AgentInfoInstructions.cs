@@ -8,7 +8,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// Represents an agent info instructions structural union.
 /// </summary>
-[JsonConverter(typeof(AgentInfoInstructionsJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(AgentInfoInstructionsJsonConverter))]
 public sealed record AgentInfoInstructions
 {
     private readonly object _value;

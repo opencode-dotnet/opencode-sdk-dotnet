@@ -8,7 +8,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// Preserves an unknown MCP status payload.
 /// </summary>
-[JsonConverter(typeof(UnknownMcpStatusJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(UnknownMcpStatusJsonConverter))]
 public sealed record UnknownMcpStatus : IMcpStatus
 {
     private readonly string _marker;

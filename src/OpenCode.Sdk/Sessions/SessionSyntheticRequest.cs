@@ -2,7 +2,6 @@
 // Do not edit by hand — change tools/curation.json or the emitters, then regenerate.
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using OpenCode.Sdk.Internal;
 
 namespace OpenCode.Sdk.Models;
 /// <summary>
@@ -15,7 +14,7 @@ public sealed record SessionSyntheticRequest
     /// </summary>
     [JsonPropertyName("id")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    [JsonConverter(typeof(OptionalOfStringJsonConverter))]
+    [JsonConverter(typeof(OptionalJsonConverter))]
     public Optional<string?> Id { get; init; }
 
     /// <summary>
@@ -29,7 +28,7 @@ public sealed record SessionSyntheticRequest
     /// </summary>
     [JsonPropertyName("description")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    [JsonConverter(typeof(OptionalOfStringJsonConverter))]
+    [JsonConverter(typeof(OptionalJsonConverter))]
     public Optional<string?> Description { get; init; }
 
     /// <summary>
@@ -44,7 +43,7 @@ public sealed record SessionSyntheticRequest
     /// </summary>
     [JsonPropertyName("delivery")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    [JsonConverter(typeof(OptionalOfSessionInboxDeliveryJsonConverter))]
+    [JsonConverter(typeof(OptionalJsonConverter))]
     public Optional<SessionInboxDelivery?> Delivery { get; init; }
 
     /// <summary>
@@ -52,6 +51,6 @@ public sealed record SessionSyntheticRequest
     /// </summary>
     [JsonPropertyName("resume")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    [JsonConverter(typeof(OptionalOfBooleanJsonConverter))]
+    [JsonConverter(typeof(OptionalJsonConverter))]
     public Optional<bool?> Resume { get; init; }
 }

@@ -8,7 +8,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// Preserves an unknown config model reasoning payload.
 /// </summary>
-[JsonConverter(typeof(UnknownConfigModelReasoningJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(UnknownConfigModelReasoningJsonConverter))]
 public sealed record UnknownConfigModelReasoning : IConfigModelReasoning
 {
     private readonly bool _marker;

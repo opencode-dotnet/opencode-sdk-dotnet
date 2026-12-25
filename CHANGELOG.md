@@ -22,6 +22,11 @@ Nightly builds of `master` are on
   `BrowserTunnelOptions` take a `WebSocketFactory`, as `ClientMcpOptions` already did. On .NET 9 and earlier, where a
   terminal does not use your `HttpHandler`, it is the place to check the server's certificate or to set a proxy. The
   [guide](docs/guide/connection-modes.md#-supplying-a-handler) has an example, and says what to do on .NET Framework.
+- **The models work in your own JSON context.** An application or a library can put `SessionInfo`, a list of messages
+  or any other model into its own `JsonSerializerContext`, also under native AOT. Until now 483 of the 1,044 models
+  failed there: the source generator warned, a list of a union did not compile, and an `Optional<T>` member was written
+  as `{"IsSet":true,...}` without an error. The [guide](docs/guide/requests.md#-models-in-your-own-json) shows it, and
+  says what to know before you store them.
 
 ### 🔧 Changes
 

@@ -8,7 +8,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// Preserves an unknown session fork boundary payload.
 /// </summary>
-[JsonConverter(typeof(UnknownSessionForkBoundaryJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(UnknownSessionForkBoundaryJsonConverter))]
 public sealed record UnknownSessionForkBoundary : ISessionForkBoundary
 {
     private readonly string _marker;

@@ -7,7 +7,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// The model realtime transports. The pinned server&apos;s values are the static properties; a value a newer server sends is kept as it arrived, and IsKnown tells the two apart.
 /// </summary>
-[JsonConverter(typeof(ModelRealtimeTransportsJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(ModelRealtimeTransportsJsonConverter))]
 public readonly struct ModelRealtimeTransports : IEquatable<ModelRealtimeTransports>
 {
     private readonly string? _value;

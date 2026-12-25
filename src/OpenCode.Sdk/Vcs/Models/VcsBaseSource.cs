@@ -7,7 +7,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// The vcs base source. The pinned server&apos;s values are the static properties; a value a newer server sends is kept as it arrived, and IsKnown tells the two apart.
 /// </summary>
-[JsonConverter(typeof(VcsBaseSourceJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(VcsBaseSourceJsonConverter))]
 public readonly struct VcsBaseSource : IEquatable<VcsBaseSource>
 {
     private readonly string? _value;

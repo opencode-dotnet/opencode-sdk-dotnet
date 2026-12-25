@@ -8,7 +8,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// Represents a provider cache warming structural union.
 /// </summary>
-[JsonConverter(typeof(ProviderCacheWarmingJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(ProviderCacheWarmingJsonConverter))]
 public sealed record ProviderCacheWarming
 {
     private readonly object _value;

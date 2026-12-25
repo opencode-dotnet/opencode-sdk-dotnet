@@ -115,6 +115,6 @@ public sealed class ModelEmitterTests
         await Assert.That(properties["Required"].ToString()).Contains("[JsonNumberHandling(JsonNumberHandling.AllowNamedFloatingPointLiterals)]");
         await Assert.That(properties["Optional"].ToString()).Contains("[JsonNumberHandling(JsonNumberHandling.AllowNamedFloatingPointLiterals)]");
         await Assert.That(properties["Wrapped"].ToString()).DoesNotContain("JsonNumberHandling");
-        await Assert.That(properties["Wrapped"].ToString()).Contains("[JsonConverter(typeof(OptionalOfSpecialNumberJsonConverter))]");
+        await Assert.That(properties["Wrapped"].ToString()).Contains("[JsonConverter(typeof(OptionalJsonConverter))]");
     }
 }

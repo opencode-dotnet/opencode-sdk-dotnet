@@ -7,7 +7,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// The fs find request type. The pinned server&apos;s values are the static properties; a value a newer server sends is kept as it arrived, and IsKnown tells the two apart.
 /// </summary>
-[JsonConverter(typeof(FsFindRequestTypeJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(FsFindRequestTypeJsonConverter))]
 public readonly struct FsFindRequestType : IEquatable<FsFindRequestType>
 {
     private readonly string? _value;

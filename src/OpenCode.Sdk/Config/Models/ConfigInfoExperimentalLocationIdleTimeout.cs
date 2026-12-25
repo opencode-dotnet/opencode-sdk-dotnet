@@ -8,7 +8,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// How long a location can go without session activity before its services are unloaded. Running sessions and background jobs keep a location loaded. Set to false to never unload (default: &quot;60 minutes&quot;)
 /// </summary>
-[JsonConverter(typeof(ConfigInfoExperimentalLocationIdleTimeoutJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(ConfigInfoExperimentalLocationIdleTimeoutJsonConverter))]
 public sealed record ConfigInfoExperimentalLocationIdleTimeout
 {
     private readonly object _value;

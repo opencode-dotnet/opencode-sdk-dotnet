@@ -8,7 +8,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// Preserves an unknown integration command attempt status payload.
 /// </summary>
-[JsonConverter(typeof(UnknownIntegrationCommandAttemptStatusJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(UnknownIntegrationCommandAttemptStatusJsonConverter))]
 public sealed record UnknownIntegrationCommandAttemptStatus : IIntegrationCommandAttemptStatus
 {
     private readonly string _marker;

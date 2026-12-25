@@ -7,7 +7,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// The model max tokens field. The pinned server&apos;s values are the static properties; a value a newer server sends is kept as it arrived, and IsKnown tells the two apart.
 /// </summary>
-[JsonConverter(typeof(ModelMaxTokensFieldJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(ModelMaxTokensFieldJsonConverter))]
 public readonly struct ModelMaxTokensField : IEquatable<ModelMaxTokensField>
 {
     private readonly string? _value;

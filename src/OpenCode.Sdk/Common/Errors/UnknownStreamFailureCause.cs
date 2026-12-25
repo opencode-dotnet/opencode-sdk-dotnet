@@ -8,7 +8,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// Preserves an unknown stream failure cause payload.
 /// </summary>
-[JsonConverter(typeof(UnknownStreamFailureCauseJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(UnknownStreamFailureCauseJsonConverter))]
 public sealed record UnknownStreamFailureCause : IStreamFailureCause
 {
     private readonly string _marker;

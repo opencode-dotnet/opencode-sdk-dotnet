@@ -972,6 +972,7 @@
 /Integrations/Models/UnknownIntegrationCommandAttemptStatus.cs linguist-generated
 /Integrations/Models/UnknownIntegrationMethod.cs linguist-generated
 /Internal/Serialization/OpenCodeJsonContext.cs linguist-generated
+/Internal/Serialization/OptionalConverters.cs linguist-generated
 /Internal/Serialization/OptionalOfBooleanJsonConverter.cs linguist-generated
 /Internal/Serialization/OptionalOfFormValueDictionaryJsonConverter.cs linguist-generated
 /Internal/Serialization/OptionalOfJsonElementDictionaryJsonConverter.cs linguist-generated

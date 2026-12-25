@@ -8,7 +8,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// Represents a prompt attachment structural union.
 /// </summary>
-[JsonConverter(typeof(PromptAttachmentJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(PromptAttachmentJsonConverter))]
 public sealed record PromptAttachment
 {
     private readonly object _value;

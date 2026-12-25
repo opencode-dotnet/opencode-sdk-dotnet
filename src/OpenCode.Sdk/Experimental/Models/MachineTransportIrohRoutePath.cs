@@ -8,7 +8,8 @@ namespace OpenCode.Sdk.Models;
 /// The machine transport iroh route path. The pinned server&apos;s values are the static properties; a value a newer server sends is kept as it arrived, and IsKnown tells the two apart.
 /// </summary>
 [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat = "https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/experimental.md#opencode001")]
-[JsonConverter(typeof(MachineTransportIrohRoutePathJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(MachineTransportIrohRoutePathJsonConverter))]
 public readonly struct MachineTransportIrohRoutePath : IEquatable<MachineTransportIrohRoutePath>
 {
     private readonly string? _value;

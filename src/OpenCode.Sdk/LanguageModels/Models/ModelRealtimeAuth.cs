@@ -7,7 +7,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// The model realtime auth. The pinned server&apos;s values are the static properties; a value a newer server sends is kept as it arrived, and IsKnown tells the two apart.
 /// </summary>
-[JsonConverter(typeof(ModelRealtimeAuthJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(ModelRealtimeAuthJsonConverter))]
 public readonly struct ModelRealtimeAuth : IEquatable<ModelRealtimeAuth>
 {
     private readonly string? _value;

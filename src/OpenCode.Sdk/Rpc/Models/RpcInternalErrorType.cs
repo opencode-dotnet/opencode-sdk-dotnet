@@ -7,7 +7,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// The rpc internal error type. The pinned server&apos;s values are the static properties; a value a newer server sends is kept as it arrived, and IsKnown tells the two apart.
 /// </summary>
-[JsonConverter(typeof(RpcInternalErrorTypeJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(RpcInternalErrorTypeJsonConverter))]
 public readonly struct RpcInternalErrorType : IEquatable<RpcInternalErrorType>
 {
     private readonly string? _value;

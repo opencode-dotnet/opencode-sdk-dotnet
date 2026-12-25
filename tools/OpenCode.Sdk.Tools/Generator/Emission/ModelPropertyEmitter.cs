@@ -50,12 +50,8 @@ internal static class ModelPropertyEmitter
 
         if (property.EmitsOptionalWrapper)
         {
-            // Member-level rather than type-level: the attribute argument cannot name an
-            // unbound generic, so each instantiation points at its own closed converter.
-            declaration = declaration.AddAttributeLists(EmissionSyntax.Attribute(
-                "JsonConverter",
-                SyntaxFactory.AttributeArgument(SyntaxFactory.TypeOfExpression(
-                    TypeSyntaxEmitter.EmitNamed(ConverterNamePolicy.Optional(property.Type))))));
+            // Member-level rather than type-level: the generic wrapper cannot name a converter for each instantiation.
+            declaration = declaration.AddAttributeLists(ConverterSyntax.ConverterAttribute("JsonConverter", "OptionalJsonConverter"));
         }
 
         if (marker?.Prefix is { } prefix)

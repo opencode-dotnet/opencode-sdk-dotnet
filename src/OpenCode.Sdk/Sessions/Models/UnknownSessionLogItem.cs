@@ -8,7 +8,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// Preserves an unknown or unmaterializable session log item payload.
 /// </summary>
-[JsonConverter(typeof(UnknownSessionLogItemJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(UnknownSessionLogItemJsonConverter))]
 public sealed record UnknownSessionLogItem : ISessionLogItem
 {
     private readonly string _marker;

@@ -1577,6 +1577,12 @@ namespace OpenCode.Sdk
         public OpenCodeException(string message) { }
         public OpenCodeException(string message, System.Exception innerException) { }
     }
+    public sealed class OpenCodeJsonConverter : System.Text.Json.Serialization.JsonConverterFactory
+    {
+        public OpenCodeJsonConverter() { }
+        public override bool CanConvert(System.Type typeToConvert) { }
+        public override System.Text.Json.Serialization.JsonConverter? CreateConverter(System.Type typeToConvert, System.Text.Json.JsonSerializerOptions options) { }
+    }
     public sealed class OpenCodeRequestOptions
     {
         public OpenCodeRequestOptions() { }
@@ -1830,6 +1836,12 @@ namespace OpenCode.Sdk
         public OpenCodeTransportException() { }
         public OpenCodeTransportException(string message) { }
         public OpenCodeTransportException(string message, System.Exception innerException) { }
+    }
+    public sealed class OptionalJsonConverter : System.Text.Json.Serialization.JsonConverterFactory
+    {
+        public OptionalJsonConverter() { }
+        public override bool CanConvert(System.Type typeToConvert) { }
+        public override System.Text.Json.Serialization.JsonConverter? CreateConverter(System.Type typeToConvert, System.Text.Json.JsonSerializerOptions options) { }
     }
     public readonly struct Optional<T> : System.IEquatable<OpenCode.Sdk.Optional<T>>
     {
@@ -2967,7 +2979,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("system")]
         public string? System { get; init; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.AgentInfoInstructionsJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class AgentInfoInstructions : System.IEquatable<OpenCode.Sdk.Models.AgentInfoInstructions>
     {
         public OpenCode.Sdk.Models.AgentSelectionInstructions AgentSelectionInstructions { get; }
@@ -2985,7 +2997,7 @@ namespace OpenCode.Sdk.Models
         AgentSelectionInstructions = 1,
         Unknown = 2,
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.AgentInfoModeJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct AgentInfoMode : System.IEquatable<OpenCode.Sdk.Models.AgentInfoMode>
     {
         public AgentInfoMode(string value) { }
@@ -3047,7 +3059,7 @@ namespace OpenCode.Sdk.Models
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.ArtifactCapabilityJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct ArtifactCapability : System.IEquatable<OpenCode.Sdk.Models.ArtifactCapability>
     {
         public ArtifactCapability(string value) { }
@@ -3099,7 +3111,7 @@ namespace OpenCode.Sdk.Models
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.ArtifactContentSourceJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct ArtifactContentSource : System.IEquatable<OpenCode.Sdk.Models.ArtifactContentSource>
     {
         public ArtifactContentSource(string value) { }
@@ -3207,7 +3219,7 @@ namespace OpenCode.Sdk.Models
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.ArtifactVisibilityJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct ArtifactVisibility : System.IEquatable<OpenCode.Sdk.Models.ArtifactVisibility>
     {
         public ArtifactVisibility(string value) { }
@@ -3358,7 +3370,7 @@ namespace OpenCode.Sdk.Models
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.AutomationOutcomeJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct AutomationOutcome : System.IEquatable<OpenCode.Sdk.Models.AutomationOutcome>
     {
         public AutomationOutcome(string value) { }
@@ -3415,7 +3427,7 @@ namespace OpenCode.Sdk.Models
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.AutomationStatusJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct AutomationStatus : System.IEquatable<OpenCode.Sdk.Models.AutomationStatus>
     {
         public AutomationStatus(string value) { }
@@ -3443,7 +3455,7 @@ namespace OpenCode.Sdk.Models
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.AutomationTargetJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class AutomationTarget : System.IEquatable<OpenCode.Sdk.Models.AutomationTarget>
     {
         public OpenCode.Sdk.Models.AutomationTargetSession AutomationTargetSession { get; }
@@ -3538,7 +3550,7 @@ namespace OpenCode.Sdk.Models
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.AutomationUpdatePayloadExpiresJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class AutomationUpdatePayloadExpires : System.IEquatable<OpenCode.Sdk.Models.AutomationUpdatePayloadExpires>
     {
         public bool Boolean { get; }
@@ -3560,7 +3572,7 @@ namespace OpenCode.Sdk.Models
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.AutomationUpdatePayloadTimeoutJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class AutomationUpdatePayloadTimeout : System.IEquatable<OpenCode.Sdk.Models.AutomationUpdatePayloadTimeout>
     {
         public bool Boolean { get; }
@@ -3833,7 +3845,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("system")]
         public string? System { get; init; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.ConfigAgentModeJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct ConfigAgentMode : System.IEquatable<OpenCode.Sdk.Models.ConfigAgentMode>
     {
         public ConfigAgentMode(string value) { }
@@ -3963,7 +3975,7 @@ namespace OpenCode.Sdk.Models
         public string Type { get; }
         public override string ToString() { }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.ConfigIdentityTokenJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct ConfigIdentityToken : System.IEquatable<OpenCode.Sdk.Models.ConfigIdentityToken>
     {
         public ConfigIdentityToken(string value) { }
@@ -4108,7 +4120,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("keep")]
         public OpenCode.Sdk.Models.ConfigInfoCompactionKeep? Keep { get; init; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.ConfigInfoCompactionBufferJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class ConfigInfoCompactionBuffer : System.IEquatable<OpenCode.Sdk.Models.ConfigInfoCompactionBuffer>
     {
         public OpenCode.Sdk.Models.ConfigInfoCompactionBufferKind Kind { get; }
@@ -4255,7 +4267,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("video_generate")]
         public OpenCode.Sdk.Models.ConfigInfoExperimentalVideoGenerate? VideoGenerate { get; init; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.ConfigInfoExperimentalImageGenerateJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class ConfigInfoExperimentalImageGenerate : System.IEquatable<OpenCode.Sdk.Models.ConfigInfoExperimentalImageGenerate>
     {
         public bool Boolean { get; }
@@ -4273,7 +4285,7 @@ namespace OpenCode.Sdk.Models
         ConfigImageGenerateOptions = 1,
         Unknown = 2,
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.ConfigInfoExperimentalLocationIdleTimeoutJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class ConfigInfoExperimentalLocationIdleTimeout : System.IEquatable<OpenCode.Sdk.Models.ConfigInfoExperimentalLocationIdleTimeout>
     {
         public bool Boolean { get; }
@@ -4291,7 +4303,7 @@ namespace OpenCode.Sdk.Models
         Boolean = 1,
         Unknown = 2,
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.ConfigInfoExperimentalMachineRelaysJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class ConfigInfoExperimentalMachineRelays : System.IEquatable<OpenCode.Sdk.Models.ConfigInfoExperimentalMachineRelays>
     {
         public bool Boolean { get; }
@@ -4319,7 +4331,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("resource")]
         public required string Resource { get; init; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.ConfigInfoExperimentalPoliciesActionJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct ConfigInfoExperimentalPoliciesAction : System.IEquatable<OpenCode.Sdk.Models.ConfigInfoExperimentalPoliciesAction>
     {
         public ConfigInfoExperimentalPoliciesAction(string value) { }
@@ -4359,7 +4371,7 @@ namespace OpenCode.Sdk.Models
             public const string WebsearchUse = "websearch.use";
         }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.ConfigInfoExperimentalPoliciesEffectJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct ConfigInfoExperimentalPoliciesEffect : System.IEquatable<OpenCode.Sdk.Models.ConfigInfoExperimentalPoliciesEffect>
     {
         public ConfigInfoExperimentalPoliciesEffect(string value) { }
@@ -4381,7 +4393,7 @@ namespace OpenCode.Sdk.Models
             public const string Deny = "deny";
         }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.ConfigInfoExperimentalVideoGenerateJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class ConfigInfoExperimentalVideoGenerate : System.IEquatable<OpenCode.Sdk.Models.ConfigInfoExperimentalVideoGenerate>
     {
         public bool Boolean { get; }
@@ -4399,7 +4411,7 @@ namespace OpenCode.Sdk.Models
         ConfigVideoGenerateOptions = 1,
         Unknown = 2,
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.ConfigInfoFormatterJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class ConfigInfoFormatter : System.IEquatable<OpenCode.Sdk.Models.ConfigInfoFormatter>
     {
         public bool Boolean { get; }
@@ -4417,7 +4429,7 @@ namespace OpenCode.Sdk.Models
         ConfigFormatterEntryDictionary = 1,
         Unknown = 2,
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.ConfigInfoLspJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class ConfigInfoLsp : System.IEquatable<OpenCode.Sdk.Models.ConfigInfoLsp>
     {
         public bool Boolean { get; }
@@ -4481,7 +4493,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("max_width")]
         public long? MaxWidth { get; init; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.ConfigInfoPluginsJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class ConfigInfoPlugins : System.IEquatable<OpenCode.Sdk.Models.ConfigInfoPlugins>
     {
         public OpenCode.Sdk.Models.ConfigPluginEntry ConfigPluginEntry { get; }
@@ -4509,7 +4521,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("resource")]
         public required string Resource { get; init; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.ConfigInfoPoliciesActionJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct ConfigInfoPoliciesAction : System.IEquatable<OpenCode.Sdk.Models.ConfigInfoPoliciesAction>
     {
         public ConfigInfoPoliciesAction(string value) { }
@@ -4549,7 +4561,7 @@ namespace OpenCode.Sdk.Models
             public const string WebsearchUse = "websearch.use";
         }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.ConfigInfoPoliciesEffectJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct ConfigInfoPoliciesEffect : System.IEquatable<OpenCode.Sdk.Models.ConfigInfoPoliciesEffect>
     {
         public ConfigInfoPoliciesEffect(string value) { }
@@ -4571,7 +4583,7 @@ namespace OpenCode.Sdk.Models
             public const string Deny = "deny";
         }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.ConfigInfoShareJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct ConfigInfoShare : System.IEquatable<OpenCode.Sdk.Models.ConfigInfoShare>
     {
         public ConfigInfoShare(string value) { }
@@ -4605,7 +4617,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("max_lines")]
         public long? MaxLines { get; init; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.ConfigInfoUpdateJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct ConfigInfoUpdate : System.IEquatable<OpenCode.Sdk.Models.ConfigInfoUpdate>
     {
         public ConfigInfoUpdate(string value) { }
@@ -4629,7 +4641,7 @@ namespace OpenCode.Sdk.Models
             public const string Notify = "notify";
         }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.ConfigInfoWarmingJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class ConfigInfoWarming : System.IEquatable<OpenCode.Sdk.Models.ConfigInfoWarming>
     {
         public bool Boolean { get; }
@@ -4654,7 +4666,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("ignore")]
         public System.Collections.Generic.IReadOnlyList<string>? Ignore { get; init; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.ConfigInfoWebsearchJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class ConfigInfoWebsearch : System.IEquatable<OpenCode.Sdk.Models.ConfigInfoWebsearch>
     {
         public bool Boolean { get; }
@@ -4678,7 +4690,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("disabled")]
         public required bool Disabled { get; init; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.ConfigLspEntryJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class ConfigLspEntry : System.IEquatable<OpenCode.Sdk.Models.ConfigLspEntry>
     {
         public OpenCode.Sdk.Models.ConfigLspDisabled ConfigLspDisabled { get; }
@@ -4835,7 +4847,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("output")]
         public long? Output { get; init; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.ConfigModelPricingJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class ConfigModelPricing : System.IEquatable<OpenCode.Sdk.Models.ConfigModelPricing>
     {
         public OpenCode.Sdk.Models.ConfigModelCost ConfigModelCost { get; }
@@ -4884,7 +4896,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("supported")]
         public bool Supported { get; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.ConfigModelSelectionJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class ConfigModelSelection : System.IEquatable<OpenCode.Sdk.Models.ConfigModelSelection>
     {
         public OpenCode.Sdk.Models.ConfigModelSelectionExplicit ConfigModelSelectionExplicit { get; }
@@ -4963,7 +4975,7 @@ namespace OpenCode.Sdk.Models
     public sealed class ConfigPatchAgents : System.IEquatable<OpenCode.Sdk.Models.ConfigPatchAgents>
     {
         public ConfigPatchAgents() { }
-        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.OptionalOfStringJsonConverter))]
+        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OptionalJsonConverter))]
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
         [System.Text.Json.Serialization.JsonPropertyName("model")]
         public OpenCode.Sdk.Optional<string?> Model { get; init; }
@@ -4973,7 +4985,7 @@ namespace OpenCode.Sdk.Models
     public sealed class ConfigPatchExperimental : System.IEquatable<OpenCode.Sdk.Models.ConfigPatchExperimental>
     {
         public ConfigPatchExperimental() { }
-        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.OptionalOfBooleanJsonConverter))]
+        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OptionalJsonConverter))]
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
         [System.Text.Json.Serialization.JsonPropertyName("mcp_apps")]
         public OpenCode.Sdk.Optional<bool?> McpApps { get; init; }
@@ -5034,7 +5046,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("path")]
         public string? Path { get; init; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.ConfigProviderDiscoveryFormatJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct ConfigProviderDiscoveryFormat : System.IEquatable<OpenCode.Sdk.Models.ConfigProviderDiscoveryFormat>
     {
         public ConfigProviderDiscoveryFormat(string value) { }
@@ -5089,7 +5101,7 @@ namespace OpenCode.Sdk.Models
         public OpenCode.Sdk.Models.ProviderTransport? Transport { get; init; }
         public override string ToString() { }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.ConfigProviderSettingsChunkTimeoutJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class ConfigProviderSettingsChunkTimeout : System.IEquatable<OpenCode.Sdk.Models.ConfigProviderSettingsChunkTimeout>
     {
         public bool Boolean { get; }
@@ -5107,7 +5119,7 @@ namespace OpenCode.Sdk.Models
         Boolean = 1,
         Unknown = 2,
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.ConfigProviderSettingsHeaderTimeoutJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class ConfigProviderSettingsHeaderTimeout : System.IEquatable<OpenCode.Sdk.Models.ConfigProviderSettingsHeaderTimeout>
     {
         public bool Boolean { get; }
@@ -5125,7 +5137,7 @@ namespace OpenCode.Sdk.Models
         Boolean = 1,
         Unknown = 2,
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.ConfigProviderSettingsTimeoutJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class ConfigProviderSettingsTimeout : System.IEquatable<OpenCode.Sdk.Models.ConfigProviderSettingsTimeout>
     {
         public bool Boolean { get; }
@@ -5143,7 +5155,7 @@ namespace OpenCode.Sdk.Models
         Boolean = 1,
         Unknown = 2,
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.ConfigReferenceEntryJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class ConfigReferenceEntry : System.IEquatable<OpenCode.Sdk.Models.ConfigReferenceEntry>
     {
         public OpenCode.Sdk.Models.ConfigReferenceGit ConfigReferenceGit { get; }
@@ -5242,7 +5254,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("prompt")]
         public string? Prompt { get; init; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.ConfigWarmingIntervalJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct ConfigWarmingInterval : System.IEquatable<OpenCode.Sdk.Models.ConfigWarmingInterval>
     {
         public ConfigWarmingInterval(string value) { }
@@ -5310,7 +5322,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("identity")]
         public string? Identity { get; init; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.ConnectionCredentialInfoMethodJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct ConnectionCredentialInfoMethod : System.IEquatable<OpenCode.Sdk.Models.ConnectionCredentialInfoMethod>
     {
         public ConnectionCredentialInfoMethod(string value) { }
@@ -5568,7 +5580,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("stream")]
         public string? Stream { get; init; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.EventTypeJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct EventType : System.IEquatable<OpenCode.Sdk.Models.EventType>
     {
         public EventType(string value) { }
@@ -5893,11 +5905,11 @@ namespace OpenCode.Sdk.Models
     public sealed class ExperimentalBlobUpdateRequest : System.IEquatable<OpenCode.Sdk.Models.ExperimentalBlobUpdateRequest>
     {
         public ExperimentalBlobUpdateRequest() { }
-        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.OptionalOfJsonElementDictionaryJsonConverter))]
+        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OptionalJsonConverter))]
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
         [System.Text.Json.Serialization.JsonPropertyName("metadata")]
         public OpenCode.Sdk.Optional<System.Collections.Generic.IReadOnlyDictionary<string, System.Text.Json.JsonElement>?> Metadata { get; init; }
-        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.OptionalOfStringJsonConverter))]
+        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OptionalJsonConverter))]
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
         [System.Text.Json.Serialization.JsonPropertyName("name")]
         public OpenCode.Sdk.Optional<string?> Name { get; init; }
@@ -5913,7 +5925,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.Text.Json.Serialization.JsonPropertyName("experimental")]
         public OpenCode.Sdk.Models.ConfigPatchExperimental? Experimental { get; init; }
-        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.OptionalOfStringJsonConverter?))]
+        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OptionalJsonConverter?))]
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
         [System.Text.Json.Serialization.JsonPropertyName("shell")]
         public OpenCode.Sdk.Optional<string?> Shell { get; init; }
@@ -6010,7 +6022,7 @@ namespace OpenCode.Sdk.Models
     public sealed class ExperimentalGenerateTextRequest : System.IEquatable<OpenCode.Sdk.Models.ExperimentalGenerateTextRequest>
     {
         public ExperimentalGenerateTextRequest() { }
-        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.OptionalOfModelRefJsonConverter))]
+        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OptionalJsonConverter))]
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
         [System.Text.Json.Serialization.JsonPropertyName("model")]
         public OpenCode.Sdk.Optional<OpenCode.Sdk.Models.ModelRef?> Model { get; init; }
@@ -6113,7 +6125,7 @@ namespace OpenCode.Sdk.Models
         public required string Name { get; init; }
         [System.Text.Json.Serialization.JsonPropertyName("reach")]
         public required System.Collections.Generic.IReadOnlyList<OpenCode.Sdk.Models.MachineReach> Reach { get; init; }
-        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.OptionalOfBooleanJsonConverter))]
+        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OptionalJsonConverter))]
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
         [System.Text.Json.Serialization.JsonPropertyName("replace")]
         public OpenCode.Sdk.Optional<bool?> Replace { get; init; }
@@ -6145,7 +6157,7 @@ namespace OpenCode.Sdk.Models
     public sealed class ExperimentalMcpAppCallRequest : System.IEquatable<OpenCode.Sdk.Models.ExperimentalMcpAppCallRequest>
     {
         public ExperimentalMcpAppCallRequest() { }
-        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.OptionalOfJsonElementDictionaryJsonConverter))]
+        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OptionalJsonConverter))]
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
         [System.Text.Json.Serialization.JsonPropertyName("arguments")]
         public OpenCode.Sdk.Optional<System.Collections.Generic.IReadOnlyDictionary<string, System.Text.Json.JsonElement>?> Arguments { get; init; }
@@ -6209,7 +6221,7 @@ namespace OpenCode.Sdk.Models
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.ExperimentalMigrationV1StatusJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class ExperimentalMigrationV1Status : System.IEquatable<OpenCode.Sdk.Models.ExperimentalMigrationV1Status>
     {
         public OpenCode.Sdk.Models.ExperimentalMigrationV1StatusError ExperimentalMigrationV1StatusError { get; }
@@ -6243,7 +6255,7 @@ namespace OpenCode.Sdk.Models
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.ExperimentalMigrationV1StatusIdleStatusJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct ExperimentalMigrationV1StatusIdleStatus : System.IEquatable<OpenCode.Sdk.Models.ExperimentalMigrationV1StatusIdleStatus>
     {
         public ExperimentalMigrationV1StatusIdleStatus(string value) { }
@@ -6357,7 +6369,7 @@ namespace OpenCode.Sdk.Models
         public ExperimentalSessionImportRequest() { }
         [System.Text.Json.Serialization.JsonPropertyName("info")]
         public required OpenCode.Sdk.Models.SessionInfo Info { get; init; }
-        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.OptionalOfLocationPublicRefJsonConverter))]
+        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OptionalJsonConverter))]
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
         [System.Text.Json.Serialization.JsonPropertyName("location")]
         public OpenCode.Sdk.Optional<OpenCode.Sdk.Models.LocationPublicRef?> Location { get; init; }
@@ -6379,14 +6391,14 @@ namespace OpenCode.Sdk.Models
         public ExperimentalSessionSkillRequest() { }
         [System.Text.Json.Serialization.JsonPropertyName("id")]
         public required string Id { get; init; }
-        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.OptionalOfBooleanJsonConverter))]
+        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OptionalJsonConverter))]
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
         [System.Text.Json.Serialization.JsonPropertyName("resume")]
         public OpenCode.Sdk.Optional<bool?> Resume { get; init; }
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.ExperimentalSessionStatsRequestToolsJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct ExperimentalSessionStatsRequestTools : System.IEquatable<OpenCode.Sdk.Models.ExperimentalSessionStatsRequestTools>
     {
         public ExperimentalSessionStatsRequestTools(string value) { }
@@ -6589,7 +6601,7 @@ namespace OpenCode.Sdk.Models
         public ExperimentalVoiceSessionRequest() { }
         [System.Text.Json.Serialization.JsonPropertyName("model")]
         public required string Model { get; init; }
-        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.OptionalOfJsonElementDictionaryJsonConverter))]
+        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OptionalJsonConverter))]
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
         [System.Text.Json.Serialization.JsonPropertyName("session")]
         public OpenCode.Sdk.Optional<System.Collections.Generic.IReadOnlyDictionary<string, System.Text.Json.JsonElement>?> Session { get; init; }
@@ -6613,7 +6625,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("status")]
         public required OpenCode.Sdk.Models.FileDiffInfoStatus Status { get; init; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.FileDiffInfoStatusJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct FileDiffInfoStatus : System.IEquatable<OpenCode.Sdk.Models.FileDiffInfoStatus>
     {
         public FileDiffInfoStatus(string value) { }
@@ -6655,7 +6667,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("type")]
         public required OpenCode.Sdk.Models.FileSystemEntryType Type { get; init; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.FileSystemEntryTypeJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct FileSystemEntryType : System.IEquatable<OpenCode.Sdk.Models.FileSystemEntryType>
     {
         public FileSystemEntryType(string value) { }
@@ -6711,7 +6723,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("file")]
         public required string File { get; init; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.FilesystemChangedDataEventJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct FilesystemChangedDataEvent : System.IEquatable<OpenCode.Sdk.Models.FilesystemChangedDataEvent>
     {
         public FilesystemChangedDataEvent(string value) { }
@@ -7113,7 +7125,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("when")]
         public System.Collections.Generic.IReadOnlyList<OpenCode.Sdk.Models.FormWhen>? When { get; init; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.FormStringFieldFormatJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct FormStringFieldFormat : System.IEquatable<OpenCode.Sdk.Models.FormStringFieldFormat>
     {
         public FormStringFieldFormat(string value) { }
@@ -7139,7 +7151,7 @@ namespace OpenCode.Sdk.Models
             public const string Uri = "uri";
         }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.FormValueJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class FormValue : System.IEquatable<OpenCode.Sdk.Models.FormValue>
     {
         public bool Boolean { get; }
@@ -7173,7 +7185,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("value")]
         public required OpenCode.Sdk.Models.FormWhenValue Value { get; init; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.FormWhenOpJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct FormWhenOp : System.IEquatable<OpenCode.Sdk.Models.FormWhenOp>
     {
         public FormWhenOp(string value) { }
@@ -7195,7 +7207,7 @@ namespace OpenCode.Sdk.Models
             public const string Neq = "neq";
         }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.FormWhenValueJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class FormWhenValue : System.IEquatable<OpenCode.Sdk.Models.FormWhenValue>
     {
         public bool Boolean { get; }
@@ -7216,7 +7228,7 @@ namespace OpenCode.Sdk.Models
         Boolean = 2,
         Unknown = 3,
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.FsFindRequestTypeJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct FsFindRequestType : System.IEquatable<OpenCode.Sdk.Models.FsFindRequestType>
     {
         public FsFindRequestType(string value) { }
@@ -7291,7 +7303,7 @@ namespace OpenCode.Sdk.Models
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.GenerateChoiceValueJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class GenerateChoiceValue : System.IEquatable<OpenCode.Sdk.Models.GenerateChoiceValue>
     {
         public bool Boolean { get; }
@@ -7421,7 +7433,7 @@ namespace OpenCode.Sdk.Models
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.GenerateImageResolutionJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct GenerateImageResolution : System.IEquatable<OpenCode.Sdk.Models.GenerateImageResolution>
     {
         public GenerateImageResolution(string value) { }
@@ -7561,7 +7573,7 @@ namespace OpenCode.Sdk.Models
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.GenerateTranscriptionRequestTimestampsJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct GenerateTranscriptionRequestTimestamps : System.IEquatable<OpenCode.Sdk.Models.GenerateTranscriptionRequestTimestamps>
     {
         public GenerateTranscriptionRequestTimestamps(string value) { }
@@ -7640,7 +7652,7 @@ namespace OpenCode.Sdk.Models
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.GenerateVideoAspectJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct GenerateVideoAspect : System.IEquatable<OpenCode.Sdk.Models.GenerateVideoAspect>
     {
         public GenerateVideoAspect(string value) { }
@@ -7690,7 +7702,7 @@ namespace OpenCode.Sdk.Models
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.GenerateVideoErrorReasonJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct GenerateVideoErrorReason : System.IEquatable<OpenCode.Sdk.Models.GenerateVideoErrorReason>
     {
         public GenerateVideoErrorReason(string value) { }
@@ -7720,7 +7732,7 @@ namespace OpenCode.Sdk.Models
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.GenerateVideoResolutionJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct GenerateVideoResolution : System.IEquatable<OpenCode.Sdk.Models.GenerateVideoResolution>
     {
         public GenerateVideoResolution(string value) { }
@@ -7760,7 +7772,7 @@ namespace OpenCode.Sdk.Models
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.AutomationActionJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public interface IAutomationAction
     {
         [System.Text.Json.Serialization.JsonPropertyName("type")]
@@ -7768,7 +7780,7 @@ namespace OpenCode.Sdk.Models
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.AutomationActionInputJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public interface IAutomationActionInput
     {
         [System.Text.Json.Serialization.JsonPropertyName("type")]
@@ -7776,7 +7788,7 @@ namespace OpenCode.Sdk.Models
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.AutomationTriggerJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public interface IAutomationTrigger
     {
         [System.Text.Json.Serialization.JsonPropertyName("type")]
@@ -7784,7 +7796,7 @@ namespace OpenCode.Sdk.Models
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.BlobInfoJsonConverter?))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter?))]
     public interface IBlobInfo
     {
         [System.Text.Json.Serialization.JsonPropertyName("bytes")]
@@ -7813,13 +7825,13 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("updated")]
         double Updated { get; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.ConfigEntryJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public interface IConfigEntry
     {
         [System.Text.Json.Serialization.JsonPropertyName("type")]
         string Type { get; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.ConfigInfoIdentitiesJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public interface IConfigInfoIdentities
     {
         [System.Text.Json.Serialization.JsonPropertyName("name")]
@@ -7827,13 +7839,13 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("type")]
         string Type { get; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.ConfigModelReasoningJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public interface IConfigModelReasoning
     {
         [System.Text.Json.Serialization.JsonPropertyName("supported")]
         bool Supported { get; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.ConnectionInfoJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public interface IConnectionInfo
     {
         [System.Text.Json.Serialization.JsonPropertyName("status")]
@@ -7841,7 +7853,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("type")]
         string Type { get; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.CredentialValueJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public interface ICredentialValue
     {
         [System.Text.Json.Serialization.JsonPropertyName("metadata")]
@@ -7858,7 +7870,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("version")]
         double Version { get; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.EventJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public interface IEvent
     {
         [System.Text.Json.Serialization.JsonPropertyName("id")]
@@ -7868,7 +7880,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("type")]
         string Type { get; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.FormFieldJsonConverter?))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter?))]
     public interface IFormField
     {
         [System.Text.Json.Serialization.JsonPropertyName("description")]
@@ -7880,7 +7892,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("type")]
         string Type { get; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.FormStateJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public interface IFormState
     {
         [System.Text.Json.Serialization.JsonPropertyName("status")]
@@ -7888,7 +7900,7 @@ namespace OpenCode.Sdk.Models
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.GenerateDecisionAnswerJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public interface IGenerateDecisionAnswer
     {
         [System.Text.Json.Serialization.JsonPropertyName("name")]
@@ -7898,7 +7910,7 @@ namespace OpenCode.Sdk.Models
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.GenerateDecisionPartJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public interface IGenerateDecisionPart
     {
         [System.Text.Json.Serialization.JsonPropertyName("type")]
@@ -7906,7 +7918,7 @@ namespace OpenCode.Sdk.Models
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.GenerateDecisionQuestionJsonConverter?))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter?))]
     public interface IGenerateDecisionQuestion
     {
         [System.Text.Json.Serialization.JsonPropertyName("instructions")]
@@ -7918,7 +7930,7 @@ namespace OpenCode.Sdk.Models
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.GenerateVideoJobJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public interface IGenerateVideoJob
     {
         [System.Text.Json.Serialization.JsonPropertyName("id")]
@@ -7926,7 +7938,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("status")]
         string Status { get; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.IntegrationAttemptStatusJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public interface IIntegrationAttemptStatus
     {
         [System.Text.Json.Serialization.JsonPropertyName("status")]
@@ -7941,7 +7953,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("expires")]
         double Expires { get; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.IntegrationCommandAttemptStatusJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public interface IIntegrationCommandAttemptStatus
     {
         [System.Text.Json.Serialization.JsonPropertyName("status")]
@@ -7956,13 +7968,13 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("expires")]
         double Expires { get; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.IntegrationMethodJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public interface IIntegrationMethod
     {
         [System.Text.Json.Serialization.JsonPropertyName("type")]
         string Type { get; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.JobInfoJsonConverter?))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter?))]
     public interface IJobInfo
     {
         [System.Text.Json.Serialization.JsonPropertyName("id")]
@@ -7982,7 +7994,7 @@ namespace OpenCode.Sdk.Models
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.MachineInviteReachJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public interface IMachineInviteReach
     {
         [System.Text.Json.Serialization.JsonPropertyName("type")]
@@ -7990,7 +8002,7 @@ namespace OpenCode.Sdk.Models
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.MachineRefusalJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public interface IMachineRefusal
     {
         [System.Text.Json.Serialization.JsonPropertyName("type")]
@@ -7998,7 +8010,7 @@ namespace OpenCode.Sdk.Models
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.MachineStatusJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public interface IMachineStatus
     {
         [System.Text.Json.Serialization.JsonPropertyName("type")]
@@ -8006,7 +8018,7 @@ namespace OpenCode.Sdk.Models
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.MachineTransportJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public interface IMachineTransport
     {
         [System.Text.Json.Serialization.JsonPropertyName("type")]
@@ -8014,7 +8026,7 @@ namespace OpenCode.Sdk.Models
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.McpResourceContentPartJsonConverter?))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter?))]
     public interface IMcpResourceContentPart
     {
         [System.Text.Json.Serialization.JsonPropertyName("_meta")]
@@ -8026,7 +8038,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("uri")]
         string? Uri { get; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.McpServerConfigJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public interface IMcpServerConfig
     {
         [System.Text.Json.Serialization.JsonPropertyName("codemode")]
@@ -8042,7 +8054,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("type")]
         string Type { get; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.McpStatusJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public interface IMcpStatus
     {
         [System.Text.Json.Serialization.JsonPropertyName("status")]
@@ -8057,7 +8069,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("startup")]
         long? Startup { get; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.OpenCodeErrorJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public interface IOpenCodeError
     {
         [System.Text.Json.Serialization.JsonPropertyName("_tag")]
@@ -8068,37 +8080,37 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("_tag")]
         string Tag { get; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.PluginSourceJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public interface IPluginSource
     {
         [System.Text.Json.Serialization.JsonPropertyName("type")]
         string Type { get; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.PluginStateJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public interface IPluginState
     {
         [System.Text.Json.Serialization.JsonPropertyName("status")]
         string Status { get; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.PromptFileSourceJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public interface IPromptFileSource
     {
         [System.Text.Json.Serialization.JsonPropertyName("type")]
         string Type { get; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.ProviderCompactionJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public interface IProviderCompaction
     {
         [System.Text.Json.Serialization.JsonPropertyName("type")]
         string Type { get; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.ReferenceSourceJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public interface IReferenceSource
     {
         [System.Text.Json.Serialization.JsonPropertyName("type")]
         string Type { get; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.SessionEventDurableJsonConverter?))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter?))]
     public interface ISessionEventDurable : OpenCode.Sdk.Models.ISessionLogItem
     {
         [System.Text.Json.Serialization.JsonPropertyName("created")]
@@ -8112,7 +8124,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("metadata")]
         System.Collections.Generic.IReadOnlyDictionary<string, System.Text.Json.JsonElement>? Metadata { get; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.SessionForkBoundaryJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public interface ISessionForkBoundary
     {
         [System.Text.Json.Serialization.JsonPropertyName("messageID")]
@@ -8120,7 +8132,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("type")]
         string Type { get; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.SessionInboxInfoJsonConverter?))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter?))]
     public interface ISessionInboxInfo
     {
         [System.Text.Json.Serialization.JsonPropertyName("delivery")]
@@ -8139,7 +8151,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("created")]
         double Created { get; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.SessionInboxItemJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public interface ISessionInboxItem
     {
         [System.Text.Json.Serialization.JsonPropertyName("delivery")]
@@ -8147,13 +8159,13 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("type")]
         string Type { get; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.SessionLogItemJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public interface ISessionLogItem
     {
         [System.Text.Json.Serialization.JsonPropertyName("type")]
         string Type { get; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.SessionMessageAssistantContentJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public interface ISessionMessageAssistantContent
     {
         [System.Text.Json.Serialization.JsonPropertyName("native")]
@@ -8161,7 +8173,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("type")]
         string Type { get; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.SessionMessageCompactionJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public interface ISessionMessageCompaction : OpenCode.Sdk.Models.ISessionMessageInfo
     {
         [System.Text.Json.Serialization.JsonPropertyName("status")]
@@ -8174,7 +8186,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("created")]
         double Created { get; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.SessionMessageInfoJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public interface ISessionMessageInfo
     {
         [System.Text.Json.Serialization.JsonPropertyName("id")]
@@ -8184,7 +8196,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("type")]
         string Type { get; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.SessionMessageToolStateJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public interface ISessionMessageToolState
     {
         [System.Text.Json.Serialization.JsonPropertyName("status")]
@@ -8196,13 +8208,13 @@ namespace OpenCode.Sdk.Models
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.SessionStatsToolsJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public interface ISessionStatsTools
     {
         [System.Text.Json.Serialization.JsonPropertyName("mode")]
         string Mode { get; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.SessionStatusJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public interface ISessionStatus
     {
         [System.Text.Json.Serialization.JsonPropertyName("type")]
@@ -8210,7 +8222,7 @@ namespace OpenCode.Sdk.Models
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.SpacePageJsonConverter?))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter?))]
     public interface ISpacePage
     {
         [System.Text.Json.Serialization.JsonPropertyName("cursor")]
@@ -8228,9 +8240,9 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("type")]
         string Type { get; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.StreamFailureCauseJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public interface IStreamFailureCause : OpenCode.Sdk.Models.IOpenCodeStreamFailureCause { }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.ToolContentJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public interface IToolContent
     {
         [System.Text.Json.Serialization.JsonPropertyName("type")]
@@ -8238,7 +8250,7 @@ namespace OpenCode.Sdk.Models
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.VoiceTransportJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public interface IVoiceTransport
     {
         [System.Text.Json.Serialization.JsonPropertyName("type")]
@@ -8246,7 +8258,7 @@ namespace OpenCode.Sdk.Models
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.VoiceTransportInputJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public interface IVoiceTransportInput
     {
         [System.Text.Json.Serialization.JsonPropertyName("type")]
@@ -8354,7 +8366,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("url")]
         public required string Url { get; init; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.IntegrationAttemptModeJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct IntegrationAttemptMode : System.IEquatable<OpenCode.Sdk.Models.IntegrationAttemptMode>
     {
         public IntegrationAttemptMode(string value) { }
@@ -8570,7 +8582,7 @@ namespace OpenCode.Sdk.Models
     public sealed class IntegrationCommandConnectRequest : System.IEquatable<OpenCode.Sdk.Models.IntegrationCommandConnectRequest>
     {
         public IntegrationCommandConnectRequest() { }
-        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.OptionalOfStringJsonConverter))]
+        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OptionalJsonConverter))]
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
         [System.Text.Json.Serialization.JsonPropertyName("label")]
         public OpenCode.Sdk.Optional<string?> Label { get; init; }
@@ -8594,11 +8606,11 @@ namespace OpenCode.Sdk.Models
     public sealed class IntegrationConnectExternalRequest : System.IEquatable<OpenCode.Sdk.Models.IntegrationConnectExternalRequest>
     {
         public IntegrationConnectExternalRequest() { }
-        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.OptionalOfFormValueDictionaryJsonConverter))]
+        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OptionalJsonConverter))]
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
         [System.Text.Json.Serialization.JsonPropertyName("answer")]
         public OpenCode.Sdk.Optional<System.Collections.Generic.IReadOnlyDictionary<string, OpenCode.Sdk.Models.FormValue>?> Answer { get; init; }
-        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.OptionalOfStringJsonConverter))]
+        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OptionalJsonConverter))]
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
         [System.Text.Json.Serialization.JsonPropertyName("label")]
         public OpenCode.Sdk.Optional<string?> Label { get; init; }
@@ -8610,13 +8622,13 @@ namespace OpenCode.Sdk.Models
     public sealed class IntegrationConnectKeyRequest : System.IEquatable<OpenCode.Sdk.Models.IntegrationConnectKeyRequest>
     {
         public IntegrationConnectKeyRequest() { }
-        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.OptionalOfFormValueDictionaryJsonConverter))]
+        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OptionalJsonConverter))]
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
         [System.Text.Json.Serialization.JsonPropertyName("answer")]
         public OpenCode.Sdk.Optional<System.Collections.Generic.IReadOnlyDictionary<string, OpenCode.Sdk.Models.FormValue>?> Answer { get; init; }
         [System.Text.Json.Serialization.JsonPropertyName("key")]
         public required string Key { get; init; }
-        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.OptionalOfStringJsonConverter))]
+        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OptionalJsonConverter))]
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
         [System.Text.Json.Serialization.JsonPropertyName("label")]
         public OpenCode.Sdk.Optional<string?> Label { get; init; }
@@ -8707,7 +8719,7 @@ namespace OpenCode.Sdk.Models
     public sealed class IntegrationOAuthCompleteRequest : System.IEquatable<OpenCode.Sdk.Models.IntegrationOAuthCompleteRequest>
     {
         public IntegrationOAuthCompleteRequest() { }
-        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.OptionalOfStringJsonConverter?))]
+        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OptionalJsonConverter?))]
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
         [System.Text.Json.Serialization.JsonPropertyName("code")]
         public OpenCode.Sdk.Optional<string?> Code { get; init; }
@@ -8718,11 +8730,11 @@ namespace OpenCode.Sdk.Models
     public sealed class IntegrationOAuthConnectRequest : System.IEquatable<OpenCode.Sdk.Models.IntegrationOAuthConnectRequest>
     {
         public IntegrationOAuthConnectRequest() { }
-        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.OptionalOfFormValueDictionaryJsonConverter))]
+        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OptionalJsonConverter))]
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
         [System.Text.Json.Serialization.JsonPropertyName("answer")]
         public OpenCode.Sdk.Optional<System.Collections.Generic.IReadOnlyDictionary<string, OpenCode.Sdk.Models.FormValue>?> Answer { get; init; }
-        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.OptionalOfStringJsonConverter))]
+        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OptionalJsonConverter))]
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
         [System.Text.Json.Serialization.JsonPropertyName("label")]
         public OpenCode.Sdk.Optional<string?> Label { get; init; }
@@ -8830,7 +8842,7 @@ namespace OpenCode.Sdk.Models
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.JobKindJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct JobKind : System.IEquatable<OpenCode.Sdk.Models.JobKind>
     {
         public JobKind(string value) { }
@@ -8909,7 +8921,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("title")]
         public string? Title { get; init; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.JobStatusJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct JobStatus : System.IEquatable<OpenCode.Sdk.Models.JobStatus>
     {
         public JobStatus(string value) { }
@@ -9065,7 +9077,7 @@ namespace OpenCode.Sdk.Models
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.MachineFileEntryTypeJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct MachineFileEntryType : System.IEquatable<OpenCode.Sdk.Models.MachineFileEntryType>
     {
         public MachineFileEntryType(string value) { }
@@ -9247,7 +9259,7 @@ namespace OpenCode.Sdk.Models
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.MachineTransportIrohRoutePathJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct MachineTransportIrohRoutePath : System.IEquatable<OpenCode.Sdk.Models.MachineTransportIrohRoutePath>
     {
         public MachineTransportIrohRoutePath(string value) { }
@@ -9281,7 +9293,7 @@ namespace OpenCode.Sdk.Models
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.MachineUpdateModeJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct MachineUpdateMode : System.IEquatable<OpenCode.Sdk.Models.MachineUpdateMode>
     {
         public MachineUpdateMode(string value) { }
@@ -9325,7 +9337,7 @@ namespace OpenCode.Sdk.Models
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.MachineUpdateStateJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct MachineUpdateState : System.IEquatable<OpenCode.Sdk.Models.MachineUpdateState>
     {
         public MachineUpdateState(string value) { }
@@ -9435,7 +9447,7 @@ namespace OpenCode.Sdk.Models
         public string? Scope { get; init; }
         public override string ToString() { }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.McpProtocolJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct McpProtocol : System.IEquatable<OpenCode.Sdk.Models.McpProtocol>
     {
         public McpProtocol(string value) { }
@@ -9492,7 +9504,7 @@ namespace OpenCode.Sdk.Models
         public required string Url { get; init; }
         public override string ToString() { }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.McpRemoteConfigOAuthJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class McpRemoteConfigOAuth : System.IEquatable<OpenCode.Sdk.Models.McpRemoteConfigOAuth>
     {
         public bool Boolean { get; }
@@ -9731,7 +9743,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("_tag")]
         public string Tag { get; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.ModelCacheFormatJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct ModelCacheFormat : System.IEquatable<OpenCode.Sdk.Models.ModelCacheFormat>
     {
         public ModelCacheFormat(string value) { }
@@ -9922,7 +9934,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("output")]
         public required long Output { get; init; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.ModelInfoStatusJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct ModelInfoStatus : System.IEquatable<OpenCode.Sdk.Models.ModelInfoStatus>
     {
         public ModelInfoStatus(string value) { }
@@ -9954,7 +9966,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("released")]
         public required double Released { get; init; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.ModelMaxTokensFieldJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct ModelMaxTokensField : System.IEquatable<OpenCode.Sdk.Models.ModelMaxTokensField>
     {
         public ModelMaxTokensField(string value) { }
@@ -9976,7 +9988,7 @@ namespace OpenCode.Sdk.Models
             public const string MaxTokens = "max_tokens";
         }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.ModelMediaInputJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct ModelMediaInput : System.IEquatable<OpenCode.Sdk.Models.ModelMediaInput>
     {
         public ModelMediaInput(string value) { }
@@ -10034,7 +10046,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("transports")]
         public System.Collections.Generic.IReadOnlyList<OpenCode.Sdk.Models.ModelRealtimeTransports>? Transports { get; init; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.ModelRealtimeAuthJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct ModelRealtimeAuth : System.IEquatable<OpenCode.Sdk.Models.ModelRealtimeAuth>
     {
         public ModelRealtimeAuth(string value) { }
@@ -10058,7 +10070,7 @@ namespace OpenCode.Sdk.Models
             public const string None = "none";
         }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.ModelRealtimeTransportsJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct ModelRealtimeTransports : System.IEquatable<OpenCode.Sdk.Models.ModelRealtimeTransports>
     {
         public ModelRealtimeTransports(string value) { }
@@ -10080,7 +10092,7 @@ namespace OpenCode.Sdk.Models
             public const string Websocket = "websocket";
         }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.ModelReasoningFieldJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct ModelReasoningField : System.IEquatable<OpenCode.Sdk.Models.ModelReasoningField>
     {
         public ModelReasoningField(string value) { }
@@ -10141,7 +10153,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("id")]
         public required string Id { get; init; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.ModelTypeJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct ModelType : System.IEquatable<OpenCode.Sdk.Models.ModelType>
     {
         public ModelType(string value) { }
@@ -10298,7 +10310,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("source")]
         public OpenCode.Sdk.Models.PermissionSourceTool? Source { get; init; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.PermissionEffectJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct PermissionEffect : System.IEquatable<OpenCode.Sdk.Models.PermissionEffect>
     {
         public PermissionEffect(string value) { }
@@ -10360,7 +10372,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("sessionID")]
         public required string SessionId { get; init; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.PermissionReplyJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct PermissionReply : System.IEquatable<OpenCode.Sdk.Models.PermissionReply>
     {
         public PermissionReply(string value) { }
@@ -10453,11 +10465,11 @@ namespace OpenCode.Sdk.Models
     public sealed class PermissionSavedUpdateRequest : System.IEquatable<OpenCode.Sdk.Models.PermissionSavedUpdateRequest>
     {
         public PermissionSavedUpdateRequest() { }
-        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.OptionalOfStringJsonConverter))]
+        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OptionalJsonConverter))]
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
         [System.Text.Json.Serialization.JsonPropertyName("action")]
         public OpenCode.Sdk.Optional<string?> Action { get; init; }
-        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.OptionalOfStringJsonConverter))]
+        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OptionalJsonConverter))]
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
         [System.Text.Json.Serialization.JsonPropertyName("resource")]
         public OpenCode.Sdk.Optional<string?> Resource { get; init; }
@@ -10583,7 +10595,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("rows")]
         public required long Rows { get; init; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.PersistentPtyInfoStatusJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct PersistentPtyInfoStatus : System.IEquatable<OpenCode.Sdk.Models.PersistentPtyInfoStatus>
     {
         public PersistentPtyInfoStatus(string value) { }
@@ -10706,7 +10718,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.Text.Json.Serialization.JsonPropertyName("size")]
         public OpenCode.Sdk.Models.PtySize? Size { get; init; }
-        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.OptionalOfStringJsonConverter?))]
+        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OptionalJsonConverter?))]
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
         [System.Text.Json.Serialization.JsonPropertyName("title")]
         public OpenCode.Sdk.Optional<string?> Title { get; init; }
@@ -10742,7 +10754,7 @@ namespace OpenCode.Sdk.Models
         public PluginCheckRequest() { }
         [System.Text.Json.Serialization.JsonIgnore]
         public OpenCode.Sdk.LocationSelector? Location { get; init; }
-        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.OptionalOfStringJsonConverter?))]
+        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OptionalJsonConverter?))]
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
         [System.Text.Json.Serialization.JsonPropertyName("target")]
         public OpenCode.Sdk.Optional<string?> Target { get; init; }
@@ -10789,7 +10801,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("path")]
         public required string Path { get; init; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.PluginGuiRequestIncludeJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct PluginGuiRequestInclude : System.IEquatable<OpenCode.Sdk.Models.PluginGuiRequestInclude>
     {
         public PluginGuiRequestInclude(string value) { }
@@ -11046,7 +11058,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("name")]
         public required string Name { get; init; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.PromptAttachmentJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class PromptAttachment : System.IEquatable<OpenCode.Sdk.Models.PromptAttachment>
     {
         public OpenCode.Sdk.Models.PromptAttachmentKind Kind { get; }
@@ -11186,7 +11198,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("warming")]
         public OpenCode.Sdk.Models.ProviderCacheWarming? Warming { get; init; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.ProviderCacheWarmingJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class ProviderCacheWarming : System.IEquatable<OpenCode.Sdk.Models.ProviderCacheWarming>
     {
         public bool Boolean { get; }
@@ -11260,7 +11272,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("supportsPromptCacheKey")]
         public bool? SupportsPromptCacheKey { get; init; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.ProviderEncodingJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct ProviderEncoding : System.IEquatable<OpenCode.Sdk.Models.ProviderEncoding>
     {
         public ProviderEncoding(string value) { }
@@ -11318,7 +11330,7 @@ namespace OpenCode.Sdk.Models
         public OpenCode.Sdk.Models.ProviderSettings? Settings { get; init; }
         public override string ToString() { }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.ProviderInfoActivationJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct ProviderInfoActivation : System.IEquatable<OpenCode.Sdk.Models.ProviderInfoActivation>
     {
         public ProviderInfoActivation(string value) { }
@@ -11381,7 +11393,7 @@ namespace OpenCode.Sdk.Models
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.ProviderRequestErrorReasonJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct ProviderRequestErrorReason : System.IEquatable<OpenCode.Sdk.Models.ProviderRequestErrorReason>
     {
         public ProviderRequestErrorReason(string value) { }
@@ -11455,7 +11467,7 @@ namespace OpenCode.Sdk.Models
         public OpenCode.Sdk.Models.ProviderTransport? Transport { get; init; }
         public override string ToString() { }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.ProviderSettingsChunkTimeoutJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class ProviderSettingsChunkTimeout : System.IEquatable<OpenCode.Sdk.Models.ProviderSettingsChunkTimeout>
     {
         public bool Boolean { get; }
@@ -11473,7 +11485,7 @@ namespace OpenCode.Sdk.Models
         Boolean = 1,
         Unknown = 2,
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.ProviderSettingsHeaderTimeoutJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class ProviderSettingsHeaderTimeout : System.IEquatable<OpenCode.Sdk.Models.ProviderSettingsHeaderTimeout>
     {
         public bool Boolean { get; }
@@ -11491,7 +11503,7 @@ namespace OpenCode.Sdk.Models
         Boolean = 1,
         Unknown = 2,
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.ProviderSettingsTimeoutJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class ProviderSettingsTimeout : System.IEquatable<OpenCode.Sdk.Models.ProviderSettingsTimeout>
     {
         public bool Boolean { get; }
@@ -11521,7 +11533,7 @@ namespace OpenCode.Sdk.Models
         public string? Passphrase { get; init; }
         public override string ToString() { }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.ProviderTransportJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct ProviderTransport : System.IEquatable<OpenCode.Sdk.Models.ProviderTransport>
     {
         public ProviderTransport(string value) { }
@@ -11708,7 +11720,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("rows")]
         public required long Rows { get; init; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.PtyStatusJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct PtyStatus : System.IEquatable<OpenCode.Sdk.Models.PtyStatus>
     {
         public PtyStatus(string value) { }
@@ -11852,7 +11864,7 @@ namespace OpenCode.Sdk.Models
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.PushLevelJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct PushLevel : System.IEquatable<OpenCode.Sdk.Models.PushLevel>
     {
         public PushLevel(string value) { }
@@ -11880,7 +11892,7 @@ namespace OpenCode.Sdk.Models
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.PushPlatformJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct PushPlatform : System.IEquatable<OpenCode.Sdk.Models.PushPlatform>
     {
         public PushPlatform(string value) { }
@@ -12011,7 +12023,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("type")]
         public required OpenCode.Sdk.Models.RpcInternalErrorType Type { get; init; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.RpcInternalErrorTypeJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct RpcInternalErrorType : System.IEquatable<OpenCode.Sdk.Models.RpcInternalErrorType>
     {
         public RpcInternalErrorType(string value) { }
@@ -12300,7 +12312,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("sessionID")]
         public required string SessionId { get; init; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.SessionAssetSourceJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct SessionAssetSource : System.IEquatable<OpenCode.Sdk.Models.SessionAssetSource>
     {
         public SessionAssetSource(string value) { }
@@ -12336,7 +12348,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("updated")]
         public required double Updated { get; init; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.SessionAssetTypeJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct SessionAssetType : System.IEquatable<OpenCode.Sdk.Models.SessionAssetType>
     {
         public SessionAssetType(string value) { }
@@ -12404,7 +12416,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.Text.Json.Serialization.JsonPropertyName("agents")]
         public System.Collections.Generic.IReadOnlyList<OpenCode.Sdk.Models.PromptAgentAttachment>? Agents { get; init; }
-        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.OptionalOfSessionInboxDeliveryJsonConverter))]
+        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OptionalJsonConverter))]
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
         [System.Text.Json.Serialization.JsonPropertyName("delivery")]
         public OpenCode.Sdk.Optional<OpenCode.Sdk.Models.SessionInboxDelivery?> Delivery { get; init; }
@@ -12422,11 +12434,11 @@ namespace OpenCode.Sdk.Models
     public sealed class SessionCompactRequest : System.IEquatable<OpenCode.Sdk.Models.SessionCompactRequest>
     {
         public SessionCompactRequest() { }
-        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.OptionalOfSessionInboxDeliveryJsonConverter))]
+        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OptionalJsonConverter))]
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
         [System.Text.Json.Serialization.JsonPropertyName("delivery")]
         public OpenCode.Sdk.Optional<OpenCode.Sdk.Models.SessionInboxDelivery?> Delivery { get; init; }
-        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.OptionalOfStringJsonConverter))]
+        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OptionalJsonConverter))]
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
         [System.Text.Json.Serialization.JsonPropertyName("id")]
         public OpenCode.Sdk.Optional<string?> Id { get; init; }
@@ -12502,7 +12514,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("tokens")]
         public OpenCode.Sdk.Models.TokenUsageInfo? Tokens { get; init; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.SessionCompactionEndedDataReasonJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct SessionCompactionEndedDataReason : System.IEquatable<OpenCode.Sdk.Models.SessionCompactionEndedDataReason>
     {
         public SessionCompactionEndedDataReason(string value) { }
@@ -12573,7 +12585,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("tokens")]
         public OpenCode.Sdk.Models.TokenUsageInfo? Tokens { get; init; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.SessionCompactionFailedDataReasonJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct SessionCompactionFailedDataReason : System.IEquatable<OpenCode.Sdk.Models.SessionCompactionFailedDataReason>
     {
         public SessionCompactionFailedDataReason(string value) { }
@@ -12636,7 +12648,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("sessionID")]
         public required string SessionId { get; init; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.SessionCompactionStartedDataReasonJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct SessionCompactionStartedDataReason : System.IEquatable<OpenCode.Sdk.Models.SessionCompactionStartedDataReason>
     {
         public SessionCompactionStartedDataReason(string value) { }
@@ -12690,7 +12702,7 @@ namespace OpenCode.Sdk.Models
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.SessionContextUsageBucketIdJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct SessionContextUsageBucketId : System.IEquatable<OpenCode.Sdk.Models.SessionContextUsageBucketId>
     {
         public SessionContextUsageBucketId(string value) { }
@@ -12843,7 +12855,7 @@ namespace OpenCode.Sdk.Models
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.SessionContextUsageItemRefKindJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct SessionContextUsageItemRefKind : System.IEquatable<OpenCode.Sdk.Models.SessionContextUsageItemRefKind>
     {
         public SessionContextUsageItemRefKind(string value) { }
@@ -12931,7 +12943,7 @@ namespace OpenCode.Sdk.Models
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.SessionContextUsagePromptSourceJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct SessionContextUsagePromptSource : System.IEquatable<OpenCode.Sdk.Models.SessionContextUsagePromptSource>
     {
         public SessionContextUsagePromptSource(string value) { }
@@ -13009,7 +13021,7 @@ namespace OpenCode.Sdk.Models
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.SessionContextUsageRawRoleJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct SessionContextUsageRawRole : System.IEquatable<OpenCode.Sdk.Models.SessionContextUsageRawRole>
     {
         public SessionContextUsageRawRole(string value) { }
@@ -13041,7 +13053,7 @@ namespace OpenCode.Sdk.Models
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.SessionContextUsageRawSlotJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct SessionContextUsageRawSlot : System.IEquatable<OpenCode.Sdk.Models.SessionContextUsageRawSlot>
     {
         public SessionContextUsageRawSlot(string value) { }
@@ -13122,35 +13134,35 @@ namespace OpenCode.Sdk.Models
     public sealed class SessionCreateRequest : System.IEquatable<OpenCode.Sdk.Models.SessionCreateRequest>
     {
         public SessionCreateRequest() { }
-        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.OptionalOfStringJsonConverter))]
+        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OptionalJsonConverter))]
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
         [System.Text.Json.Serialization.JsonPropertyName("agent")]
         public OpenCode.Sdk.Optional<string?> Agent { get; init; }
-        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.OptionalOfStringJsonConverter))]
+        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OptionalJsonConverter))]
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
         [System.Text.Json.Serialization.JsonPropertyName("id")]
         public OpenCode.Sdk.Optional<string?> Id { get; init; }
-        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.OptionalOfLocationPublicRefJsonConverter))]
+        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OptionalJsonConverter))]
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
         [System.Text.Json.Serialization.JsonPropertyName("location")]
         public OpenCode.Sdk.Optional<OpenCode.Sdk.Models.LocationPublicRef?> Location { get; init; }
-        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.OptionalOfJsonElementDictionaryJsonConverter))]
+        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OptionalJsonConverter))]
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
         [System.Text.Json.Serialization.JsonPropertyName("metadata")]
         public OpenCode.Sdk.Optional<System.Collections.Generic.IReadOnlyDictionary<string, System.Text.Json.JsonElement>?> Metadata { get; init; }
-        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.OptionalOfModelRefJsonConverter))]
+        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OptionalJsonConverter))]
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
         [System.Text.Json.Serialization.JsonPropertyName("model")]
         public OpenCode.Sdk.Optional<OpenCode.Sdk.Models.ModelRef?> Model { get; init; }
-        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.OptionalOfStringJsonConverter))]
+        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OptionalJsonConverter))]
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
         [System.Text.Json.Serialization.JsonPropertyName("parentID")]
         public OpenCode.Sdk.Optional<string?> ParentId { get; init; }
-        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.OptionalOfPermissionRuleListJsonConverter))]
+        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OptionalJsonConverter))]
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
         [System.Text.Json.Serialization.JsonPropertyName("permissions")]
         public OpenCode.Sdk.Optional<System.Collections.Generic.IReadOnlyList<OpenCode.Sdk.Models.PermissionRule>?> Permissions { get; init; }
-        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.OptionalOfStringJsonConverter))]
+        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OptionalJsonConverter))]
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
         [System.Text.Json.Serialization.JsonPropertyName("title")]
         public OpenCode.Sdk.Optional<string?> Title { get; init; }
@@ -13329,7 +13341,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("sessionID")]
         public required string SessionId { get; init; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.SessionExecutionInterruptedDataReasonJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct SessionExecutionInterruptedDataReason : System.IEquatable<OpenCode.Sdk.Models.SessionExecutionInterruptedDataReason>
     {
         public SessionExecutionInterruptedDataReason(string value) { }
@@ -13456,7 +13468,7 @@ namespace OpenCode.Sdk.Models
     public sealed class SessionForkRequest : System.IEquatable<OpenCode.Sdk.Models.SessionForkRequest>
     {
         public SessionForkRequest() { }
-        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.OptionalOfStringJsonConverter))]
+        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OptionalJsonConverter))]
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
         [System.Text.Json.Serialization.JsonPropertyName("before")]
         public OpenCode.Sdk.Optional<string?> Before { get; init; }
@@ -13512,7 +13524,7 @@ namespace OpenCode.Sdk.Models
         public SessionFormCreateRequest() { }
         [System.Text.Json.Serialization.JsonPropertyName("fields")]
         public required System.Collections.Generic.IReadOnlyList<OpenCode.Sdk.Models.IFormField> Fields { get; init; }
-        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.OptionalOfStringJsonConverter))]
+        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OptionalJsonConverter))]
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
         [System.Text.Json.Serialization.JsonPropertyName("id")]
         public OpenCode.Sdk.Optional<string?> Id { get; init; }
@@ -13672,7 +13684,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("version")]
         public required double Version { get; init; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.SessionInboxDeliveryJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct SessionInboxDelivery : System.IEquatable<OpenCode.Sdk.Models.SessionInboxDelivery>
     {
         public SessionInboxDelivery(string value) { }
@@ -13992,7 +14004,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("sessionID")]
         public required string SessionId { get; init; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.SessionInfoOutcomeJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct SessionInfoOutcome : System.IEquatable<OpenCode.Sdk.Models.SessionInfoOutcome>
     {
         public SessionInfoOutcome(string value) { }
@@ -14036,7 +14048,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("viewed")]
         public double? Viewed { get; init; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.SessionInstructionChangeJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct SessionInstructionChange : System.IEquatable<OpenCode.Sdk.Models.SessionInstructionChange>
     {
         public SessionInstructionChange(string value) { }
@@ -14173,7 +14185,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("type")]
         public string Type { get; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.SessionMessageAssistantFinishJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct SessionMessageAssistantFinish : System.IEquatable<OpenCode.Sdk.Models.SessionMessageAssistantFinish>
     {
         public SessionMessageAssistantFinish(string value) { }
@@ -14341,7 +14353,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("type")]
         public string Type { get; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.SessionMessageCompactionCompletedReasonJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct SessionMessageCompactionCompletedReason : System.IEquatable<OpenCode.Sdk.Models.SessionMessageCompactionCompletedReason>
     {
         public SessionMessageCompactionCompletedReason(string value) { }
@@ -14394,7 +14406,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("type")]
         public string Type { get; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.SessionMessageCompactionFailedReasonJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct SessionMessageCompactionFailedReason : System.IEquatable<OpenCode.Sdk.Models.SessionMessageCompactionFailedReason>
     {
         public SessionMessageCompactionFailedReason(string value) { }
@@ -14441,7 +14453,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("type")]
         public string Type { get; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.SessionMessageCompactionRunningReasonJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct SessionMessageCompactionRunningReason : System.IEquatable<OpenCode.Sdk.Models.SessionMessageCompactionRunningReason>
     {
         public SessionMessageCompactionRunningReason(string value) { }
@@ -14533,7 +14545,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("type")]
         public string Type { get; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.SessionMessageIdleOutcomeJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct SessionMessageIdleOutcome : System.IEquatable<OpenCode.Sdk.Models.SessionMessageIdleOutcome>
     {
         public SessionMessageIdleOutcome(string value) { }
@@ -14563,7 +14575,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("created")]
         public required double Created { get; init; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.SessionMessageListRequestTypeJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct SessionMessageListRequestType : System.IEquatable<OpenCode.Sdk.Models.SessionMessageListRequestType>
     {
         public SessionMessageListRequestType(string value) { }
@@ -14707,7 +14719,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("truncated")]
         public required bool Truncated { get; init; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.SessionMessageShellStatusJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct SessionMessageShellStatus : System.IEquatable<OpenCode.Sdk.Models.SessionMessageShellStatus>
     {
         public SessionMessageShellStatus(string value) { }
@@ -14977,7 +14989,7 @@ namespace OpenCode.Sdk.Models
     public sealed class SessionMoveRequest : System.IEquatable<OpenCode.Sdk.Models.SessionMoveRequest>
     {
         public SessionMoveRequest() { }
-        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.OptionalOfSessionInboxDeliveryJsonConverter))]
+        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OptionalJsonConverter))]
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
         [System.Text.Json.Serialization.JsonPropertyName("delivery")]
         public OpenCode.Sdk.Optional<OpenCode.Sdk.Models.SessionInboxDelivery?> Delivery { get; init; }
@@ -15050,11 +15062,11 @@ namespace OpenCode.Sdk.Models
         public SessionPermissionCreateRequest() { }
         [System.Text.Json.Serialization.JsonPropertyName("action")]
         public required string Action { get; init; }
-        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.OptionalOfStringJsonConverter))]
+        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OptionalJsonConverter))]
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
         [System.Text.Json.Serialization.JsonPropertyName("agent")]
         public OpenCode.Sdk.Optional<string?> Agent { get; init; }
-        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.OptionalOfStringJsonConverter))]
+        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OptionalJsonConverter))]
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
         [System.Text.Json.Serialization.JsonPropertyName("id")]
         public OpenCode.Sdk.Optional<string?> Id { get; init; }
@@ -15075,7 +15087,7 @@ namespace OpenCode.Sdk.Models
         public SessionPermissionReplyRequest() { }
         [System.Text.Json.Serialization.JsonPropertyName("decision")]
         public required OpenCode.Sdk.Models.PermissionReply Decision { get; init; }
-        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.OptionalOfStringJsonConverter))]
+        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OptionalJsonConverter))]
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
         [System.Text.Json.Serialization.JsonPropertyName("message")]
         public OpenCode.Sdk.Optional<string?> Message { get; init; }
@@ -15124,21 +15136,21 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.Text.Json.Serialization.JsonPropertyName("agents")]
         public System.Collections.Generic.IReadOnlyList<OpenCode.Sdk.Models.PromptAgentAttachment>? Agents { get; init; }
-        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.OptionalOfSessionInboxDeliveryJsonConverter))]
+        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OptionalJsonConverter))]
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
         [System.Text.Json.Serialization.JsonPropertyName("delivery")]
         public OpenCode.Sdk.Optional<OpenCode.Sdk.Models.SessionInboxDelivery?> Delivery { get; init; }
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.Text.Json.Serialization.JsonPropertyName("files")]
         public System.Collections.Generic.IReadOnlyList<OpenCode.Sdk.Models.PromptInputFileAttachment>? Files { get; init; }
-        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.OptionalOfStringJsonConverter))]
+        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OptionalJsonConverter))]
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
         [System.Text.Json.Serialization.JsonPropertyName("id")]
         public OpenCode.Sdk.Optional<string?> Id { get; init; }
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.Text.Json.Serialization.JsonPropertyName("metadata")]
         public System.Collections.Generic.IReadOnlyDictionary<string, System.Text.Json.JsonElement>? Metadata { get; init; }
-        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.OptionalOfBooleanJsonConverter))]
+        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OptionalJsonConverter))]
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
         [System.Text.Json.Serialization.JsonPropertyName("resume")]
         public OpenCode.Sdk.Optional<bool?> Resume { get; init; }
@@ -15440,7 +15452,7 @@ namespace OpenCode.Sdk.Models
     public sealed class SessionRevertStageRequest : System.IEquatable<OpenCode.Sdk.Models.SessionRevertStageRequest>
     {
         public SessionRevertStageRequest() { }
-        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.OptionalOfBooleanJsonConverter))]
+        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OptionalJsonConverter))]
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
         [System.Text.Json.Serialization.JsonPropertyName("files")]
         public OpenCode.Sdk.Optional<bool?> Files { get; init; }
@@ -15542,7 +15554,7 @@ namespace OpenCode.Sdk.Models
         public SessionShellRequest() { }
         [System.Text.Json.Serialization.JsonPropertyName("command")]
         public required string Command { get; init; }
-        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.OptionalOfStringJsonConverter))]
+        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OptionalJsonConverter))]
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
         [System.Text.Json.Serialization.JsonPropertyName("id")]
         public OpenCode.Sdk.Optional<string?> Id { get; init; }
@@ -15870,7 +15882,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("tokens")]
         public required OpenCode.Sdk.Models.TokenUsageInfo Tokens { get; init; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.SessionStepEndedDataFinishJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct SessionStepEndedDataFinish : System.IEquatable<OpenCode.Sdk.Models.SessionStepEndedDataFinish>
     {
         public SessionStepEndedDataFinish(string value) { }
@@ -16179,22 +16191,22 @@ namespace OpenCode.Sdk.Models
     public sealed class SessionSyntheticRequest : System.IEquatable<OpenCode.Sdk.Models.SessionSyntheticRequest>
     {
         public SessionSyntheticRequest() { }
-        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.OptionalOfSessionInboxDeliveryJsonConverter))]
+        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OptionalJsonConverter))]
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
         [System.Text.Json.Serialization.JsonPropertyName("delivery")]
         public OpenCode.Sdk.Optional<OpenCode.Sdk.Models.SessionInboxDelivery?> Delivery { get; init; }
-        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.OptionalOfStringJsonConverter))]
+        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OptionalJsonConverter))]
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
         [System.Text.Json.Serialization.JsonPropertyName("description")]
         public OpenCode.Sdk.Optional<string?> Description { get; init; }
-        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.OptionalOfStringJsonConverter))]
+        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OptionalJsonConverter))]
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
         [System.Text.Json.Serialization.JsonPropertyName("id")]
         public OpenCode.Sdk.Optional<string?> Id { get; init; }
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.Text.Json.Serialization.JsonPropertyName("metadata")]
         public System.Collections.Generic.IReadOnlyDictionary<string, System.Text.Json.JsonElement>? Metadata { get; init; }
-        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.OptionalOfBooleanJsonConverter))]
+        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OptionalJsonConverter))]
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
         [System.Text.Json.Serialization.JsonPropertyName("resume")]
         public OpenCode.Sdk.Optional<bool?> Resume { get; init; }
@@ -16701,19 +16713,19 @@ namespace OpenCode.Sdk.Models
     public sealed class SessionUpdateRequest : System.IEquatable<OpenCode.Sdk.Models.SessionUpdateRequest>
     {
         public SessionUpdateRequest() { }
-        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.OptionalOfBooleanJsonConverter))]
+        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OptionalJsonConverter))]
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
         [System.Text.Json.Serialization.JsonPropertyName("archived")]
         public OpenCode.Sdk.Optional<bool?> Archived { get; init; }
-        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.OptionalOfJsonElementDictionaryJsonConverter))]
+        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OptionalJsonConverter))]
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
         [System.Text.Json.Serialization.JsonPropertyName("metadata")]
         public OpenCode.Sdk.Optional<System.Collections.Generic.IReadOnlyDictionary<string, System.Text.Json.JsonElement>?> Metadata { get; init; }
-        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.OptionalOfPermissionRuleListJsonConverter))]
+        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OptionalJsonConverter))]
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
         [System.Text.Json.Serialization.JsonPropertyName("permissions")]
         public OpenCode.Sdk.Optional<System.Collections.Generic.IReadOnlyList<OpenCode.Sdk.Models.PermissionRule>?> Permissions { get; init; }
-        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.OptionalOfStringJsonConverter))]
+        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OptionalJsonConverter))]
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
         [System.Text.Json.Serialization.JsonPropertyName("title")]
         public OpenCode.Sdk.Optional<string?> Title { get; init; }
@@ -16756,7 +16768,7 @@ namespace OpenCode.Sdk.Models
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.SessionUsageRecordedDataSourceJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct SessionUsageRecordedDataSource : System.IEquatable<OpenCode.Sdk.Models.SessionUsageRecordedDataSource>
     {
         public SessionUsageRecordedDataSource(string value) { }
@@ -16960,7 +16972,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("status")]
         public required OpenCode.Sdk.Models.ShellExitedDataStatus Status { get; init; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.ShellExitedDataStatusJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct ShellExitedDataStatus : System.IEquatable<OpenCode.Sdk.Models.ShellExitedDataStatus>
     {
         public ShellExitedDataStatus(string value) { }
@@ -17015,7 +17027,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("time")]
         public required OpenCode.Sdk.Models.ShellInfoTime Time { get; init; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.ShellInfoStatusJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct ShellInfoStatus : System.IEquatable<OpenCode.Sdk.Models.ShellInfoStatus>
     {
         public ShellInfoStatus(string value) { }
@@ -17245,7 +17257,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("uri")]
         public required string Uri { get; init; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.ToolFreeformFormatJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct ToolFreeformFormat : System.IEquatable<OpenCode.Sdk.Models.ToolFreeformFormat>
     {
         public ToolFreeformFormat(string value) { }
@@ -17301,7 +17313,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("command")]
         public required OpenCode.Sdk.Models.TuiCommandName Command { get; init; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.TuiCommandNameJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct TuiCommandName : System.IEquatable<OpenCode.Sdk.Models.TuiCommandName>
     {
         public TuiCommandName(string value) { }
@@ -17431,7 +17443,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("variant")]
         public required OpenCode.Sdk.Models.TuiToastShowDataVariant Variant { get; init; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.TuiToastShowDataVariantJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct TuiToastShowDataVariant : System.IEquatable<OpenCode.Sdk.Models.TuiToastShowDataVariant>
     {
         public TuiToastShowDataVariant(string value) { }
@@ -17467,7 +17479,7 @@ namespace OpenCode.Sdk.Models
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.UnknownAutomationActionJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class UnknownAutomationAction : OpenCode.Sdk.Models.IAutomationAction, System.IEquatable<OpenCode.Sdk.Models.UnknownAutomationAction>
     {
         [System.Text.Json.Serialization.JsonConstructor]
@@ -17478,7 +17490,7 @@ namespace OpenCode.Sdk.Models
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.UnknownAutomationActionInputJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class UnknownAutomationActionInput : OpenCode.Sdk.Models.IAutomationActionInput, System.IEquatable<OpenCode.Sdk.Models.UnknownAutomationActionInput>
     {
         [System.Text.Json.Serialization.JsonConstructor]
@@ -17489,7 +17501,7 @@ namespace OpenCode.Sdk.Models
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.UnknownAutomationTriggerJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class UnknownAutomationTrigger : OpenCode.Sdk.Models.IAutomationTrigger, System.IEquatable<OpenCode.Sdk.Models.UnknownAutomationTrigger>
     {
         [System.Text.Json.Serialization.JsonConstructor]
@@ -17500,7 +17512,7 @@ namespace OpenCode.Sdk.Models
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.UnknownBlobInfoJsonConverter?))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter?))]
     public sealed class UnknownBlobInfo : OpenCode.Sdk.Models.IBlobInfo, System.IEquatable<OpenCode.Sdk.Models.UnknownBlobInfo>
     {
         [System.Text.Json.Serialization.JsonConstructor]
@@ -17509,7 +17521,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("type")]
         public string Type { get; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.UnknownConfigEntryJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class UnknownConfigEntry : OpenCode.Sdk.Models.IConfigEntry, System.IEquatable<OpenCode.Sdk.Models.UnknownConfigEntry>
     {
         [System.Text.Json.Serialization.JsonConstructor]
@@ -17519,7 +17531,7 @@ namespace OpenCode.Sdk.Models
         public string Type { get; }
         public override string ToString() { }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.UnknownConfigInfoIdentitiesJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class UnknownConfigInfoIdentities : OpenCode.Sdk.Models.IConfigInfoIdentities, System.IEquatable<OpenCode.Sdk.Models.UnknownConfigInfoIdentities>
     {
         [System.Text.Json.Serialization.JsonConstructor]
@@ -17529,7 +17541,7 @@ namespace OpenCode.Sdk.Models
         public string Type { get; }
         public override string ToString() { }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.UnknownConfigModelReasoningJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class UnknownConfigModelReasoning : OpenCode.Sdk.Models.IConfigModelReasoning, System.IEquatable<OpenCode.Sdk.Models.UnknownConfigModelReasoning>
     {
         [System.Text.Json.Serialization.JsonConstructor]
@@ -17538,7 +17550,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("supported")]
         public bool Supported { get; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.UnknownConnectionInfoJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class UnknownConnectionInfo : OpenCode.Sdk.Models.IConnectionInfo, System.IEquatable<OpenCode.Sdk.Models.UnknownConnectionInfo>
     {
         [System.Text.Json.Serialization.JsonConstructor]
@@ -17547,7 +17559,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("type")]
         public string Type { get; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.UnknownCredentialValueJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class UnknownCredentialValue : OpenCode.Sdk.Models.ICredentialValue, System.IEquatable<OpenCode.Sdk.Models.UnknownCredentialValue>
     {
         [System.Text.Json.Serialization.JsonConstructor]
@@ -17568,7 +17580,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("_tag")]
         public string Tag { get; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.UnknownEventJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class UnknownEvent : OpenCode.Sdk.Models.IEvent, System.IEquatable<OpenCode.Sdk.Models.UnknownEvent>
     {
         [System.Text.Json.Serialization.JsonConstructor]
@@ -17577,7 +17589,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("type")]
         public string Type { get; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.UnknownFormFieldJsonConverter?))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter?))]
     public sealed class UnknownFormField : OpenCode.Sdk.Models.IFormField, System.IEquatable<OpenCode.Sdk.Models.UnknownFormField>
     {
         [System.Text.Json.Serialization.JsonConstructor]
@@ -17586,7 +17598,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("type")]
         public string Type { get; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.UnknownFormStateJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class UnknownFormState : OpenCode.Sdk.Models.IFormState, System.IEquatable<OpenCode.Sdk.Models.UnknownFormState>
     {
         [System.Text.Json.Serialization.JsonConstructor]
@@ -17597,7 +17609,7 @@ namespace OpenCode.Sdk.Models
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.UnknownGenerateDecisionAnswerJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class UnknownGenerateDecisionAnswer : OpenCode.Sdk.Models.IGenerateDecisionAnswer, System.IEquatable<OpenCode.Sdk.Models.UnknownGenerateDecisionAnswer>
     {
         [System.Text.Json.Serialization.JsonConstructor]
@@ -17608,7 +17620,7 @@ namespace OpenCode.Sdk.Models
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.UnknownGenerateDecisionPartJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class UnknownGenerateDecisionPart : OpenCode.Sdk.Models.IGenerateDecisionPart, System.IEquatable<OpenCode.Sdk.Models.UnknownGenerateDecisionPart>
     {
         [System.Text.Json.Serialization.JsonConstructor]
@@ -17619,7 +17631,7 @@ namespace OpenCode.Sdk.Models
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.UnknownGenerateDecisionQuestionJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class UnknownGenerateDecisionQuestion : OpenCode.Sdk.Models.IGenerateDecisionQuestion, System.IEquatable<OpenCode.Sdk.Models.UnknownGenerateDecisionQuestion>
     {
         [System.Text.Json.Serialization.JsonConstructor]
@@ -17630,7 +17642,7 @@ namespace OpenCode.Sdk.Models
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.UnknownGenerateVideoJobJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class UnknownGenerateVideoJob : OpenCode.Sdk.Models.IGenerateVideoJob, System.IEquatable<OpenCode.Sdk.Models.UnknownGenerateVideoJob>
     {
         [System.Text.Json.Serialization.JsonConstructor]
@@ -17639,7 +17651,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("status")]
         public string Status { get; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.UnknownIntegrationAttemptStatusJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class UnknownIntegrationAttemptStatus : OpenCode.Sdk.Models.IIntegrationAttemptStatus, System.IEquatable<OpenCode.Sdk.Models.UnknownIntegrationAttemptStatus>
     {
         [System.Text.Json.Serialization.JsonConstructor]
@@ -17648,7 +17660,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("status")]
         public string Status { get; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.UnknownIntegrationCommandAttemptStatusJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class UnknownIntegrationCommandAttemptStatus : OpenCode.Sdk.Models.IIntegrationCommandAttemptStatus, System.IEquatable<OpenCode.Sdk.Models.UnknownIntegrationCommandAttemptStatus>
     {
         [System.Text.Json.Serialization.JsonConstructor]
@@ -17657,7 +17669,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("status")]
         public string Status { get; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.UnknownIntegrationMethodJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class UnknownIntegrationMethod : OpenCode.Sdk.Models.IIntegrationMethod, System.IEquatable<OpenCode.Sdk.Models.UnknownIntegrationMethod>
     {
         [System.Text.Json.Serialization.JsonConstructor]
@@ -17666,7 +17678,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("type")]
         public string Type { get; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.UnknownJobInfoJsonConverter?))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter?))]
     public sealed class UnknownJobInfo : OpenCode.Sdk.Models.IJobInfo, System.IEquatable<OpenCode.Sdk.Models.UnknownJobInfo>
     {
         [System.Text.Json.Serialization.JsonConstructor]
@@ -17677,7 +17689,7 @@ namespace OpenCode.Sdk.Models
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.UnknownMachineInviteReachJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class UnknownMachineInviteReach : OpenCode.Sdk.Models.IMachineInviteReach, System.IEquatable<OpenCode.Sdk.Models.UnknownMachineInviteReach>
     {
         [System.Text.Json.Serialization.JsonConstructor]
@@ -17688,7 +17700,7 @@ namespace OpenCode.Sdk.Models
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.UnknownMachineRefusalJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class UnknownMachineRefusal : OpenCode.Sdk.Models.IMachineRefusal, System.IEquatable<OpenCode.Sdk.Models.UnknownMachineRefusal>
     {
         [System.Text.Json.Serialization.JsonConstructor]
@@ -17699,7 +17711,7 @@ namespace OpenCode.Sdk.Models
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.UnknownMachineStatusJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class UnknownMachineStatus : OpenCode.Sdk.Models.IMachineStatus, System.IEquatable<OpenCode.Sdk.Models.UnknownMachineStatus>
     {
         [System.Text.Json.Serialization.JsonConstructor]
@@ -17710,7 +17722,7 @@ namespace OpenCode.Sdk.Models
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.UnknownMachineTransportJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class UnknownMachineTransport : OpenCode.Sdk.Models.IMachineTransport, System.IEquatable<OpenCode.Sdk.Models.UnknownMachineTransport>
     {
         [System.Text.Json.Serialization.JsonConstructor]
@@ -17721,7 +17733,7 @@ namespace OpenCode.Sdk.Models
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.UnknownMcpResourceContentPartJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class UnknownMcpResourceContentPart : OpenCode.Sdk.Models.IMcpResourceContentPart, System.IEquatable<OpenCode.Sdk.Models.UnknownMcpResourceContentPart>
     {
         [System.Text.Json.Serialization.JsonConstructor]
@@ -17730,7 +17742,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("type")]
         public string Type { get; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.UnknownMcpServerConfigJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class UnknownMcpServerConfig : OpenCode.Sdk.Models.IMcpServerConfig, System.IEquatable<OpenCode.Sdk.Models.UnknownMcpServerConfig>
     {
         [System.Text.Json.Serialization.JsonConstructor]
@@ -17740,7 +17752,7 @@ namespace OpenCode.Sdk.Models
         public string Type { get; }
         public override string ToString() { }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.UnknownMcpStatusJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class UnknownMcpStatus : OpenCode.Sdk.Models.IMcpStatus, System.IEquatable<OpenCode.Sdk.Models.UnknownMcpStatus>
     {
         [System.Text.Json.Serialization.JsonConstructor]
@@ -17749,7 +17761,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("status")]
         public string Status { get; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.UnknownOpenCodeErrorJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class UnknownOpenCodeError : OpenCode.Sdk.Models.IOpenCodeError, System.IEquatable<OpenCode.Sdk.Models.UnknownOpenCodeError>
     {
         [System.Text.Json.Serialization.JsonConstructor]
@@ -17758,7 +17770,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("_tag")]
         public string Tag { get; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.UnknownPluginSourceJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class UnknownPluginSource : OpenCode.Sdk.Models.IPluginSource, System.IEquatable<OpenCode.Sdk.Models.UnknownPluginSource>
     {
         [System.Text.Json.Serialization.JsonConstructor]
@@ -17767,7 +17779,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("type")]
         public string Type { get; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.UnknownPluginStateJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class UnknownPluginState : OpenCode.Sdk.Models.IPluginState, System.IEquatable<OpenCode.Sdk.Models.UnknownPluginState>
     {
         [System.Text.Json.Serialization.JsonConstructor]
@@ -17776,7 +17788,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("status")]
         public string Status { get; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.UnknownPromptFileSourceJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class UnknownPromptFileSource : OpenCode.Sdk.Models.IPromptFileSource, System.IEquatable<OpenCode.Sdk.Models.UnknownPromptFileSource>
     {
         [System.Text.Json.Serialization.JsonConstructor]
@@ -17785,7 +17797,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("type")]
         public string Type { get; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.UnknownProviderCompactionJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class UnknownProviderCompaction : OpenCode.Sdk.Models.IProviderCompaction, System.IEquatable<OpenCode.Sdk.Models.UnknownProviderCompaction>
     {
         [System.Text.Json.Serialization.JsonConstructor]
@@ -17794,7 +17806,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("type")]
         public string Type { get; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.UnknownReferenceSourceJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class UnknownReferenceSource : OpenCode.Sdk.Models.IReferenceSource, System.IEquatable<OpenCode.Sdk.Models.UnknownReferenceSource>
     {
         [System.Text.Json.Serialization.JsonConstructor]
@@ -17803,7 +17815,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("type")]
         public string Type { get; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.UnknownSessionEventDurableJsonConverter?))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter?))]
     public sealed class UnknownSessionEventDurable : OpenCode.Sdk.Models.ISessionEventDurable, OpenCode.Sdk.Models.ISessionLogItem, System.IEquatable<OpenCode.Sdk.Models.UnknownSessionEventDurable>
     {
         [System.Text.Json.Serialization.JsonConstructor]
@@ -17812,7 +17824,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("type")]
         public string Type { get; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.UnknownSessionForkBoundaryJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class UnknownSessionForkBoundary : OpenCode.Sdk.Models.ISessionForkBoundary, System.IEquatable<OpenCode.Sdk.Models.UnknownSessionForkBoundary>
     {
         [System.Text.Json.Serialization.JsonConstructor]
@@ -17821,7 +17833,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("type")]
         public string Type { get; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.UnknownSessionInboxInfoJsonConverter?))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter?))]
     public sealed class UnknownSessionInboxInfo : OpenCode.Sdk.Models.ISessionInboxInfo, System.IEquatable<OpenCode.Sdk.Models.UnknownSessionInboxInfo>
     {
         [System.Text.Json.Serialization.JsonConstructor]
@@ -17830,7 +17842,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("type")]
         public string Type { get; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.UnknownSessionInboxItemJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class UnknownSessionInboxItem : OpenCode.Sdk.Models.ISessionInboxItem, System.IEquatable<OpenCode.Sdk.Models.UnknownSessionInboxItem>
     {
         [System.Text.Json.Serialization.JsonConstructor]
@@ -17839,7 +17851,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("type")]
         public string Type { get; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.UnknownSessionLogItemJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class UnknownSessionLogItem : OpenCode.Sdk.Models.ISessionLogItem, System.IEquatable<OpenCode.Sdk.Models.UnknownSessionLogItem>
     {
         [System.Text.Json.Serialization.JsonConstructor]
@@ -17848,7 +17860,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("type")]
         public string Type { get; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.UnknownSessionMessageAssistantContentJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class UnknownSessionMessageAssistantContent : OpenCode.Sdk.Models.ISessionMessageAssistantContent, System.IEquatable<OpenCode.Sdk.Models.UnknownSessionMessageAssistantContent>
     {
         [System.Text.Json.Serialization.JsonConstructor]
@@ -17857,7 +17869,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("type")]
         public string Type { get; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.UnknownSessionMessageCompactionJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class UnknownSessionMessageCompaction : OpenCode.Sdk.Models.ISessionMessageCompaction, OpenCode.Sdk.Models.ISessionMessageInfo, System.IEquatable<OpenCode.Sdk.Models.UnknownSessionMessageCompaction>
     {
         [System.Text.Json.Serialization.JsonConstructor]
@@ -17868,7 +17880,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("type")]
         public string Type { get; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.UnknownSessionMessageInfoJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class UnknownSessionMessageInfo : OpenCode.Sdk.Models.ISessionMessageInfo, System.IEquatable<OpenCode.Sdk.Models.UnknownSessionMessageInfo>
     {
         [System.Text.Json.Serialization.JsonConstructor]
@@ -17877,7 +17889,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("type")]
         public string Type { get; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.UnknownSessionMessageToolStateJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class UnknownSessionMessageToolState : OpenCode.Sdk.Models.ISessionMessageToolState, System.IEquatable<OpenCode.Sdk.Models.UnknownSessionMessageToolState>
     {
         [System.Text.Json.Serialization.JsonConstructor]
@@ -17888,7 +17900,7 @@ namespace OpenCode.Sdk.Models
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.UnknownSessionStatsToolsJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class UnknownSessionStatsTools : OpenCode.Sdk.Models.ISessionStatsTools, System.IEquatable<OpenCode.Sdk.Models.UnknownSessionStatsTools>
     {
         [System.Text.Json.Serialization.JsonConstructor]
@@ -17897,7 +17909,7 @@ namespace OpenCode.Sdk.Models
         public string Mode { get; }
         public System.Text.Json.JsonElement Payload { get; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.UnknownSessionStatusJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class UnknownSessionStatus : OpenCode.Sdk.Models.ISessionStatus, System.IEquatable<OpenCode.Sdk.Models.UnknownSessionStatus>
     {
         [System.Text.Json.Serialization.JsonConstructor]
@@ -17908,7 +17920,7 @@ namespace OpenCode.Sdk.Models
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.UnknownSpacePageJsonConverter?))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter?))]
     public sealed class UnknownSpacePage : OpenCode.Sdk.Models.ISpacePage, System.IEquatable<OpenCode.Sdk.Models.UnknownSpacePage>
     {
         [System.Text.Json.Serialization.JsonConstructor]
@@ -17917,7 +17929,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("type")]
         public string Type { get; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.UnknownStreamFailureCauseJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class UnknownStreamFailureCause : OpenCode.Sdk.Models.IOpenCodeStreamFailureCause, OpenCode.Sdk.Models.IStreamFailureCause, System.IEquatable<OpenCode.Sdk.Models.UnknownStreamFailureCause>
     {
         [System.Text.Json.Serialization.JsonConstructor]
@@ -17926,7 +17938,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("_tag")]
         public string Tag { get; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.UnknownToolContentJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class UnknownToolContent : OpenCode.Sdk.Models.IToolContent, System.IEquatable<OpenCode.Sdk.Models.UnknownToolContent>
     {
         [System.Text.Json.Serialization.JsonConstructor]
@@ -17937,7 +17949,7 @@ namespace OpenCode.Sdk.Models
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.UnknownVoiceTransportJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class UnknownVoiceTransport : OpenCode.Sdk.Models.IVoiceTransport, System.IEquatable<OpenCode.Sdk.Models.UnknownVoiceTransport>
     {
         [System.Text.Json.Serialization.JsonConstructor]
@@ -17949,7 +17961,7 @@ namespace OpenCode.Sdk.Models
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.UnknownVoiceTransportInputJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class UnknownVoiceTransportInput : OpenCode.Sdk.Models.IVoiceTransportInput, System.IEquatable<OpenCode.Sdk.Models.UnknownVoiceTransportInput>
     {
         [System.Text.Json.Serialization.JsonConstructor]
@@ -18007,7 +18019,7 @@ namespace OpenCode.Sdk.Models
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.UsageLimitsBudgetCoverageJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct UsageLimitsBudgetCoverage : System.IEquatable<OpenCode.Sdk.Models.UsageLimitsBudgetCoverage>
     {
         public UsageLimitsBudgetCoverage(string value) { }
@@ -18048,7 +18060,7 @@ namespace OpenCode.Sdk.Models
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.UsageLimitsBudgetPerJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct UsageLimitsBudgetPer : System.IEquatable<OpenCode.Sdk.Models.UsageLimitsBudgetPer>
     {
         public UsageLimitsBudgetPer(string value) { }
@@ -18074,7 +18086,7 @@ namespace OpenCode.Sdk.Models
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.UsageLimitsBudgetScopeJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct UsageLimitsBudgetScope : System.IEquatable<OpenCode.Sdk.Models.UsageLimitsBudgetScope>
     {
         public UsageLimitsBudgetScope(string value) { }
@@ -18158,7 +18170,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("source")]
         public required OpenCode.Sdk.Models.VcsBaseSource Source { get; init; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.VcsBaseSourceJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct VcsBaseSource : System.IEquatable<OpenCode.Sdk.Models.VcsBaseSource>
     {
         public VcsBaseSource(string value) { }
@@ -18227,7 +18239,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("status")]
         public required OpenCode.Sdk.Models.VcsFileStatusStatus Status { get; init; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.VcsFileStatusStatusJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct VcsFileStatusStatus : System.IEquatable<OpenCode.Sdk.Models.VcsFileStatusStatus>
     {
         public VcsFileStatusStatus(string value) { }
@@ -18270,7 +18282,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("_tag")]
         public string Tag { get; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.VcsModeJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct VcsMode : System.IEquatable<OpenCode.Sdk.Models.VcsMode>
     {
         public VcsMode(string value) { }
@@ -18294,7 +18306,7 @@ namespace OpenCode.Sdk.Models
             public const string Working = "working";
         }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.VcsUntrackedJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct VcsUntracked : System.IEquatable<OpenCode.Sdk.Models.VcsUntracked>
     {
         public VcsUntracked(string value) { }
@@ -18348,7 +18360,7 @@ namespace OpenCode.Sdk.Models
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.VoiceTransportTypeJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct VoiceTransportType : System.IEquatable<OpenCode.Sdk.Models.VoiceTransportType>
     {
         public VoiceTransportType(string value) { }
@@ -18387,7 +18399,7 @@ namespace OpenCode.Sdk.Models
     public sealed class VoiceWebRtcTransportInput : OpenCode.Sdk.Models.IVoiceTransportInput, System.IEquatable<OpenCode.Sdk.Models.VoiceWebRtcTransportInput>
     {
         public VoiceWebRtcTransportInput() { }
-        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.OptionalOfSpecialNumberJsonConverter))]
+        [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OptionalJsonConverter))]
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
         [System.Text.Json.Serialization.JsonPropertyName("dcid")]
         public OpenCode.Sdk.Optional<double?> Dcid { get; init; }
@@ -18428,7 +18440,7 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("name")]
         public required string Name { get; init; }
     }
-    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.Internal.WebSearchProviderChoiceJsonConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct WebSearchProviderChoice : System.IEquatable<OpenCode.Sdk.Models.WebSearchProviderChoice>
     {
         public WebSearchProviderChoice(string value) { }

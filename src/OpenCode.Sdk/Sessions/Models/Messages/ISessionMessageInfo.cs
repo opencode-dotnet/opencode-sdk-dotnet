@@ -11,7 +11,8 @@ namespace OpenCode.Sdk.Models;
 /// <remarks>
 /// Consume this interface; do not implement it outside tests. Its members follow the pinned protocol document and change when the SDK moves to a newer pin.
 /// </remarks>
-[JsonConverter(typeof(SessionMessageInfoJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(SessionMessageInfoJsonConverter))]
 public interface ISessionMessageInfo
 {
     /// <summary>

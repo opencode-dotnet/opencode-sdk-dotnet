@@ -7,7 +7,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// The vcs untracked. The pinned server&apos;s values are the static properties; a value a newer server sends is kept as it arrived, and IsKnown tells the two apart.
 /// </summary>
-[JsonConverter(typeof(VcsUntrackedJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(VcsUntrackedJsonConverter))]
 public readonly struct VcsUntracked : IEquatable<VcsUntracked>
 {
     private readonly string? _value;

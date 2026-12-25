@@ -7,7 +7,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// The tool freeform format. The pinned server&apos;s values are the static properties; a value a newer server sends is kept as it arrived, and IsKnown tells the two apart.
 /// </summary>
-[JsonConverter(typeof(ToolFreeformFormatJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(ToolFreeformFormatJsonConverter))]
 public readonly struct ToolFreeformFormat : IEquatable<ToolFreeformFormat>
 {
     private readonly string? _value;

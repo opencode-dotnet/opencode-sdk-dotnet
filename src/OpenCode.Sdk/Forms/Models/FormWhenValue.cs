@@ -8,7 +8,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// Represents a form when value structural union.
 /// </summary>
-[JsonConverter(typeof(FormWhenValueJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(FormWhenValueJsonConverter))]
 public sealed record FormWhenValue
 {
     private readonly object _value;

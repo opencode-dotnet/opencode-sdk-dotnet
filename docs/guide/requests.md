@@ -1,6 +1,6 @@
 # 📝 Requests
 
-Date: 2026-12-23
+Date: 2026-12-25
 
 Every operation that sends anything takes one request record. They are plain immutable records you
 fill with an object initializer — with one twist worth knowing before you write your first `PATCH`:
@@ -13,6 +13,7 @@ some members can say *"leave this alone"* and *"clear this"* as two different th
 - [📍 Per-call location](#-per-call-location)
 - [📨 Request headers](#-request-headers)
 - [🔌 Calling a plugin's RPC](#-calling-a-plugins-rpc)
+- [💾 Models in your own JSON](#-models-in-your-own-json)
 - [🧾 Members the schema does not explain](#-members-the-schema-does-not-explain)
 
 ## 🧱 The request record
@@ -415,6 +416,39 @@ so watching it can miss a reconnect.
 Data that does not match your type, or that your metadata reads as null, throws
 `OpenCodeTransportException` and ends the loop. Cancelling the token throws
 `OperationCanceledException`. There is no callback form: run the loop in a task of your own.
+
+## 💾 Models in your own JSON
+
+The SDK's models work in a source-generated JSON context of your own, also under native AOT and on
+.NET Framework. Put them into your types and name those in the context; there is nothing to register:
+
+```csharp
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using OpenCode.Sdk.Models;
+
+internal sealed record StoredSession(string Id, IReadOnlyList<ISessionMessageInfo> Messages);
+
+[JsonSerializable(typeof(StoredSession))]
+internal sealed partial class StoreJson : JsonSerializerContext;
+
+internal static class SessionStore
+{
+    public static string Save(StoredSession session) => JsonSerializer.Serialize(session, StoreJson.Default.StoredSession);
+
+    public static StoredSession? Load(string json) => JsonSerializer.Deserialize(json, StoreJson.Default.StoredSession);
+}
+```
+
+A message or an enum value that this SDK does not know keeps its content, so you can store it and read
+it back.
+
+**What you store is opencode's own JSON, and it can change** with the opencode version that an SDK
+release pins. A new required member makes an older text unreadable. For data that has to outlive an
+upgrade, store the values that you need in a type of your own. A property naming policy of your context
+changes the names in your types, and the models keep opencode's. Leave `DictionaryKeyPolicy` unset: it
+would also rename the keys that a model holds as data, such as those in `Metadata`. In a type of your own
+use a nullable member instead of `Optional<T>`, which works only as a member of the SDK's requests.
 
 ## 🧾 Members the schema does not explain
 

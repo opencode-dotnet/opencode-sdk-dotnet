@@ -9,7 +9,8 @@ namespace OpenCode.Sdk.Models;
 /// When it stops for good: an instant, a wall-clock time in tz, &quot;in 8 hours&quot;, or false to remove.
 /// </summary>
 [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat = "https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/experimental.md#opencode001")]
-[JsonConverter(typeof(AutomationUpdatePayloadExpiresJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(AutomationUpdatePayloadExpiresJsonConverter))]
 public sealed record AutomationUpdatePayloadExpires
 {
     private readonly object _value;

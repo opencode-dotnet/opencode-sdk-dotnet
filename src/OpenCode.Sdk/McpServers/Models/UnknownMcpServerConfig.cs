@@ -8,7 +8,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// Preserves an unknown MCP server config payload.
 /// </summary>
-[JsonConverter(typeof(UnknownMcpServerConfigJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(UnknownMcpServerConfigJsonConverter))]
 public sealed record UnknownMcpServerConfig : IMcpServerConfig
 {
     private readonly string _marker;
