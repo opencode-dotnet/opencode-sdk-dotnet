@@ -116,6 +116,8 @@ while (await events.MoveNextAsync())
   [Choosing a model](#choosing-a-model) shows how to use your own provider.
 - **Permission requests.** This program answers none, so an agent that asks waits until the time is up.
   [Streaming](streaming.md#-answering-permissions-and-questions) shows how to answer.
+- **What the agent may do.** "Change nothing" in a prompt is a request to the model, not a lock.
+  [Permission rules](requests.md#session-permissions) are the lock.
 - **In an application,** use the longer recipe in [Streaming](streaming.md#️-streaming-an-answer-as-it-arrives). It also finds
   your own prompt among several, and copes with events that a newer server has changed.
   [QuickStart](../../playground/quickstart/README.md) is this program as an app you can run; it also waits for the
