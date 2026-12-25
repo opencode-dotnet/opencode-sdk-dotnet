@@ -87,9 +87,8 @@ sized to need:
   where they live follows the test layout below.
 - **Grow on demand.** The scenario mechanism, context, and builder are the pattern; named
   scenarios, test hosts, and builder vocabulary grow only when a promotion/reuse signal
-  fires. No speculative infrastructure, and no infrastructure duplication either: the
-  second copy-paste of an arrange block first grows a reusable builder verb or preset;
-  class promotion follows the rule above rather than file-count convention.
+  fires. No speculative infrastructure, and no infrastructure duplication either. Class
+  promotion follows the rule above rather than file-count convention.
 
 ### Test layout
 
@@ -153,8 +152,7 @@ test body states *intent*; the data it runs on lives in one of three sanctioned 
    one top-level JSON value whose text sits on one source line within the 150-column limit. Nesting
    is allowed, as is composition from the class's own constants on that line; the declaration may
    wrap after `=`. A body spanning several source lines or a wider line goes through 1 or 2. A fragment
-   that is not a complete JSON value stays only while something uses it. Never the same literal
-   repeated across test methods.
+   that is not a complete JSON value stays only while something uses it.
 
 A short literal is acceptable only when the literal *is* the subject under test (a
 media-type string in a media-type parsing test). Structured data beyond the boundary in item 3
@@ -415,7 +413,7 @@ true; the fixture hands the boundary to the child process it starts.
 
 ## 7. Anti-patterns (never)
 
-- Inline data dumps (§3), or the same literal appearing in two test methods.
+- Inline data dumps (§3).
 - Real file I/O in a unit or contract test; raw `System.IO` anywhere in tests.
 - Full-spec count assertions against the pin — a count describes one snapshot, and a
   count test turns every legitimate spec refresh into noise.
@@ -433,9 +431,13 @@ true; the fixture hands the boundary to the child process it starts.
 
 ## 8. Mutation proofs
 
-A change that adds or fixes a critical rule carries one mutation proof per rule. Invert or remove
-the rule in product code, show that a named test or other check fails for the asserted reason, then
-restore it. A proof counts only when:
+A change to a rule about permissions, security, data loss, writes to a user's machine, or about work
+that never ends or ends with a wrong or incomplete result carries one mutation proof for each rule
+that it changes. Other changes need none. A planted fault that no test notices gets a test only when
+the behaviour is promised; otherwise one sentence in the pull request says that it is not.
+
+Invert or remove the rule in product code, show that a named test or other check fails for the
+asserted reason, then restore it. A proof counts only when:
 
 1. the slice is committed, or the mutated file holds no other uncommitted edit; the restore is by a
    saved copy or `git checkout HEAD --`, and the diff is byte-identical afterwards;

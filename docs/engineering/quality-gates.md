@@ -234,18 +234,9 @@ CI runs the main test pass with a measured number of test modules at once per ru
 Windows and Linux, three on macOS (`test-modules` in the `ci.yml` matrix).
 Microsoft.Testing.Platform overlaps test modules up to the processor count by default, and each
 `OpenCode.Sdk.Tests` host starts its own pinned servers, so the cap fixes the measured overlap
-instead of following the runner's core count. The values come from runs paired on the same VM
-(2026-09-27): Linux against two, six runs (runs 36318362319 and 36320089583); Windows at two, three
-and four, nine runs (run 36342010141); macOS at three and four, six runs (run 36328076697):
-
-- **Linux, four:** the main pass took 27% less time, and the most loaded wall-clock-bound test used
-  0.28 of its bound at two and 0.36 at four.
-- **Windows, four:** the main pass took 17% less time. The process-tree startup tests in
-  `OpenCodeServerLifecycleTests`, whose stage bounds are 10 to 15 seconds, stayed under two
-  seconds (none of 180 samples over four seconds at two, three or four), and the most loaded
-  wall-clock-bound test used 0.25 of its bound at four.
-- **macOS, three:** four at a time saves only about 3% (8 s) over three and costs no margin: the
-  loopback `ServicePtyHandoffTests`, with a 5 s bound, used 0.51 of it at three and 0.52 at four.
+instead of following the runner's core count. Measured on 2026-09-27: four shortens the pass on
+Windows and Linux and leaves the tests with a wall-clock bound their margin. On macOS a fourth
+module saves almost nothing, so it stays at three.
 
 The local gate on a workstation needs no cap. A verdict never rides the clock (`testing-style.md`);
 a test whose hang guard a loaded host can still reach — a real server's own bound, a `[Timeout]`
@@ -254,20 +245,16 @@ measured in seconds — carries the keyless `[NotInParallel]`
 
 On Windows, CI sets `OPENCODE_SDK_TESTS_RUN_ROOT`, `TEMP` and `TMP` to directories under
 `runner.temp` before the test passes. The hosted runner's OS disk (C:) holds the default run roots
-(the machine-wide application data root) and the user's temp directory. While the owned servers
-write their state it stalls writes for up to about 1.5 s with a queue of up to 18, and every test
-waiting on such a server stretches with it (#466). `runner.temp` is on the runner's local temp disk
-(D:). In paired runs, three attempts each (run 40012694190 on C:, run 40019772282 with the
-override), the D: arm had a C: write-latency p99 of 7-13 ms instead of 91-302 ms. The worst stretch
-of a test whose usual duration is at least half a second fell from ×10-15 to ×3-6, and the main
-pass took about a sixth less time. `runner.temp` lies outside the repository and the user profile,
-so `TestRunRootLocation` accepts it (`testing-style.md`). Beside the sampling-gap detector, which
-sees only stalls of the test host itself, CI samples machine-wide counters once a second through
-the Windows main pass: per-disk write and read latency, queue and idle time, the processor queue and
-CPU, available memory and paging. They go to `test-results/resource-samples.csv` in the uploaded
-test artifacts, so a stretch in a run can be matched to the disk or the CPU. The sampler never
-fails the job: one that doesn't start is logged and the tests run without it, and its stop step
-ends only its own process tree.
+(the machine-wide application data root) and the user's temp directory. It stalls writes while the
+owned servers write their state, and every test waiting on such a server stretches with it (#466,
+measured on 2026-10-24). `runner.temp` is on the runner's local temp disk (D:), and it lies outside
+the repository and the user profile, so `TestRunRootLocation` accepts it (`testing-style.md`).
+Beside the sampling-gap detector, which sees only stalls of the test host itself, CI samples
+machine-wide counters once a second through the Windows main pass: per-disk write and read latency,
+queue and idle time, the processor queue and CPU, available memory and paging. They go to
+`test-results/resource-samples.csv` in the uploaded test artifacts, so a stretch in a run can be
+matched to the disk or the CPU. The sampler never fails the job: one that doesn't start is logged
+and the tests run without it, and its stop step ends only its own process tree.
 
 The suite runs in three passes, locally and in CI. The main pass runs every test except two
 categories. The background-service election classes carry the `ServiceElection` category
