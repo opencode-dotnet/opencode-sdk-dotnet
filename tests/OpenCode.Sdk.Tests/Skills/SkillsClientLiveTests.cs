@@ -31,10 +31,21 @@ public sealed class SkillsClientLiveTests
         var fixture = new FixtureLoader().LoadText("Skills.sdk-live-skill.md");
         var skillPath = workspace.WriteTextFile(".opencode/skills/sdk-live-skill/SKILL.md", fixture);
         using var client = server.CreateClient(options => options.Location = new LocationSelector { Directory = workspace.Path });
-        var response = await LiveReadiness.WaitAsync(
-            token => client.Skills.ListSkillsAsync(cancellationToken: token),
-            result => result.Skills.Any(item => item.Id == SkillId),
-            "seeded skills", cancellationToken);
+        SkillListResponse response;
+        try
+        {
+            response = await LiveReadiness.WaitAsync(
+                token => client.Skills.ListSkillsAsync(cancellationToken: token),
+                result => result.Skills.Any(item => item.Id == SkillId),
+                "seeded skills",
+                result => "[" + string.Join(", ", result.Skills.Select(item => item.Id)) + "]",
+                cancellationToken);
+        }
+        catch (TimeoutException)
+        {
+            Console.WriteLine(await runRoot.ServerLogTailAsync());
+            throw;
+        }
 
         await Assert.That(response.Status).IsEqualTo(200);
         await Assert.That(response.IsError).IsFalse();

@@ -101,13 +101,6 @@ internal static class WireBodyData
 
     public static readonly string EmptyPluginList = LocationEnvelope("[]");
 
-    public static string PluginUnavailable(string message) => new JsonObject
-    {
-        ["_tag"] = "ServiceUnavailableError",
-        ["message"] = message,
-        ["service"] = "plugin",
-    }.ToJsonString();
-
     public const string PersistentPtyConnectTokenBody = "{\"ticket\":\"tkt_p1\",\"expires_in\":60}";
 
     public const string AgentNotFoundError = "{\"_tag\":\"AgentNotFoundError\",\"agentID\":\"missing\",\"message\":\"gone\"}";

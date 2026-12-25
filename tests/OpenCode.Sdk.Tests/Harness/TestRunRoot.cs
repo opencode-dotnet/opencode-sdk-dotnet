@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.IO.Abstractions;
+using System.Text;
 
 namespace OpenCode.Sdk.Tests.Harness;
 
@@ -14,6 +15,8 @@ internal sealed class TestRunRoot : IDisposable
     /// it, and Windows path limits are counted from here.
     /// </summary>
     private const int IdentifierLength = 12;
+
+    private const int LogTailLines = 40;
 
     private static readonly ConcurrentQueue<TestRunRoot> Held = [];
 
@@ -37,6 +40,25 @@ internal sealed class TestRunRoot : IDisposable
         var directory = _fileSystem.Path.Combine(Path, name);
         _ = _fileSystem.Directory.CreateDirectory(directory);
         return directory;
+    }
+
+    /// <summary>The final lines of the newest log of the server that ran in this root, the evidence a failed wait leaves.</summary>
+    public async Task<string> ServerLogTailAsync()
+    {
+        var logDirectory = _fileSystem.Path.Combine(Path, "data", "opencode", "log");
+        var newest = _fileSystem.Directory.Exists(logDirectory)
+            ? _fileSystem.Directory.GetFiles(logDirectory, "*.log").OrderByDescending(_fileSystem.File.GetLastWriteTimeUtc).FirstOrDefault()
+            : null;
+        if (newest is null)
+        {
+            return "No server log under " + logDirectory;
+        }
+
+        using var stream = _fileSystem.FileStream.New(newest, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+        using var reader = new StreamReader(stream, Encoding.UTF8);
+        var lines = (await reader.ReadToEndAsync().ConfigureAwait(false)).Split('\n');
+        return "Server log tail (" + newest + "):" + Environment.NewLine
+            + string.Join(Environment.NewLine, lines.Skip(Math.Max(0, lines.Length - LogTailLines)));
     }
 
     public void Dispose()
