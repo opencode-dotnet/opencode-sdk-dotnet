@@ -150,7 +150,7 @@ catches. Each item is pass, fail or not applicable, and a fail names its reason.
   red-then-green.
 - **T3. Assertions state intent and print a useful failure.** A collection assertion reports the
   elements it saw; `Assert.That(x.Any(…)).IsTrue()` reports only `false`.
-- **T4. Arrange goes through builders.** The second copy of a literal grows a builder verb.
+- **T4. Arrange goes through builders.**
 - **T5. Existing assertions are not weakened** in a fix without a recorded decision and the upstream
   evidence that the old expectation was wrong.
 - **T6. Assert the contract,** not implementation detail.

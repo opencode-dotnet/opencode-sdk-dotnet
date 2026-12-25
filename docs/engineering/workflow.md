@@ -68,8 +68,9 @@ record lives depends on who uses it:
 - A finding about process alone, and process records such as plans, handoffs and ledgers, live in
   the private companion repository.
 
-A declined finding is recorded too, with its reason, in its issue or as an issue closed as not
-planned. Scratch notes, session messages, and review reports are evidence, not records.
+A declined finding gets one line with its reason in the pull request, and only when a later reader
+would find the same thing again. A reading without a pull request puts that line where the reading
+was asked for. Scratch notes, session messages, and review reports are evidence, not records.
 
 ## Dependency refresh
 
