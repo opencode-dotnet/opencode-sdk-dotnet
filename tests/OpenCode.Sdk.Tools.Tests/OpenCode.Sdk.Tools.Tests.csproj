@@ -97,7 +97,7 @@
     <Compile Include="../OpenCode.Sdk.Performance.Tests/Support/AssistantMessageComposer.cs;../OpenCode.Sdk.Performance.Tests/Support/BenchmarkFixtures.cs" LinkBase="Shared" />
     <EmbeddedResource Include="../OpenCode.Sdk.Performance.Tests/Fixtures/deep-assistant-message.json" LogicalName="OpenCode.Sdk.Performance.Tests.Fixtures.deep-assistant-message.json" />
     <EmbeddedResource Include="../Shared/MetadataUnionJsonConverter.cs" LogicalName="OpenCode.Sdk.Tools.Tests.Fixtures.Serialization.MetadataUnionJsonConverter.cs" />
-    <EmbeddedResource Include="../OpenCode.Sdk.Tests/Serialization/Support/ToolUnionMetadataOracle.cs" LogicalName="OpenCode.Sdk.Tools.Tests.Fixtures.Serialization.ToolUnionMetadataOracle.cs" />
+    <EmbeddedResource Include="../OpenCode.Sdk.Tests/Serialization/Support/*MetadataOracle.cs" LogicalName="OpenCode.Sdk.Tools.Tests.Fixtures.Serialization.%(Filename)%(Extension)" />
     <EmbeddedResource Include="Benchmarks/Fixtures/missing-memory-report-full.json" LogicalName="OpenCode.Sdk.Tools.Tests.Fixtures.Benchmarks.missing-memory-report-full.json" />
     <EmbeddedResource Include="Benchmarks/Fixtures/na-report-full.json" LogicalName="OpenCode.Sdk.Tools.Tests.Fixtures.Benchmarks.na-report-full.json" />
     <EmbeddedResource Include="Benchmarks/Fixtures/wire-metrics-report-full.json" LogicalName="OpenCode.Sdk.Tools.Tests.Fixtures.Benchmarks.wire-metrics-report-full.json" />

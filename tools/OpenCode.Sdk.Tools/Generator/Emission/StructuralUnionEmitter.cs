@@ -7,7 +7,8 @@ namespace OpenCode.Sdk.Tools.Generator.Emission;
 
 internal static class StructuralUnionEmitter
 {
-    public static IReadOnlyList<GeneratedSource> Emit(IReadOnlyList<StructuralUnionModelPlan> unions, ModelPlacement placement, GeneratedNamespacePlan namespaces)
+    public static IReadOnlyList<GeneratedSource> Emit(IReadOnlyList<StructuralUnionModelPlan> unions, ModelPlacement placement, GeneratedNamespacePlan namespaces,
+        IReadOnlySet<string> readers)
     {
         ArgumentNullException.ThrowIfNull(unions);
         ArgumentNullException.ThrowIfNull(placement);
@@ -18,7 +19,7 @@ internal static class StructuralUnionEmitter
         {
             result.Add(EmitKind(union, GeneratedPlacement.ModelPathOf(placement, union.KindTypeName)));
             result.Add(StructuralUnionCarrierEmitter.EmitCarrier(union, GeneratedPlacement.ModelPathOf(placement, union.Name), namespaces));
-            result.Add(StructuralUnionConverterEmitter.EmitConverter(union, GeneratedPlacement.ConverterPathOf(placement, union.Name, ConverterNamePolicy.Of(union.Name)), namespaces));
+            result.Add(StructuralUnionConverterEmitter.EmitConverter(union, GeneratedPlacement.ConverterPathOf(placement, union.Name, ConverterNamePolicy.Of(union.Name)), namespaces, readers));
         }
 
         return Array.AsReadOnly([.. result]);

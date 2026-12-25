@@ -275,6 +275,7 @@ public sealed class UnionReaderOracleTests(PinnedBinding pinned)
         var loader = new FixtureLoader();
         sources.Add(MetadataUnionOracleEmitter.Source("Internal/Serialization/MetadataUnionJsonConverter.cs", loader.Load("Serialization.MetadataUnionJsonConverter.cs")));
         sources.Add(MetadataUnionOracleEmitter.Source("ToolUnionMetadataOracle.cs", loader.Load("Serialization.ToolUnionMetadataOracle.cs")));
+        sources.Add(MetadataUnionOracleEmitter.Source("PriceMetadataOracle.cs", loader.Load("Serialization.PriceMetadataOracle.cs")));
     }
 
     private static System.Text.Json.Serialization.JsonSerializerContext Focused(System.Reflection.Assembly assembly)

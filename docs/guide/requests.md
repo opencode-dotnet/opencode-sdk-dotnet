@@ -445,6 +445,10 @@ internal static class SessionStore
 A message or an enum value that this SDK does not know keeps its content, so you can store it and read
 it back.
 
+In a model that your context reads itself, open JSON is a plain `Dictionary` behind
+`IReadOnlyDictionary<string, JsonElement>`, such as the `Metadata` of a `SessionInfo`. Inside a union, such as a
+message, and in all that the SDK returns, nobody can change these maps.
+
 **What you store is opencode's own JSON, and it can change** with the opencode version that an SDK
 release pins. A new required member makes an older text unreadable. For data that has to outlive an
 upgrade, store the values that you need in a type of your own. A property naming policy of your context

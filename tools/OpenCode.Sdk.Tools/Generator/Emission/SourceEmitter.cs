@@ -9,9 +9,10 @@ internal static class SourceEmitter
     {
         ArgumentNullException.ThrowIfNull(plan);
         var sources = new List<GeneratedSource>();
+        var readers = plan.ReaderRecords.Keys.ToHashSet(StringComparer.Ordinal);
         sources.AddRange(ModelEmitter.Emit(plan));
         sources.AddRange(OptionalConverterEmitter.Emit(plan.Models, plan.Namespaces));
-        sources.AddRange(StructuralUnionEmitter.Emit([.. plan.Models.OfType<StructuralUnionModelPlan>()], plan.Placement, plan.Namespaces));
+        sources.AddRange(StructuralUnionEmitter.Emit([.. plan.Models.OfType<StructuralUnionModelPlan>()], plan.Placement, plan.Namespaces, readers));
         sources.AddRange(RecordReaderEmitter.Emit(plan, plan.ReaderRecords));
         sources.AddRange(UnionEmitter.Emit(plan.Unions, plan.Placement, plan.Namespaces, plan.ReaderArms));
         sources.AddRange(HoistedInterfaceEmitter.Emit(plan.HoistedInterfaces, plan.Placement));
@@ -22,7 +23,7 @@ internal static class SourceEmitter
             sources.AddRange(QueryRequestEmitter.Emit(plan.Clients, plan.Namespaces));
             sources.AddRange(EnvelopeDtoEmitter.Emit(plan.Clients, plan.Namespaces));
             sources.AddRange(EnvelopeEmitter.Emit(plan.Clients, plan.Namespaces));
-            sources.AddRange(ResponseAdapterEmitter.Emit(plan.Clients, plan.Namespaces, plan.ReaderRecords.Keys.ToHashSet(StringComparer.Ordinal)));
+            sources.AddRange(ResponseAdapterEmitter.Emit(plan.Clients, plan.Namespaces, readers));
             sources.AddRange(StreamAdapterEmitter.Emit(plan.Clients, plan.Namespaces));
             sources.AddRange(ClientEmitter.Emit(plan.Clients, plan.Namespaces));
         }

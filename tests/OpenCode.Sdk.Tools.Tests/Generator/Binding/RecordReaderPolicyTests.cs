@@ -279,9 +279,9 @@ public sealed class RecordReaderPolicyTests(PinnedBinding pinned)
 
     private static IEnumerable<string> BoundReaders() => ExpectedReaders().Concat(AnswerReaders()).Order(StringComparer.Ordinal);
 
-    /// <summary>What the five small answers add: the rule finds them, and this list shows a reviewer what a refresh adds or drops.</summary>
+    /// <summary>What the five small answers and the price of a model add: the rule finds them, and this list shows a reviewer what a refresh adds or drops.</summary>
     private static string[] AnswerReaders() => [
-        "FileDiffInfo", "JobCodeMode", "JobImage", "JobProgress", "JobShell", "JobSubagent", "JobTime", "JobVideo", "PermissionRule",
+        "ConfigModelCost", "ConfigModelCostCache", "ConfigModelCostTier", "FileDiffInfo", "JobCodeMode", "JobImage", "JobProgress", "JobShell", "JobSubagent", "JobTime", "JobVideo", "PermissionRule",
         "PromptAgentAttachment", "PromptMention", "PromptSkillAttachment", "ServerInfo", "ServerInfoCapabilities", "ServerInfoPaths",
         "SessionActive", "SessionForkBoundaryBefore", "SessionForkBoundaryThrough", "SessionInboxCompaction", "SessionInboxCompactionTime",
         "SessionInboxMove", "SessionInboxMovePayload", "SessionInboxMoveTime", "SessionInboxSynthetic", "SessionInboxSyntheticPayload",
@@ -290,6 +290,7 @@ public sealed class RecordReaderPolicyTests(PinnedBinding pinned)
     ];
 
     private static string[] AnswerCallSites() => [
+        "ConfigModelCost.Cache", "ConfigModelCost.Tier",
         "JobCodeMode.Progress", "JobCodeMode.Time", "JobImage.Progress", "JobImage.Time", "JobShell.Progress", "JobShell.Time",
         "JobSubagent.Progress", "JobSubagent.Time", "JobVideo.Progress", "JobVideo.Time", "PromptAgentAttachment.Mention",
         "PromptSkillAttachment.Mention", "ServerInfo.Capabilities", "ServerInfo.Paths", "SessionInboxCompaction.Time",

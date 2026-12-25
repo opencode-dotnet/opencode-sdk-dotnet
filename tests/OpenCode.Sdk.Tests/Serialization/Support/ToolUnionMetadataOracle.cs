@@ -72,6 +72,7 @@ internal sealed class ToolUnionMetadataOracle<TUnion> : MetadataUnionJsonConvert
         options.Converters.Insert(0, new ToolUnionMetadataOracle<IJobInfo>());
         options.Converters.Insert(0, new ToolUnionMetadataOracle<ISessionInboxInfo>());
         options.Converters.Insert(0, new ToolUnionMetadataOracle<ISessionForkBoundary>());
+        options.Converters.Insert(0, new PriceMetadataOracle());
         return new OpenCodeJsonContext(options);
     }
 

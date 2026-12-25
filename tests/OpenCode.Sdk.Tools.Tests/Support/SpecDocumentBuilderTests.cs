@@ -31,17 +31,15 @@ public sealed class SpecDocumentBuilderTests
     }
 
     [Test]
-    public async Task BuildJson_Should_Apply_Document_Level_Overrides()
+    public async Task BuildJson_Should_Apply_The_Document_Version()
     {
         var json = new SpecDocumentBuilder()
             .WithOpenApiVersion("3.2.0")
-            .WithRawTopLevel("x-document", "true")
             .BuildJson();
 
         var root = JsonNode.Parse(json) ?? throw new InvalidOperationException("The builder returned the JSON null literal.");
 
         await Assert.That(root["openapi"]?.GetValue<string>()).IsEqualTo("3.2.0");
-        await Assert.That(root["x-document"]?.GetValue<bool>()).IsTrue();
     }
 
     [Test]

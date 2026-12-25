@@ -8,10 +8,11 @@ namespace OpenCode.Sdk.Tools.Generator.Emission;
 
 internal static class StructuralUnionConverterEmitter
 {
-    internal static GeneratedSource EmitConverter(StructuralUnionModelPlan union, string relativePath, GeneratedNamespacePlan namespaces)
+    internal static GeneratedSource EmitConverter(StructuralUnionModelPlan union, string relativePath, GeneratedNamespacePlan namespaces,
+        IReadOnlySet<string> readers)
     {
         var declaration = ConverterSyntax.Declaration(ConverterNamePolicy.Of(union.Name),
-            TypeSyntaxEmitter.EmitNamed(union.Name), ConverterMembers(union), default);
+            TypeSyntaxEmitter.EmitNamed(union.Name), ConverterMembers(union, readers), default);
         var unit = EmissionSyntax.CompilationUnit(
             namespaces.Internal,
             [
@@ -24,10 +25,16 @@ internal static class StructuralUnionConverterEmitter
         return EmissionSyntax.CreateSource(relativePath, unit);
     }
 
-    private static IEnumerable<MemberDeclarationSyntax> ConverterMembers(StructuralUnionModelPlan union)
+    private static IEnumerable<MemberDeclarationSyntax> ConverterMembers(StructuralUnionModelPlan union, IReadOnlySet<string> readers)
     {
         var firstMatch = union.Arms.Any(static arm => arm.Claim is not null);
-        yield return EmitRead(union);
+        var readerArms = union.Arms.Where(arm => HasReader(arm, readers)).ToArray();
+        foreach (var member in readerArms.Select(EmitReaderArm).Concat<MemberDeclarationSyntax>(readerArms.Select(EmitReaderArmMethod)))
+        {
+            yield return member;
+        }
+
+        yield return EmitRead(union, readers);
         yield return EmitWrite(union);
         if (firstMatch)
         {
@@ -44,12 +51,12 @@ internal static class StructuralUnionConverterEmitter
         yield return EmitReadUnknown(union);
     }
 
-    private static MethodDeclarationSyntax EmitRead(StructuralUnionModelPlan union)
+    private static MethodDeclarationSyntax EmitRead(StructuralUnionModelPlan union, IReadOnlySet<string> readers)
     {
         var claimedTokens = union.Arms.SelectMany(static arm => arm.Tokens).ToHashSet();
         var firstClaimed = union.Arms.FirstOrDefault(static arm => arm.Claim is not null);
         var arms = union
-            .Arms.SelectMany(arm => ArmTokenArms(union, arm, firstClaimed))
+            .Arms.SelectMany(arm => ArmTokenArms(union, arm, firstClaimed, readers))
             .Concat(Enum
                 .GetValues<JsonTokenType>()
                 .Where(token => !claimedTokens.Contains(token))
@@ -174,19 +181,48 @@ internal static class StructuralUnionConverterEmitter
     /// object token route it once, from the first of them, to the first-match read.
     /// </summary>
     private static IEnumerable<SwitchExpressionArmSyntax> ArmTokenArms(StructuralUnionModelPlan union, StructuralUnionArmPlan arm,
-        StructuralUnionArmPlan? firstClaimed)
+        StructuralUnionArmPlan? firstClaimed, IReadOnlySet<string> readers)
     {
         if (arm.Claim is null)
         {
             return arm.Tokens.Select(token => TokenArm(token, EmissionSyntax.Invocation(
                 EmissionSyntax.MemberAccess(TypeSyntaxEmitter.EmitNamed(union.Name), $"From{arm.Name}"),
-                SyntaxFactory.Argument(EmitReadValue(arm.Type)))));
+                SyntaxFactory.Argument(HasReader(arm, readers) ? EmitReaderArmRead(arm) : EmitReadValue(arm.Type)))));
         }
 
         return ReferenceEquals(arm, firstClaimed)
             ? [TokenArm(JsonTokenType.StartObject, EmissionSyntax.Invocation(SyntaxFactory.IdentifierName("ReadObject"), ReaderArgument()))]
             : [];
     }
+
+    private static bool HasReader(StructuralUnionArmPlan arm, IReadOnlySet<string> readers) =>
+        arm.Claim is null && TypeReferenceNamePolicy.HeldName(arm.Type) is { } name && readers.Contains(name);
+
+    /// <summary>The field that reads one arm through the generated reader of its record; the arm itself reports a refusal as the metadata does.</summary>
+    private static FieldDeclarationSyntax EmitReaderArm(StructuralUnionArmPlan arm)
+    {
+        var type = TypeSyntaxEmitter.Generic("UnionArm", TypeSyntaxEmitter.Emit(arm.Type));
+        return SyntaxFactory
+            .FieldDeclaration(SyntaxFactory.VariableDeclaration(type, SyntaxFactory.SingletonSeparatedList(SyntaxFactory
+                .VariableDeclarator(arm.Name + "Arm")
+                .WithInitializer(SyntaxFactory.EqualsValueClause(EmissionSyntax.Invocation(EmissionSyntax.MemberAccess(type, "Of"), SyntaxFactory.Argument(SyntaxFactory.IdentifierName("Read" + arm.Name))))))))
+            .WithModifiers(SyntaxFactory.TokenList(SyntaxFactory.Token(SyntaxKind.PrivateKeyword), SyntaxFactory.Token(SyntaxKind.StaticKeyword),
+                SyntaxFactory.Token(SyntaxKind.ReadOnlyKeyword)));
+    }
+
+    /// <summary>A method and no lambda: the compiler does not cache a delegate inside a field initializer, so each list would allocate one.</summary>
+    private static MethodDeclarationSyntax EmitReaderArmMethod(StructuralUnionArmPlan arm)
+    {
+        var method = ConverterSyntax.Read(TypeSyntaxEmitter.Emit(arm.Type), SyntaxFactory.Block(SyntaxFactory.ReturnStatement(RecordMemberReaderEmitter.RecordRead(arm.Type))), []);
+        return method.WithIdentifier(SyntaxFactory.Identifier("Read" + arm.Name))
+            .WithModifiers(SyntaxFactory.TokenList(SyntaxFactory.Token(SyntaxKind.PrivateKeyword), SyntaxFactory.Token(SyntaxKind.StaticKeyword)))
+            .WithParameterList(method.ParameterList.WithParameters(method.ParameterList.Parameters.RemoveAt(1)));
+    }
+
+    private static BinaryExpressionSyntax EmitReaderArmRead(StructuralUnionArmPlan arm) => SyntaxFactory.BinaryExpression(
+        SyntaxKind.CoalesceExpression,
+        EmissionSyntax.Invocation(EmissionSyntax.MemberAccess(SyntaxFactory.IdentifierName(arm.Name + "Arm"), "Read"), ReaderArgument()),
+        SyntaxFactory.ThrowExpression(EmissionSyntax.JsonException("The structural union arm materialized null.")));
 
     private static SwitchExpressionArmSyntax TokenArm(JsonTokenType token, ExpressionSyntax value) =>
         SyntaxFactory.SwitchExpressionArm(
