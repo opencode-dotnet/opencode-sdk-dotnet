@@ -656,13 +656,10 @@ ready service; a 404 identifies a registered daemon that speaks another protocol
 is a daemon that failed to boot, and anything else is a daemon still starting — and only the
 first becomes a handle. The probe follows no redirects. The doors that discover send the
 credential to the registered origin only, except `FindIncumbentAsync`, which sends it to the
-URL you pass. Discovery uses the environment's default proxy, not a caller's `HttpHandler`, so a
-loopback service behind an environment proxy needs `NO_PROXY` (for example
-`NO_PROXY=127.0.0.1,localhost`), as with opencode's
-own CLI. On .NET Framework the runtime bypasses the proxy for loopback. With a direct
-connection, a registration whose daemon is gone answers null in milliseconds on every operating
-system, including Windows: its refused port answers at once, while a proxy in the way can take
-up to the probe's bound.
+URL you pass. Discovery does not use a caller's `HttpHandler`. It reaches a service on this machine
+directly, even when the environment names a proxy, as opencode's own CLI does; the client that you get
+does the same. A registration whose daemon is gone answers null in milliseconds on every operating
+system, including Windows: its refused port answers at once.
 
 ### What the handle is
 
@@ -925,6 +922,9 @@ await using var server = await OpenCodeServer.EnsureAsync(); // starts it again 
   [configuration failures](errors-and-responses.md#-when-a-local-server-door-fails).
 
 ## 🔌 Supplying a handler
+
+Without a handler of yours, the SDK uses the proxy that the environment or the system names, but never for
+`localhost` or a loopback IP address. To watch local traffic through a proxy, set that proxy on a handler.
 
 Set `HttpHandler` for a proxy or client certificate. The SDK reads it once and never disposes it;
 keep it alive until every client and terminal session using it has ended. Recommended settings:

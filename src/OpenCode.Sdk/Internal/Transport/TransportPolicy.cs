@@ -132,7 +132,10 @@ internal sealed class TransportPolicy : PipelinePolicy, IDisposable
         }
     }
 
-    /// <summary>Creates the real platform handler; internal so tests can observe its sealed policy.</summary>
+    /// <summary>
+    /// Creates the real platform handler, which reaches this machine without the environment's proxy; internal so tests can observe
+    /// its sealed policy.
+    /// </summary>
     internal static HttpMessageHandler CreateOwnedHttpHandler(Uri endpoint)
     {
         ArgumentNullException.ThrowIfNull(endpoint);
@@ -143,6 +146,7 @@ internal sealed class TransportPolicy : PipelinePolicy, IDisposable
         return new HttpClientHandler
         {
             AllowAutoRedirect = false,
+            UseProxy = !endpoint.IsLoopback,
         };
 #endif
     }
@@ -153,6 +157,7 @@ internal sealed class TransportPolicy : PipelinePolicy, IDisposable
         var handler = new SocketsHttpHandler
         {
             AllowAutoRedirect = false,
+            UseProxy = !endpoint.IsLoopback,
             PooledConnectionLifetime = TimeSpan.FromMilliseconds(ConnectionLifetimeMilliseconds),
             PooledConnectionIdleTimeout = TimeSpan.FromMilliseconds(ConnectionIdleMilliseconds),
         };

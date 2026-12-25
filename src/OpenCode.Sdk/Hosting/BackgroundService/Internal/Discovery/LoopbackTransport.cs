@@ -21,6 +21,7 @@ internal sealed class LoopbackTransport(ILoopbackSocketConnector connector) : IS
         var handler = new SocketsHttpHandler
         {
             AllowAutoRedirect = false,
+            UseProxy = !endpoint.IsLoopback,
         };
         if (endpoint.IsLoopback && OperatingSystem.IsWindows())
         {
@@ -32,6 +33,7 @@ internal sealed class LoopbackTransport(ILoopbackSocketConnector connector) : IS
         return new HttpClientHandler
         {
             AllowAutoRedirect = false,
+            UseProxy = !endpoint.IsLoopback,
         };
 #endif
     }

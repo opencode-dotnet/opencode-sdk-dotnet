@@ -19,6 +19,7 @@ namespace OpenCode.Sdk.Internal;
 internal sealed class ClientTerminalWebSocket : ITerminalWebSocket
 {
     private readonly ClientWebSocket _socket;
+    private readonly bool _ownsOptions;
 #if NET
     private readonly HttpMessageInvoker? _invoker;
 #endif
@@ -26,7 +27,7 @@ internal sealed class ClientTerminalWebSocket : ITerminalWebSocket
     private int _disposed;
 
     public ClientTerminalWebSocket(AuthenticationHeaderValue? authorization, HttpMessageHandler? httpHandler)
-        : this(new ClientWebSocket(), authorization, null, httpHandler: httpHandler)
+        : this(authorization, headers: null, onDisposed: null, httpHandler)
     {
     }
 
@@ -34,6 +35,7 @@ internal sealed class ClientTerminalWebSocket : ITerminalWebSocket
         IReadOnlyDictionary<string, string>? headers, Action<ClientWebSocket>? onDisposed, HttpMessageHandler? httpHandler = null)
         : this(new ClientWebSocket(), authorization, headers, onDisposed, httpHandler)
     {
+        _ownsOptions = true;
     }
 
     internal ClientTerminalWebSocket(ClientWebSocket socket, AuthenticationHeaderValue? authorization,
@@ -86,6 +88,12 @@ internal sealed class ClientTerminalWebSocket : ITerminalWebSocket
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(policy);
+
+        if (_ownsOptions && uri.IsLoopback)
+        {
+            // This machine is reached without the environment's proxy, as every other call is.
+            _socket.Options.Proxy = null;
+        }
 
         try
         {
