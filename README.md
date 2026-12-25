@@ -88,8 +88,8 @@ The SDK covers the HTTP API of the tested OpenCode version, except one deprecate
 own clients do not call. [The areas of the API](https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/getting-started.md#-how-the-client-is-organised)
 are listed with their entry points and guides.
 
-- **Typed throughout,** also where OpenCode's API has a union without a discriminator, which common .NET
-  generators got wrong. A call throws a typed exception, or returns the error if you ask for that.
+- **Typed throughout,** also where OpenCode's API has a union without a discriminator. A call throws
+  a typed exception, or returns the error if you ask for that.
 - **Four of the five WebSocket connections:** terminals, persistent terminals, client-hosted MCP and the
   browser tunnel. The tunnel is newer than version 2.2.2; with that version you need a
   [nightly build](https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/getting-started.md#nightly-builds-github-packages). The fifth, for
