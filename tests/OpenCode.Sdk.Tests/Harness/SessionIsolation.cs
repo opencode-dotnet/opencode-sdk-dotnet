@@ -96,5 +96,10 @@ public static class SessionIsolation
         }
 
         _root?.Dispose();
+        if (TestRunRoot.DeleteHeld() is { Count: > 0 } held)
+        {
+            throw new InvalidOperationException(
+                "These run roots of the test session cannot be deleted, so something that a test started still uses them: " + string.Join(", ", held));
+        }
     }
 }

@@ -1,10 +1,11 @@
+using System.Collections.Concurrent;
 using System.IO.Abstractions;
 
 namespace OpenCode.Sdk.Tests.Harness;
 
 /// <summary>
-/// An isolated per-run directory, deleted best-effort on dispose. <see cref="TestRunRootLocation"/>
-/// decides where it lives.
+/// An isolated per-run directory, deleted on dispose, or at the end of the session when a server that is just ending still holds
+/// a file in it. <see cref="TestRunRootLocation"/> decides where it lives.
 /// </summary>
 internal sealed class TestRunRoot : IDisposable
 {
@@ -13,6 +14,8 @@ internal sealed class TestRunRoot : IDisposable
     /// it, and Windows path limits are counted from here.
     /// </summary>
     private const int IdentifierLength = 12;
+
+    private static readonly ConcurrentQueue<TestRunRoot> Held = [];
 
     private readonly IFileSystem _fileSystem;
 
@@ -38,10 +41,15 @@ internal sealed class TestRunRoot : IDisposable
 
     public void Dispose()
     {
-        // Discarded deliberately: a straggling child handle winning the race is the one outcome
-        // this root has no answer for, and retention is harmless where failing a whole test run
-        // over a scratch directory is not. Whatever is left sits outside every repository and the
-        // user profile, where nothing reads it.
-        _ = BestEffortDelete.TryDeleteTree(_fileSystem, Path);
+        if (!BestEffortDelete.TryDeleteTree(_fileSystem, Path))
+        {
+            Held.Enqueue(this);
+        }
     }
+
+    /// <summary>Tries the directories again that could not be deleted. At the end of the session no server holds them any more.</summary>
+    /// <returns>The directories that are still there.</returns>
+    public static IReadOnlyList<string> DeleteHeld() =>
+        [.. Held.Where(static root => root._fileSystem.Directory.Exists(root.Path) && !BestEffortDelete.TryDeleteTree(root._fileSystem, root.Path))
+            .Select(static root => root.Path)];
 }

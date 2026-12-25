@@ -353,6 +353,9 @@ true; the fixture hands the boundary to the child process it starts.
   refused, and the plugin registers nothing in a server whose location is not the repository root.
   Skills directories there are not refused: a checkout under a home that keeps its own skills is
   the usual Linux and macOS layout, and such a server would read them but run nothing from them.
+- **A cleanup that can fail stands in a fixture, an `[After]` hook or a `using`,** not in `Dispose` or `DisposeAsync` of
+  the test class: TUnit drops an exception from there without a word, and the run stays green. A run root that is still in
+  use when its test disposes it is deleted at the end of the session; one that cannot be deleted then fails the run.
 - **An owned process never outlives its fixture.** Teardown ends every process its test started and
   waits for each to be finished before it removes the run root: a server still running under a
   removed root recreates it and keeps running unowned. Finished means the process has closed its
