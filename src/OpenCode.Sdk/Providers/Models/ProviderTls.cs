@@ -5,7 +5,7 @@ using OpenCode.Sdk.Internal;
 
 namespace OpenCode.Sdk.Models;
 /// <summary>
-/// Represents a provider tls value.
+/// Client certificate for a gateway that requires mutual TLS. The values are PEM text, not paths; <c>{file:...}</c> reads a file.
 /// </summary>
 public sealed record ProviderTls
 {

@@ -29,7 +29,7 @@ public sealed record AutomationInfo
     public required string ProjectId { get; init; }
 
     /// <summary>
-    /// Gets the session id value.
+    /// The session that created the automation, if any. Deleting that session does not delete the automation.
     /// </summary>
     [JsonPropertyName("sessionID")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -114,7 +114,7 @@ public sealed record AutomationInfo
     public string? Timeout { get; init; }
 
     /// <summary>
-    /// Gets the running value.
+    /// True while a shell command or a code run is in progress on the server that answered. A run that sends a prompt does not count: it only enqueues the prompt.
     /// </summary>
     [JsonPropertyName("running")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

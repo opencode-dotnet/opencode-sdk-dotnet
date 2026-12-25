@@ -33,14 +33,14 @@ public sealed record IntegrationAttempt
     public required IntegrationAttemptMode Mode { get; init; }
 
     /// <summary>
-    /// Gets the paste value.
+    /// True when an <c>auto</c> attempt also accepts, as its code, the redirect URL that the user copies from the browser.
     /// </summary>
     [JsonPropertyName("paste")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? Paste { get; init; }
 
     /// <summary>
-    /// Gets the notice value.
+    /// A note that the provider wants shown while the user signs in, such as terms that apply.
     /// </summary>
     [JsonPropertyName("notice")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

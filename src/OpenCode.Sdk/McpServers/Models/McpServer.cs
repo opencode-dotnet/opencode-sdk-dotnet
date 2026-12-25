@@ -28,7 +28,7 @@ public sealed record McpServer
     public string? Title { get; init; }
 
     /// <summary>
-    /// Gets the integration id value.
+    /// Set for a remote server that is registered as an OAuth integration. Use it to find that integration: a name can also belong to a provider or a plugin.
     /// </summary>
     [JsonPropertyName("integrationID")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

@@ -16,19 +16,19 @@ public sealed record ArtifactContent
     public required ArtifactInfo Info { get; init; }
 
     /// <summary>
-    /// Gets the files value.
+    /// UTF-8 text files of the artifact, by path: up to 64 KiB each and 256 KiB in all.
     /// </summary>
     [JsonPropertyName("files")]
     public required IReadOnlyDictionary<string, string> Files { get; init; }
 
     /// <summary>
-    /// Gets the omitted value.
+    /// Size in bytes of each file that Files leaves out, by path: a binary file, or one past the limits of Files.
     /// </summary>
     [JsonPropertyName("omitted")]
     public required IReadOnlyDictionary<string, double> Omitted { get; init; }
 
     /// <summary>
-    /// Gets the source value.
+    /// Where the content comes from: <c>live</c> from the provider, or <c>snapshot</c> from the copy that was saved when the artifact was last published.
     /// </summary>
     [JsonPropertyName("source")]
     public required ArtifactContentSource Source { get; init; }

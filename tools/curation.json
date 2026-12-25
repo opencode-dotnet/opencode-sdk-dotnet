@@ -2413,6 +2413,416 @@
           "excerpt": "// - `key` must reference a field defined earlier in the form's field list."
         }
       ]
+    },
+    {
+      "type": "ArtifactInfo",
+      "member": "Visibility",
+      "summary": "Who can open the artifact. Unset for an artifact that was published before its provider declared an audience.",
+      "reason": "Upstream documents this declaration in its schema source, which the OpenAPI projection does not carry.",
+      "sources": [
+        {
+          "location": "packages/schema/src/artifact.ts:96",
+          "excerpt": "  /** Unknown for an artifact published before providers declared their audiences. */"
+        }
+      ]
+    },
+    {
+      "type": "ArtifactContent",
+      "member": "Files",
+      "summary": "UTF-8 text files of the artifact, by path: up to 64 KiB each and 256 KiB in all.",
+      "reason": "Upstream documents this declaration in its schema source, which the OpenAPI projection does not carry.",
+      "sources": [
+        {
+          "location": "packages/schema/src/artifact.ts:104",
+          "excerpt": "  /** UTF-8 text files up to 64 KiB each and 256 KiB in all, by path. */"
+        }
+      ]
+    },
+    {
+      "type": "ArtifactContent",
+      "member": "Omitted",
+      "summary": "Size in bytes of each file that Files leaves out, by path: a binary file, or one past the limits of Files.",
+      "reason": "Upstream documents this declaration in its schema source, which the OpenAPI projection does not carry.",
+      "sources": [
+        {
+          "location": "packages/schema/src/artifact.ts:106",
+          "excerpt": "  /** The byte size of each file left out of `files`: binary, or past those limits. */"
+        }
+      ]
+    },
+    {
+      "type": "ArtifactContent",
+      "member": "Source",
+      "summary": "Where the content comes from: `live` from the provider, or `snapshot` from the copy that was saved when the artifact was last published.",
+      "reason": "Upstream documents this declaration in its schema source, which the OpenAPI projection does not carry.",
+      "sources": [
+        {
+          "location": "packages/schema/src/artifact.ts:108",
+          "excerpt": "  /** `live` from the provider, or `snapshot` from the copy saved when it was last published. */"
+        }
+      ]
+    },
+    {
+      "type": "AutomationInfo",
+      "member": "SessionId",
+      "summary": "The session that created the automation, if any. Deleting that session does not delete the automation.",
+      "reason": "Upstream documents this declaration in its schema source, which the OpenAPI projection does not carry.",
+      "sources": [
+        {
+          "location": "packages/schema/src/automation.ts:143",
+          "excerpt": "  /** The Session that created it, if any. Deleting that Session does not delete the automation. */"
+        }
+      ]
+    },
+    {
+      "type": "AutomationInfo",
+      "member": "Running",
+      "summary": "True while a shell command or a code run is in progress on the server that answered. A run that sends a prompt does not count: it only enqueues the prompt.",
+      "reason": "Upstream documents this declaration in its schema source, which the OpenAPI projection does not carry.",
+      "sources": [
+        {
+          "location": "packages/schema/src/automation.ts:158",
+          "excerpt": "  /** True while a shell command or code run is in progress on the server that answered. Prompt runs only enqueue. */"
+        }
+      ]
+    },
+    {
+      "type": "ConfigProvider",
+      "member": "Compatibility",
+      "summary": "Defaults for every model of this provider. A model's own compatibility overrides single fields.",
+      "reason": "Upstream documents this declaration in its schema source, which the OpenAPI projection does not carry.",
+      "sources": [
+        {
+          "location": "packages/schema/src/config/provider.ts:135",
+          "excerpt": "  // Defaults for every model of this provider; model compatibility overrides individual fields."
+        }
+      ]
+    },
+    {
+      "type": "ProviderInfo",
+      "member": "Compatibility",
+      "summary": "Defaults for every model of this provider. A model's own compatibility overrides single fields.",
+      "reason": "Upstream documents this declaration in its schema source, which the OpenAPI projection does not carry.",
+      "sources": [
+        {
+          "location": "packages/schema/src/provider.ts:127",
+          "excerpt": "  /** Inherited by every model of this provider; model compatibility overrides individual fields. */"
+        }
+      ]
+    },
+    {
+      "type": "ConnectionCredentialInfo",
+      "member": "Method",
+      "summary": "Whether the connection stores a key, an OAuth grant, or a reference to an external source of credentials.",
+      "reason": "Upstream documents this declaration in its schema source, which the OpenAPI projection does not carry.",
+      "sources": [
+        {
+          "location": "packages/schema/src/connection.ts:23",
+          "excerpt": "  /** Whether the connection stores a key, an OAuth grant, or an external credential-source reference. */"
+        }
+      ]
+    },
+    {
+      "type": "FileDiffInfo",
+      "member": "More",
+      "summary": "True on the entry that a folder listing adds for itself, because it stopped before it showed or checked every entry.",
+      "reason": "Upstream documents this declaration in its schema source, which the OpenAPI projection does not carry.",
+      "sources": [
+        {
+          "location": "packages/schema/src/file-diff.ts:12",
+          "excerpt": "  /** Marks the entry a folder listing adds for itself when it stopped before showing or checking every entry. */"
+        }
+      ]
+    },
+    {
+      "type": "IntegrationAttempt",
+      "member": "Paste",
+      "summary": "True when an `auto` attempt also accepts, as its code, the redirect URL that the user copies from the browser.",
+      "reason": "Upstream documents this declaration in its schema source, which the OpenAPI projection does not carry.",
+      "sources": [
+        {
+          "location": "packages/schema/src/integration.ts:108",
+          "excerpt": "  /** An `auto` attempt also accepts the redirect URL pasted from the browser as its `code`. */"
+        }
+      ]
+    },
+    {
+      "type": "IntegrationAttempt",
+      "member": "Notice",
+      "summary": "A note that the provider wants shown while the user signs in, such as terms that apply.",
+      "reason": "Upstream documents this declaration in its schema source, which the OpenAPI projection does not carry.",
+      "sources": [
+        {
+          "location": "packages/schema/src/integration.ts:110",
+          "excerpt": "  /** A note the provider wants shown while the user signs in, such as terms that apply. */"
+        }
+      ]
+    },
+    {
+      "type": "McpServer",
+      "member": "IntegrationId",
+      "summary": "Set for a remote server that is registered as an OAuth integration. Use it to find that integration: a name can also belong to a provider or a plugin.",
+      "reason": "Upstream documents this declaration in its schema source, which the OpenAPI projection does not carry.",
+      "sources": [
+        {
+          "location": "packages/schema/src/mcp.ts:125",
+          "excerpt": "  // Set for remote servers registered as OAuth integrations; lets clients act on the right integration"
+        },
+        {
+          "location": "packages/schema/src/mcp.ts:126",
+          "excerpt": "  // without matching by name, which could collide with provider or plugin integrations."
+        }
+      ]
+    },
+    {
+      "type": "ModelCompatibility",
+      "member": "ReasoningField",
+      "summary": "OpenAI Chat: the field of an assistant message that carries reasoning. Unset uses the field that was streamed, otherwise `reasoning_content`.",
+      "reason": "Upstream documents this declaration in its schema source, which the OpenAPI projection does not carry.",
+      "sources": [
+        {
+          "location": "packages/schema/src/model-compatibility.ts:27",
+          "excerpt": "  /** OpenAI Chat: assistant-message field that carries reasoning. Unset uses the streamed field, else `reasoning_content`. */"
+        }
+      ]
+    },
+    {
+      "type": "ModelCompatibility",
+      "member": "RequireReasoning",
+      "summary": "OpenAI Chat: send the reasoning field on every earlier assistant message, even when it is empty.",
+      "reason": "Upstream documents this declaration in its schema source, which the OpenAPI projection does not carry.",
+      "sources": [
+        {
+          "location": "packages/schema/src/model-compatibility.ts:29",
+          "excerpt": "  /** OpenAI Chat: send the reasoning field on every prior assistant message, even when empty. */"
+        }
+      ]
+    },
+    {
+      "type": "ModelCompatibility",
+      "member": "MaxTokensField",
+      "summary": "OpenAI Chat: the body field for the limit of output tokens. Unset detects it from the provider.",
+      "reason": "Upstream documents this declaration in its schema source, which the OpenAPI projection does not carry.",
+      "sources": [
+        {
+          "location": "packages/schema/src/model-compatibility.ts:31",
+          "excerpt": "  /** OpenAI Chat: body field for the output token limit. Unset detects it from the provider. */"
+        }
+      ]
+    },
+    {
+      "type": "ModelCompatibility",
+      "member": "RequireFinishReason",
+      "summary": "OpenAI Chat: fail a stream that ends without `finish_reason`. Unset means true.",
+      "reason": "Upstream documents this declaration in its schema source, which the OpenAPI projection does not carry.",
+      "sources": [
+        {
+          "location": "packages/schema/src/model-compatibility.ts:33",
+          "excerpt": "  /** OpenAI Chat: fail a stream that ends without `finish_reason`. Defaults to true. */"
+        }
+      ]
+    },
+    {
+      "type": "ModelCompatibility",
+      "member": "RequireAssistantAfterTool",
+      "summary": "OpenAI Chat: insert an assistant message between a tool result and the next user message.",
+      "reason": "Upstream documents this declaration in its schema source, which the OpenAPI projection does not carry.",
+      "sources": [
+        {
+          "location": "packages/schema/src/model-compatibility.ts:35",
+          "excerpt": "  /** OpenAI Chat: insert an assistant message between a tool result and the next user message. */"
+        }
+      ]
+    },
+    {
+      "type": "ModelCompatibility",
+      "member": "SupportsPromptCacheKey",
+      "summary": "OpenAI Chat, OpenAI Responses and Mistral: whether the endpoint accepts `prompt_cache_key`.",
+      "reason": "Upstream documents this declaration in its schema source, which the OpenAPI projection does not carry.",
+      "sources": [
+        {
+          "location": "packages/schema/src/model-compatibility.ts:37",
+          "excerpt": "  /** OpenAI Chat, OpenAI Responses and Mistral: whether the endpoint accepts `prompt_cache_key`. */"
+        }
+      ]
+    },
+    {
+      "type": "ModelCompatibility",
+      "member": "StreamUsage",
+      "summary": "OpenAI Chat: request the token usage in the stream with `stream_options.include_usage`. Unset means true.",
+      "reason": "Upstream documents this declaration in its schema source, which the OpenAPI projection does not carry.",
+      "sources": [
+        {
+          "location": "packages/schema/src/model-compatibility.ts:39",
+          "excerpt": "  /** OpenAI Chat: request usage in the stream with `stream_options.include_usage`. Defaults to true. */"
+        }
+      ]
+    },
+    {
+      "type": "ModelCompatibility",
+      "member": "CacheFormat",
+      "summary": "The syntax of prompt-cache markers that the endpoint accepts, instead of the default of the route. Both formats send `cache_control`; `alibaba` leaves the tool definitions without one.",
+      "reason": "Upstream documents this declaration in its schema source, which the OpenAPI projection does not carry.",
+      "sources": [
+        {
+          "location": "packages/schema/src/model-compatibility.ts:41",
+          "excerpt": "  /** Prompt-cache marker syntax the endpoint accepts. Overrides the route default; both send `cache_control`, and `alibaba` skips tool definitions. */"
+        }
+      ]
+    },
+    {
+      "type": "ModelCompatibility",
+      "member": "RequireSignature",
+      "summary": "Anthropic Messages: drop earlier thinking blocks without a signature instead of sending them with an empty one. Unset detects it from the provider.",
+      "reason": "Upstream documents this declaration in its schema source, which the OpenAPI projection does not carry.",
+      "sources": [
+        {
+          "location": "packages/schema/src/model-compatibility.ts:43",
+          "excerpt": "  /** Anthropic Messages: drop prior thinking blocks without a signature instead of sending them with an empty one. Unset detects from the provider. */"
+        }
+      ]
+    },
+    {
+      "type": "ModelCompatibility",
+      "member": "SupportsThinkingBlockBinding",
+      "summary": "Anthropic Messages and Bedrock Converse: whether the model supports Anthropic's controls for a thinking prefix that does not match. Set, it overrides the detection by model ID.",
+      "reason": "Upstream documents this declaration in its schema source, which the OpenAPI projection does not carry.",
+      "sources": [
+        {
+          "location": "packages/schema/src/model-compatibility.ts:45",
+          "excerpt": "  /** Anthropic Messages and Bedrock Converse: supports Anthropic's thinking-prefix mismatch controls. Overrides model-ID detection. */"
+        }
+      ]
+    },
+    {
+      "type": "ModelCompatibility",
+      "member": "SupportsEffortUpdates",
+      "summary": "Anthropic Messages and OpenAI Responses: whether the effort can change with each message. Set, it overrides the detection by model ID.",
+      "reason": "Upstream documents this declaration in its schema source, which the OpenAPI projection does not carry.",
+      "sources": [
+        {
+          "location": "packages/schema/src/model-compatibility.ts:47",
+          "excerpt": "  /** Anthropic Messages and OpenAI Responses: supports per-message effort updates. Overrides model-ID detection. */"
+        }
+      ]
+    },
+    {
+      "type": "ModelCompatibility",
+      "member": "SupportsSystemUpdates",
+      "summary": "Anthropic Messages: whether the model accepts system messages in the middle of a conversation. Set, it overrides the detection by model ID.",
+      "reason": "Upstream documents this declaration in its schema source, which the OpenAPI projection does not carry.",
+      "sources": [
+        {
+          "location": "packages/schema/src/model-compatibility.ts:49",
+          "excerpt": "  /** Anthropic Messages: accepts system messages mid-conversation. Overrides model-ID detection. */"
+        }
+      ]
+    },
+    {
+      "type": "ModelCompatibility",
+      "member": "MediaInput",
+      "summary": "System One: where the decision host reads media. Unset takes the default of the route.",
+      "reason": "Upstream documents this declaration in its schema source, which the OpenAPI projection does not carry.",
+      "sources": [
+        {
+          "location": "packages/schema/src/model-compatibility.ts:51",
+          "excerpt": "  /** System One: where the decision host reads media. Unset keeps the route default. */"
+        }
+      ]
+    },
+    {
+      "type": "ModelCapabilities",
+      "member": "Freeform",
+      "summary": "Formats of freeform tool input that the selected API offers. Unset or empty means that tools take JSON only.",
+      "reason": "Upstream documents this declaration in its schema source, which the OpenAPI projection does not carry.",
+      "sources": [
+        {
+          "location": "packages/schema/src/model.ts:93",
+          "excerpt": "  /** Freeform tool input formats advertised by the selected API. Absent or empty means JSON tools only. */"
+        }
+      ]
+    },
+    {
+      "type": "ModelCapabilities",
+      "member": "Temperature",
+      "summary": "Whether the model accepts a sampling temperature. Unset means that it is unknown.",
+      "reason": "Upstream documents this declaration in its schema source, which the OpenAPI projection does not carry.",
+      "sources": [
+        {
+          "location": "packages/schema/src/model.ts:97",
+          "excerpt": "  /** Whether the model accepts a sampling temperature. Unknown when unset. */"
+        }
+      ]
+    },
+    {
+      "type": "ModelSpeed",
+      "member": "Base",
+      "summary": "The model of the same provider that runs at the standard speed.",
+      "reason": "Upstream documents this declaration in its schema source, which the OpenAPI projection does not carry.",
+      "sources": [
+        {
+          "location": "packages/schema/src/model.ts:148",
+          "excerpt": "  /** The same provider's model at its standard speed. */"
+        }
+      ]
+    },
+    {
+      "type": "ModelPromotion",
+      "member": "Factor",
+      "summary": "The price now as a share of the regular price: 0.5 is half price, 0 is free.",
+      "reason": "Upstream documents this declaration in its schema source, which the OpenAPI projection does not carry.",
+      "sources": [
+        {
+          "location": "packages/schema/src/model.ts:162",
+          "excerpt": "  /** The price now as a share of the regular price: 0.5 is half price, 0 is free. */"
+        }
+      ]
+    },
+    {
+      "type": "ModelPromotion",
+      "member": "Until",
+      "summary": "The first UTC day, as YYYY-MM-DD, at the regular price again.",
+      "reason": "Upstream documents this declaration in its schema source, which the OpenAPI projection does not carry.",
+      "sources": [
+        {
+          "location": "packages/schema/src/model.ts:164",
+          "excerpt": "  /** The first UTC day (YYYY-MM-DD) at the regular price again. */"
+        }
+      ]
+    },
+    {
+      "type": "ModelInfoExperimental",
+      "member": "DefaultVariant",
+      "summary": "The provider's default effort, when it is one of the variants of this model.",
+      "reason": "Upstream documents this declaration in its schema source, which the OpenAPI projection does not carry.",
+      "sources": [
+        {
+          "location": "packages/schema/src/model.ts:187",
+          "excerpt": "    /** The provider's default effort, when it names one of this model's variants. */"
+        }
+      ]
+    },
+    {
+      "type": "ProviderCache",
+      "summary": "Settings of the prompt cache. Ttl is sent to the provider as given; each provider accepts its own values.",
+      "reason": "Upstream documents this declaration in its schema source, which the OpenAPI projection does not carry.",
+      "sources": [
+        {
+          "location": "packages/schema/src/provider.ts:69",
+          "excerpt": "/** Prompt-cache settings. `ttl` is sent to the provider as given; each provider accepts its own set. */"
+        }
+      ]
+    },
+    {
+      "type": "ProviderTls",
+      "summary": "Client certificate for a gateway that requires mutual TLS. The values are PEM text, not paths; `{file:...}` reads a file.",
+      "reason": "Upstream documents this declaration in its schema source, which the OpenAPI projection does not carry.",
+      "sources": [
+        {
+          "location": "packages/schema/src/provider.ts:82",
+          "excerpt": "/** Client certificate for gateways that require mutual TLS. Values are PEM text; use `{file:...}` to read a file. */"
+        }
+      ]
     }
   ],
   "sessionScopedEvent": {

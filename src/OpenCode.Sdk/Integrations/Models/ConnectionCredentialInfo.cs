@@ -27,7 +27,7 @@ public sealed record ConnectionCredentialInfo : IConnectionInfo
     public required string Label { get; init; }
 
     /// <summary>
-    /// Gets the method value.
+    /// Whether the connection stores a key, an OAuth grant, or a reference to an external source of credentials.
     /// </summary>
     [JsonPropertyName("method")]
     public required ConnectionCredentialInfoMethod Method { get; init; }
