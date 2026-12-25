@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record McpStatusFailed : IMcpStatus
 {
     /// <summary>
-    /// Gets the status value.
+    /// Always <c>failed</c>.
     /// </summary>
     [JsonPropertyName("status")]
     public string Status => "failed";

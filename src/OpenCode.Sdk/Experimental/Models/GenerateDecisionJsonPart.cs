@@ -11,7 +11,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record GenerateDecisionJsonPart : IGenerateDecisionPart
 {
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>json</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "json";

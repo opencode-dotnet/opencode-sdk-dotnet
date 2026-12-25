@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record ToolFileContent : IToolContent
 {
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>file</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "file";

@@ -10,7 +10,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record SessionMessageAssistantReasoning : ISessionMessageAssistantContent
 {
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>reasoning</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "reasoning";

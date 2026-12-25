@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record PromptFileSourceInline : IPromptFileSource
 {
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>inline</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "inline";

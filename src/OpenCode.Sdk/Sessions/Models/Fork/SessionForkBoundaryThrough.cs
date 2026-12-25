@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record SessionForkBoundaryThrough : ISessionForkBoundary
 {
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>through</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "through";

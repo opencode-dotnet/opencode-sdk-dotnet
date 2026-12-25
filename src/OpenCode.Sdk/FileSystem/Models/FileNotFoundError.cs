@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record FileNotFoundError : IOpenCodeError
 {
     /// <summary>
-    /// Gets the tag value.
+    /// Always <c>FileNotFoundError</c>.
     /// </summary>
     [JsonPropertyName("_tag")]
     public string Tag => "FileNotFoundError";

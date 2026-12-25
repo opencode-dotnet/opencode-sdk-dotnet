@@ -10,7 +10,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record AutomationPromptActionInput : IAutomationActionInput
 {
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>prompt</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "prompt";

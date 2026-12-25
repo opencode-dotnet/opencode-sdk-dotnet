@@ -15,7 +15,7 @@ public sealed record IntegrationCommandMethod : IIntegrationMethod
     public required string Id { get; init; }
 
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>command</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "command";

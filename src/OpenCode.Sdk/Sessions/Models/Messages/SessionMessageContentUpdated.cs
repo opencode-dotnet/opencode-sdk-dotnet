@@ -30,7 +30,7 @@ public sealed record SessionMessageContentUpdated : ISessionEventDurable, ISessi
     public IReadOnlyDictionary<string, JsonElement>? Metadata { get; init; }
 
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>session.message.content.updated</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "session.message.content.updated";

@@ -10,7 +10,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record CredentialExternal : ICredentialValue
 {
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>external</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "external";

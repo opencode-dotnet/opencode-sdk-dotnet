@@ -11,7 +11,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record VoiceWebSocketTransport : IVoiceTransport
 {
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>websocket</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "websocket";

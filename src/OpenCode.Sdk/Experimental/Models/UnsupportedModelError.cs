@@ -10,7 +10,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record UnsupportedModelError : IOpenCodeError
 {
     /// <summary>
-    /// Gets the tag value.
+    /// Always <c>UnsupportedModelError</c>.
     /// </summary>
     [JsonPropertyName("_tag")]
     public string Tag => "UnsupportedModelError";

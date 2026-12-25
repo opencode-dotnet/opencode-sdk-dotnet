@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record ProviderCompactionSummary : IProviderCompaction
 {
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>summary</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "summary";

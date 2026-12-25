@@ -10,7 +10,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record McpRemoteConfig : IMcpServerConfig
 {
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>remote</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "remote";

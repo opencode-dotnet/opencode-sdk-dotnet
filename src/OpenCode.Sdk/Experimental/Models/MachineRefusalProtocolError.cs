@@ -10,7 +10,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record MachineRefusalProtocolError : IMachineRefusal
 {
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>protocol-error</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "protocol-error";

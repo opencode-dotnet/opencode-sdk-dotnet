@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record IntegrationCommandAttemptStatusComplete : IIntegrationCommandAttemptStatus
 {
     /// <summary>
-    /// Gets the status value.
+    /// Always <c>complete</c>.
     /// </summary>
     [JsonPropertyName("status")]
     public string Status => "complete";

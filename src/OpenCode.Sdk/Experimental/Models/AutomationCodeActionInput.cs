@@ -11,7 +11,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record AutomationCodeActionInput : IAutomationActionInput
 {
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>code</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "code";

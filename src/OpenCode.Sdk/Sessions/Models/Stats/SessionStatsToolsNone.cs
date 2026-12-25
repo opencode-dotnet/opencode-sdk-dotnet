@@ -10,7 +10,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record SessionStatsToolsNone : ISessionStatsTools
 {
     /// <summary>
-    /// Gets the mode value.
+    /// Always <c>none</c>.
     /// </summary>
     [JsonPropertyName("mode")]
     public string Mode => "none";

@@ -10,7 +10,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record AutomationNotFoundError : IOpenCodeError
 {
     /// <summary>
-    /// Gets the tag value.
+    /// Always <c>AutomationNotFoundError</c>.
     /// </summary>
     [JsonPropertyName("_tag")]
     public string Tag => "AutomationNotFoundError";

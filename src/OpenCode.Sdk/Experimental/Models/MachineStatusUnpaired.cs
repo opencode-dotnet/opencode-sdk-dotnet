@@ -10,7 +10,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record MachineStatusUnpaired : IMachineStatus
 {
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>unpaired</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "unpaired";

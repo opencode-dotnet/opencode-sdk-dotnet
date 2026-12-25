@@ -10,7 +10,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record SessionMessageCompactionCompleted : ISessionMessageCompaction
 {
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>compaction</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "compaction";
@@ -35,7 +35,7 @@ public sealed record SessionMessageCompactionCompleted : ISessionMessageCompacti
     public required SessionMessageCompactionCompletedTime Time { get; init; }
 
     /// <summary>
-    /// Gets the status value.
+    /// Always <c>completed</c>.
     /// </summary>
     [JsonPropertyName("status")]
     public string Status => "completed";

@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record LocationNotFoundError : IOpenCodeError
 {
     /// <summary>
-    /// Gets the tag value.
+    /// Always <c>LocationNotFoundError</c>.
     /// </summary>
     [JsonPropertyName("_tag")]
     public string Tag => "LocationNotFoundError";

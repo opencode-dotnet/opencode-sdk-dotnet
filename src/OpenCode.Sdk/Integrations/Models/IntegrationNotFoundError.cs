@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record IntegrationNotFoundError : IOpenCodeError
 {
     /// <summary>
-    /// Gets the tag value.
+    /// Always <c>IntegrationNotFoundError</c>.
     /// </summary>
     [JsonPropertyName("_tag")]
     public string Tag => "IntegrationNotFoundError";

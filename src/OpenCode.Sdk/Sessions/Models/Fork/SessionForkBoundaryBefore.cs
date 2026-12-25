@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record SessionForkBoundaryBefore : ISessionForkBoundary
 {
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>before</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "before";

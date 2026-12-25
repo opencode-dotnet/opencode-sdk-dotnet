@@ -10,7 +10,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record InstructionEntryValueTooLargeError : IOpenCodeError
 {
     /// <summary>
-    /// Gets the tag value.
+    /// Always <c>InstructionEntryValueTooLargeError</c>.
     /// </summary>
     [JsonPropertyName("_tag")]
     public string Tag => "InstructionEntryValueTooLargeError";

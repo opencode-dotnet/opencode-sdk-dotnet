@@ -12,7 +12,7 @@ namespace OpenCode.Sdk.Models;
 public interface IDurableEnvelope
 {
     /// <summary>
-    /// Gets the aggregate id value.
+    /// ID of what the log belongs to: a session, or a project for <c>worktree.resolved</c>.
     /// </summary>
     [JsonPropertyName("aggregateID")]
     public string AggregateId { get; }

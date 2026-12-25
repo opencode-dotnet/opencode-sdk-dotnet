@@ -10,7 +10,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record SessionMessageToolStateCompleted : ISessionMessageToolState
 {
     /// <summary>
-    /// Gets the status value.
+    /// Always <c>completed</c>.
     /// </summary>
     [JsonPropertyName("status")]
     public string Status => "completed";

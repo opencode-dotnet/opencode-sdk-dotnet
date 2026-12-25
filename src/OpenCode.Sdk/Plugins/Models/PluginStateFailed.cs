@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record PluginStateFailed : IPluginState
 {
     /// <summary>
-    /// Gets the status value.
+    /// Always <c>failed</c>.
     /// </summary>
     [JsonPropertyName("status")]
     public string Status => "failed";

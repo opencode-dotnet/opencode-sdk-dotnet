@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record IntegrationEnvMethod : IIntegrationMethod
 {
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>env</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "env";

@@ -128,6 +128,8 @@ Nightly builds of `master` are on
 - 34 more descriptions say what a name does not: that `ModelPromotion.Factor` 0.5 is half price, that `ProviderTls` takes
   PEM text and not a path, which files `ArtifactContent.Files` leaves out, and for which protocol each switch of
   `ModelCompatibility` counts.
+- The members that every event has say what they are, such as the time and the location. A member that always holds one
+  value, such as the `Type` of an event or the `Tag` of an error, shows that value.
 
 ## [2.2.2] - 2026-12-23
 

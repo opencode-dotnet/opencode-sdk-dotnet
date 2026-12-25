@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record JobShell : IJobInfo
 {
     /// <summary>
-    /// Gets the kind value.
+    /// Always <c>shell</c>.
     /// </summary>
     [JsonPropertyName("kind")]
     public string Kind => "shell";

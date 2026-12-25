@@ -29,7 +29,7 @@ public sealed record SessionMessageAgentSelected : ISessionMessageInfo
     public required SessionMessageAgentSelectedTime Time { get; init; }
 
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>agent-switched</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "agent-switched";

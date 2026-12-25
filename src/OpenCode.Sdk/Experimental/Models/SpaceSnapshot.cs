@@ -10,7 +10,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record SpaceSnapshot : ISpacePage
 {
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>snapshot</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "snapshot";

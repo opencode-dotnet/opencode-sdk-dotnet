@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record FormAlreadySettledError : IOpenCodeError
 {
     /// <summary>
-    /// Gets the tag value.
+    /// Always <c>FormAlreadySettledError</c>.
     /// </summary>
     [JsonPropertyName("_tag")]
     public string Tag => "FormAlreadySettledError";

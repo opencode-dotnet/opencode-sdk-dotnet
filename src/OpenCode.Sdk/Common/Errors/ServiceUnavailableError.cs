@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record ServiceUnavailableError : IOpenCodeError
 {
     /// <summary>
-    /// Gets the tag value.
+    /// Always <c>ServiceUnavailableError</c>.
     /// </summary>
     [JsonPropertyName("_tag")]
     public string Tag => "ServiceUnavailableError";

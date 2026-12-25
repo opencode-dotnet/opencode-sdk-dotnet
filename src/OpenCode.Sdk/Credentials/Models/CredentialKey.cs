@@ -11,7 +11,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record CredentialKey : ICredentialValue
 {
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>key</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "key";

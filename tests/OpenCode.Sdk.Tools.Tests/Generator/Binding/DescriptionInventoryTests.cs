@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.IO.Abstractions;
+using OpenCode.Sdk.Tools.Generator.Binding;
 using OpenCode.Sdk.Tools.Generator.Binding.Models;
 using OpenCode.Sdk.Tools.Tests.Generator.Emission.Support;
 using OpenCode.Sdk.Tools.Tests.Support;
@@ -110,6 +111,8 @@ public sealed class DescriptionInventoryTests(PinnedBinding pinned)
                 .OfType<QueryRequestPlan>().Where(query => query.TypeName == row.Type).SelectMany(static query => query.Properties)
                 .SingleOrDefault(property => !property.IsInherited && property.Kind is not QueryValueKind.RouteTail && property.PropertyName == row.Member)?.Description
             ?? union?.HoistedMembers.SingleOrDefault(property => property.Name == row.Member)?.Description
+            ?? plan.Models.OfType<ObjectModelPlan>().Where(variant => union is not null && DescriptionTargetCatalog.IsVariant(variant, union))
+                .SelectMany(static variant => variant.Properties).FirstOrDefault(property => property.Name == row.Member && property.Description is not null)?.Description
             ?? carrier?.Members.SingleOrDefault(property => property.Name == row.Member)?.Description
             ?? plan.Clients.SingleOrDefault(client => client.Name == row.Type)?.Operations.SingleOrDefault(operation => operation.MethodName == row.Member)?.Description;
     }

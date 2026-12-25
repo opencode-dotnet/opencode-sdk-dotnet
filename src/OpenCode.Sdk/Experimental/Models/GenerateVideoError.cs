@@ -16,7 +16,7 @@ public sealed record GenerateVideoError : IGenerateVideoJob
     public required string Id { get; init; }
 
     /// <summary>
-    /// Gets the status value.
+    /// Always <c>error</c>.
     /// </summary>
     [JsonPropertyName("status")]
     public string Status => "error";

@@ -50,7 +50,7 @@ public sealed record FormBooleanField : IFormField
     public IReadOnlyList<FormWhen>? When { get; init; }
 
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>boolean</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "boolean";

@@ -22,14 +22,20 @@ public interface IEvent
     public string Type { get; }
 
     /// <summary>
-    /// Gets the id value. Every declared variant carries it; the value is null when the payload is an unrecognized variant preserved as UnknownEvent.
+    /// ID of the event. It starts with <c>evt_</c>.
     /// </summary>
+    /// <remarks>
+    /// Every declared variant carries it; an unrecognized variant preserved as UnknownEvent returns null through this interface.
+    /// </remarks>
     [JsonPropertyName("id")]
     public string? Id { get; }
 
     /// <summary>
-    /// Gets the metadata value. Every declared variant carries it; the value is null when the payload is an unrecognized variant preserved as UnknownEvent.
+    /// Data that the publisher of the event added. Unset when it added none.
     /// </summary>
+    /// <remarks>
+    /// Every declared variant carries it; an unrecognized variant preserved as UnknownEvent returns null through this interface. An ordinary optional property may also be absent.
+    /// </remarks>
     [JsonPropertyName("metadata")]
     public IReadOnlyDictionary<string, JsonElement>? Metadata { get; }
 }

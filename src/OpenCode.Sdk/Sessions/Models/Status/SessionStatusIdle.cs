@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record SessionStatusIdle : ISessionStatus
 {
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>idle</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "idle";

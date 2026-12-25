@@ -10,7 +10,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record MachineStatusIncompatible : IMachineStatus
 {
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>incompatible</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "incompatible";

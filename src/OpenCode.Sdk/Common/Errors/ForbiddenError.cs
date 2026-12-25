@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record ForbiddenError : IOpenCodeError
 {
     /// <summary>
-    /// Gets the tag value.
+    /// Always <c>ForbiddenError</c>.
     /// </summary>
     [JsonPropertyName("_tag")]
     public string Tag => "ForbiddenError";

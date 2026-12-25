@@ -50,7 +50,7 @@ public sealed record FormMultiselectField : IFormField
     public IReadOnlyList<FormWhen>? When { get; init; }
 
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>multiselect</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "multiselect";

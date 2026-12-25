@@ -22,9 +22,10 @@ internal static class DescriptionTargetCatalog
 
         foreach (var union in plan.Unions)
         {
-            // An inherited marker is not redeclared, so its documentation belongs to the outer interface.
-            targets.Add(union.Name, union.HoistedMembers.Select(static member => member.Name)
-                .Concat(DeclaresMarker(union) ? [union.MarkerName] : []).ToHashSet(StringComparer.Ordinal));
+            // A row can also name a member that the interface does not have, except a marker: it then documents each variant that has it.
+            targets.Add(union.Name, DeclaredMembers(union).Concat(plan.Models.OfType<ObjectModelPlan>().Where(model => IsVariant(model, union))
+                .SelectMany(static model => model.Properties).Where(property => union.Chain.All(link => link.MarkerWireName != property.WireName))
+                .Select(static property => property.Name)).ToHashSet(StringComparer.Ordinal));
             targets.Add(union.UnknownTypeName, new[] { union.MarkerName, "Payload" }
                 .Concat(union.FixedMarker is { } marker ? [marker.Name] : []).ToHashSet(StringComparer.Ordinal));
         }
@@ -75,6 +76,20 @@ internal static class DescriptionTargetCatalog
         }
 
         return targets;
+    }
+
+    /// <summary>The members of a union's own interface. An inherited marker is not redeclared, so its documentation belongs to the outer interface.</summary>
+    public static IEnumerable<string> DeclaredMembers(UnionPlan union)
+    {
+        ArgumentNullException.ThrowIfNull(union);
+        return union.HoistedMembers.Select(static member => member.Name).Concat(DeclaresMarker(union) ? [union.MarkerName] : []);
+    }
+
+    public static bool IsVariant(ObjectModelPlan model, UnionPlan union)
+    {
+        ArgumentNullException.ThrowIfNull(model);
+        ArgumentNullException.ThrowIfNull(union);
+        return union.PrefixVariant?.TypeName == model.Name || union.Variants.Any(variant => variant.TypeName == model.Name);
     }
 
     /// <summary>The members a model's generated type declares directly, which a description row can name.</summary>

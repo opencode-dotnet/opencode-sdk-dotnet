@@ -206,7 +206,7 @@ public sealed record CreatedEvent : IExampleEvent
     public required double Created { get; init; }
 
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>created</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "created";
@@ -270,7 +270,7 @@ public sealed record DeletedEvent : IExampleEvent
     public required double Created { get; init; }
 
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>deleted</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "deleted";
@@ -433,7 +433,7 @@ public sealed record PhaseEndedEvent : IExamplePhase
     public required double Created { get; init; }
 
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>phase</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "phase";
@@ -445,7 +445,7 @@ public sealed record PhaseEndedEvent : IExamplePhase
     public required PhaseEndedEventDurable Durable { get; init; }
 
     /// <summary>
-    /// Gets the status value.
+    /// Always <c>ended</c>.
     /// </summary>
     [JsonPropertyName("status")]
     public string Status => "ended";
@@ -509,7 +509,7 @@ public sealed record PhaseStartedEvent : IExamplePhase
     public required double Created { get; init; }
 
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>phase</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "phase";
@@ -521,7 +521,7 @@ public sealed record PhaseStartedEvent : IExamplePhase
     public required PhaseStartedEventDurable Durable { get; init; }
 
     /// <summary>
-    /// Gets the status value.
+    /// Always <c>started</c>.
     /// </summary>
     [JsonPropertyName("status")]
     public string Status => "started";

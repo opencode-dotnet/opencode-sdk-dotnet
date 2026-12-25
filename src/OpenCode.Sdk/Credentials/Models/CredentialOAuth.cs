@@ -11,7 +11,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record CredentialOAuth : ICredentialValue
 {
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>oauth</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "oauth";

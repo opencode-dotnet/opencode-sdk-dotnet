@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record JobSubagent : IJobInfo
 {
     /// <summary>
-    /// Gets the kind value.
+    /// Always <c>subagent</c>.
     /// </summary>
     [JsonPropertyName("kind")]
     public string Kind => "subagent";

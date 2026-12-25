@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record McpStatusConnected : IMcpStatus
 {
     /// <summary>
-    /// Gets the status value.
+    /// Always <c>connected</c>.
     /// </summary>
     [JsonPropertyName("status")]
     public string Status => "connected";

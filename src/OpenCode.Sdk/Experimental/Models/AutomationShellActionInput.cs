@@ -10,7 +10,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record AutomationShellActionInput : IAutomationActionInput
 {
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>shell</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "shell";

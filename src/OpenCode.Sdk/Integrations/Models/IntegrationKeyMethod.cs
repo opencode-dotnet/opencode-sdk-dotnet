@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record IntegrationKeyMethod : IIntegrationMethod
 {
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>key</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "key";

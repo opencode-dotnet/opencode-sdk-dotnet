@@ -15,7 +15,7 @@ public sealed record FormExternalField : IFormField
     public required string Key { get; init; }
 
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>external</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "external";

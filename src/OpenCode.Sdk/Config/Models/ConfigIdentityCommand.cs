@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record ConfigIdentityCommand : IConfigInfoIdentities
 {
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>command</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "command";

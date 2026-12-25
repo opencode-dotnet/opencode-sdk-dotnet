@@ -10,7 +10,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record SessionInboxItemCompaction : ISessionInboxItem
 {
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>compaction</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "compaction";

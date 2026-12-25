@@ -9,9 +9,7 @@ namespace OpenCode.Sdk.Models;
 [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat = "https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/experimental.md#opencode001")]
 public sealed record SessionUsageRecordedDurable : IDurableEnvelope
 {
-    /// <summary>
-    /// Gets the aggregate id value.
-    /// </summary>
+    /// <inheritdoc cref="IDurableEnvelope.AggregateId" />
     [JsonPropertyName("aggregateID")]
     public required string AggregateId { get; init; }
 

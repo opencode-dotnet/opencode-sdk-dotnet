@@ -28,7 +28,7 @@ public sealed record SessionInboxCompaction : ISessionInboxInfo
     public required SessionInboxCompactionTime Time { get; init; }
 
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>compaction</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "compaction";

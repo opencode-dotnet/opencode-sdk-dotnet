@@ -27,7 +27,7 @@ public sealed record SessionInboxSynthetic : ISessionInboxInfo
     public required SessionInboxSyntheticTime Time { get; init; }
 
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>synthetic</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "synthetic";

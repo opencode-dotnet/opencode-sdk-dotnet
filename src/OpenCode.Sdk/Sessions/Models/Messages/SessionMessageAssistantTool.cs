@@ -10,7 +10,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record SessionMessageAssistantTool : ISessionMessageAssistantContent
 {
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>tool</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "tool";

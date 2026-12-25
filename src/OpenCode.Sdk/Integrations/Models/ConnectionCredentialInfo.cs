@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record ConnectionCredentialInfo : IConnectionInfo
 {
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>credential</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "credential";

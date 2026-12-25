@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record UnauthorizedError : IOpenCodeError
 {
     /// <summary>
-    /// Gets the tag value.
+    /// Always <c>UnauthorizedError</c>.
     /// </summary>
     [JsonPropertyName("_tag")]
     public string Tag => "UnauthorizedError";

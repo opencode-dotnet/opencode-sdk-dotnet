@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record UnknownError : IOpenCodeError
 {
     /// <summary>
-    /// Gets the tag value.
+    /// Always <c>UnknownError</c>.
     /// </summary>
     [JsonPropertyName("_tag")]
     public string Tag => "UnknownError";

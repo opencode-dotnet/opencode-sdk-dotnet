@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record SkillLoadError : IOpenCodeError
 {
     /// <summary>
-    /// Gets the tag value.
+    /// Always <c>SkillLoadError</c>.
     /// </summary>
     [JsonPropertyName("_tag")]
     public string Tag => "SkillLoadError";

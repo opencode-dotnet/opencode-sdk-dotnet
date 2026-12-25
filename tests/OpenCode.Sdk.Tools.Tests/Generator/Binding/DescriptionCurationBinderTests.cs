@@ -312,6 +312,32 @@ public sealed class DescriptionCurationBinderTests(PinnedBinding pinned)
         await Assert.That(source).Contains("Consume this interface; do not implement it outside tests.");
     }
 
+    /// <summary>A union's row can name a member that its interface does not have: each variant that has it gets the text, unless something describes it already.</summary>
+    [Test]
+    public async Task Bind_Should_Give_A_Unions_Text_To_Each_Variant_That_Has_The_Member()
+    {
+        var curation = pinned.Curation with
+        {
+            Descriptions =
+            [
+                Description("IEvent", "Created", "The shared text."),
+                Description("SessionTextDelta", "Created", "Its own text."),
+            ],
+        };
+        var plan = new BindingTestHost().Bind(pinned.Document, pinned.Selection, curation);
+
+        await Assert.That(Source(plan, "SessionTextEnded")).Contains("/// The shared text.");
+        await Assert.That(Source(plan, "SessionTextDelta")).Contains("/// Its own text.").And.DoesNotContain("The shared text.");
+        await Assert.That(Source(plan, "SessionInfoTime")).DoesNotContain("The shared text.");
+    }
+
+    [Test]
+    public async Task Emit_Should_Show_The_Value_Of_A_Member_That_Has_Only_One()
+    {
+        await Assert.That(Source(pinned.Plan, "SessionTextDelta")).Contains("/// Always <c>session.text.delta</c>.");
+        await Assert.That(Source(pinned.Plan, "UnauthorizedError")).Contains("/// Always <c>UnauthorizedError</c>.");
+    }
+
     private static string Source(EmitPlan plan, string type) => Encoding.UTF8.GetString(ModelEmitter.Emit(plan)
         .Single(source => source.RelativePath.EndsWith("/" + type + ".cs", StringComparison.Ordinal)).Utf8Source.Span);
 }

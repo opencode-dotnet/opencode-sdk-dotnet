@@ -25,7 +25,8 @@ internal static class ModelPropertyEmitter
         var declaration = SyntaxFactory
             .PropertyDeclaration(propertyType, memberName)
             .AddAttributeLists(EmissionSyntax.Attribute("JsonPropertyName", EmissionSyntax.StringArgument(property.WireName)))
-            .WithLeadingTrivia(DocumentationSyntax.Documentation(property.Description ?? GeneratedDisplayName.MemberSummary(memberName)));
+            .WithLeadingTrivia(DocumentationSyntax.MemberDocumentation(Summary(property, marker, memberName), [],
+                summaryIsCurated: property.Description is null));
         if (!property.EmitsOptionalWrapper && ContainsSpecialNumber(property.Type))
         {
             declaration = declaration.AddAttributeLists(EmissionSyntax.Attribute(
@@ -90,6 +91,10 @@ internal static class ModelPropertyEmitter
             .WithAccessorList(EmitAutoAccessors());
         return declaration;
     }
+
+    /// <summary>A literal tag is the whole meaning of its member, so the text shows it.</summary>
+    private static string Summary(ModelPropertyPlan property, ChainMarkerPlan? marker, string memberName) => property.Description
+        ?? (marker is { Prefix: null } ? $"Always `{EmitLiteral(property).Token.ValueText}`." : GeneratedDisplayName.MemberSummary(memberName));
 
     private static AccessorListSyntax EmitAutoAccessors() => SyntaxFactory.AccessorList(SyntaxFactory.List(
     [

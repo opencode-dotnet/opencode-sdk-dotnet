@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record JobVideo : IJobInfo
 {
     /// <summary>
-    /// Gets the kind value.
+    /// Always <c>video</c>.
     /// </summary>
     [JsonPropertyName("kind")]
     public string Kind => "video";

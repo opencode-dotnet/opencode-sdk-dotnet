@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record PluginStateActive : IPluginState
 {
     /// <summary>
-    /// Gets the status value.
+    /// Always <c>active</c>.
     /// </summary>
     [JsonPropertyName("status")]
     public string Status => "active";

@@ -10,7 +10,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record ConfigIdentityOidc : IConfigInfoIdentities
 {
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>oidc</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "oidc";

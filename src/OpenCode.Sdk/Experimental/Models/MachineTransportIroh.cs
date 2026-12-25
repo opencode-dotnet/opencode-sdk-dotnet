@@ -10,7 +10,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record MachineTransportIroh : IMachineTransport
 {
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>iroh</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "iroh";

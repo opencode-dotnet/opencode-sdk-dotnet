@@ -10,7 +10,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record SessionMessageToolStateRunning : ISessionMessageToolState
 {
     /// <summary>
-    /// Gets the status value.
+    /// Always <c>running</c>.
     /// </summary>
     [JsonPropertyName("status")]
     public string Status => "running";

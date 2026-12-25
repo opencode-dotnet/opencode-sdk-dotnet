@@ -202,8 +202,13 @@ Curation may:
   empty summary or reason fails generation. A documentation-only `descriptions` row documents either
   an upstream fact or behaviour the SDK owns. An upstream fact (a unit, sentinel, default, format or
   meaning) cites upstream's explicit declaration as `packages/<path>:<line>` with a verbatim
-  excerpt, proven against the pinned tree; a fact inferred only from upstream's implementation is
-  not curated: it is reported upstream, and stated in the consumer guides where consumers need it.
+  excerpt, proven against the pinned tree. Where upstream declares nothing, a line of its
+  implementation may be the source under two conditions: the cited line alone shows the fact, and the
+  text promises nothing beyond it. The proof sees that the cited line changed or moved; it does not
+  see a change beside the line that makes the text wrong, so such a text states a unit, a prefix, a
+  default or where a value comes from, never what the code around the line guarantees. Any other fact
+  inferred from the implementation is reported upstream, and stated in the consumer guides where
+  consumers need it.
   Behaviour the SDK implements itself, such as the event stream's reconnect contract, cites the
   canon section that owns it as `docs/architecture/<file>.md#<heading>` with a verbatim excerpt from
   that section, proven against the repository. A row may target a generated type, one of its
@@ -213,7 +218,9 @@ Curation may:
   the list is reviewed. A `descriptions` row never changes protocol semantics (ADR-0013). A curated
   interface member's documentation reaches each implementing public property without its own row
   through `<inheritdoc cref>`; different curated documentation from two owners for such a property
-  refuses generation. In a curated summary or remark, a paired single-backtick span denotes inline
+  refuses generation. A row on a union can also name a member that only the variants have: each
+  variant that has it gets the text, unless upstream or a row of its own describes it there. A member
+  that always holds one literal shows that value as its text. In a curated summary or remark, a paired single-backtick span denotes inline
   code and renders as XML `<c>` text; all text remains XML-escaped;
 - place a model in a slice where its name carries no family prefix, through a reason-bearing
   `modelOwners` row; a family's prefixes are its name, its singular, its group key and the

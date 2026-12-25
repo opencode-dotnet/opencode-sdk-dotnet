@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record FormStateCancelled : IFormState
 {
     /// <summary>
-    /// Gets the status value.
+    /// Always <c>cancelled</c>.
     /// </summary>
     [JsonPropertyName("status")]
     public string Status => "cancelled";

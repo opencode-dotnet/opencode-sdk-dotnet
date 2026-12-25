@@ -10,7 +10,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record PushDeviceNotFoundError : IOpenCodeError
 {
     /// <summary>
-    /// Gets the tag value.
+    /// Always <c>PushDeviceNotFoundError</c>.
     /// </summary>
     [JsonPropertyName("_tag")]
     public string Tag => "PushDeviceNotFoundError";

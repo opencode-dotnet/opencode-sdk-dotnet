@@ -27,7 +27,7 @@ public sealed record SessionInboxMove : ISessionInboxInfo
     public required SessionInboxMoveTime Time { get; init; }
 
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>move</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "move";

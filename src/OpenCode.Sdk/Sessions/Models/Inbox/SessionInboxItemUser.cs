@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record SessionInboxItemUser : ISessionInboxItem
 {
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>user</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "user";

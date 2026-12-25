@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record ConfigDirectory : IConfigEntry
 {
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>directory</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "directory";

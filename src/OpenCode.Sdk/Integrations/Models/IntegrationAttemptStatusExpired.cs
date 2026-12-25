@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record IntegrationAttemptStatusExpired : IIntegrationAttemptStatus
 {
     /// <summary>
-    /// Gets the status value.
+    /// Always <c>expired</c>.
     /// </summary>
     [JsonPropertyName("status")]
     public string Status => "expired";
