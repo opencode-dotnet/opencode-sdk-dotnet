@@ -6,7 +6,8 @@ request's `Save`), Deny and Allow always with Allow once in the menu beside it; 
 text questions (radio options and custom text), multiselect questions (checkboxes), numbers and yes or no. A field
 that depends on another answer appears with that answer. A form with a link to open directs you to opencode. A session's page shows
 its conversation with rendered Markdown, streamed answer, one line for each tool call, prompt box, asks and changed files; New session picks a directory.
-While a turn runs, Stop interrupts it with resumption enabled, as in upstream's app. A failed turn keeps its
+While a turn runs, Stop interrupts it with resumption enabled, as in upstream's app. A message that you send
+during a turn waits below the conversation until the agent takes it at its next step. A failed turn keeps its
 reason in the conversation. While the server waits to try again, the page says why and which attempt comes next.
 There is no login, database or settings UI.
 

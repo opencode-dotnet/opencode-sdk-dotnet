@@ -50,7 +50,7 @@
             <p role="alert">Lost the connection to HQ's server. Reload the page to follow this session again.</p>
         }
         <div class="transcript">
-            @foreach (var line in Conversation.Lines)
+            @foreach (var line in Conversation.Lines.Where(static line => !line.Waiting))
             {
                 @if (line.Compaction is { } marker)
                 {
@@ -87,6 +87,10 @@
             {
                 <p class="meta">@reason</p>
             }
+        }
+        @foreach (var line in Conversation.Lines.Where(static line => line.Waiting))
+        {
+            <div class="turn you pending"><span class="sr">You: </span>@line.Text<p class="meta">Waiting for the agent</p></div>
         }
         @if (Conversation.CompactionQueued)
         {
@@ -126,15 +130,12 @@
                 </select>
             </div>
             <label class="sr" for="prompt">Prompt</label>
-            <textarea id="prompt" rows="2" placeholder="Send a prompt to this session" @bind="_prompt" @bind:event="oninput" disabled="@Conversation.Running"></textarea>
+            <textarea id="prompt" rows="2" placeholder="Send a prompt to this session" @bind="_prompt" @bind:event="oninput"></textarea>
             @if (Conversation.Running)
             {
                 <button type="button" @onclick="StopAsync">Stop</button>
             }
-            else
-            {
-                <button type="submit" disabled="@(!Conversation.Ready || string.IsNullOrWhiteSpace(_prompt))">Send</button>
-            }
+            <button type="submit" disabled="@(!Conversation.Ready || string.IsNullOrWhiteSpace(_prompt))">Send</button>
         </form>
     </div>
     <aside class="rail" aria-label="Changed files and terminal">

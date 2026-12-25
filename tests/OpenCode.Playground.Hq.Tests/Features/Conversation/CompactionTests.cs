@@ -28,7 +28,7 @@ public sealed class CompactionTests
     public async Task SessionScreen_Should_Show_A_Running_Compaction_In_Place_Of_Working(bool stored)
     {
         var html = await RenderAsync(stored, new SessionMessageCompactionRunning { Id = "msg_2", Summary = "half a summary", Reason = "manual", Time = new() { Created = 2 } },
-            CompactionStarted("msg_2"));
+            CompactionStarted("msg_2"), Enqueued("msg_4"));
 
         await Assert.That(html).Contains("<p class=\"compaction-divider\" role=\"status\">Compacting</p>");
         await Assert.That(html).DoesNotContain("half a summary").And.DoesNotContain(Working);
@@ -72,7 +72,7 @@ public sealed class CompactionTests
     [Test]
     public async Task SessionScreen_Should_Show_Working_Again_For_The_Prompt_After_An_Unfinished_Compaction()
     {
-        var html = await RenderAsync(stored: false, StoredCompleted("msg_2"), CompactionStarted("msg_2"), Enqueued("msg_4"));
+        var html = await RenderAsync(stored: false, StoredCompleted("msg_2"), CompactionStarted("msg_2"), Enqueued("msg_4"), WaitingMessageTests.Delivered("msg_4"));
 
         await Assert.That(html).Contains("Compacting").And.Contains(Working);
     }

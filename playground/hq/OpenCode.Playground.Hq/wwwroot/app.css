@@ -146,7 +146,7 @@ header.top { position: sticky; top: 0; z-index: 3; display: flex; align-items: c
 .turn.you { padding: var(--s3) var(--s4); background: var(--surface); border-radius: var(--r-block); white-space: pre-wrap; }
 .turn.you.pending { opacity: 0.6; }
 .compaction-divider { text-align: center; color: var(--muted); font-size: var(--t-small); padding: var(--s2) 0; border-block: 1px solid var(--rule); }
-.talk > .compaction { margin: var(--s4) 0 var(--s5); }
+.talk > .compaction, .talk > .turn { margin: var(--s4) 0 var(--s5); }
 .compaction details summary { cursor: pointer; }
 .compaction details .md, .compaction-usage { margin-top: var(--s2); }
 .compaction-usage { color: var(--muted); font-size: var(--t-small); }
