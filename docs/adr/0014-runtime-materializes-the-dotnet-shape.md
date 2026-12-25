@@ -49,8 +49,7 @@ string enums: ADR-0035.
   declared media types remain fail-closed generation inputs, and runtime media dispatch returns only
   when one status can select among several materializers. SSE keeps its protocol-specific media and
   UTF-8 framing rules.
-- Concrete immutable collection types remain a pre-freeze benchmark/design question. Until that
-  evidence exists, public collection surfaces stay `IReadOnly*` without claiming deep immutability.
+- Public collection surfaces are `IReadOnly*` and do not claim deep immutability.
 
 Evidence: internal research, 2026-08-17, "Where does SDK runtime validation stop?" and the
 questions after it on curation, evidence, and null materialization.

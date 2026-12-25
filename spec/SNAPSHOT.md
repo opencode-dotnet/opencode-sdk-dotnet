@@ -70,8 +70,11 @@ its hash and the verdict of each anchor in the receipt's `watchedSources`; verif
 submodule checkout and apply re-pins them, so an upstream change under code that this SDK or a product
 in its family depends on is reviewed before the snapshot moves.
 
-4. Run `generate`; resolve what it reports (wall admits, curation rows) and review the
+4. When upstream's ripgrep moved (`packages/core/src/ripgrep/release.ts`, a watched source), move the
+   version and the digests in `.github/actions/setup-pinned-server/action.yml` and the version in
+   `CONTRIBUTING.md`; otherwise CI tests file search with another ripgrep than the server takes.
+5. Run `generate`; resolve what it reports (wall admits, curation rows) and review the
    regenerated diff. `refresh-spec --verify` reproduces the committed identity
    observationally.
-5. After the refresh merges, run the distributed-build consumer leg as
+6. After the refresh merges, run the distributed-build consumer leg as
    `docs/engineering/quality-gates.md` describes.

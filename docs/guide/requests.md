@@ -472,7 +472,7 @@ null `Model` is normal: the server picks the model at each turn, as
 [Choosing a model](getting-started.md#choosing-a-model) describes.
 
 A new subagent session records the model the call names, else its agent's, else its parent's,
-when one of them is set. If the parent uses an OpenAI model with the `persistent` variant,
+when one of them is set. If the parent's model has the `persistent` variant, whatever its provider,
 the subagent tool drops that variant when inheriting the model. A Code Mode `agent()` child
 keeps it. A command that runs as a subagent records the command's model, else its agent's (the
 command's agent, or the parent's agent when the command names none), else the parent's. A new
