@@ -285,6 +285,9 @@ internal sealed class ConversationScenario : OpenCodeClient
 
         public override Task<SessionResponse> GetAsync(OpenCodeRequestOptions? requestOptions = null, CancellationToken cancellationToken = default) =>
             Task.FromResult(new SessionResponse { Status = 200, Session = Info });
+        public override Task<SessionDiffResponse> GetDiffAsync(SessionDiffRequest? request = null,
+            OpenCodeRequestOptions? requestOptions = null, CancellationToken cancellationToken = default) =>
+            Task.FromResult(new SessionDiffResponse { Status = 200, Diffs = [] });
         public override Task<SessionSwitchModelResponse> SwitchModelAsync(SessionSwitchModelRequest request,
             OpenCodeRequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
         {

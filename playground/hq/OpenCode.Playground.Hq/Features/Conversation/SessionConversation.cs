@@ -1,3 +1,4 @@
+using System.Text.Json;
 using OpenCode.Sdk;
 using OpenCode.Sdk.Models;
 
@@ -20,6 +21,10 @@ internal sealed class SessionConversation(OpenCodeClient client, ILogger<Session
     public IReadOnlyList<ConversationLine> Lines => _lines;
     /// <summary>Gets whether the server runs a turn or a prompt is on its way; each owns its own part.</summary>
     public bool Running => _executing || _sending > 0;
+    /// <summary>Gets whether Working shows: as in upstream's desktop app, it steps aside for a compaction that runs in the current turn.</summary>
+    public bool ShowWorking => Running
+        && _lines.FindLast(static line => line is { Author: "you", Pending: false } or { Compaction.State: CompactionState.Running })
+            is not { Compaction: not null };
     public bool Ready { get; private set; }
     public int EndedTurns { get; private set; }
     public string? LastError { get; private set; }
@@ -308,6 +313,15 @@ internal sealed class SessionConversation(OpenCodeClient client, ILogger<Session
             case SessionTextEnded { Data: var ended }:
                 Append(ended.AssistantMessageId, ended.Ordinal, ended.Text, replace: true);
                 return true;
+            case SessionCompactionStarted started:
+                return ApplyCompaction(new CompactionMarker(
+                    started.Data.InputId ?? FromEvent(started.Id), CompactionState.Running));
+            case SessionCompactionEnded completed:
+                return ApplyCompaction(new CompactionMarker(FromEvent(completed.Id), CompactionState.Completed, completed.Data.Tokens)
+                { Native = HasNativeMessages(completed.Data.Native) }, completed.Data.Text);
+            case SessionCompactionFailed failure:
+                return ApplyCompaction(new CompactionMarker(failure.Data.InputId ?? FromEvent(failure.Id),
+                    CompactionState.Failed, failure.Data.Tokens, failure.Data.Error));
             case SessionExecutionStarted:
                 _executing = true;
                 return true;
@@ -341,6 +355,32 @@ internal sealed class SessionConversation(OpenCodeClient client, ILogger<Session
 
         return index >= 0;
     }
+
+    private bool ApplyCompaction(CompactionMarker marker, string text = "")
+    {
+        // A failure can carry an input ID; an end cannot. Upstream settles or matches only the last compaction.
+        var index = marker.State == CompactionState.Running
+            ? -1 : _lines.FindLastIndex(static line => line.Compaction is not null);
+        if (index >= 0 && _lines[index].Compaction is { State: CompactionState.Running } running)
+        {
+            _lines[index] = (marker with { Id = running.Id }).ToLine(text);
+            return true;
+        }
+
+        if ((index >= 0 && _lines[index] is { Compaction: { } settled } last && last.Text == text && marker.HasSameOutcome(settled))
+            || _lines.Exists(line => line.Compaction?.Id == marker.Id))
+        {
+            return false;
+        }
+
+        _lines.Add(marker.ToLine(text));
+        return true;
+    }
+
+    private static string FromEvent(string id) => id.StartsWith("evt_", StringComparison.Ordinal) ? $"msg_{id[4..]}" : id;
+
+    private static bool HasNativeMessages(IReadOnlyDictionary<string, JsonElement>? native) =>
+        native?.TryGetValue("messages", out var messages) == true && messages.ValueKind != JsonValueKind.Null;
 
     /// <summary>Marks the line of a prompt HQ sent as taken by the server; the line is found by its id.</summary>
     private bool Confirm(string promptId)
@@ -395,6 +435,9 @@ internal sealed class SessionConversation(OpenCodeClient client, ILogger<Session
                     }
 
                     break;
+                case ISessionMessageCompaction compaction when FromStoredCompaction(compaction) is { } line:
+                    stored.Add(line);
+                    break;
             }
         }
 
@@ -415,4 +458,16 @@ internal sealed class SessionConversation(OpenCodeClient client, ILogger<Session
         _executing = active.Active.ContainsKey(SessionId);
         Ready = true;
     }
+
+    private static ConversationLine? FromStoredCompaction(ISessionMessageCompaction message) => message switch
+    {
+        SessionMessageCompactionRunning running =>
+            new CompactionMarker(running.Id, CompactionState.Running).ToLine(running.Summary),
+        SessionMessageCompactionCompleted completed =>
+            new CompactionMarker(completed.Id, CompactionState.Completed, completed.Tokens)
+            { Native = HasNativeMessages(completed.Native) }.ToLine(completed.Summary),
+        SessionMessageCompactionFailed failed =>
+            new CompactionMarker(failed.Id, CompactionState.Failed, failed.Tokens, failed.Error).ToLine(),
+        _ => null,
+    };
 }
