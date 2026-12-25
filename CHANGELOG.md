@@ -80,6 +80,8 @@ Nightly builds of `master` are on
   Until now a compaction that failed left no trace on the page, and leaving the page could cancel the request.
 - HQ now shows Allow always only when the server lists permission targets to save. Deny and Allow once remain
   available on every permission request.
+- HQ answers questions with number and yes or no fields, starts with the default answers, shows a field that depends on
+  another answer only with that answer, and shows the message of the program that asks.
 - HQ's pages no longer scroll sideways on a phone that is 360 pixels wide. On narrow screens the header's
   New session button reads New.
 - **An interrupted call no longer takes a cut answer as complete.** When a call was canceled, ran into its network
