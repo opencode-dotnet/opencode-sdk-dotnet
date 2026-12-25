@@ -1,4 +1,5 @@
 using System.Globalization;
+using OpenCode.Playground.Hq.Tests.Features.Conversation.Support;
 using OpenCode.Playground.Hq.Tests.Features.Sessions.Support;
 using OpenCode.Sdk;
 using OpenCode.Sdk.Models;
@@ -171,6 +172,37 @@ public sealed class SessionBoardTests
         await scenario.StartAsync();
 
         await Assert.That(scenario.SessionCalls.ListRequest?.Archived).IsFalse();
+    }
+
+    [Test]
+    public async Task SessionBoard_Should_Leave_Subagents_Out_Of_The_List_And_Know_Them_For_Their_Asks()
+    {
+        await using var scenario = new BoardScenario();
+        scenario.SessionCalls.Items = [Session(0, "first"), Session(1, "running") with { ParentId = "ses_0" }, Session(2, "new") with { ParentId = "ses_0" }];
+        scenario.SessionCalls.Active = new HashSet<string>(["ses_1"], StringComparer.Ordinal);
+        await scenario.StartAsync();
+        await scenario.SendAsync(new SessionCreated
+        {
+            Id = "created",
+            Created = 3,
+            Durable = new() { AggregateId = "ses_2", Seq = 1, Version = 1 },
+            Data = new() { SessionId = "ses_2", Location = new() { Directory = "new" }, ProjectId = "project", Slug = "new", Version = "1" },
+        });
+
+        await Assert.That(scenario.Board.Sessions.Select(static row => row.Session.Id)).IsEquivalentTo(["ses_0"], CollectionOrdering.Matching);
+        await Assert.That(scenario.Board.Find("ses_1")?.Title).IsEqualTo("running");
+        await Assert.That(scenario.PermissionCalls.Directories).IsEquivalentTo(["running"], CollectionOrdering.Matching);
+    }
+
+    [Test]
+    public async Task SessionBoard_Should_Move_A_Session_Up_When_Its_Turn_Starts()
+    {
+        await using var scenario = new BoardScenario();
+        await scenario.StartAsync();
+        await scenario.SendAsync(ConversationScenario.Started("ses_0"));
+
+        await Assert.That(scenario.Board.Sessions.Select(static row => row.Session.Id))
+            .IsEquivalentTo(["ses_0", "ses_2", "ses_1"], CollectionOrdering.Matching);
     }
 
     [Test]
@@ -502,7 +534,7 @@ public sealed class SessionBoardTests
     public async Task SessionBoard_Should_Seed_Exactly_The_Newest_500()
     {
         await using var scenario = new BoardScenario();
-        scenario.SessionCalls.Items = [.. Enumerable.Range(0, 503).Select(static index => Session(index, "first"))];
+        scenario.SessionCalls.Items = [.. Enumerable.Range(0, 503).Select(static index => Session(index, "first")), Session(503, "first") with { ParentId = "ses_0" }];
         scenario.SessionCalls.Active = scenario.SessionCalls.Items.Select(static item => item.Id).ToHashSet(StringComparer.Ordinal);
         await scenario.StartAsync();
         var expected = Enumerable.Range(3, 500).Reverse().Select(static index => "ses_" + index.ToString(CultureInfo.InvariantCulture));
