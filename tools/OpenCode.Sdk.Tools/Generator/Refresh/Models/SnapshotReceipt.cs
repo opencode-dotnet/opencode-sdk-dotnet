@@ -4,7 +4,7 @@ namespace OpenCode.Sdk.Tools.Generator.Refresh.Models;
 
 /// <summary>
 /// The immutable record of one prepared snapshot candidate (ADR-0020): the exact inputs, hashes,
-/// patches, and invariants a human reviews before apply installs the accepted snapshot.
+/// patches, and invariants a reviewer reads before apply installs the accepted snapshot.
 /// </summary>
 internal sealed record SnapshotReceipt
 {
