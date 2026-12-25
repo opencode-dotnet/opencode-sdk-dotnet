@@ -33,7 +33,9 @@ to the screen's list in `Features/Panel/PanelEntry.cs`.
 
 Install the .NET SDK pinned by [global.json](https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/global.json)
 and put the opencode CLI on `PATH` as [Installation](https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/README.md#-installation) describes.
-No Docker, Aspire CLI or development certificate is needed.
+No Docker or development certificate is needed. Aspire's dashboard and process control come from its own command
+line: where `aspire` is not on your `PATH`, the first build fetches it, about 170 MB, and keeps it in `~/.aspire`.
+A build of the whole solution leaves this project out and does not fetch it.
 
 ```shell
 dotnet run --project "<path-to-clone>/playground/hq/OpenCode.Playground.Hq.AppHost"
