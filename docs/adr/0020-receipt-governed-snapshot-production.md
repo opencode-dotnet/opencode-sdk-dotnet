@@ -20,7 +20,7 @@ payload trees (reported as
 **Restore** patches: ordered, hash-verified source patches run through the exact pinned upstream
 generator. Every patch requires an upstream issue or PR, byte hashes and touched-file preimages, a
 repair predicate, and a retirement predicate; when the unpatched generator's output satisfies the
-repair predicate, the synchronizer refuses the patch and forces an empty-patch retirement refresh. Apply is always a human
+repair predicate, the synchronizer refuses the patch and forces an empty-patch retirement refresh. Apply is always a separate
 act over one reviewed receipt.
 
 Enrichment is forbidden: auth behavior, location headers, fixed ticket values, WebSocket framing,

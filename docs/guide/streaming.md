@@ -571,7 +571,8 @@ boundary rather than something committed against the aggregate, so it sits besid
 under `ISessionLogItem`. It normally arrives as `EventLogSynced`, with its watermark on `Seq`.
 A drifted marker can arrive as `UnknownSessionLogItem`: detect it by `item.Type is "log.synced"`
 and look for the wire `seq` in `Payload`. Handle an absent or unusable value; the unknown carrier
-does not promise a readable watermark. Keep the last `Durable.Seq` you read as the `After` cursor.
+does not promise a readable watermark. Keep the last `Durable.Seq` you read as the `After` cursor,
+or the marker's `Seq` once it has arrived.
 
 The durable members are nullable on the interface because unknown carriers preserve the raw payload
 and materialize no typed member. An unrecognized `type` arrives as `UnknownSessionLogItem` or
@@ -610,7 +611,9 @@ events and ends with one `log.synced` frame, normally typed as `EventLogSynced`.
 the captured aggregate watermark when its `Seq`, or the unknown arm's `Payload` field `seq`, is usable.
 With `Follow = true`, read through any replayed events until that marker arrives; the same stream
 then delivers live events committed after the attachment boundary, from a server that persists
-them. The marker is a transition boundary, not a durable event to save as the next `After` value.
+them. The marker is a transition boundary, not a durable event, but its `Seq` is a valid `After` value:
+the server sends every stored event up to that sequence before the marker, so continuing from there
+misses nothing. When a later event arrives, its `Durable.Seq` is the newer cursor.
 
 > **📎 A note on guarantees**: what the log delivers depends on how the server was started.
 > Persistence is a server option that is off unless the process starting the server turned it on,

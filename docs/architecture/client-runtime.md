@@ -854,9 +854,10 @@ connecting side of upstream's `core/src/machine/link.ts` and answers the message
     consumer need or a change in upstream's first-party shared-feed contract.
 - Durable continuation is requested explicitly through `experimental.session.log`'s `after` parameter, an
   exclusive aggregate sequence read from a durable envelope or from the sync marker. One
-  `log.synced` marker reports the watermark the replay was captured at; it is a boundary rather
-  than a durable event, and under `follow` the events committed while that replay was in flight
-  arrive after it. Sequences are not contiguous, so a gap is ordinary and no count is derived from
+  `log.synced` marker reports the watermark the replay was captured at, and the server sends every
+  stored event up to that watermark before it, so a read that continues from the marker misses none;
+  it is a boundary rather than a durable event, and under `follow` the events committed while that
+  replay was in flight arrive after it. Sequences are not contiguous, so a gap is ordinary and no count is derived from
   two of them. A cursor past the aggregate's tail is accepted rather than refused and then
   suppresses live delivery until the aggregate overtakes it. A cursor belongs to the same aggregate
   and retained database, not to one process lifetime: an embedded host with `events.persist`
