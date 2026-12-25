@@ -9,7 +9,7 @@
     <a class="brand" href="/">OpenCode HQ</a>
     <span class="conn" role="status"><span class="mark @(Board.Connected ? "connected" : "lost")"></span><span class="conn-text">@(Board.Connected ? "Connected" : "Not connected")</span></span>
     <button type="button" aria-expanded="@(Panel.Open ? "true" : "false")" aria-controls="sdk-dock" @onclick="Panel.Toggle"><span><span class="wide">@(Panel.Open ? "Hide " : "Show ")</span>SDK calls</span></button>
-    <a class="button" href="/sessions/new">New session</a>
+    <a class="button" href="/sessions/new"><span>New<span class="wide"> session</span></span></a>
 </header>
 @Body
 </div>
