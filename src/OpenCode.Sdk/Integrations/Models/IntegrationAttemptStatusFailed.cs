@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record IntegrationAttemptStatusFailed : IIntegrationAttemptStatus
 {
     /// <summary>
-    /// Gets the status value.
+    /// Always <c>failed</c>.
     /// </summary>
     [JsonPropertyName("status")]
     public string Status => "failed";

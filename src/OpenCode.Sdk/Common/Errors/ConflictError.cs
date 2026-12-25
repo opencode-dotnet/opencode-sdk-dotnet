@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record ConflictError : IOpenCodeError
 {
     /// <summary>
-    /// Gets the tag value.
+    /// Always <c>ConflictError</c>.
     /// </summary>
     [JsonPropertyName("_tag")]
     public string Tag => "ConflictError";

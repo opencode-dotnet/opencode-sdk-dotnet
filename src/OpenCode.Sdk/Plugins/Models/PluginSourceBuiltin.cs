@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record PluginSourceBuiltin : IPluginSource
 {
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>builtin</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "builtin";

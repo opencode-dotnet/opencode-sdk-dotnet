@@ -11,7 +11,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record AutomationTriggerEvent : IAutomationTrigger
 {
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>event</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "event";

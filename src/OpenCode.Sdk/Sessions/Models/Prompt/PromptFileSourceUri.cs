@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record PromptFileSourceUri : IPromptFileSource
 {
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>uri</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "uri";

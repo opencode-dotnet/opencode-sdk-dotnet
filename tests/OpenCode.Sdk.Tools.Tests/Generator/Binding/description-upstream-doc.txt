@@ -27,3 +27,9 @@ OpenCodeClient.Integrations
 IntegrationsClient
 ShellInfo.File
 McpServer.IntegrationId
+IEvent.Id
+IEvent.Metadata
+IEvent.Created
+IEvent.Location
+IEvent.Durable
+IDurableEnvelope.AggregateId

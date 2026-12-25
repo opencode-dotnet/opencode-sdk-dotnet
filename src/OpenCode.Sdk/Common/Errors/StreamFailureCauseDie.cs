@@ -10,7 +10,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record StreamFailureCauseDie : IStreamFailureCause
 {
     /// <summary>
-    /// Gets the tag value.
+    /// Always <c>Die</c>.
     /// </summary>
     [JsonPropertyName("_tag")]
     public string Tag => "Die";

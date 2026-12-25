@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record ConnectionEnvInfo : IConnectionInfo
 {
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>env</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "env";

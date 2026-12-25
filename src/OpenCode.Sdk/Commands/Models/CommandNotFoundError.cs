@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record CommandNotFoundError : IOpenCodeError
 {
     /// <summary>
-    /// Gets the tag value.
+    /// Always <c>CommandNotFoundError</c>.
     /// </summary>
     [JsonPropertyName("_tag")]
     public string Tag => "CommandNotFoundError";

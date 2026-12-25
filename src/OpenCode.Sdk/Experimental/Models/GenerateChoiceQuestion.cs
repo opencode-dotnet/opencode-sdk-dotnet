@@ -10,7 +10,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record GenerateChoiceQuestion : IGenerateDecisionQuestion
 {
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>choice</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "choice";

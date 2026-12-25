@@ -15,7 +15,7 @@ public sealed record IntegrationOAuthMethod : IIntegrationMethod
     public required string Id { get; init; }
 
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>oauth</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "oauth";

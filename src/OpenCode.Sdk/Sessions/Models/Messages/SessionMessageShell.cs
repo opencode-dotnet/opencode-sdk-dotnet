@@ -29,7 +29,7 @@ public sealed record SessionMessageShell : ISessionMessageInfo
     public required SessionMessageShellTime Time { get; init; }
 
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>shell</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "shell";

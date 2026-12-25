@@ -29,7 +29,7 @@ public sealed record SessionMessageModelSelected : ISessionMessageInfo
     public required SessionMessageModelSelectedTime Time { get; init; }
 
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>model-switched</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "model-switched";

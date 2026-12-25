@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record McpStatusNeedsAuth : IMcpStatus
 {
     /// <summary>
-    /// Gets the status value.
+    /// Always <c>needs_auth</c>.
     /// </summary>
     [JsonPropertyName("status")]
     public string Status => "needs_auth";

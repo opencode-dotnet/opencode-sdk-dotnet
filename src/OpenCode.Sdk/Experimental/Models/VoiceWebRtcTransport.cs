@@ -10,7 +10,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record VoiceWebRtcTransport : IVoiceTransport
 {
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>webrtc</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "webrtc";

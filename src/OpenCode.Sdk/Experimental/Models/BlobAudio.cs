@@ -11,7 +11,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record BlobAudio : IBlobInfo
 {
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>audio</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "audio";

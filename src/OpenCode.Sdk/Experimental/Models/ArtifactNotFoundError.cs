@@ -10,7 +10,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record ArtifactNotFoundError : IOpenCodeError
 {
     /// <summary>
-    /// Gets the tag value.
+    /// Always <c>ArtifactNotFoundError</c>.
     /// </summary>
     [JsonPropertyName("_tag")]
     public string Tag => "ArtifactNotFoundError";

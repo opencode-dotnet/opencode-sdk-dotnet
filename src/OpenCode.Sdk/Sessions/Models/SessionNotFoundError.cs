@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record SessionNotFoundError : IOpenCodeError
 {
     /// <summary>
-    /// Gets the tag value.
+    /// Always <c>SessionNotFoundError</c>.
     /// </summary>
     [JsonPropertyName("_tag")]
     public string Tag => "SessionNotFoundError";

@@ -50,7 +50,7 @@ public sealed record FormIntegerField : IFormField
     public IReadOnlyList<FormWhen>? When { get; init; }
 
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>integer</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "integer";

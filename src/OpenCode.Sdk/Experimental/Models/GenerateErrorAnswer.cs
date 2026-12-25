@@ -10,7 +10,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record GenerateErrorAnswer : IGenerateDecisionAnswer
 {
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>error</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "error";

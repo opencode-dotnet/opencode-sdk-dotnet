@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record MessageNotFoundError : IOpenCodeError
 {
     /// <summary>
-    /// Gets the tag value.
+    /// Always <c>MessageNotFoundError</c>.
     /// </summary>
     [JsonPropertyName("_tag")]
     public string Tag => "MessageNotFoundError";

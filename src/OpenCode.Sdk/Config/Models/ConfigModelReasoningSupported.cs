@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record ConfigModelReasoningSupported : IConfigModelReasoning
 {
     /// <summary>
-    /// Gets the supported value.
+    /// Always <c>true</c>.
     /// </summary>
     [JsonPropertyName("supported")]
     public bool Supported => true;

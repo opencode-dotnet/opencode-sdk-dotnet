@@ -10,7 +10,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record SkillNotFoundError : IOpenCodeError
 {
     /// <summary>
-    /// Gets the tag value.
+    /// Always <c>SkillNotFoundError</c>.
     /// </summary>
     [JsonPropertyName("_tag")]
     public string Tag => "SkillNotFoundError";

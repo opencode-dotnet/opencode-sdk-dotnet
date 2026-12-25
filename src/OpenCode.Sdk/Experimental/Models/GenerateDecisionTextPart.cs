@@ -10,7 +10,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record GenerateDecisionTextPart : IGenerateDecisionPart
 {
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>text</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "text";

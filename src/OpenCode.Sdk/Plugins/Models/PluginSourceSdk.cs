@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record PluginSourceSdk : IPluginSource
 {
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>sdk</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "sdk";

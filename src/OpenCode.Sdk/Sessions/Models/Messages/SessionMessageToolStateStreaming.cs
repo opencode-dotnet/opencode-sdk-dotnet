@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record SessionMessageToolStateStreaming : ISessionMessageToolState
 {
     /// <summary>
-    /// Gets the status value.
+    /// Always <c>streaming</c>.
     /// </summary>
     [JsonPropertyName("status")]
     public string Status => "streaming";

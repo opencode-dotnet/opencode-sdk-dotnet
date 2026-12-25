@@ -10,7 +10,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record MachineInviteReachIroh : IMachineInviteReach
 {
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>iroh</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "iroh";

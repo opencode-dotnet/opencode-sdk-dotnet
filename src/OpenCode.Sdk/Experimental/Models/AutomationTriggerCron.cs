@@ -10,7 +10,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record AutomationTriggerCron : IAutomationTrigger
 {
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>cron</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "cron";

@@ -10,7 +10,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record RpcError : IOpenCodeError
 {
     /// <summary>
-    /// Gets the tag value.
+    /// Always <c>RpcError</c>.
     /// </summary>
     [JsonPropertyName("_tag")]
     public string Tag => "RpcError";

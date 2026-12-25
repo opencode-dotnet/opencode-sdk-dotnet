@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record FormNotFoundError : IOpenCodeError
 {
     /// <summary>
-    /// Gets the tag value.
+    /// Always <c>FormNotFoundError</c>.
     /// </summary>
     [JsonPropertyName("_tag")]
     public string Tag => "FormNotFoundError";

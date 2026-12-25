@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record PermissionNotFoundError : IOpenCodeError
 {
     /// <summary>
-    /// Gets the tag value.
+    /// Always <c>PermissionNotFoundError</c>.
     /// </summary>
     [JsonPropertyName("_tag")]
     public string Tag => "PermissionNotFoundError";

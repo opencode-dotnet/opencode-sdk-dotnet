@@ -29,11 +29,14 @@ internal static partial class DescriptionCurationBinder
             return plan;
         }
 
-        var byType = rows.GroupBy(static row => row.Type, StringComparer.Ordinal)
+        var shared = plan.Unions.SelectMany(union => rows.Where(row => row.Type == union.Name && row.Member is not null
+                && !DescriptionTargetCatalog.DeclaredMembers(union).Contains(row.Member, StringComparer.Ordinal))
+            .Select(row => (Union: union, Row: row))).ToArray();
+        var byType = rows.Except(shared.Select(static pair => pair.Row)).GroupBy(static row => row.Type, StringComparer.Ordinal)
             .ToDictionary(static group => group.Key, static group => group.ToArray(), StringComparer.Ordinal);
         var bound = plan with
         {
-            Models = [.. plan.Models.Select(model => BindModel(model, byType))],
+            Models = [.. plan.Models.Select(model => BindShared(BindModel(model, byType), shared))],
             Unions = [.. plan.Unions.Select(union => union with
             {
                 Documentation = Bind(union.Name, union.Documentation, byType),
@@ -240,6 +243,24 @@ internal static partial class DescriptionCurationBinder
         {
             KindDocumentation = Bind(structural.KindTypeName, structural.KindDocumentation, byType),
         } : documented;
+    }
+
+    /// <summary>Gives a variant the text of a member that its union's interface does not have, unless upstream or a row of its own describes it.</summary>
+    private static ModelPlan BindShared(ModelPlan model, IReadOnlyList<(UnionPlan Union, DescriptionCuration Row)> shared)
+    {
+        if (model is not ObjectModelPlan record)
+        {
+            return model;
+        }
+
+        var silent = record.Properties.Where(property => property.Description is null && !record.Documentation.Members.ContainsKey(property.Name))
+            .Select(static property => property.Name).ToHashSet(StringComparer.Ordinal);
+        var added = shared.Where(pair => silent.Contains(pair.Row.Member!) && DescriptionTargetCatalog.IsVariant(record, pair.Union))
+            .Select(static pair => KeyValuePair.Create(pair.Row.Member!, new DocumentationPlan(pair.Row.Summary!, pair.Row.Remarks)));
+        return record with
+        {
+            Documentation = record.Documentation with { Members = record.Documentation.Members.Concat(added).ToDictionary(StringComparer.Ordinal) },
+        };
     }
 
     private static TypeDocumentationPlan Bind(string name, TypeDocumentationPlan prior,

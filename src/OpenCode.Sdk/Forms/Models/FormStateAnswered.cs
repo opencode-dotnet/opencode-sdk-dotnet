@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record FormStateAnswered : IFormState
 {
     /// <summary>
-    /// Gets the status value.
+    /// Always <c>answered</c>.
     /// </summary>
     [JsonPropertyName("status")]
     public string Status => "answered";

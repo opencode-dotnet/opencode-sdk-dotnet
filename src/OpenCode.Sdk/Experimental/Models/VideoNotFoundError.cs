@@ -10,7 +10,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record VideoNotFoundError : IOpenCodeError
 {
     /// <summary>
-    /// Gets the tag value.
+    /// Always <c>VideoNotFoundError</c>.
     /// </summary>
     [JsonPropertyName("_tag")]
     public string Tag => "VideoNotFoundError";

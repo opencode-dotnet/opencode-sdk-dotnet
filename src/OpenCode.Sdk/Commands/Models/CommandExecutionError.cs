@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record CommandExecutionError : IOpenCodeError
 {
     /// <summary>
-    /// Gets the tag value.
+    /// Always <c>CommandExecutionError</c>.
     /// </summary>
     [JsonPropertyName("_tag")]
     public string Tag => "CommandExecutionError";

@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record ReferenceGitSource : IReferenceSource
 {
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>git</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "git";

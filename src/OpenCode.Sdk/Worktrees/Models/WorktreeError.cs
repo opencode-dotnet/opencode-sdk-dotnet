@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record WorktreeError : IOpenCodeError
 {
     /// <summary>
-    /// Gets the tag value.
+    /// Always <c>WorktreeError</c>.
     /// </summary>
     [JsonPropertyName("_tag")]
     public string Tag => "WorktreeError";

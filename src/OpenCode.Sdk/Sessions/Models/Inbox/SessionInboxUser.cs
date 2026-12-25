@@ -27,7 +27,7 @@ public sealed record SessionInboxUser : ISessionInboxInfo
     public required SessionInboxUserTime Time { get; init; }
 
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>user</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "user";

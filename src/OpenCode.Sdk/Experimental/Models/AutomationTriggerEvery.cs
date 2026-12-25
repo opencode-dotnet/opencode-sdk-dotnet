@@ -10,7 +10,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record AutomationTriggerEvery : IAutomationTrigger
 {
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>every</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "every";

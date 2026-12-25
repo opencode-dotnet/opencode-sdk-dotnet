@@ -29,7 +29,7 @@ public sealed record SessionMessageSystem : ISessionMessageInfo
     public required SessionMessageSystemTime Time { get; init; }
 
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>system</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "system";

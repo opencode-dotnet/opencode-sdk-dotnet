@@ -10,7 +10,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record EventLogSynced : ISessionLogItem
 {
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>log.synced</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "log.synced";

@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record AgentNotFoundError : IOpenCodeError
 {
     /// <summary>
-    /// Gets the tag value.
+    /// Always <c>AgentNotFoundError</c>.
     /// </summary>
     [JsonPropertyName("_tag")]
     public string Tag => "AgentNotFoundError";

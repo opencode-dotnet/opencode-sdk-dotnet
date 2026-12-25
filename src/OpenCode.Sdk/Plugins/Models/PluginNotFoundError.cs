@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record PluginNotFoundError : IOpenCodeError
 {
     /// <summary>
-    /// Gets the tag value.
+    /// Always <c>PluginNotFoundError</c>.
     /// </summary>
     [JsonPropertyName("_tag")]
     public string Tag => "PluginNotFoundError";

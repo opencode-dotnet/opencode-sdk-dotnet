@@ -2823,6 +2823,94 @@
           "excerpt": "/** Client certificate for gateways that require mutual TLS. Values are PEM text; use `{file:...}` to read a file. */"
         }
       ]
+    },
+    {
+      "type": "IEvent",
+      "member": "Id",
+      "summary": "ID of the event. It starts with `evt_`.",
+      "reason": "The schema declares the prefix, and OpenAPI carries it as a pattern only.",
+      "sources": [
+        {
+          "location": "packages/schema/src/event.ts:9",
+          "excerpt": "export const ID = Schema.String.check(Schema.isStartingWith(\"evt_\")).pipe("
+        }
+      ]
+    },
+    {
+      "type": "IEvent",
+      "member": "Metadata",
+      "summary": "Data that the publisher of the event added. Unset when it added none.",
+      "reason": "Upstream describes the member nowhere; the cited line sets it.",
+      "sources": [
+        {
+          "location": "packages/core/src/bus.ts:550",
+          "excerpt": "              ...(options?.metadata ? { metadata: options.metadata } : {}),"
+        }
+      ]
+    },
+    {
+      "type": "IEvent",
+      "member": "Created",
+      "summary": "Time the server made the event, in milliseconds since the Unix epoch.",
+      "reason": "Upstream describes the member nowhere; the cited line sets it from the clock.",
+      "sources": [
+        {
+          "location": "packages/core/src/bus.ts:549",
+          "excerpt": "              created: yield* Clock.currentTimeMillis,"
+        }
+      ]
+    },
+    {
+      "type": "IEvent",
+      "member": "Location",
+      "summary": "The location that the event belongs to. Unset when the server names none, for example for an event that concerns the whole server.",
+      "reason": "Upstream describes the member nowhere; the cited lines show both ways to be unset: a global event, and a publisher that names no location and has none.",
+      "sources": [
+        {
+          "location": "packages/core/src/bus.ts:541",
+          "excerpt": "            const location = options?.global"
+        },
+        {
+          "location": "packages/core/src/bus.ts:543",
+          "excerpt": "              : (options?.location ??"
+        },
+        {
+          "location": "packages/core/src/bus.ts:546",
+          "excerpt": "                  : undefined))"
+        }
+      ]
+    },
+    {
+      "type": "IEvent",
+      "member": "Durable",
+      "summary": "Where the event stands in the log that the server stores. Only a stored event has it.",
+      "reason": "The type of the payload says which events carry the member.",
+      "sources": [
+        {
+          "location": "packages/schema/src/event.ts:77",
+          "excerpt": "  ? PayloadBase<D> & { readonly durable: DurableEnvelope }"
+        },
+        {
+          "location": "packages/schema/src/event.ts:78",
+          "excerpt": "  : PayloadBase<D> & { readonly durable?: never }"
+        }
+      ]
+    },
+    {
+      "type": "IDurableEnvelope",
+      "member": "AggregateId",
+      "summary": "ID of what the log belongs to: a session, or a project for `worktree.resolved`.",
+      "reason": "The event definitions name the member of their data that supplies it.",
+      "sources": [
+        {
+          "location": "packages/schema/src/session-event.ts:35",
+          "excerpt": "    aggregate: \"sessionID\","
+        },
+        {
+          "location": "packages/schema/src/worktree.ts:62",
+          "excerpt": "  durable: { aggregate: \"projectID\", version: 1 },"
+        }
+      ]
     }
   ],
   "sessionScopedEvent": {

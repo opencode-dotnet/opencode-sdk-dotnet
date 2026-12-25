@@ -10,7 +10,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record GeneratePredicateQuestion : IGenerateDecisionQuestion
 {
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>predicate</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "predicate";

@@ -16,7 +16,7 @@ public sealed record GenerateVideoRunning : IGenerateVideoJob
     public required string Id { get; init; }
 
     /// <summary>
-    /// Gets the status value.
+    /// Always <c>running</c>.
     /// </summary>
     [JsonPropertyName("status")]
     public string Status => "running";

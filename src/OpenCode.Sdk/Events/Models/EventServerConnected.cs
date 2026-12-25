@@ -9,28 +9,24 @@ namespace OpenCode.Sdk.Models;
 /// </summary>
 public sealed record EventServerConnected : IEvent
 {
-    /// <summary>
-    /// Gets the id value.
-    /// </summary>
+    /// <inheritdoc cref="IEvent.Id" />
     [JsonPropertyName("id")]
     public required string Id { get; init; }
 
-    /// <summary>
-    /// Gets the metadata value.
-    /// </summary>
+    /// <inheritdoc cref="IEvent.Metadata" />
     [JsonPropertyName("metadata")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyDictionary<string, JsonElement>? Metadata { get; init; }
 
     /// <summary>
-    /// Gets the location value.
+    /// The location that the event belongs to. Unset when the server names none, for example for an event that concerns the whole server.
     /// </summary>
     [JsonPropertyName("location")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public LocationPublicRef? Location { get; init; }
 
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>server.connected</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "server.connected";

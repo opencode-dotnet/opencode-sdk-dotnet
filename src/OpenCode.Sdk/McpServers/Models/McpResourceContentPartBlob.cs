@@ -11,7 +11,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record McpResourceContentPartBlob : IMcpResourceContentPart
 {
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>blob</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "blob";

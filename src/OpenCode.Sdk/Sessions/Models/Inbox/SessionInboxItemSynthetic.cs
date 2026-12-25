@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record SessionInboxItemSynthetic : ISessionInboxItem
 {
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>synthetic</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "synthetic";

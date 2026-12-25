@@ -29,7 +29,7 @@ public sealed record SessionMessageIdle : ISessionMessageInfo
     public required SessionMessageIdleTime Time { get; init; }
 
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>idle</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "idle";

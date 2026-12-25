@@ -29,7 +29,7 @@ public sealed record SessionMessageLocationSwitched : ISessionMessageInfo
     public required SessionMessageLocationSwitchedTime Time { get; init; }
 
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>location-switched</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "location-switched";

@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record SessionBusyError : IOpenCodeError
 {
     /// <summary>
-    /// Gets the tag value.
+    /// Always <c>SessionBusyError</c>.
     /// </summary>
     [JsonPropertyName("_tag")]
     public string Tag => "SessionBusyError";

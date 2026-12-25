@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record ConfigDocument : IConfigEntry
 {
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>document</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "document";

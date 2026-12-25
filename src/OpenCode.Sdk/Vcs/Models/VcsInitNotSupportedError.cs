@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record VcsInitNotSupportedError : IOpenCodeError
 {
     /// <summary>
-    /// Gets the tag value.
+    /// Always <c>VcsInitNotSupportedError</c>.
     /// </summary>
     [JsonPropertyName("_tag")]
     public string Tag => "VcsInitNotSupportedError";

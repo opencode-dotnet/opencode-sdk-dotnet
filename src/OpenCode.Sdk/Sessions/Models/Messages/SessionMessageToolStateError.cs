@@ -10,7 +10,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record SessionMessageToolStateError : ISessionMessageToolState
 {
     /// <summary>
-    /// Gets the status value.
+    /// Always <c>error</c>.
     /// </summary>
     [JsonPropertyName("status")]
     public string Status => "error";

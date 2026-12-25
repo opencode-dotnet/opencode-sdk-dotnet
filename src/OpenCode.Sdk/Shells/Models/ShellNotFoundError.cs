@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record ShellNotFoundError : IOpenCodeError
 {
     /// <summary>
-    /// Gets the tag value.
+    /// Always <c>ShellNotFoundError</c>.
     /// </summary>
     [JsonPropertyName("_tag")]
     public string Tag => "ShellNotFoundError";

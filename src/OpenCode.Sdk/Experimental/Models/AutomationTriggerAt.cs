@@ -10,7 +10,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record AutomationTriggerAt : IAutomationTrigger
 {
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>at</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "at";

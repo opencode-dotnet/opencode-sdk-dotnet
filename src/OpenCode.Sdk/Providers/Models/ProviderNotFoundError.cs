@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record ProviderNotFoundError : IOpenCodeError
 {
     /// <summary>
-    /// Gets the tag value.
+    /// Always <c>ProviderNotFoundError</c>.
     /// </summary>
     [JsonPropertyName("_tag")]
     public string Tag => "ProviderNotFoundError";

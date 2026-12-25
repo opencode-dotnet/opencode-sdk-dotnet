@@ -8,9 +8,7 @@ namespace OpenCode.Sdk.Models;
 /// </summary>
 public sealed record SessionToolFailedDurable : IDurableEnvelope
 {
-    /// <summary>
-    /// Gets the aggregate id value.
-    /// </summary>
+    /// <inheritdoc cref="IDurableEnvelope.AggregateId" />
     [JsonPropertyName("aggregateID")]
     public required string AggregateId { get; init; }
 

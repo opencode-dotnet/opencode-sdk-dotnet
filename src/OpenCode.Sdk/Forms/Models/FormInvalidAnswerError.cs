@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record FormInvalidAnswerError : IOpenCodeError
 {
     /// <summary>
-    /// Gets the tag value.
+    /// Always <c>FormInvalidAnswerError</c>.
     /// </summary>
     [JsonPropertyName("_tag")]
     public string Tag => "FormInvalidAnswerError";

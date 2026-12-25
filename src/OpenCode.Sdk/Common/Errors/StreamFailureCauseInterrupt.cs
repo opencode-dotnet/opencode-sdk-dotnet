@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record StreamFailureCauseInterrupt : IStreamFailureCause
 {
     /// <summary>
-    /// Gets the tag value.
+    /// Always <c>Interrupt</c>.
     /// </summary>
     [JsonPropertyName("_tag")]
     public string Tag => "Interrupt";

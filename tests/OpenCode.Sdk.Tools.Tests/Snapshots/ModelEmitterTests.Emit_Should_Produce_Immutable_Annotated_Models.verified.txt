@@ -10,7 +10,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record BadRequestError : IOpenCodeError
 {
     /// <summary>
-    /// Gets the tag value.
+    /// Always <c>BadRequestError</c>.
     /// </summary>
     [JsonPropertyName("_tag")]
     public string Tag => "BadRequestError";

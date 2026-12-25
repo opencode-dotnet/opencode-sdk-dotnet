@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record InvalidRequestError : IOpenCodeError
 {
     /// <summary>
-    /// Gets the tag value.
+    /// Always <c>InvalidRequestError</c>.
     /// </summary>
     [JsonPropertyName("_tag")]
     public string Tag => "InvalidRequestError";

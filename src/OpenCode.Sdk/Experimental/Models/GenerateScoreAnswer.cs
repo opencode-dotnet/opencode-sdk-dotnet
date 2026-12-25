@@ -10,7 +10,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record GenerateScoreAnswer : IGenerateDecisionAnswer
 {
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>score</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "score";

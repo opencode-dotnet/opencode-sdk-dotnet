@@ -11,7 +11,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record BlobImage : IBlobInfo
 {
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>image</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "image";

@@ -10,7 +10,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record MachineTransportWebsocket : IMachineTransport
 {
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>websocket</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "websocket";

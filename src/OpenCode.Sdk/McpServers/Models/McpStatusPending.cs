@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record McpStatusPending : IMcpStatus
 {
     /// <summary>
-    /// Gets the status value.
+    /// Always <c>pending</c>.
     /// </summary>
     [JsonPropertyName("status")]
     public string Status => "pending";

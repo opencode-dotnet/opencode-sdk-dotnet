@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record ProjectNotFoundError : IOpenCodeError
 {
     /// <summary>
-    /// Gets the tag value.
+    /// Always <c>ProjectNotFoundError</c>.
     /// </summary>
     [JsonPropertyName("_tag")]
     public string Tag => "ProjectNotFoundError";

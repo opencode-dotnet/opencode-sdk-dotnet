@@ -10,7 +10,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record MachineStatusOffline : IMachineStatus
 {
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>offline</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "offline";

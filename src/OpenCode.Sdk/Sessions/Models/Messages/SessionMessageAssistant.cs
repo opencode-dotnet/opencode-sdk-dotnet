@@ -29,7 +29,7 @@ public sealed record SessionMessageAssistant : ISessionMessageInfo
     public required SessionMessageAssistantTime Time { get; init; }
 
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>assistant</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "assistant";

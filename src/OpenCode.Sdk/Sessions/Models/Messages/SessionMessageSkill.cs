@@ -29,7 +29,7 @@ public sealed record SessionMessageSkill : ISessionMessageInfo
     public required SessionMessageSkillTime Time { get; init; }
 
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>skill</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "skill";

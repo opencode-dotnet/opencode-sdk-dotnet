@@ -30,7 +30,7 @@ public sealed record SessionUsageRecorded : ISessionEventDurable, ISessionScoped
     public IReadOnlyDictionary<string, JsonElement>? Metadata { get; init; }
 
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>session.usage.recorded</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "session.usage.recorded";

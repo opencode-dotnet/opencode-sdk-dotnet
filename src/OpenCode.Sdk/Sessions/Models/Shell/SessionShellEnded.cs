@@ -9,39 +9,35 @@ namespace OpenCode.Sdk.Models;
 /// </summary>
 public sealed record SessionShellEnded : ISessionEventDurable, IEvent, ISessionScopedEvent
 {
-    /// <summary>
-    /// Gets the id value.
-    /// </summary>
+    /// <inheritdoc cref="IEvent.Id" />
     [JsonPropertyName("id")]
     public required string Id { get; init; }
 
     /// <summary>
-    /// Gets the created value.
+    /// Time the server made the event, in milliseconds since the Unix epoch.
     /// </summary>
     [JsonPropertyName("created")]
     public required double Created { get; init; }
 
-    /// <summary>
-    /// Gets the metadata value.
-    /// </summary>
+    /// <inheritdoc cref="IEvent.Metadata" />
     [JsonPropertyName("metadata")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyDictionary<string, JsonElement>? Metadata { get; init; }
 
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>session.shell.ended</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "session.shell.ended";
 
     /// <summary>
-    /// Gets the durable value.
+    /// Where the event stands in the log that the server stores. Only a stored event has it.
     /// </summary>
     [JsonPropertyName("durable")]
     public required SessionShellEndedDurable Durable { get; init; }
 
     /// <summary>
-    /// Gets the location value.
+    /// The location that the event belongs to. Unset when the server names none, for example for an event that concerns the whole server.
     /// </summary>
     [JsonPropertyName("location")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

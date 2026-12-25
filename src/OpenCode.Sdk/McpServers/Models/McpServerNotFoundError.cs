@@ -10,7 +10,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record McpServerNotFoundError : IOpenCodeError
 {
     /// <summary>
-    /// Gets the tag value.
+    /// Always <c>McpServerNotFoundError</c>.
     /// </summary>
     [JsonPropertyName("_tag")]
     public string Tag => "McpServerNotFoundError";

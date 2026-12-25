@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record JobCodeMode : IJobInfo
 {
     /// <summary>
-    /// Gets the kind value.
+    /// Always <c>codemode</c>.
     /// </summary>
     [JsonPropertyName("kind")]
     public string Kind => "codemode";

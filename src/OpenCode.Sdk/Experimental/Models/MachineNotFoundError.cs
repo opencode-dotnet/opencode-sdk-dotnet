@@ -10,7 +10,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record MachineNotFoundError : IOpenCodeError
 {
     /// <summary>
-    /// Gets the tag value.
+    /// Always <c>MachineNotFoundError</c>.
     /// </summary>
     [JsonPropertyName("_tag")]
     public string Tag => "MachineNotFoundError";

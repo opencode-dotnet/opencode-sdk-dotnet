@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record SessionStatusRetry : ISessionStatus
 {
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>retry</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "retry";

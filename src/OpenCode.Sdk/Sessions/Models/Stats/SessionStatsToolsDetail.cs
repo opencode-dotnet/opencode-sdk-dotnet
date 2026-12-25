@@ -10,7 +10,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record SessionStatsToolsDetail : ISessionStatsTools
 {
     /// <summary>
-    /// Gets the mode value.
+    /// Always <c>detail</c>.
     /// </summary>
     [JsonPropertyName("mode")]
     public string Mode => "detail";

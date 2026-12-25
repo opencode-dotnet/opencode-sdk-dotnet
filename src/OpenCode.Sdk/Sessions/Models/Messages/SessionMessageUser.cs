@@ -56,7 +56,7 @@ public sealed record SessionMessageUser : ISessionMessageInfo
     public IReadOnlyList<PromptSkillAttachment>? Skills { get; init; }
 
     /// <summary>
-    /// Gets the type value.
+    /// Always <c>user</c>.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type => "user";
