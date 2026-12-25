@@ -683,9 +683,9 @@
 .NET Framework 4.7.2	RealTurnEvent/SubscribeAsync [Fixture=turn-coding]	36039	2
 .NET Framework 4.7.2	RealTurnEvent/SubscribeAsync [Fixture=turn-multi]	46036	2
 .NET Framework 4.7.2	RealTurnEvent/SubscribeAsync [Fixture=turn-short]	37535	2
-.NET Framework 4.7.2	RealTurnEvent/SubscribeSuspendingAsync [Fixture=turn-coding]	41260	2
-.NET Framework 4.7.2	RealTurnEvent/SubscribeSuspendingAsync [Fixture=turn-multi]	51670	2
-.NET Framework 4.7.2	RealTurnEvent/SubscribeSuspendingAsync [Fixture=turn-short]	43050	2
+.NET Framework 4.7.2	RealTurnEvent/SubscribeSuspendingAsync [Fixture=turn-coding]	39785	3
+.NET Framework 4.7.2	RealTurnEvent/SubscribeSuspendingAsync [Fixture=turn-multi]	50400	2
+.NET Framework 4.7.2	RealTurnEvent/SubscribeSuspendingAsync [Fixture=turn-short]	41780	2
 .NET Framework 4.7.2	ResponseEncodingPolicy/Decode [fixture=declared-utf8-deep]	0	2
 .NET Framework 4.7.2	ResponseEncodingPolicy/Decode [fixture=malformed-utf8-deep]	4889	2
 .NET Framework 4.7.2	ResponseEncodingPolicy/Decode [fixture=utf16-bom-deep]	4726	2
@@ -836,7 +836,7 @@
 .NET Framework 4.7.2	StructuralUnion/DeserializeReference [fixture=local-second-claim]	345	2
 .NET Framework 4.7.2	StructuralUnion/DeserializeReference [fixture=text]	112	2
 .NET Framework 4.7.2	StructuralUnion/DeserializeReference [fixture=unclaimed-object]	345	2
-.NET Framework 4.7.2	SubscriptionLifetime/LeaveWhileConnectedAsync	14000	2
+.NET Framework 4.7.2	SubscriptionLifetime/LeaveWhileConnectedAsync	15982	2
 .NET Framework 4.7.2	TerminalWrite/ResizePersistentAsync [message=resize]	1589	2
 .NET Framework 4.7.2	TerminalWrite/SubmitPersistentAsync [message=submit]	1484	2
 .NET Framework 4.7.2	TerminalWrite/SubmitPtyAsync [message=submit]	1484	2
