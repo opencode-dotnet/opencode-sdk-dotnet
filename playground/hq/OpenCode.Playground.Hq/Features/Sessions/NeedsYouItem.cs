@@ -14,6 +14,8 @@ public sealed record NeedsYouItem(string Id, string SessionId, string Title, For
     public string? Action { get; init; }
     /// <summary>Gets the resources awaiting approval.</summary>
     public IReadOnlyList<string> Resources { get; init; } = [];
+    /// <summary>Gets what Allow always would save, as the server sent it; empty when the server offers nothing to save.</summary>
+    public IReadOnlyList<string> Save { get; init; } = [];
     /// <summary>Gets the server's explanation.</summary>
     public string? Message { get; init; }
     /// <summary>Gets the tool input and any proposed edit metadata.</summary>
@@ -60,6 +62,7 @@ public sealed record NeedsYouItem(string Id, string SessionId, string Title, For
         {
             Action = ask.Action,
             Resources = ask.Resources,
+            Save = ask.Save ?? [],
             Message = ask.Message,
             Metadata = ask.Metadata,
         };
@@ -69,6 +72,7 @@ public sealed record NeedsYouItem(string Id, string SessionId, string Title, For
         {
             Action = ask.Action,
             Resources = ask.Resources,
+            Save = ask.Save ?? [],
             Message = ask.Message,
             Metadata = ask.Metadata,
         };

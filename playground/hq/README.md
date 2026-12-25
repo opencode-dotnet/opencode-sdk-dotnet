@@ -1,7 +1,8 @@
 # OpenCode HQ
 
 HQ's first screen lists sessions with live status and a **Needs you** list. Permission asks have
-an upstream-style Deny, Allow always and Allow once choice; question forms can be submitted or dismissed in place on both screens. HQ answers
+the choices of OpenCode's desktop app: Deny and Allow once, or, when the server lists something to save (the
+request's `Save`), Deny and Allow always with Allow once in the menu beside it; question forms can be submitted or dismissed in place on both screens. HQ answers
 text questions (radio options and custom text) and multiselect questions (checkboxes); other field
 kinds direct you to opencode. A session's page shows
 its conversation with rendered Markdown, streamed answer, prompt box, asks and changed files; New session picks a directory.

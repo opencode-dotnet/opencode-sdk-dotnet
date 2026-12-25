@@ -251,6 +251,31 @@ public sealed class SessionBoardTests
     }
 
     [Test]
+    public async Task SessionBoard_Should_Replace_An_Ask_With_The_Latest_Read_Or_Event()
+    {
+        await using var scenario = new BoardScenario();
+        await scenario.StartAsync();
+        const string requestId = "ask_first";
+        const string sessionId = "ses_0";
+
+        await Assert.That(CurrentSave()).IsEmpty();
+
+        await scenario.SendAsync(new PermissionAsked
+        {
+            Id = "asked",
+            Created = 2,
+            Data = new() { Id = requestId, SessionId = sessionId, Action = "edit", Resources = ["file"], Save = ["src/*"] },
+        });
+        await Assert.That(CurrentSave()).IsEquivalentTo(["src/*"], CollectionOrdering.Matching);
+
+        scenario.SessionCalls.Pending = [requestId];
+        await scenario.Board.ResyncAsync(sessionId, CancellationToken.None);
+        await Assert.That(CurrentSave()).IsEmpty();
+
+        IReadOnlyList<string> CurrentSave() => scenario.Board.NeedsYou.Single(static ask => ask.Id == requestId).Save;
+    }
+
+    [Test]
     public async Task SessionBoard_Should_Apply_A_Title_After_An_Untitled_Session_Is_Created()
     {
         await using var scenario = new BoardScenario();
