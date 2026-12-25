@@ -24,7 +24,6 @@ internal sealed class EnsureServiceContext : IAsyncDisposable
     private const int RealDaemonPort = 49374;
     private const int WindowsReleasePort = 28894;
     private const int LegacyWindowsReleasePort = 45278;
-    private const int LogTailLines = 40;
     private static readonly TimeSpan ExitBound = TimeSpan.FromSeconds(15);
     private static readonly TimeProvider Clock = TimeProvider.System;
 
@@ -277,7 +276,7 @@ internal sealed class EnsureServiceContext : IAsyncDisposable
         if (keep)
         {
             Console.WriteLine("Ensure service context retained; run root: " + RunRoot);
-            Console.WriteLine(await DaemonLogTailAsync().ConfigureAwait(false));
+            Console.WriteLine(await _runRoot.ServerLogTailAsync().ConfigureAwait(false));
         }
         else
         {
@@ -293,30 +292,6 @@ internal sealed class EnsureServiceContext : IAsyncDisposable
         && await ServiceRegistrationReader.TryReadAsync(new TestablyServiceFileSystem(_fileSystem), file, CancellationToken.None).ConfigureAwait(false) is { } registration
             ? ProcessMark.TryRead(_fileSystem, registration.ProcessId)
             : null;
-
-    /// <summary>The newest daemon log's final lines, the evidence a failed election leaves.</summary>
-    private async Task<string> DaemonLogTailAsync()
-    {
-        var logDirectory = _fileSystem.Path.Combine(Environment["XDG_DATA_HOME"], "opencode", "log");
-        var newest = _fileSystem.Directory.Exists(logDirectory)
-            ? _fileSystem.Directory.GetFiles(logDirectory, "*.log").OrderByDescending(_fileSystem.File.GetLastWriteTimeUtc).FirstOrDefault()
-            : null;
-        if (newest is null)
-        {
-            return "No daemon log under " + logDirectory;
-        }
-
-        var lines = (await ReadSharedAsync(newest).ConfigureAwait(false)).Split('\n');
-        return "Daemon log tail (" + newest + "):" + System.Environment.NewLine
-            + string.Join(System.Environment.NewLine, lines.Skip(Math.Max(0, lines.Length - LogTailLines)));
-    }
-
-    private async Task<string> ReadSharedAsync(string path)
-    {
-        using var stream = _fileSystem.FileStream.New(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-        using var reader = new StreamReader(stream, Encoding.UTF8);
-        return await reader.ReadToEndAsync().ConfigureAwait(false);
-    }
 
     private static async Task<EnsureServiceContext> CreateAsync(string channelFile, CancellationToken cancellationToken)
     {
