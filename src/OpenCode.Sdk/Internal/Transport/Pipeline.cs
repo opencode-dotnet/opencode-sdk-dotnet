@@ -24,7 +24,7 @@ internal sealed class Pipeline : IDisposable
     private readonly List<IDisposable> _ownedResources = [];
     private bool _disposalStarted;
 
-    internal Pipeline(HttpClient httpClient, bool ownsHttpClient, OpenCodeClientOptions options,
+    internal Pipeline(HttpMessageInvoker httpClient, bool ownsHttpClient, OpenCodeClientOptions options,
         IEventStreamFramer? framer = null, ArrayPool<byte>? bufferPool = null,
         TimeProvider? time = null, HttpMessageHandler? httpHandler = null)
     {

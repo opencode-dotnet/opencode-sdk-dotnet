@@ -28,6 +28,7 @@ public class InfoBenchmarks : IDisposable
     private byte[] _body = [];
     private CannedResponseHandler? _handler;
     private HttpClient? _httpClient;
+    private HttpMessageInvoker? _transport;
     private OpenCodeClient? _client;
     private CannedExchange? _raw;
     private Pipeline? _pipeline;
@@ -50,7 +51,10 @@ public class InfoBenchmarks : IDisposable
         _client = new OpenCodeClient(_httpClient, Options);
         _raw = new CannedExchange(_httpClient, HttpMethod.Get, Options.Endpoint!);
         await _raw.RequireDrainAsync(_body.Length).ConfigureAwait(false);
-        _pipeline = new Pipeline(_httpClient, ownsHttpClient: false, Options);
+
+        // The kind of transport that the SDK makes for itself.
+        _transport = new HttpMessageInvoker(_handler, disposeHandler: false);
+        _pipeline = new Pipeline(_transport, ownsHttpClient: false, Options);
 
         var response = await GetInfoAsync().ConfigureAwait(false);
         if (response.ServerInfo is not { Version: "0.0.0-bench", Pid: 42 })
@@ -97,6 +101,7 @@ public class InfoBenchmarks : IDisposable
         }
 
         _pipeline?.Dispose();
+        _transport?.Dispose();
         _client?.Dispose();
         _httpClient?.Dispose();
         _handler?.Dispose();

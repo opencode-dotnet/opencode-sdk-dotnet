@@ -9,7 +9,7 @@ internal static class PipelineFactory
     public static readonly Uri Endpoint = ContractScenario.Endpoint;
 
     public static Pipeline Create(
-        HttpClient httpClient,
+        HttpMessageInvoker httpClient,
         bool ownsHttpClient = false,
         Uri? endpoint = null,
         string? password = null,

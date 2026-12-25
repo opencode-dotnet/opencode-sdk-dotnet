@@ -30,7 +30,7 @@
 .NET 10.0	EventStream/SubscribeSuspendingAsync [Fixture=idle-x1024]	927766	2
 .NET 10.0	Info/AdaptSuccess [Fixture=info]	1120	2
 .NET 10.0	Info/Deserialize [Fixture=info]	1072	2
-.NET 10.0	Info/ExecuteWithoutAdapterAsync [Fixture=info]	2000	2
+.NET 10.0	Info/ExecuteWithoutAdapterAsync [Fixture=info]	1752	2
 .NET 10.0	Info/GetInfoAsync [Fixture=info]	3080	2
 .NET 10.0	Info/SendRawRequestAsync [Fixture=info]	936	2
 .NET 10.0	MessageGet/AdaptSuccess [Fixture=deep-message]	6792	2
@@ -316,7 +316,7 @@
 .NET 11.0	EventStream/SubscribeSuspendingAsync [Fixture=idle-x1024]	928782	2
 .NET 11.0	Info/AdaptSuccess [Fixture=info]	1120	2
 .NET 11.0	Info/Deserialize [Fixture=info]	1072	2
-.NET 11.0	Info/ExecuteWithoutAdapterAsync [Fixture=info]	1936	2
+.NET 11.0	Info/ExecuteWithoutAdapterAsync [Fixture=info]	1760	2
 .NET 11.0	Info/GetInfoAsync [Fixture=info]	3016	2
 .NET 11.0	Info/SendRawRequestAsync [Fixture=info]	872	2
 .NET 11.0	MessageGet/AdaptSuccess [Fixture=deep-message]	6792	2
@@ -602,7 +602,7 @@
 .NET Framework 4.7.2	EventStream/SubscribeSuspendingAsync [Fixture=idle-x1024]	1066696	2
 .NET Framework 4.7.2	Info/AdaptSuccess [Fixture=info]	1163	2
 .NET Framework 4.7.2	Info/Deserialize [Fixture=info]	1115	2
-.NET Framework 4.7.2	Info/ExecuteWithoutAdapterAsync [Fixture=info]	4301	2
+.NET Framework 4.7.2	Info/ExecuteWithoutAdapterAsync [Fixture=info]	3555	2
 .NET Framework 4.7.2	Info/GetInfoAsync [Fixture=info]	5424	2
 .NET Framework 4.7.2	Info/SendRawRequestAsync [Fixture=info]	2110	2
 .NET Framework 4.7.2	MessageGet/AdaptSuccess [Fixture=deep-message]	6964	2
@@ -681,7 +681,7 @@
 .NET Framework 4.7.2	RealTurnEvent/SubscribeAsync [Fixture=turn-coding]	38539	2
 .NET Framework 4.7.2	RealTurnEvent/SubscribeAsync [Fixture=turn-multi]	48536	2
 .NET Framework 4.7.2	RealTurnEvent/SubscribeAsync [Fixture=turn-short]	40035	2
-.NET Framework 4.7.2	RealTurnEvent/SubscribeSuspendingAsync [Fixture=turn-coding]	44160	2
+.NET Framework 4.7.2	RealTurnEvent/SubscribeSuspendingAsync [Fixture=turn-coding]	44160	3
 .NET Framework 4.7.2	RealTurnEvent/SubscribeSuspendingAsync [Fixture=turn-multi]	54570	2
 .NET Framework 4.7.2	RealTurnEvent/SubscribeSuspendingAsync [Fixture=turn-short]	45950	2
 .NET Framework 4.7.2	ResponseEncodingPolicy/Decode [fixture=declared-utf8-deep]	0	2

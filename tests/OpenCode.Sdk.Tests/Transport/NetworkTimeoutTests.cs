@@ -45,6 +45,15 @@ public sealed class NetworkTimeoutTests
         await scenario.AssertCutExactlyAtAsync(DefaultWindow);
     }
 
+    /// <summary><see cref="HttpClient"/> reports such a failure as a cancellation; the SDK's own transport runs without one.</summary>
+    [Test]
+    public async Task A_Connection_That_The_Window_Breaks_Should_Report_The_Window()
+    {
+        await using var scenario = StartHangingCall(OrdinaryOperation, ClientWindow, callWindow: null, breaksWhenCut: true);
+
+        await scenario.AssertCutExactlyAtAsync(ClientWindow);
+    }
+
     [Test]
     public async Task An_Ordinary_Call_Should_Be_Cut_When_The_Client_Window_Passes()
     {
@@ -301,11 +310,12 @@ public sealed class NetworkTimeoutTests
         await Assert.That(new OpenCodeRequestOptions { NetworkTimeout = value }.NetworkTimeout).IsEqualTo(value);
     }
 
-    private static HangingScenario<TestResponse> StartHangingCall(string operationId, TimeSpan? clientWindow, TimeSpan? callWindow)
+    private static HangingScenario<TestResponse> StartHangingCall(
+        string operationId, TimeSpan? clientWindow, TimeSpan? callWindow, bool breaksWhenCut = false)
     {
         var options = callWindow is null ? null : new OpenCodeRequestOptions { NetworkTimeout = callWindow };
         return new(clientWindow, (pipeline, caller) =>
-            pipeline.ExecuteAsync(operationId, HttpMethod.Get, "/api/info", new RecordingResponseAdapter(), options, caller));
+            pipeline.ExecuteAsync(operationId, HttpMethod.Get, "/api/info", new RecordingResponseAdapter(), options, caller), breaksWhenCut);
     }
 
     private static HangingScenario<ExperimentalGenerateTranscriptionResponse> StartTranscription(
@@ -355,13 +365,14 @@ public sealed class NetworkTimeoutTests
     /// </summary>
     private sealed class HangingScenario<TResponse> : IAsyncDisposable
     {
-        private readonly HoldingHandler _handler = new();
-        private readonly HttpClient _httpClient;
+        private readonly HoldingHandler _handler;
+        private readonly HttpMessageInvoker _httpClient;
         private readonly Pipeline _pipeline;
 
-        public HangingScenario(TimeSpan? clientWindow, Func<Pipeline, CancellationToken, Task<TResponse>> start)
+        public HangingScenario(TimeSpan? clientWindow, Func<Pipeline, CancellationToken, Task<TResponse>> start, bool breaksWhenCut = false)
         {
-            _httpClient = TransportPolicy.CreateHttpClient(_handler);
+            _handler = new HoldingHandler(breaksWhenCut);
+            _httpClient = breaksWhenCut ? new HttpMessageInvoker(_handler, disposeHandler: false) : TransportPolicy.CreateHttpClient(_handler);
             _pipeline = PipelineFactory.Create(_httpClient, networkTimeout: clientWindow, time: Time);
             Call = start(_pipeline, Caller.Token);
         }
@@ -467,9 +478,10 @@ public sealed class NetworkTimeoutTests
 
     /// <summary>
     /// Holds its answer until the test releases one or the exchange is cancelled, as a server busy
-    /// with long work does, and reports the token the exchange was sent under.
+    /// with long work does, and reports the token the exchange was sent under. When it breaks, the
+    /// cancelled exchange fails as a torn connection does.
     /// </summary>
-    private sealed class HoldingHandler : HttpMessageHandler
+    private sealed class HoldingHandler(bool breaksWhenCut = false) : HttpMessageHandler
     {
         private readonly Channel<CancellationToken> _received = Channel.CreateUnbounded<CancellationToken>();
         private readonly Channel<HttpResponseMessage> _answer = Channel.CreateUnbounded<HttpResponseMessage>();
@@ -483,7 +495,14 @@ public sealed class NetworkTimeoutTests
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             _ = _received.Writer.TryWrite(cancellationToken);
-            return await _answer.Reader.ReadAsync(cancellationToken).ConfigureAwait(false);
+            try
+            {
+                return await _answer.Reader.ReadAsync(cancellationToken).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException exception) when (breaksWhenCut)
+            {
+                throw new HttpRequestException("The connection broke.", exception);
+            }
         }
     }
 }

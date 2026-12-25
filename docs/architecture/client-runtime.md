@@ -691,9 +691,10 @@ connecting side of upstream's `core/src/machine/link.ts` and answers the message
   request body is the caller's `Stream`: it is read once from its current position to its end, never
   disposed, rewound, or buffered whole, declares a `Content-Length` only when the stream can seek,
   refuses a second send, and restarts the window with each chunk written, so the upload is bounded
-  by progress as well. The pipeline owns this timer — the owned transport's `HttpClient.Timeout`
-  is infinite so two mechanisms cannot race, and a caller-supplied client's own timeout bounds only
-  its send. A stalled read no token can reach is interrupted by disposing the content.
+  by progress as well. The pipeline owns this timer — the owned transport is an
+  `HttpMessageInvoker`, which has no limit of its own, so two mechanisms cannot race, and a
+  caller-supplied client's own timeout bounds only its send. A connection error after the interruption
+  counts as the interruption, as `HttpClient` has it. A stalled read no token can reach is interrupted by disposing the content.
   `experimental.generate.speech` uses the ordinary window for the send and each buffered body read.
   The SDK returns the audio bytes and content type after reading the whole body.
   An error body returned while opening a stream buffers under the same window; a successful SSE body remains live
