@@ -108,11 +108,14 @@ public sealed class ClientTerminalWebSocketTests
         using var client = new OpenCodeClient(new OpenCodeClientOptions { Endpoint = server.Endpoint, Password = "secret", HttpHandler = handler });
         using var socket = new ClientWebSocket();
         socket.Options.SetRequestHeader("X-Own", "yes");
+        var proxy = new System.Net.WebProxy();
+        socket.Options.Proxy = proxy;
 
         await Assert.That(() => ConnectAsync(client, persistent, () => socket)).Throws<OpenCodeTransportException>();
 
         var upgrade = server.Requests.Single();
         await Assert.That(upgrade.Headers["X-Own"]).IsEqualTo("yes");
+        await Assert.That(socket.Options.Proxy).IsSameReferenceAs(proxy);
         await Assert.That(upgrade.Headers["Authorization"]).IsEqualTo("Basic b3BlbmNvZGU6c2VjcmV0");
         await Assert.That(handler.Requests).IsEmpty();
         await Assert.That(socket.State).IsEqualTo(WebSocketState.Closed);

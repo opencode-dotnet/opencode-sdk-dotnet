@@ -36,6 +36,15 @@ upstream's behaviour. Each one is listed, with its reason, in the section it con
     on a same-origin redirect.
     A caller's handler decides redirects instead: following them matches upstream's fetch, but a
     surfaced 3xx is still refused. Disabling redirects is recommended.
+  - An address on this machine never goes through the environment's proxy: not in the owned transport, not in the
+    discovery probe, and not in a `ClientWebSocket` that the SDK creates (maintainer's decision, 2026-12-25). This
+    machine is what `Uri.IsLoopback` says from the letters of the address, `localhost` or a loopback IP address,
+    without a lookup. Upstream's CLI and desktop do the same: the CLI adds `127.0.0.1,localhost,::1` to `NO_PROXY`
+    when it starts (`packages/cli/src/index.ts:22-33` at the pin), and the desktop's client takes no proxy for such an
+    address (`packages/desktop/crates/opencode-kit/src/client/http.rs:168-192`). Upstream's client library leaves it
+    to its application; the SDK decides for its own connections, because a library does not change
+    its process's environment. .NET Framework skips the proxy for this machine by itself. A caller's `HttpHandler` or
+    `WebSocketFactory` keeps its own proxy.
 - `OpenCodeClientOptions.HttpHandler` is read once at construction. Null keeps the owned transport;
   otherwise every HTTP request and event-stream connection uses it through an SDK-owned
   `HttpClient` with infinite `Timeout`. Disposal releases that wrapper, never the caller's handler.
@@ -1465,8 +1474,7 @@ only the required first-party pid/version evidence. Every owned loopback connect
 handler, disables SYN retransmission (`SIO_TCP_INITIAL_RTO`, the option libuv, Go, and the pinned
 client's own runtime set for loopback), so a refused port is reported at once instead of after the
 retransmissions that would outlast the bound. The probe and the client's owned transport take the
-same proxy decision: the environment proxy with `NO_PROXY` as the only loopback exception, as
-upstream's probe and client do. On .NET Framework, the runtime itself bypasses a proxy for loopback.
+same proxy decision: none for this machine, the environment's for every other address.
 The pipeline's owned handler on .NET Framework keeps Windows' default SYN
 retransmissions, so a refused loopback port reports through the connect bound's "did not answer"
 text, not as a refusal: `HttpClientHandler` has no connect seam, and a refusal check before each

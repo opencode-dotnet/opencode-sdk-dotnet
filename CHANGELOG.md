@@ -60,6 +60,10 @@ Nightly builds of `master` are on
 
 ### 🐛 Fixes
 
+- **A server on your own machine is reached without a proxy.** When `HTTP_PROXY` was set and `NO_PROXY` did not name
+  the machine, calls, event streams, terminals and discovery for `localhost` or `127.0.0.1` went to the proxy, which
+  usually cannot reach your server. Now they go to the server directly, as in opencode's CLI and desktop. Other
+  addresses still use the proxy, and so does a handler or a socket that you supply with a proxy of its own.
 - A new session in HQ follows the server's default model and agent until you pick one. It kept the first default
   that it had read, so a prompt could go to a model that you had not chosen.
 - **An interrupted call no longer takes a cut answer as complete.** When a call was canceled, ran into its network

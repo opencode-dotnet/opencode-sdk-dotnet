@@ -15,7 +15,7 @@ namespace OpenCode.Sdk.ServiceFixture;
 /// &lt;channel&gt; &lt;ledger&gt;</c> ensures the channel's service with the default <c>opencode serve
 /// --service</c> command resolved from this process's PATH, recording every contender in the
 /// ledger; <c>stop-channel &lt;channel&gt;</c> stops the channel's
-/// registered service; <c>idle</c> prints <c>ready</c> and lingers until it is ended;
+/// registered service; <c>call &lt;endpoint&gt;</c> makes one call and opens one terminal there; <c>idle</c> prints <c>ready</c> and lingers until it is ended;
 /// <c>ignore-sigterm</c> lingers the same way but ignores <c>SIGTERM</c> where the platform can
 /// deliver one; <c>contender-probe</c> plays the contender the Ensure loop spawns, observed through
 /// the spawner's stderr pipe, with <c>stall</c> and <c>stale</c> daemon stand-ins for the live
@@ -37,6 +37,7 @@ internal static class ServiceFixtureRunner
             ["discover-channel", var channel] => DiscoveryMode.RunAsync(new OpenCodeServerDiscoverOptions { Channel = channel }),
             ["ensure-channel", var channel, var ledger] => EnsureMode.RunAsync(channel, ledger),
             ["stop-channel", var channel] => StopMode.RunAsync(channel),
+            ["call", var endpoint] => CallMode.RunAsync(new Uri(endpoint)),
             ["idle"] => LingeringProcessMode.RunAsync(ignoreTerminate: false),
             ["ignore-sigterm"] => LingeringProcessMode.RunAsync(ignoreTerminate: true),
             ["tree-root"] => TreeRootMode.RunAsync(),
@@ -65,7 +66,7 @@ internal static class ServiceFixtureRunner
     private static async Task<int> UsageAsync()
     {
         await Console.Error
-            .WriteLineAsync("Usage: discover-default [request-timeout-ms] | discover-channel <channel> | ensure-channel <channel> <ledger> | stop-channel <channel> | idle | ignore-sigterm | tree-root | contender-probe echo-argv-env [name …] | stderr-fill [bytes] | daemon-sleep | stall | stale | console-report | group-report | group-member | launcher-host <command …> | job-report | close-stdout | exit-code <n> | handle-isolation <command …> | handle-cycles <command …> | handle-census <foreign pid>")
+            .WriteLineAsync("Usage: discover-default [request-timeout-ms] | discover-channel <channel> | ensure-channel <channel> <ledger> | stop-channel <channel> | call <endpoint> | idle | ignore-sigterm | tree-root | contender-probe echo-argv-env [name …] | stderr-fill [bytes] | daemon-sleep | stall | stale | console-report | group-report | group-member | launcher-host <command …> | job-report | close-stdout | exit-code <n> | handle-isolation <command …> | handle-cycles <command …> | handle-census <foreign pid>")
             .ConfigureAwait(false);
         return 2;
     }

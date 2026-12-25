@@ -24,19 +24,17 @@ namespace OpenCode.Sdk.Tests.Hosting.BackgroundService.Discovery;
 public sealed class LoopbackTransportTests
 {
     [Test]
-    [Arguments("http://127.0.0.1:4096/")]
-    [Arguments("http://[::1]:4096/")]
-    [Arguments("http://localhost:4096/")]
-    [Arguments("http://opencode.example:4096/")]
-    public async Task CreateHandler_Should_Make_The_Owned_Transports_Proxy_Decision(string endpoint)
+    [Arguments("http://127.0.0.1:4096/", false)]
+    [Arguments("http://[::1]:4096/", false)]
+    [Arguments("http://localhost:4096/", false)]
+    [Arguments("http://opencode.example:4096/", true)]
+    public async Task CreateHandler_Should_Make_The_Owned_Transports_Proxy_Decision(string endpoint, bool usesProxy)
     {
         using var handler = PlatformTransport().CreateHandler(new Uri(endpoint));
 
-        await Assert.That(UseProxy(handler)).IsTrue();
-#if NET
+        await Assert.That(UseProxy(handler)).IsEqualTo(usesProxy);
         using var owned = TransportPolicy.CreateOwnedHttpHandler(new Uri(endpoint));
-        await Assert.That(UseProxy(handler)).IsEqualTo(UseProxy(owned));
-#endif
+        await Assert.That(UseProxy(owned)).IsEqualTo(usesProxy);
         await Assert.That(AllowAutoRedirect(handler)).IsFalse();
     }
 
