@@ -72,14 +72,15 @@ internal sealed class SpecBinder : ISpecBinder
         // pending-operation probe still judges bindability under its synthetic curation.
         var placement = ModelOwnershipPolicy.Place(candidates, clients, curation, errors);
         var reach = ModelReachCollector.Collect(new ReachScope(document, selected, clients, typeNames), candidates, errors);
-        var experimental = ExperimentalModelPolicy.Collect(new ReachScope(document, selected, clients, typeNames), candidates, inventory, errors);
+        var parts = ExperimentalParts.Find(document, curation.Groups, errors);
+        var experimental = ExperimentalModelPolicy.Collect(new ReachScope(document, selected, clients, typeNames), candidates, inventory, parts, errors);
         CheckStreamFallbacks(candidates, clients, errors);
         errors.ThrowIfAny();
         var plan = new EmitPlan
         {
             Namespaces = new(GeneratedNamespace.Public, GeneratedNamespace.Models, GeneratedNamespace.Internal),
             SelectedOperationIds = selection.OperationIds,
-            Models = [.. masked.Models.Select(model => model with { ExperimentalDiagnostic = experimental.GetValueOrDefault(model.Name) })],
+            Models = [.. masked.Models.Select(model => parts.Mark(model, experimental.GetValueOrDefault(model.Name)))],
             Unions = [.. masked.Unions.Select(union => union with { ExperimentalDiagnostic = experimental.GetValueOrDefault(union.Name) })],
             HoistedInterfaces = [.. schemaResult.HoistedInterfaces.Select(plan => plan with { ExperimentalDiagnostic = experimental.GetValueOrDefault(plan.Name) })],
             Registry = ComposeRegistry(schemaResult.Registry, clients),

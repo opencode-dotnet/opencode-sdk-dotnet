@@ -8,6 +8,7 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// Settings for the generate_image tool, which is offered while a connected provider has an image model.
 /// </summary>
+[System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat = "https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/experimental.md#opencode001")]
 [JsonConverter(typeof(OpenCodeJsonConverter))]
 [ModelConverter(typeof(ConfigInfoExperimentalImageGenerateJsonConverter))]
 public sealed record ConfigInfoExperimentalImageGenerate

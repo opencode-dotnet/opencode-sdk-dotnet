@@ -6,6 +6,7 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// Display size in pixels, rotation applied, read from the bytes when stored
 /// </summary>
+[System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat = "https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/experimental.md#opencode001")]
 public sealed record BlobSize
 {
     /// <summary>

@@ -34,4 +34,7 @@ internal sealed record ModelPropertyPlan
     public string? LiteralValue { get; init; }
 
     public string? Description { get; init; }
+
+    /// <summary>Gets the id the member carries when it is experimental and its model is not.</summary>
+    public string? ExperimentalDiagnostic { get; init; }
 }

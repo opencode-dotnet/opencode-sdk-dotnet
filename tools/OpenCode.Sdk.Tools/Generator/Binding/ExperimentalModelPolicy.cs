@@ -6,28 +6,26 @@ namespace OpenCode.Sdk.Tools.Generator.Binding;
 /// Finds the generated types only experimental operations reach: the operations of each id reach
 /// them and no stable operation does, by the same derived reach the reach report uses. A type that
 /// two ids reach alone has no single family to belong to, so it is refused rather than guessed.
+/// What <see cref="ExperimentalParts"/> finds inside a stable operation counts as experimental.
 /// </summary>
 internal static class ExperimentalModelPolicy
 {
     public static IReadOnlyDictionary<string, string> Collect(ReachScope scope,
-        OwnershipCandidates candidates, GeneratedTypeNameInventory inventory, BindingErrorCollector errors)
+        OwnershipCandidates candidates, GeneratedTypeNameInventory inventory, ExperimentalParts parts, BindingErrorCollector errors)
     {
         ArgumentNullException.ThrowIfNull(scope);
         ArgumentNullException.ThrowIfNull(candidates);
         ArgumentNullException.ThrowIfNull(inventory);
+        ArgumentNullException.ThrowIfNull(parts);
         ArgumentNullException.ThrowIfNull(errors);
 
         var diagnostics = scope.Clients.SelectMany(static client => client.Operations)
             .ToDictionary(static operation => operation.OperationId, static operation => operation.ExperimentalDiagnostic, StringComparer.Ordinal);
-        var stable = ModelReachCollector.CollectSubset(
-            scope with { Selected = [.. scope.Selected.Where(static operation => !ExperimentalRoutePolicy.IsExperimental(operation.Path))] },
-            candidates, errors);
+        var stable = Reach(keep: null);
         var reachedBy = new Dictionary<string, SortedSet<string>>(StringComparer.Ordinal);
-        foreach (var subset in scope.Selected.Where(operation => diagnostics.GetValueOrDefault(operation.OperationId) is not null)
-                     .GroupBy(operation => diagnostics[operation.OperationId]!, StringComparer.Ordinal))
+        foreach (var id in diagnostics.Values.Concat(parts.Events.Values).Append(parts.MemberDiagnostic).OfType<string>().Distinct(StringComparer.Ordinal))
         {
-            var reached = ModelReachCollector.CollectSubset(scope with { Selected = [.. subset] }, candidates, errors);
-            foreach (var name in reached.Where(name => inventory.Names.Contains(name) && !stable.Contains(name)))
+            foreach (var name in Reach(id).Where(name => inventory.Names.Contains(name) && !stable.Contains(name)))
             {
                 if (!reachedBy.TryGetValue(name, out var ids))
                 {
@@ -35,7 +33,7 @@ internal static class ExperimentalModelPolicy
                     reachedBy.Add(name, ids);
                 }
 
-                _ = ids.Add(subset.Key);
+                _ = ids.Add(id);
             }
         }
 
@@ -47,5 +45,13 @@ internal static class ExperimentalModelPolicy
 
         return reachedBy.Where(static entry => entry.Value.Count is 1)
             .ToDictionary(static entry => entry.Key, static entry => entry.Value.Single(), StringComparer.Ordinal);
+
+        // What the stable operations reach, with the operations and the parts of one id beside them.
+        IReadOnlySet<string> Reach(string? keep) => ModelReachCollector.CollectSubset(scope with
+        {
+            Document = parts.RemoveFrom(scope.Document, keep),
+            Selected = [.. scope.Selected.Where(operation => !ExperimentalRoutePolicy.IsExperimental(operation.Path)
+                || (keep is not null && string.Equals(diagnostics.GetValueOrDefault(operation.OperationId), keep, StringComparison.Ordinal)))],
+        }, candidates, errors);
     }
 }

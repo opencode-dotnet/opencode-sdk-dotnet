@@ -6,6 +6,7 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// The data of the &apos;persistent-pty.added&apos; event.
 /// </summary>
+[System.Diagnostics.CodeAnalysis.Experimental("OPENCODE002", UrlFormat = "https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/experimental.md#opencode002")]
 public sealed record PersistentPtyAddedData
 {
     /// <summary>

@@ -8,6 +8,7 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// Settings for the generate_video tool, which is offered while a connected provider has a video model.
 /// </summary>
+[System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat = "https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/experimental.md#opencode001")]
 [JsonConverter(typeof(OpenCodeJsonConverter))]
 [ModelConverter(typeof(ConfigInfoExperimentalVideoGenerateJsonConverter))]
 public sealed record ConfigInfoExperimentalVideoGenerate

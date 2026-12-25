@@ -24,6 +24,7 @@ internal static class ModelPropertyEmitter
             : TypeSyntaxEmitter.Emit(property.Type);
         var declaration = SyntaxFactory
             .PropertyDeclaration(propertyType, memberName)
+            .AddAttributeLists(ExperimentalAttributeSyntax.Emit(property.ExperimentalDiagnostic))
             .AddAttributeLists(EmissionSyntax.Attribute("JsonPropertyName", EmissionSyntax.StringArgument(property.WireName)))
             .WithLeadingTrivia(DocumentationSyntax.MemberDocumentation(Summary(property, marker, memberName), [],
                 summaryIsCurated: property.Description is null));

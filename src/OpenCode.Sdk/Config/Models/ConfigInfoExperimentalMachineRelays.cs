@@ -8,6 +8,7 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// Iroh relay server URLs (`http://` or `https://`) for machine connections. Omit to use n0&apos;s public relays, set to `false` or `[]` to disable relays (direct UDP only), or provide one or more custom relay URLs. Changes take effect on server restart.
 /// </summary>
+[System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat = "https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/experimental.md#opencode001")]
 [JsonConverter(typeof(OpenCodeJsonConverter))]
 [ModelConverter(typeof(ConfigInfoExperimentalMachineRelaysJsonConverter))]
 public sealed record ConfigInfoExperimentalMachineRelays

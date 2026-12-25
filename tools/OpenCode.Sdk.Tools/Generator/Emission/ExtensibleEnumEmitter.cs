@@ -106,6 +106,7 @@ internal static class ExtensibleEnumEmitter
 
     private static PropertyDeclarationSyntax KnownValueProperty(EnumModelPlan model, EnumValuePlan value) => SyntaxFactory
         .PropertyDeclaration(TypeSyntaxEmitter.EmitNamed(model.Name), value.Name)
+        .AddAttributeLists(ExperimentalAttributeSyntax.Emit(value.ExperimentalDiagnostic))
         .WithModifiers(SyntaxFactory.TokenList(
             SyntaxFactory.Token(SyntaxKind.PublicKeyword),
             SyntaxFactory.Token(SyntaxKind.StaticKeyword)))
@@ -134,6 +135,7 @@ internal static class ExtensibleEnumEmitter
                 .WithVariables(SyntaxFactory.SingletonSeparatedList(SyntaxFactory
                     .VariableDeclarator(value.Name)
                     .WithInitializer(SyntaxFactory.EqualsValueClause(EmissionSyntax.StringLiteral(value.WireValue))))))
+            .AddAttributeLists(ExperimentalAttributeSyntax.Emit(value.ExperimentalDiagnostic))
             .WithModifiers(SyntaxFactory.TokenList(
                 SyntaxFactory.Token(SyntaxKind.PublicKeyword),
                 SyntaxFactory.Token(SyntaxKind.ConstKeyword)))
