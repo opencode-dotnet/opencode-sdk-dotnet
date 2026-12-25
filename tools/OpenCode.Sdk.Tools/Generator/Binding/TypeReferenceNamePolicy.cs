@@ -19,4 +19,13 @@ internal static class TypeReferenceNamePolicy
         };
         return type.IsNullable ? $"{name}?" : name;
     }
+
+    /// <summary>The type that a value holds: its own, or that of each item of a list or a dictionary.</summary>
+    public static string? HeldName(TypeReferencePlan type) => type switch
+    {
+        NamedTypeReferencePlan named => named.Name,
+        ListTypeReferencePlan { ElementType: NamedTypeReferencePlan element } => element.Name,
+        DictionaryTypeReferencePlan { ValueType: NamedTypeReferencePlan value } => value.Name,
+        _ => null,
+    };
 }

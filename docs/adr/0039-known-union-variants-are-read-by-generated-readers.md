@@ -7,6 +7,11 @@ session-log unions, is materialized by a reader the generator emits for that rec
 System.Text.Json's source-generated object metadata. The reader reads the members, applies the
 record's required, nullable and fixed-marker rules, and constructs the record once.
 
+Five small answers are read the same way, with every closed record inside them: the server info, a
+session, the active sessions, a session's inbox and the job list. A program that waits asks for them
+again and again. The answers are a list, `AnswerReaderPolicy`; what is inside them follows a rule, so a
+member that upstream adds needs no new entry.
+
 This amends ADR-0009's mechanism, which materializes known values through the source-generated
 context. The union converter still scans a copied reader for the discriminator, then hands a known
 variant to its generated reader. The rest of ADR-0009 stands:
@@ -28,6 +33,10 @@ account for −303,520 B on the large message and −146,304 B on the prompt fix
 from records repeated per part or per frame. .NET 11 allocates about the same on the metadata path,
 so no runtime change in hand closes the gap.
 
+For the small answers the same path was measured on .NET 10. Reading a session fell from 2,008 B to
+600 B, of which the caller keeps 573 B; one job from 2,320 B to 768 B; an empty inbox from 696 B to
+80 B. The readers are about 5,000 generated lines, and the library grows by less than 1%.
+
 ## The semantic contract
 
 A generated reader accepts and refuses exactly what the metadata path accepts and refuses, under the
@@ -35,9 +44,10 @@ context's options: case-sensitive names, `RespectNullableAnnotations`, duplicate
 for the discriminator, which both paths take from its first occurrence, unmapped members skipped,
 strict number handling by default, the default depth.
 - **Refusals:** a missing required member, a JSON `null` for a non-nullable member without an in-band
-  null representation, and a wrong token kind refuse. A `null` is refused at once, even when a later
-  duplicate would have replaced it. A failure reports the same exception, path and message as the
-  metadata path, and leaves the reader where the metadata path leaves it.
+  null representation, a wrong token kind, and an unknown member whose name is not valid text refuse.
+  A `null` is refused at once, even when a later duplicate would have replaced it. A failure reports
+  the same exception, path and message as the metadata path, and leaves the reader where the metadata
+  path leaves it.
 - **Nullable members:** a `null` for a nullable member reads as `null`, dictionaries included. The
   reader takes the null-token branch itself, because a direct converter call bypasses the
   serializer's null handling.
@@ -56,6 +66,8 @@ do.
 - **Open-model records,** which retain additional members (`[JsonExtensionData]`).
 - **Nested records beneath the other unions' variants:** about 2,700 lines on paths no benchmark
   measures.
+- **The other answers.** Readers for all of them would be 47,700 generated lines and 449 KB more in the
+  library. The configuration alone would be 6,000 lines, for one call at the start.
 - **Unions and variants that real use doesn't reach keep metadata, by measurement:**
   `ISessionEventDurable`, which no SDK read path deserializes; the 31 other unions, such as the
   configuration and error-channel unions, whose real-use rows fall below the conversion bar;
@@ -84,6 +96,8 @@ to the wrong variant, each fail the comparison.
 - **Lazy dictionary storage:** API-neutral, and decided separately.
 - **The hot unions only:** narrower than chosen. The other unions' variants are about 4,100 more
   reader lines.
+- **A reader as a converter on the model instead of a reader in the answer:** a little less code, but
+  the model would then no longer work in an application's own source-generated JSON context.
 - **Every nested record:** the other unions' nested records add about 2,700 lines with no measured
   gain.
 

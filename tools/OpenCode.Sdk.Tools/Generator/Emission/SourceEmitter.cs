@@ -22,7 +22,7 @@ internal static class SourceEmitter
             sources.AddRange(QueryRequestEmitter.Emit(plan.Clients, plan.Namespaces));
             sources.AddRange(EnvelopeDtoEmitter.Emit(plan.Clients, plan.Namespaces));
             sources.AddRange(EnvelopeEmitter.Emit(plan.Clients, plan.Namespaces));
-            sources.AddRange(ResponseAdapterEmitter.Emit(plan.Clients, plan.Namespaces));
+            sources.AddRange(ResponseAdapterEmitter.Emit(plan.Clients, plan.Namespaces, plan.ReaderRecords.Keys.ToHashSet(StringComparer.Ordinal)));
             sources.AddRange(StreamAdapterEmitter.Emit(plan.Clients, plan.Namespaces));
             sources.AddRange(ClientEmitter.Emit(plan.Clients, plan.Namespaces));
         }

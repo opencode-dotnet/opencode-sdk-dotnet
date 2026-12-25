@@ -82,12 +82,27 @@ internal static class RecordMemberReaderEmitter
     internal static ArgumentSyntax StateArgument() => SyntaxFactory.Argument(SyntaxFactory.IdentifierName(StateName))
         .WithRefKindKeyword(SyntaxFactory.Token(SyntaxKind.RefKeyword));
 
+    /// <summary>Reads a value through the generated reader of the record that it holds.</summary>
+    internal static InvocationExpressionSyntax RecordRead(TypeReferencePlan type)
+    {
+        var record = TypeReferenceNamePolicy.HeldName(type)
+            ?? throw new InvalidOperationException("Only a record, or a list or a dictionary of records, has a generated reader.");
+        var read = EmissionSyntax.MemberAccess(SyntaxFactory.IdentifierName(ConverterNamePolicy.Reader(record)), "Read");
+        var options = SyntaxFactory.Argument(SyntaxFactory.IdentifierName("options"));
+        if (type is NamedTypeReferencePlan)
+        {
+            return EmissionSyntax.Invocation(read, ReaderArgument(), options);
+        }
+
+        var collection = EmissionSyntax.MemberAccess(SyntaxFactory.IdentifierName("RecordCollectionReader"), type is ListTypeReferencePlan ? "List" : "Dictionary");
+        return EmissionSyntax.Invocation(collection, ReaderArgument(), options, SyntaxFactory.Argument(read));
+    }
+
     private static ExpressionSyntax Value(ModelPropertyPlan property, IReadOnlySet<string>? callSites)
     {
-        if (callSites?.Contains(property.Name) == true && property.Type is NamedTypeReferencePlan nested)
+        if (callSites?.Contains(property.Name) == true)
         {
-            return EmissionSyntax.Invocation(EmissionSyntax.MemberAccess(SyntaxFactory.IdentifierName(ConverterNamePolicy.Reader(nested.Name)), "Read"),
-                ReaderArgument(), SyntaxFactory.Argument(SyntaxFactory.IdentifierName("options")));
+            return RecordRead(property.Type);
         }
 
         if (property.EmitsOptionalWrapper)

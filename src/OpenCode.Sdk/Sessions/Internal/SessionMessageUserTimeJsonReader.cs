@@ -45,11 +45,7 @@ internal static class SessionMessageUserTimeJsonReader
                 continue;
             }
 
-            AdvanceToValue(ref reader);
-            if (!reader.TrySkip())
-            {
-                throw new JsonException("The record cannot be materialized.");
-            }
+            UnionMemberReader.Skip(ref reader);
         }
 
         throw new JsonException("The record ended before its closing object token.");

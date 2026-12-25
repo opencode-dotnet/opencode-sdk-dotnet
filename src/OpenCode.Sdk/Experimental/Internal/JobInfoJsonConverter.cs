@@ -10,11 +10,11 @@ internal sealed class JobInfoJsonConverter : JsonConverter<IJobInfo>
 {
     private static readonly UnionTagTable<UnionArm<IJobInfo>> ArmsByTag = new Dictionary<string, UnionArm<IJobInfo>>(StringComparer.Ordinal)
     {
-        ["codemode"] = UnionArm<IJobInfo>.Of<JobCodeMode>(),
-        ["image"] = UnionArm<IJobInfo>.Of<JobImage>(),
-        ["shell"] = UnionArm<IJobInfo>.Of<JobShell>(),
-        ["subagent"] = UnionArm<IJobInfo>.Of<JobSubagent>(),
-        ["video"] = UnionArm<IJobInfo>.Of<JobVideo>()
+        ["codemode"] = UnionArm<IJobInfo>.Of(JobCodeModeJsonReader.Read),
+        ["image"] = UnionArm<IJobInfo>.Of(JobImageJsonReader.Read),
+        ["shell"] = UnionArm<IJobInfo>.Of(JobShellJsonReader.Read),
+        ["subagent"] = UnionArm<IJobInfo>.Of(JobSubagentJsonReader.Read),
+        ["video"] = UnionArm<IJobInfo>.Of(JobVideoJsonReader.Read)
     }.ToUnionTagTable();
     private static readonly UnionDiscriminatorReader DiscriminatorReader = new();
     public override IJobInfo Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)

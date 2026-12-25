@@ -176,15 +176,15 @@ public sealed class RecordReaderPolicyTests(PinnedBinding pinned)
     public async Task Bind_Should_Carry_The_Selected_Readers_Into_Normal_Emission()
     {
         var sources = Tools.Generator.Emission.SourceEmitter.Emit(pinned.Plan);
-        await Assert.That(pinned.Plan.ReaderRecords.Keys).IsEquivalentTo(ExpectedReaders(), CollectionOrdering.Matching);
+        await Assert.That(pinned.Plan.ReaderRecords.Keys).IsEquivalentTo(BoundReaders(), CollectionOrdering.Matching);
         await Assert.That(pinned.Plan.ReaderArms.Where(static entry => entry.Value.Count > 0).Select(static entry => entry.Key))
-            .IsEquivalentTo(["IEvent", "ISessionMessageAssistantContent", "ISessionMessageInfo", "ISessionMessageToolState", "IToolContent"], CollectionOrdering.Matching);
+            .IsEquivalentTo(["IEvent", "IJobInfo", "ISessionForkBoundary", "ISessionInboxInfo", "ISessionMessageAssistantContent", "ISessionMessageInfo", "ISessionMessageToolState", "IToolContent"], CollectionOrdering.Matching);
         await Assert.That(sources.Select(static source => source.RelativePath)
             .Where(static path => path.EndsWith("JsonReader.cs", StringComparison.Ordinal)))
-            .IsEquivalentTo(ExpectedReaders().Select(name => pinned.Plan.Placement.HomeOf(name).Slice + "/Internal/" + name + "JsonReader.cs").Order(StringComparer.Ordinal), CollectionOrdering.Matching);
+            .IsEquivalentTo(BoundReaders().Select(name => pinned.Plan.Placement.HomeOf(name).Slice + "/Internal/" + name + "JsonReader.cs").Order(StringComparer.Ordinal), CollectionOrdering.Matching);
         await Assert.That(pinned.Plan.ReaderCallSites.OrderBy(static site => site.Key, StringComparer.Ordinal)
             .SelectMany(static site => site.Value.Order(StringComparer.Ordinal).Select(member => site.Key + "." + member)))
-            .IsEquivalentTo(ExpectedCallSites(), CollectionOrdering.Matching);
+            .IsEquivalentTo(ExpectedCallSites().Concat(AnswerCallSites()).Order(StringComparer.Ordinal), CollectionOrdering.Matching);
         foreach (var name in new[] { "SessionEventDurable", "SessionLogItem" })
         {
             foreach (var arm in SharedArms())
@@ -276,6 +276,28 @@ public sealed class RecordReaderPolicyTests(PinnedBinding pinned)
             new BindingError(BindingErrorCategory.Naming, "ValueJsonReader", "type name 'ValueJsonReader' collides with another generated type"),
         ], CollectionOrdering.Matching);
     }
+
+    private static IEnumerable<string> BoundReaders() => ExpectedReaders().Concat(AnswerReaders()).Order(StringComparer.Ordinal);
+
+    /// <summary>What the five small answers add: the rule finds them, and this list shows a reviewer what a refresh adds or drops.</summary>
+    private static string[] AnswerReaders() => [
+        "FileDiffInfo", "JobCodeMode", "JobImage", "JobProgress", "JobShell", "JobSubagent", "JobTime", "JobVideo", "PermissionRule",
+        "PromptAgentAttachment", "PromptMention", "PromptSkillAttachment", "ServerInfo", "ServerInfoCapabilities", "ServerInfoPaths",
+        "SessionActive", "SessionForkBoundaryBefore", "SessionForkBoundaryThrough", "SessionInboxCompaction", "SessionInboxCompactionTime",
+        "SessionInboxMove", "SessionInboxMovePayload", "SessionInboxMoveTime", "SessionInboxSynthetic", "SessionInboxSyntheticPayload",
+        "SessionInboxSyntheticTime", "SessionInboxUser", "SessionInboxUserPayload", "SessionInboxUserTime", "SessionInfo", "SessionInfoFork",
+        "SessionInfoTime", "SessionRevert",
+    ];
+
+    private static string[] AnswerCallSites() => [
+        "JobCodeMode.Progress", "JobCodeMode.Time", "JobImage.Progress", "JobImage.Time", "JobShell.Progress", "JobShell.Time",
+        "JobSubagent.Progress", "JobSubagent.Time", "JobVideo.Progress", "JobVideo.Time", "PromptAgentAttachment.Mention",
+        "PromptSkillAttachment.Mention", "ServerInfo.Capabilities", "ServerInfo.Paths", "SessionInboxCompaction.Time",
+        "SessionInboxMove.Payload", "SessionInboxMove.Time", "SessionInboxMovePayload.Location", "SessionInboxSynthetic.Payload",
+        "SessionInboxSynthetic.Time", "SessionInboxUser.Payload", "SessionInboxUser.Time", "SessionInboxUserPayload.Agents",
+        "SessionInboxUserPayload.Skills", "SessionInfo.Fork", "SessionInfo.Location", "SessionInfo.Model", "SessionInfo.Permissions",
+        "SessionInfo.Revert", "SessionInfo.Time", "SessionInfo.Tokens", "SessionRevert.Files",
+    ];
 
     private static IEnumerable<string> ExpectedReaders() => ExistingArmReaders.Concat(ExpectedEventArms()).Concat(ExpectedNestedReaders())
         .Order(StringComparer.Ordinal);

@@ -35,6 +35,20 @@ internal static class UnionMemberReader
         return ((JsonConverter<T>)info.Converter).Read(ref reader, typeof(T), options);
     }
 
+    /// <summary>Skips a member that the model does not have. Its name is decoded first when it has an escape: the metadata path refuses an invalid one.</summary>
+    internal static void Skip(ref Utf8JsonReader reader)
+    {
+        if (reader.ValueIsEscaped)
+        {
+            _ = reader.GetString();
+        }
+
+        if (!reader.Read() || !reader.TrySkip())
+        {
+            throw new JsonException("The record cannot be materialized.");
+        }
+    }
+
     internal static T? ReadSpecialNumbers<T>(ref Utf8JsonReader reader, JsonSerializerOptions options)
     {
         var special = SpecialOptions.GetValue(options, static original =>

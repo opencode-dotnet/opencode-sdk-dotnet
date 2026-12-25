@@ -64,6 +64,9 @@ Nightly builds of `master` are on
 - Reading an answer that wraps one value or one list allocates about 150 bytes less on every runtime, for example a
   session. On .NET 10 and .NET 11 the inbox and the job list allocate 616 bytes less: an empty one took 696 bytes and
   now takes 80.
+- The answers that a waiting program asks for again and again allocate little more than what you keep. On .NET 10,
+  reading the server info took 1,120 bytes and takes 384, a session 2,008 and 600, an inbox with one prompt 1,896 and
+  400, a list with one job 2,320 and 768. Creating a session, sending a prompt and the list of changed files gain too.
 
 ### 🐛 Fixes
 
@@ -82,6 +85,8 @@ Nightly builds of `master` are on
 - On .NET Framework, a terminal that the server refuses says why. The exception names the HTTP status, as on
   .NET 10, so a wrong password (401) and a missing terminal (404) are told apart. The same holds for client-hosted
   MCP and the browser tunnel.
+- A message, an event or an answer that has an unknown field with a broken name, such as half of a surrogate pair, is
+  refused again. The SDK's own readers let it pass, and .NET's reader does not.
 
 ### 📚 Documentation
 

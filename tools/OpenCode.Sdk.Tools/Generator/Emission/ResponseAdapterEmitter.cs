@@ -2,13 +2,14 @@ using System.Globalization;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using OpenCode.Sdk.Tools.Generator.Binding;
 using OpenCode.Sdk.Tools.Generator.Binding.Models;
 
 namespace OpenCode.Sdk.Tools.Generator.Emission;
 
 internal static class ResponseAdapterEmitter
 {
-    public static IReadOnlyList<GeneratedSource> Emit(IReadOnlyList<ClientPlan> clients, GeneratedNamespacePlan namespaces)
+    public static IReadOnlyList<GeneratedSource> Emit(IReadOnlyList<ClientPlan> clients, GeneratedNamespacePlan namespaces, IReadOnlySet<string>? readers = null)
     {
         ArgumentNullException.ThrowIfNull(clients);
         ArgumentNullException.ThrowIfNull(namespaces);
@@ -16,11 +17,11 @@ internal static class ResponseAdapterEmitter
         return Array.AsReadOnly(
         [
             .. EnvelopeOperations.Naming(clients, static envelope => envelope.AdapterTypeName)
-                .Select(operation => EmitAdapter(operation, namespaces)),
+                .Select(operation => EmitAdapter(operation, namespaces, readers ?? new HashSet<string>(StringComparer.Ordinal))),
         ]);
     }
 
-    private static GeneratedSource EmitAdapter(OperationPlan operation, GeneratedNamespacePlan namespaces)
+    private static GeneratedSource EmitAdapter(OperationPlan operation, GeneratedNamespacePlan namespaces, IReadOnlySet<string> readers)
     {
         var envelope = operation.Envelope!;
         var members = new List<MemberDeclarationSyntax>();
@@ -28,13 +29,13 @@ internal static class ResponseAdapterEmitter
         members.Add(SyntaxFactory.ConstructorDeclaration(envelope.AdapterTypeName)
             .WithModifiers(SyntaxFactory.TokenList(SyntaxFactory.Token(SyntaxKind.PrivateKeyword)))
             .WithBody(SyntaxFactory.Block()));
-        members.Add(EmitInstance(envelope.AdapterTypeName));
+        members.Add(StreamAdapterEmitter.EmitInstance(envelope.AdapterTypeName));
         members.Add(StatusVerdictEmitter.EmitClassify(
             envelope.SuccessStatusCode,
             noContentSuccess: envelope.Kind is EnvelopeKind.NoContent,
             operation.ErrorMap.Statuses.Select(static status => status.StatusCode),
             overrides: true));
-        members.Add(EmitAdaptSuccess(envelope));
+        members.Add(EmitAdaptSuccess(envelope, readers));
         members.Add(EmitAdapt(operation));
         if (operation.Pagination is not null)
         {
@@ -89,7 +90,7 @@ internal static class ResponseAdapterEmitter
             usings.Add(namespaces.Models);
         }
 
-        if (ReadsEnvelopePayload(envelope))
+        if (ReadsPayload(envelope, readers))
         {
             usings.AddRange(["System.Collections.Generic", namespaces.Models]);
         }
@@ -123,21 +124,7 @@ internal static class ResponseAdapterEmitter
                 SyntaxFactory.Token(SyntaxKind.ReadOnlyKeyword)));
     }
 
-    private static PropertyDeclarationSyntax EmitInstance(string adapterTypeName) =>
-        SyntaxFactory.PropertyDeclaration(TypeSyntaxEmitter.EmitNamed(adapterTypeName), "Instance")
-            .WithModifiers(SyntaxFactory.TokenList(
-                SyntaxFactory.Token(SyntaxKind.PublicKeyword),
-                SyntaxFactory.Token(SyntaxKind.StaticKeyword)))
-            .WithAccessorList(SyntaxFactory.AccessorList(SyntaxFactory.SingletonList(
-                SyntaxFactory.AccessorDeclaration(SyntaxKind.GetAccessorDeclaration)
-                    .WithSemicolonToken(SyntaxFactory.Token(SyntaxKind.SemicolonToken)))))
-            .WithInitializer(SyntaxFactory.EqualsValueClause(SyntaxFactory.ObjectCreationExpression(
-                    TypeSyntaxEmitter.EmitNamed(adapterTypeName))
-                .WithArgumentList(SyntaxFactory.ArgumentList())))
-            .WithSemicolonToken(SyntaxFactory.Token(SyntaxKind.SemicolonToken))
-            .WithLeadingTrivia(DocumentationSyntax.Documentation("Gets the shared adapter instance."));
-
-    private static MethodDeclarationSyntax EmitAdaptSuccess(EnvelopePlan envelope) =>
+    private static MethodDeclarationSyntax EmitAdaptSuccess(EnvelopePlan envelope, IReadOnlySet<string> readers) =>
         SyntaxFactory.MethodDeclaration(TypeSyntaxEmitter.EmitNamed(envelope.ResponseTypeName), "AdaptSuccess")
             .WithModifiers(SyntaxFactory.TokenList(
                 SyntaxFactory.Token(SyntaxKind.PublicKeyword),
@@ -152,8 +139,8 @@ internal static class ResponseAdapterEmitter
                         SyntaxFactory.PredefinedType(SyntaxFactory.Token(SyntaxKind.ByteKeyword)))),
             ])))
             .WithExpressionBody(SyntaxFactory.ArrowExpressionClause(
-                ReadsEnvelopePayload(envelope)
-                    ? EmitSuccessInitializer(envelope, EmitEnvelopePayloadRead(envelope))
+                ReadsPayload(envelope, readers)
+                    ? EmitSuccessInitializer(envelope, EmitPayloadRead(envelope, readers))
                     : EmitSuccessCreation(envelope, SyntaxFactory.IdentifierName("utf8Body"))))
             .WithSemicolonToken(SyntaxFactory.Token(SyntaxKind.SemicolonToken))
             .WithLeadingTrivia(DocumentationSyntax.Documentation(
@@ -376,23 +363,34 @@ internal static class ResponseAdapterEmitter
     }
 
     /// <summary>
-    /// A wrapper around one payload is read without materializing it. A null payload is in band for a nullable one,
-    /// so that envelope keeps its metadata.
+    /// A wrapper around one payload is read without materializing it, and so is a bare record with a generated reader.
+    /// A null payload is in band for a nullable one, so that envelope keeps its metadata.
     /// </summary>
-    private static bool ReadsEnvelopePayload(EnvelopePlan envelope) =>
-        envelope.Kind is EnvelopeKind.Data && !envelope.PayloadType!.IsNullable;
+    private static bool ReadsPayload(EnvelopePlan envelope, IReadOnlySet<string> readers) => envelope is { PayloadType.IsNullable: false }
+        && (envelope.Kind is EnvelopeKind.Data
+            || (envelope is { Kind: EnvelopeKind.Bare, PayloadType: NamedTypeReferencePlan named } && readers.Contains(named.Name)));
 
-    private static BinaryExpressionSyntax EmitEnvelopePayloadRead(EnvelopePlan envelope) =>
-        SyntaxFactory.BinaryExpression(
-            SyntaxKind.CoalesceExpression,
-            EmissionSyntax.Invocation(
-                SyntaxFactory.MemberAccessExpression(
-                    SyntaxKind.SimpleMemberAccessExpression,
-                    SyntaxFactory.IdentifierName("EnvelopePayloadReader"),
-                    TypeSyntaxEmitter.Generic("ReadOrNull", TypeSyntaxEmitter.Emit(envelope.PayloadType!))),
-                SyntaxFactory.Argument(SyntaxFactory.IdentifierName("utf8Body")),
-                SyntaxFactory.Argument(EmissionSyntax.Utf8Literal(envelope.WireMemberName))),
-            EmissionSyntax.MemberAccess(EmitMetadataRead(envelope, SyntaxFactory.IdentifierName("utf8Body")), "Data"));
+    private static BinaryExpressionSyntax EmitPayloadRead(EnvelopePlan envelope, IReadOnlySet<string> readers)
+    {
+        var utf8Body = SyntaxFactory.IdentifierName("utf8Body");
+        var bare = envelope.Kind is EnvelopeKind.Bare;
+        var read = EmissionSyntax.Invocation(
+            SyntaxFactory.MemberAccessExpression(
+                SyntaxKind.SimpleMemberAccessExpression,
+                SyntaxFactory.IdentifierName("EnvelopePayloadReader"),
+                TypeSyntaxEmitter.Generic("ReadOrNull", TypeSyntaxEmitter.Emit(envelope.PayloadType!))),
+            SyntaxFactory.Argument(utf8Body),
+            SyntaxFactory.Argument(EmissionSyntax.Utf8Literal(bare ? string.Empty : envelope.WireMemberName)));
+        if (TypeReferenceNamePolicy.HeldName(envelope.PayloadType!) is { } held && readers.Contains(held))
+        {
+            read = read.AddArgumentListArguments(SyntaxFactory.Argument(SyntaxFactory.ParenthesizedLambdaExpression(
+                    SyntaxFactory.ParseParameterList("(ref reader, options)"), RecordMemberReaderEmitter.RecordRead(envelope.PayloadType!))
+                .AddModifiers(SyntaxFactory.Token(SyntaxKind.StaticKeyword))));
+        }
+
+        var metadata = EmitMetadataRead(envelope, utf8Body);
+        return SyntaxFactory.BinaryExpression(SyntaxKind.CoalesceExpression, read, bare ? metadata : EmissionSyntax.MemberAccess(metadata, "Data"));
+    }
 
     /// <summary>A declared no-content status determines success regardless of an unexpected body.</summary>
     private static ObjectCreationExpressionSyntax EmitNoContentSuccess(EnvelopePlan envelope) =>

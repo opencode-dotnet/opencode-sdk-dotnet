@@ -18,9 +18,15 @@ public sealed class EnvelopePayloadReaderTests
         [{"id":"msg_1","sessionID":"ses_1","time":{"created":1},"type":"user","payload":{"text":"go on"},"delivery":"steer"},{"type":"not-yet-known","id":"msg_2"}]
         """;
 
+    private const string Jobs = """
+        [{"kind":"shell","id":"job_1","sessionID":"ses_1","status":"running","time":{"started":1},"progress":{"message":"half"},"shellID":"sh_1","command":"dotnet test"},{"kind":"not-yet-known"}]
+        """;
+
+    private const string Info = """{"urls":["http://localhost:4096"],"version":"1.0.0","pid":42,"paths":{"tmp":"/tmp/opencode"},"new":[1]}""";
+
     private static readonly string[] PayloadMark = ["PAYLOAD"];
 
-    private static readonly string[] Answers = ["session", "active", "inbox"];
+    private static readonly string[] Answers = ["session", "active", "inbox", "jobs"];
 
     private static readonly string[] ReadBodies =
     [
@@ -51,6 +57,7 @@ public sealed class EnvelopePayloadReaderTests
         """{"data":PAYLOAD}{}""",
         """/**/{"data":PAYLOAD}""",
         """{"data":PAYLOAD,"other":[1,}""",
+        """{"\ud800, half of a character in a name that the SDK does not know":1,"data":PAYLOAD}""",
     ];
 
     public static IEnumerable<(string Answer, string Body, bool Read)> Rows() =>
@@ -69,12 +76,36 @@ public sealed class EnvelopePayloadReaderTests
                 static response => JsonSerializer.Serialize(response.Session, OpenCodeJsonContext.Default.SessionInfo)),
             "active" => Observe<SessionActiveResponse, IReadOnlyDictionary<string, SessionActive>>(SessionActiveResponseAdapter.Instance, Fill(body, Active),
                 static response => string.Concat(response.Active.Select(static entry => entry.Key + entry.Value.Type))),
+            "jobs" => Observe<ExperimentalJobListResponse, IReadOnlyList<IJobInfo>>(ExperimentalJobListResponseAdapter.Instance, Fill(body, Jobs),
+                static response => string.Concat(response.Jobs.Select(static job => JsonSerializer.Serialize(job, OpenCodeJsonContext.Default.IJobInfo)))),
             _ => Observe<SessionInboxListResponse, IReadOnlyList<ISessionInboxInfo>>(SessionInboxListResponseAdapter.Instance, Fill(body, Inbox),
                 static response => string.Concat(response.Inbox.Select(static item => JsonSerializer.Serialize(item, OpenCodeJsonContext.Default.ISessionInboxInfo)))),
         };
 
         await Assert.That(fromBytes).IsEqualTo(fromText);
         await Assert.That(payload is not null).IsEqualTo(read);
+        await Assert.That(fromBytes.StartsWith(nameof(OpenCodeTransportException), StringComparison.Ordinal)).IsEqualTo(!read);
+    }
+
+    [Test]
+    [Arguments(Info, true)]
+    [Arguments(" \n" + Info + "\n ", true)]
+    [Arguments("{}", false)]
+    [Arguments("[" + Info + "]", false)]
+    [Arguments("null", false)]
+    [Arguments("", false)]
+    [Arguments(Info + "x", false)]
+    [Arguments(Info + "{}", false)]
+    [Arguments(Info + " \"text\"", false)]
+    [Arguments(Info + " 7", false)]
+    [Arguments(Info + " null", false)]
+    [Arguments("{\"pid\":null," + "\"new\":" + Info + "}", false)]
+    public async Task An_Answer_Without_An_Envelope_Should_Read_As_Through_Its_Metadata(string body, bool read)
+    {
+        var (fromBytes, fromText, _) = Observe<ServerInfoResponse, ServerInfo>(ServerInfoResponseAdapter.Instance, body,
+            static response => JsonSerializer.Serialize(response.ServerInfo, OpenCodeJsonContext.Default.ServerInfo));
+
+        await Assert.That(fromBytes).IsEqualTo(fromText);
         await Assert.That(fromBytes.StartsWith(nameof(OpenCodeTransportException), StringComparison.Ordinal)).IsEqualTo(!read);
     }
 

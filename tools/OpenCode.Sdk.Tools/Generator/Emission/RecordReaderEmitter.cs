@@ -32,8 +32,8 @@ internal static class RecordReaderEmitter
             SyntaxFactory.IfStatement(TokenIs("EndObject"), SyntaxFactory.Block(SyntaxFactory.List(
                 [.. PresenceChecks(required.Length), SyntaxFactory.ReturnStatement(EmissionSyntax.Invocation(SyntaxFactory.IdentifierName("Construct"), RecordMemberReaderEmitter.StateArgument()))]))),
             Require(TokenIs("PropertyName")), SyntaxFactory.IfStatement(matches, SyntaxFactory.Block(SyntaxFactory.ContinueStatement())),
-            SyntaxFactory.ExpressionStatement(EmissionSyntax.Invocation(SyntaxFactory.IdentifierName(RecordMemberReaderEmitter.AdvanceToValueName),
-                RecordMemberReaderEmitter.ReaderArgument())), Require(Call("TrySkip")));
+            SyntaxFactory.ExpressionStatement(EmissionSyntax.Invocation(EmissionSyntax.MemberAccess(
+                SyntaxFactory.IdentifierName("UnionMemberReader"), "Skip"), RecordMemberReaderEmitter.ReaderArgument())));
         statements.Add(SyntaxFactory.WhileStatement(Call("Read"), loop));
         statements.Add(ConverterSyntax.ThrowJson("The record ended before its closing object token."));
         var method = ConverterSyntax.Read(SyntaxFactory.IdentifierName(record.Name), SyntaxFactory.Block(statements), [])

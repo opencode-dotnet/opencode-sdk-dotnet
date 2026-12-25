@@ -373,6 +373,7 @@ internal static class ReservedNamePolicy
             "QueryStringBuilder",
             "RandomCredential",
             "ReadinessOutcome",
+            "RecordCollectionReader",
             "RecordPrinter",
             "RequestDecorationPolicy",
             "ResolveRequest",

@@ -95,7 +95,7 @@ internal sealed class SpecBinder : ISpecBinder
         errors.ThrowIfAny();
         var readers = RecordReaderPolicy.Select(plan.Models, plan.Unions, out var readerArms, errors: errors);
         errors.ThrowIfAny();
-        return plan with { ReaderRecords = readers, ReaderArms = readerArms, ReaderCallSites = RecordReaderPolicy.NestedCallSites };
+        return AnswerReaderPolicy.Apply(plan with { ReaderRecords = readers, ReaderArms = readerArms, ReaderCallSites = RecordReaderPolicy.NestedCallSites });
     }
 
     public static EmitPlan ResolveEmissionData(EmitPlan plan)
