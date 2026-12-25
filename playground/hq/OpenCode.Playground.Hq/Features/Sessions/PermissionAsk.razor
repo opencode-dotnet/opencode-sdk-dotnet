@@ -47,13 +47,27 @@
     }
     <div class="actions">
         <button type="button" class="danger" @onclick="() => AnswerAsync(PermissionReply.Reject)">Deny</button>
-        <button type="button" @onclick="() => AnswerAsync(PermissionReply.Always)">Allow always</button>
-        <button type="button" class="decide" @onclick="() => AnswerAsync(PermissionReply.Once)">Allow once</button>
+        @if (Item.Save.Count > 0)
+        {
+            <div class="split">
+                <button type="button" class="decide" @onclick="() => AnswerAsync(PermissionReply.Always)">Allow always</button>
+                <button type="button" class="decide" aria-label="Approval options" aria-haspopup="menu" popovertarget="@MenuId"><span aria-hidden="true">&#9662;</span></button>
+                <div class="split-menu" id="@MenuId" popover="auto" role="menu" aria-label="Approval options" onkeydown="if (event.key === 'Tab') this.hidePopover()">
+                    <button type="button" role="menuitem" autofocus="autofocus" @onclick="() => AnswerAsync(PermissionReply.Once)">Allow once</button>
+                </div>
+            </div>
+        }
+        else
+        {
+            <button type="button" class="decide" @onclick="() => AnswerAsync(PermissionReply.Once)">Allow once</button>
+        }
     </div>
 </article>
 
 @code {
     private readonly CancellationTokenSource _lifetime = new();
+
+    private string MenuId => "approval-" + Item.Id;
 
     /// <summary>Gets or sets the permission awaiting a decision.</summary>
     /// <remarks>The parent supplies Item before rendering.</remarks>

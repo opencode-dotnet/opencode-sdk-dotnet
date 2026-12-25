@@ -97,6 +97,13 @@ header.top { position: sticky; top: 0; z-index: 3; display: flex; align-items: c
 .own input { font-size: var(--t-body); }
 .command { margin: 0; padding: 10px var(--s3); background: var(--well); border: 1px solid var(--rule); border-radius: var(--r-control); line-height: 20px; white-space: pre; overflow-x: auto; }
 .actions { display: flex; flex-wrap: wrap; gap: var(--s2); }
+/* A choice with an arrow for the other one. The menu opens above the arrow, or centred where a browser cannot anchor it. */
+.split { display: inline-flex; gap: 1px; }
+.split > button:first-child { border-radius: var(--r-control) 0 0 var(--r-control); }
+.split > button:nth-child(2) { padding: 0 var(--s3); border-radius: 0 var(--r-control) var(--r-control) 0; }
+.split-menu { padding: var(--s1); background: var(--surface); border: 1px solid var(--edge); border-radius: var(--r-control); }
+.split-menu button { border-color: transparent; }
+@supports (position-area: top span-left) { .split-menu { inset: auto; margin: 0 0 6px; position-area: top span-left; position-try-fallbacks: flip-block; } }
 .empty { display: grid; justify-items: start; gap: var(--s3); max-width: 60ch; padding: var(--s5) 0; color: var(--muted); }
 .sessions h2 { padding-bottom: var(--s3); border-bottom: 1px solid var(--rule); line-height: 30px; }
 .rows { width: 100%; border-collapse: collapse; }

@@ -62,6 +62,8 @@ Nightly builds of `master` are on
 
 - A new session in HQ follows the server's default model and agent until you pick one. It kept the first default
   that it had read, so a prompt could go to a model that you had not chosen.
+- HQ now shows Allow always only when the server lists permission targets to save. Deny and Allow once remain
+  available on every permission request.
 - **An interrupted call no longer takes a cut answer as complete.** When a call was canceled, ran into its network
   timeout or lost its client just as it went on reading the answer, it could go on with the part that had arrived.
   A cut JSON answer then failed as invalid JSON; an answer that is not JSON, such as a sound, could come back cut
