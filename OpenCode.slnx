@@ -9,6 +9,7 @@
   </Folder>
   <Folder Name="/playground/">
     <Project Path="playground/aotcli/OpenCode.Playground.AotCli/OpenCode.Playground.AotCli.csproj" />
+    <Project Path="playground/own-tools/OpenCode.Playground.OwnTools/OpenCode.Playground.OwnTools.csproj" />
     <Project Path="playground/quickstart/OpenCode.Playground.QuickStart/OpenCode.Playground.QuickStart.csproj" />
     <Project Path="playground/worker/OpenCode.Playground.Worker/OpenCode.Playground.Worker.csproj" />
     <Project Path="playground/hq/OpenCode.Playground.Hq/OpenCode.Playground.Hq.csproj" />

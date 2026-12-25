@@ -8,6 +8,7 @@ Each app has its own README explaining what it shows and how to run it.
 | I want to | App | Shape |
 |---|---|---|
 | Start in five minutes without an API key | [QuickStart](quickstart/) | Console app |
+| Let the agent call a function of my own program | [OwnTools](own-tools/) | Console app |
 | See live sessions and answer permission requests | [HQ](hq/) | Blazor Server with Aspire |
 | Run the SDK in a hosted service | [Worker](worker/) | Generic Host console app |
 | Ship a Native AOT tool | [AotCli](aotcli/) | Native AOT console app |
@@ -21,6 +22,7 @@ Each app has its own README explaining what it shows and how to run it.
 
 QuickStart shows the server launcher, model readiness and catalog selection,
 session creation, prompting, text deltas, and session-scoped execution outcomes.
+OwnTools shows a tool that the application serves to the agent, and a session with its own permission rules.
 HQ shows paginated sessions, active status, event-bus reconnects, per-directory permission and form lists,
 permission replies, typed errors, and server health.
 Worker shows a hosted event-bus subscription and an owned server's exit.

@@ -328,6 +328,31 @@ jobs:
           if ($lines[-1] -cne "AotCli: inspected") { throw "AotCli's last line was '$($lines[-1])', not 'AotCli: inspected'." }
           if (-not ($lines -ceq "branch: main")) { throw "AotCli printed no 'branch: main' line." }
 
+      # The published server takes over the tool that OwnTools serves. The step does not show an agent calling it:
+      # that needs a model, and this server has none, so the app then says so and ends with 1.
+      - name: Playground OwnTools hands its tool to the server
+        shell: pwsh
+        env:
+          XDG_CONFIG_HOME: ${{ runner.temp }}/consumer-leg-own-tools/config
+          XDG_DATA_HOME: ${{ runner.temp }}/consumer-leg-own-tools/data
+          XDG_STATE_HOME: ${{ runner.temp }}/consumer-leg-own-tools/state
+          XDG_CACHE_HOME: ${{ runner.temp }}/consumer-leg-own-tools/cache
+          OPENCODE_CONFIG_CONTENT: ${{ steps.playground.outputs.config }}
+          OPENCODE_DISABLE_MODELS_FETCH: "1"
+          OPENCODE_DISABLE_FREE_MODELS: "1"
+        run: |
+          $ErrorActionPreference = "Stop"
+          $work = Join-Path $env:RUNNER_TEMP "own-tools-cwd"
+          $null = New-Item -ItemType Directory -Force -Path $work
+          $log = Join-Path $env:GITHUB_WORKSPACE "TestResults/consumer-leg/own-tools.log"
+          Set-Location $work
+          & dotnet run --project (Join-Path $env:GITHUB_WORKSPACE "playground/own-tools/OpenCode.Playground.OwnTools") --configuration Release 2>&1 | Tee-Object -FilePath $log
+          if ($LASTEXITCODE -ne 1) { throw "OwnTools exited with $LASTEXITCODE, not 1: a server without a model cannot finish it." }
+          foreach ($line in "The agent can now call shop_find_orders.", "opencode has no default model.") {
+            if (-not (Select-String -LiteralPath $log -SimpleMatch $line)) { throw "OwnTools never said: $line" }
+          }
+          exit 0
+
       # The worker's contract with a service manager: when the server it started ends under it, it
       # stops with exit code 1 rather than restarting the server itself. The step kills the server's
       # whole process tree, since on Windows the reported PID is npm's shim (`cmd.exe`). Trees are

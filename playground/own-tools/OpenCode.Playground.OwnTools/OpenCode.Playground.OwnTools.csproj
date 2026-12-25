@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>$(LatestTargetFramework)</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <!-- slopwatch-ignore: SW005 experimental-family arbitration: the app shows an experimental feature of opencode, and an application accepts it with this line -->
+    <NoWarn>$(NoWarn);OPENCODE001</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../../src/OpenCode.Sdk/OpenCode.Sdk.csproj" />
+  </ItemGroup>
+
+</Project>

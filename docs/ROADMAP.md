@@ -58,8 +58,6 @@ Nothing here has a date. Additive work waits in milestone
   carriers stay the representation; existing types are never retrofitted (ADR-0036).
 - Live tests for the shared event feed: fan-out, reconnect, and idle
   ([#964](https://github.com/opencode-dotnet/opencode-sdk-dotnet/issues/964)).
-- The playground shows the 2.0.0 features
-  ([#961](https://github.com/opencode-dotnet/opencode-sdk-dotnet/issues/961)).
 - Smaller native programs: one JSON table per client family instead of one for all, so that a program
   carries only the types that it uses. No change to the public API.
 - A Hosting package, if a concrete consumer needs host-owned process lifecycle.
