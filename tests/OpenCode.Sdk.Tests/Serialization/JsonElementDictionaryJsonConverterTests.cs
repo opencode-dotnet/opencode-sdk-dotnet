@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using OpenCode.Sdk.Internal;
@@ -16,7 +17,7 @@ namespace OpenCode.Sdk.Tests.Serialization;
 /// </summary>
 /// <remarks>
 /// One non-disposable document backs a dictionary's non-literal values. The cases cover lifetime,
-/// the concrete type, clone and equality, duplicates, order, the empty object, nulls and the written
+/// immutability, clone and equality, duplicates, order, the empty object, nulls and the written
 /// bytes. One tool state stands for every such member, because all bind the converter through the context.
 /// </remarks>
 public sealed class JsonElementDictionaryJsonConverterTests
@@ -64,30 +65,43 @@ public sealed class JsonElementDictionaryJsonConverterTests
         await Assert.That(value.GetRawText()).IsEqualTo(expected.RawText);
     }
 
-    /// <summary>
-    /// The runtime type is the one System.Text.Json creates, so a caller that casts it can change
-    /// it, and the values it keeps stay readable from the shared document.
-    /// </summary>
+    /// <summary>The map is the SDK's reading of an answer: no cast gives a way to change it, however many entries it has.</summary>
     [Test]
-    public async Task Read_Should_Create_A_Dictionary_A_Cast_Can_Change_Without_Disturbing_The_Other_Values()
+    [Arguments(0)]
+    [Arguments(1)]
+    [Arguments(SmallJsonMap.MaxCount)]
+    [Arguments(SmallJsonMap.MaxCount + 1)]
+    public async Task Read_Should_Create_A_Map_That_No_Cast_Can_Change(int count)
     {
-        var state = Read(ValueKindsFixture);
+        var map = ReadMap(ObjectOf(count));
 
-        await Assert.That(state.Input).IsTypeOf<Dictionary<string, JsonElement>>();
-        var dictionary = (Dictionary<string, JsonElement>)state.Input;
-        var removed = dictionary["list"];
-        dictionary["text"] = dictionary["count"];
-        dictionary["added"] = dictionary["nested"];
-        _ = dictionary.Remove("list");
+        await Assert.That(map.Count).IsEqualTo(count);
+        await Assert.That(map is Dictionary<string, JsonElement>).IsFalse();
+        await Assert.That(map is ICollection<KeyValuePair<string, JsonElement>> { IsReadOnly: false }).IsFalse();
+    }
 
-        await Assert.That(dictionary).DoesNotContainKey("list");
-        await Assert.That(removed.GetRawText()).IsEqualTo(RawTextOf("list"));
-        await Assert.That(dictionary["text"].GetRawText()).IsEqualTo(RawTextOf("count"));
-        await Assert.That(dictionary["added"].GetRawText()).IsEqualTo(RawTextOf("nested"));
-        await Assert.That(dictionary["count"].GetRawText()).IsEqualTo(RawTextOf("count"));
-        await Assert.That(dictionary["flag"].GetRawText()).IsEqualTo(RawTextOf("flag"));
-        await Assert.That(dictionary["none"].GetRawText()).IsEqualTo(RawTextOf("none"));
-        await Assert.That(dictionary["nested"].GetRawText()).IsEqualTo(RawTextOf("nested"));
+    /// <summary>Small and large maps are two types, and both answer as a dictionary does.</summary>
+    [Test]
+    [Arguments(1)]
+    [Arguments(SmallJsonMap.MaxCount)]
+    [Arguments(SmallJsonMap.MaxCount + 1)]
+    public async Task Read_Should_Create_A_Map_That_Answers_Like_A_Dictionary(int count)
+    {
+        var json = ObjectOf(count);
+        using var document = JsonDocument.Parse(json);
+        var expected = document.RootElement.EnumerateObject().ToDictionary(static member => member.Name, static member => member.Value, StringComparer.Ordinal);
+
+        var map = ReadMap(json);
+
+        await Assert.That(map.Keys).IsEquivalentTo(expected.Keys, CollectionOrdering.Matching);
+        await Assert.That(map.Values.Select(static value => value.GetRawText())).IsEquivalentTo(expected.Values.Select(static value => value.GetRawText()), CollectionOrdering.Matching);
+        await Assert.That(map.Select(static entry => entry.Key + entry.Value.GetRawText())).IsEquivalentTo(expected.Select(static entry => entry.Key + entry.Value.GetRawText()), CollectionOrdering.Matching);
+        await Assert.That(map).ContainsKey("key0");
+        await Assert.That(map).DoesNotContainKey("KEY0");
+        await Assert.That(map.TryGetValue("missing", out var missing)).IsFalse();
+        await Assert.That(missing.ValueKind).IsEqualTo(JsonValueKind.Undefined);
+        _ = await Assert.That(() => map["missing"]).ThrowsExactly<KeyNotFoundException>();
+        _ = await Assert.That(() => map[null!]).ThrowsExactly<ArgumentNullException>();
     }
 
     /// <summary>
@@ -113,14 +127,17 @@ public sealed class JsonElementDictionaryJsonConverterTests
     }
 
     [Test]
-    public async Task Read_Should_Keep_The_First_Position_And_The_Last_Value_Of_A_Duplicate_Key()
+    [Arguments(2)]
+    [Arguments(SmallJsonMap.MaxCount + 1)]
+    public async Task Read_Should_Keep_The_First_Position_And_The_Last_Value_Of_A_Duplicate_Key(int count)
     {
-        var state = Read(DuplicateKeysFixture);
-        string[] expectedKeys = ["a", "b"];
+        var json = ObjectOf(count);
 
-        await Assert.That(state.Input.Keys.ToArray()).IsEquivalentTo(expectedKeys, CollectionOrdering.Matching);
-        await Assert.That(state.Input["a"].GetRawText()).IsEqualTo("3");
-        await Assert.That(state.Input["b"].GetRawText()).IsEqualTo("2");
+        var map = ReadMap(json[..^1] + ",\"key0\":\"last\"}");
+
+        await Assert.That(map.Keys).IsEquivalentTo(ReadMap(json).Keys, CollectionOrdering.Matching);
+        await Assert.That(map["key0"].GetString()).IsEqualTo("last");
+        await Assert.That(map["key1"].GetRawText()).IsEqualTo("1");
     }
 
     /// <summary>
@@ -153,18 +170,14 @@ public sealed class JsonElementDictionaryJsonConverterTests
     }
 
     /// <summary>
-    /// An empty object needs no document, but each read still gets a dictionary of its own, and
-    /// the reader stops on the object's end so the next member is read.
+    /// An empty object needs no document, and the reader stops on the object's end so the next member is read.
     /// </summary>
     [Test]
-    public async Task Read_Should_Return_A_New_Empty_Dictionary_And_Read_The_Next_Member_For_An_Empty_Object()
+    public async Task Read_Should_Read_The_Next_Member_After_An_Empty_Object()
     {
         var state = Read(EmptyObjectFixture);
-        var other = Read(EmptyObjectFixture);
 
-        await Assert.That(state.Input).IsTypeOf<Dictionary<string, JsonElement>>();
-        await Assert.That(state.Input.Count).IsEqualTo(0);
-        await Assert.That(other.Input).IsNotSameReferenceAs(state.Input);
+        await Assert.That(state.Input).IsEmpty();
         await Assert.That(state.Metadata!["after"].ValueKind).IsEqualTo(JsonValueKind.True);
     }
 
@@ -205,6 +218,20 @@ public sealed class JsonElementDictionaryJsonConverterTests
         await Assert.That(written).IsEqualTo(_fixtures.LoadJson("Serialization.json-element-dictionary-write-expected.json"));
     }
 
+    [Test]
+    [Arguments(0)]
+    [Arguments(1)]
+    [Arguments(SmallJsonMap.MaxCount)]
+    [Arguments(SmallJsonMap.MaxCount + 1)]
+    public async Task Write_Should_Write_A_Map_That_Was_Read(int count)
+    {
+        var json = ObjectOf(count);
+
+        var written = _serializer.Serialize(_serializer.Deserialize<SessionMessageToolStateCompleted>(StateWith(json)));
+
+        await Assert.That(written).Contains("\"input\":" + json);
+    }
+
     /// <summary>An application can give a dictionary of its own kind; it is written as one that was read.</summary>
     [Test]
     public async Task Write_Should_Write_Every_Entry_Of_Another_Kind_Of_Dictionary()
@@ -218,8 +245,13 @@ public sealed class JsonElementDictionaryJsonConverterTests
         await Assert.That(written).IsEqualTo(_serializer.Serialize(request));
     }
 
-    private static string RawTextOf(string key) =>
-        ValueKinds().Select(static row => row()).Single(row => string.Equals(row.Key, key, StringComparison.Ordinal)).RawText;
+    private static string ObjectOf(int count) =>
+        "{" + string.Join(',', Enumerable.Range(0, count).Select(static index => index.ToString(CultureInfo.InvariantCulture)).Select(static index => $"\"key{index}\":{index}")) + "}";
+
+    private static string StateWith(string input) => "{\"status\":\"completed\",\"input\":" + input + ",\"content\":[]}";
+
+    private IReadOnlyDictionary<string, JsonElement> ReadMap(string json) =>
+        _serializer.Deserialize<SessionMessageToolStateCompleted>(StateWith(json)).Input;
 
     private SessionMessageToolStateCompleted Read(string fixtureName) =>
         _serializer.Deserialize<SessionMessageToolStateCompleted>(_fixtures.LoadJson(fixtureName));

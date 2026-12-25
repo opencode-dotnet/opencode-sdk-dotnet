@@ -139,7 +139,8 @@ internal static class ModelEmitter
     /// (<c>ExtensionDataCannotBindToCtorParam</c>); <c>JsonInclude</c> admits the non-public
     /// member and the internal accessibility keeps it off the public surface. The bag starts
     /// null and the serializer creates it on the first open member, so a body without one
-    /// allocates nothing; until then the view answers the shared empty instance.
+    /// allocates nothing. The view (<c>OpenMembersView</c>) wraps the bag at each look, so that no
+    /// cast reaches it, and answers a shared empty map while there is none.
     /// </summary>
     private static IEnumerable<MemberDeclarationSyntax> EmitExtensionDataMembers(ObjectModelPlan model)
     {
@@ -163,11 +164,9 @@ internal static class ModelEmitter
                 SyntaxFactory.Argument(ordinal),
             ])));
         var store = SyntaxFactory.ExpressionStatement(SyntaxFactory.AssignmentExpression(SyntaxKind.SimpleAssignmentExpression, bagName, copy));
-        // get => OpenMembers ?? EmptyOpenMembers.Instance
-        var view = SyntaxFactory.BinaryExpression(
-            SyntaxKind.CoalesceExpression,
-            bagName,
-            EmissionSyntax.MemberAccess(SyntaxFactory.IdentifierName("EmptyOpenMembers"), "Instance"));
+        // get => OpenMembersView.Of(OpenMembers)
+        var view = EmissionSyntax.Invocation(
+            EmissionSyntax.MemberAccess(SyntaxFactory.IdentifierName("OpenMembersView"), "Of"), SyntaxFactory.Argument(bagName));
         yield return SyntaxFactory
             .PropertyDeclaration(
                 TypeSyntaxEmitter.Generic("IReadOnlyDictionary", stringType, elementType),

@@ -241,9 +241,9 @@ public sealed class ModelMaterializationMatrixTests
         var requiredNullableAny = (JsonElement)GetProperty(value, "RequiredNullableAny")!;
         var anyItem = (JsonElement)((IList)GetProperty(value, "AnyItems")!)[0]!;
         var nullableAnyItem = (JsonElement)((IList)GetProperty(value, "NullableAnyItems")!)[0]!;
-        var anyValue = (JsonElement)((IDictionary)GetProperty(value, "AnyValues")!)["key"]!;
-        var nullableAnyValue = (JsonElement)((IDictionary)GetProperty(value, "NullableAnyValues")!)["key"]!;
-        var freeformValue = (JsonElement)((IDictionary)GetProperty(value, "Freeform")!)["key"]!;
+        var anyValue = ((IReadOnlyDictionary<string, JsonElement>)GetProperty(value, "AnyValues")!)["key"];
+        var nullableAnyValue = ((IReadOnlyDictionary<string, JsonElement>)GetProperty(value, "NullableAnyValues")!)["key"];
+        var freeformValue = ((IReadOnlyDictionary<string, JsonElement>)GetProperty(value, "Freeform")!)["key"];
         await Assert.That(requiredAny.ValueKind).IsEqualTo(JsonValueKind.Null);
         await Assert.That(requiredNullableAny.ValueKind).IsEqualTo(JsonValueKind.Null);
         await Assert.That(anyItem.ValueKind).IsEqualTo(JsonValueKind.Null);

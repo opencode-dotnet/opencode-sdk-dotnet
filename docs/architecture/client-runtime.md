@@ -753,7 +753,7 @@ connecting side of upstream's `core/src/machine/link.ts` and answers the message
   subscriptions; it is the latest marker published by the source. A join during a drop waits for
   the next validated marker. No business history is replayed.
 - A later marker announces a possible gap: refresh authoritative state. Event objects are shared references; treat them as read-only.
-  Payload graphs and metadata dictionaries are not deep-frozen. Sharing also shifts the wire cost to
+  Payload graphs are not deep-frozen, except open JSON maps, which nobody can change. Sharing also shifts the wire cost to
   the whole bus, once per client. An event that no subscription selects is walked as JSON and never made
   (ADR-0041). Invalid JSON in unselected traffic fails the shared attempt for every subscriber; an
   unselected event of an unexpected shape does not. Tolerated payload skew in a selected event still
