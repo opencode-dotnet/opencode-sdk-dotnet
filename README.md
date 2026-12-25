@@ -136,6 +136,7 @@ Four apps in [`playground/`](https://github.com/opencode-dotnet/opencode-sdk-dot
 
 **What they can read.** QuickStart and Worker work in the folder you start them from, AotCli in the folder you
 name, and HQ in the directory you pick for each session. HQ also shows this machine's existing OpenCode history.
+Each app's README has the command that runs it.
 
 ## 🔌 Connection modes
 
