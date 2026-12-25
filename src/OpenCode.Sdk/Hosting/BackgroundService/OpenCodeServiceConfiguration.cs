@@ -80,7 +80,10 @@ public static class OpenCodeServiceConfiguration
             options, CreateEditor(random), cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>The CLI's <c>opencode service set hostname</c>; saves even an empty hostname.</summary>
+    /// <summary>
+    /// Saves the hostname for the next start of the shared service, and stops the service. The same as
+    /// <c>opencode service set hostname</c>; an empty hostname is saved, too.
+    /// </summary>
     /// <param name="hostname">The hostname for the service's next start.</param>
     /// <param name="options">The channel selection.</param>
     /// <param name="cancellationToken">The caller's token.</param>

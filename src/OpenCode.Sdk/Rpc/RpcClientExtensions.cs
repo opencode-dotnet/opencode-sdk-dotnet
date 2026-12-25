@@ -5,7 +5,7 @@ namespace OpenCode.Sdk;
 /// <summary>Calls the typed methods a plugin's RPC definition declares.</summary>
 public static class RpcClientExtensions
 {
-    /// <summary>Calls one method of a plugin's RPC definition with typed input and output, as opencode's own client binds a definition.</summary>
+    /// <summary>Calls one method of a plugin's RPC definition with typed input and output.</summary>
     /// <param name="client">The RPC family.</param>
     /// <param name="method">The method's descriptor.</param>
     /// <param name="input">The method's input, serialized with its input metadata; a null input is sent as JSON null.</param>

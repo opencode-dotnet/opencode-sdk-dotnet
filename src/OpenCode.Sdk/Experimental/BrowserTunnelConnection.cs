@@ -5,8 +5,9 @@ namespace OpenCode.Sdk;
 
 /// <summary>
 /// An open browser tunnel: network connections that the opencode server makes on its side, each as a stream.
-/// Disposing it also detaches the browser from its session, unless a newer tunnel of the same browser took its place or
-/// the server does not offer the tunnel's WebSocket. Then each step of a stream is an RPC call instead.
+/// Disposing it also detaches the browser from its session, unless a newer tunnel of the same browser took its place.
+/// With a server that does not offer the tunnel's WebSocket, each step of a stream is an RPC call, and disposing does
+/// not detach the browser.
 /// </summary>
 [Experimental("OPENCODE001", UrlFormat = "https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/experimental.md#opencode001")]
 public class BrowserTunnelConnection : IAsyncDisposable

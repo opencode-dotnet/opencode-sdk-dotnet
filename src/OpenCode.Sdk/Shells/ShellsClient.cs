@@ -5,7 +5,7 @@ using OpenCode.Sdk.Models;
 
 namespace OpenCode.Sdk;
 /// <summary>
-/// Location-scoped shell command routes.
+/// Runs shell commands at a location without a terminal, and lists the running ones.
 /// </summary>
 public class ShellsClient
 {

@@ -5,10 +5,9 @@ using OpenCode.Sdk.Internal;
 namespace OpenCode.Sdk;
 
 /// <summary>
-/// A live pseudo-terminal connection: read the frames the server sends, write the input the
-/// terminal receives, and dispose to close. The session owns its socket, so disposing it is the
-/// only way to end the connection; the process exit code is never on this wire — a reader that
-/// needs it asks <see cref="PtyClient.GetAsync"/>.
+/// A live connection to a pseudo-terminal: read the frames that the server sends, and write the
+/// input of the terminal. Dispose it to end the connection; the server ends it when the process
+/// exits. The exit code does not arrive here, <see cref="PtyClient.GetAsync"/> has it.
 /// </summary>
 public class PtySession : IAsyncDisposable
 {
@@ -61,8 +60,8 @@ public class PtySession : IAsyncDisposable
         Core.ReadAsync(cancellationToken);
 
     /// <summary>
-    /// Writes input to the pseudo-terminal as one UTF-8 text message, exactly as given: this is
-    /// the raw door, for partial input, control sequences, and bytes already produced by a
+    /// Writes input to the pseudo-terminal as one UTF-8 text message, exactly as given. Use
+    /// it for partial input, control sequences, and bytes already produced by a
     /// terminal emulator. A terminal's Enter key is carriage return (<c>\r</c>), so input ending
     /// in <c>\n</c> renders the text but never submits it — to run one command, call
     /// <see cref="SubmitAsync"/>, which adds that terminator. Sends are serialized: the socket

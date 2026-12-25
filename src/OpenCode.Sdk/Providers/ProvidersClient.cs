@@ -4,7 +4,7 @@ using OpenCode.Sdk.Internal;
 
 namespace OpenCode.Sdk;
 /// <summary>
-/// Experimental provider routes.
+/// Lists the active AI providers, and gets one with its settings.
 /// </summary>
 public class ProvidersClient
 {

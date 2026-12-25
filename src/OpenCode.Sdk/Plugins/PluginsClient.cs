@@ -5,7 +5,7 @@ using OpenCode.Sdk.Models;
 
 namespace OpenCode.Sdk;
 /// <summary>
-/// Experimental plugin routes.
+/// Lists the server&apos;s plugins, reads the manifest of a plugin&apos;s GUI, checks for updates and installs them.
 /// </summary>
 public class PluginsClient
 {

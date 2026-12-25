@@ -1210,39 +1210,39 @@
     {
       "type": "OpenCodeClient",
       "member": "Commands",
-      "summary": "Experimental command routes.",
+      "summary": "Lists the commands that a session can run.",
       "remarks": null,
-      "reason": "Describe the upstream route group exposed by this family.",
+      "reason": "Say what the family does. opencode's own text names a group of routes, and calls several of them experimental that are not.",
       "sources": [
         {
-          "location": "packages/protocol/src/groups/command.ts:25",
-          "excerpt": "      description: \"Experimental command routes.\","
+          "location": "packages/protocol/src/groups/command.ts:18",
+          "excerpt": "          description: \"Retrieve currently registered commands.\","
         }
       ]
     },
     {
       "type": "CommandsClient",
       "member": null,
-      "summary": "Experimental command routes.",
+      "summary": "Lists the commands that a session can run.",
       "remarks": null,
-      "reason": "Describe the upstream route group exposed by this family.",
+      "reason": "Say what the family does. opencode's own text names a group of routes, and calls several of them experimental that are not.",
       "sources": [
         {
-          "location": "packages/protocol/src/groups/command.ts:25",
-          "excerpt": "      description: \"Experimental command routes.\","
+          "location": "packages/protocol/src/groups/command.ts:18",
+          "excerpt": "          description: \"Retrieve currently registered commands.\","
         }
       ]
     },
     {
       "type": "OpenCodeClient",
       "member": "Events",
-      "summary": "Experimental event stream routes.",
+      "summary": "Streams what happens on the server. All subscriptions share one connection.",
       "remarks": null,
-      "reason": "Describe the upstream route group exposed by this family.",
+      "reason": "Say what the family does. opencode's own text names a group of routes, and calls several of them experimental that are not.",
       "sources": [
         {
-          "location": "packages/protocol/src/groups/event.ts:81",
-          "excerpt": "      .annotateMerge(OpenApi.annotations({ title: \"event\", description: \"Experimental event stream routes.\" })),"
+          "location": "packages/protocol/src/groups/event.ts:77",
+          "excerpt": "              \"Subscribe to native events and plugin RPC events across all server locations. Volatile by contract: a slow consumer overflows and fails the stream, and events during disconnection are"
         }
       ]
     },
@@ -1262,62 +1262,78 @@
     {
       "type": "OpenCodeClient",
       "member": "Forms",
-      "summary": "Location form routes.",
+      "summary": "Lists the forms of a location that wait for an answer.",
       "remarks": null,
-      "reason": "Describe the upstream route group exposed by this family.",
+      "reason": "Say what the family does. opencode's own text names a group of routes, and calls several of them experimental that are not.",
       "sources": [
         {
-          "location": "packages/protocol/src/groups/form.ts:26",
-          "excerpt": "    .annotateMerge(OpenApi.annotations({ title: \"form\", description: \"Location form routes.\" }))"
+          "location": "packages/protocol/src/groups/form.ts:21",
+          "excerpt": "            description: \"Retrieve pending forms for a location.\","
         }
       ]
     },
     {
       "type": "FormsClient",
       "member": null,
-      "summary": "Location form routes.",
+      "summary": "Lists the forms of a location that wait for an answer.",
       "remarks": null,
-      "reason": "Describe the upstream route group exposed by this family.",
+      "reason": "Say what the family does. opencode's own text names a group of routes, and calls several of them experimental that are not.",
       "sources": [
         {
-          "location": "packages/protocol/src/groups/form.ts:26",
-          "excerpt": "    .annotateMerge(OpenApi.annotations({ title: \"form\", description: \"Location form routes.\" }))"
+          "location": "packages/protocol/src/groups/form.ts:21",
+          "excerpt": "            description: \"Retrieve pending forms for a location.\","
         }
       ]
     },
     {
       "type": "OpenCodeClient",
       "member": "LanguageModels",
-      "summary": "Experimental model routes.",
+      "summary": "Lists the models that the server offers, and gets the default one.",
       "remarks": null,
-      "reason": "Describe the upstream route group exposed by this family.",
+      "reason": "Say what the family does. opencode's own text names a group of routes, and calls several of them experimental that are not.",
       "sources": [
         {
-          "location": "packages/protocol/src/groups/model.ts:50",
-          "excerpt": "      description: \"Experimental model routes.\","
+          "location": "packages/protocol/src/groups/model.ts:26",
+          "excerpt": "          summary: \"List models\","
+        },
+        {
+          "location": "packages/protocol/src/groups/model.ts:43",
+          "excerpt": "          description: \"Retrieve the model used when a session has no explicit model selection.\","
         }
       ]
     },
     {
       "type": "LanguageModelsClient",
       "member": null,
-      "summary": "Experimental model routes.",
+      "summary": "Lists the models that the server offers, and gets the default one.",
       "remarks": null,
-      "reason": "Describe the upstream route group exposed by this family.",
+      "reason": "Say what the family does. opencode's own text names a group of routes, and calls several of them experimental that are not.",
       "sources": [
         {
-          "location": "packages/protocol/src/groups/model.ts:50",
-          "excerpt": "      description: \"Experimental model routes.\","
+          "location": "packages/protocol/src/groups/model.ts:26",
+          "excerpt": "          summary: \"List models\","
+        },
+        {
+          "location": "packages/protocol/src/groups/model.ts:43",
+          "excerpt": "          description: \"Retrieve the model used when a session has no explicit model selection.\","
         }
       ]
     },
     {
       "type": "OpenCodeClient",
       "member": "PersistentPtys",
-      "summary": "Prototype persistent PTY routes.",
+      "summary": "Starts, lists and connects terminals that belong to a session and can outlive a restart of the server. OpenCode calls them a prototype.",
       "remarks": null,
-      "reason": "Describe the upstream route group exposed by this family.",
+      "reason": "Say what the family does. opencode's own text names a group of routes, and calls several of them experimental that are not.",
       "sources": [
+        {
+          "location": "packages/protocol/src/groups/persistent-pty.ts:58",
+          "excerpt": "    HttpApiEndpoint.post(\"persistentPty.create\", \"/api/experimental/session/:sessionID/terminal\", {"
+        },
+        {
+          "location": "packages/protocol/src/groups/persistent-pty.ts:72",
+          "excerpt": "    HttpApiEndpoint.post(\"persistentPty.handoff\", \"/api/experimental/persistent-pty/handoff\", {"
+        },
         {
           "location": "packages/protocol/src/groups/persistent-pty.ts:153",
           "excerpt": "  .annotateMerge(OpenApi.annotations({ title: \"persistentPty\", description: \"Prototype persistent PTY routes.\" }))"
@@ -1327,273 +1343,401 @@
     {
       "type": "OpenCodeClient",
       "member": "Plugins",
-      "summary": "Experimental plugin routes.",
+      "summary": "Lists the server's plugins, reads the manifest of a plugin's GUI, checks for updates and installs them.",
       "remarks": null,
-      "reason": "Describe the upstream route group exposed by this family.",
+      "reason": "Say what the family does. opencode's own text names a group of routes, and calls several of them experimental that are not.",
       "sources": [
         {
-          "location": "packages/protocol/src/groups/plugin.ts:81",
-          "excerpt": "      description: \"Experimental plugin routes.\","
+          "location": "packages/protocol/src/groups/plugin.ts:20",
+          "excerpt": "          description: \"Retrieve enabled server plugins and their current status.\","
+        },
+        {
+          "location": "packages/protocol/src/groups/plugin.ts:41",
+          "excerpt": "            \"Read an active plugin's Psychoscript `./gui-experimental` manifest descriptor (`directory`, `manifest`, `revision`, and `options`). Pass `include=files` to also return the folder's UTF-8"
+        },
+        {
+          "location": "packages/protocol/src/groups/plugin.ts:57",
+          "excerpt": "          description: \"Check one or all package plugins for available updates.\","
+        },
+        {
+          "location": "packages/protocol/src/groups/plugin.ts:74",
+          "excerpt": "            \"Update package plugins concurrently and notify active locations to reload them. Responds once every update has finished; fails when any update fails.\","
         }
       ]
     },
     {
       "type": "PluginsClient",
       "member": null,
-      "summary": "Experimental plugin routes.",
+      "summary": "Lists the server's plugins, reads the manifest of a plugin's GUI, checks for updates and installs them.",
       "remarks": null,
-      "reason": "Describe the upstream route group exposed by this family.",
+      "reason": "Say what the family does. opencode's own text names a group of routes, and calls several of them experimental that are not.",
       "sources": [
         {
-          "location": "packages/protocol/src/groups/plugin.ts:81",
-          "excerpt": "      description: \"Experimental plugin routes.\","
+          "location": "packages/protocol/src/groups/plugin.ts:20",
+          "excerpt": "          description: \"Retrieve enabled server plugins and their current status.\","
+        },
+        {
+          "location": "packages/protocol/src/groups/plugin.ts:41",
+          "excerpt": "            \"Read an active plugin's Psychoscript `./gui-experimental` manifest descriptor (`directory`, `manifest`, `revision`, and `options`). Pass `include=files` to also return the folder's UTF-8"
+        },
+        {
+          "location": "packages/protocol/src/groups/plugin.ts:57",
+          "excerpt": "          description: \"Check one or all package plugins for available updates.\","
+        },
+        {
+          "location": "packages/protocol/src/groups/plugin.ts:74",
+          "excerpt": "            \"Update package plugins concurrently and notify active locations to reload them. Responds once every update has finished; fails when any update fails.\","
         }
       ]
     },
     {
       "type": "OpenCodeClient",
       "member": "Projects",
-      "summary": "Project routes.",
+      "summary": "Lists the projects that the server knows, and changes one.",
       "remarks": null,
-      "reason": "Describe the upstream route group exposed by this family.",
+      "reason": "Say what the family does. opencode's own text names a group of routes, and calls several of them experimental that are not.",
       "sources": [
         {
-          "location": "packages/protocol/src/groups/project.ts:49",
-          "excerpt": "      description: \"Project routes.\","
+          "location": "packages/protocol/src/groups/project.ts:28",
+          "excerpt": "        description: \"List known projects. Archived projects are excluded unless archived=true.\","
+        },
+        {
+          "location": "packages/protocol/src/groups/project.ts:42",
+          "excerpt": "        description: \"Update the project canonical directory, display metadata, and workspace commands.\","
         }
       ]
     },
     {
       "type": "ProjectsClient",
       "member": null,
-      "summary": "Project routes.",
+      "summary": "Lists the projects that the server knows, and changes one.",
       "remarks": null,
-      "reason": "Describe the upstream route group exposed by this family.",
+      "reason": "Say what the family does. opencode's own text names a group of routes, and calls several of them experimental that are not.",
       "sources": [
         {
-          "location": "packages/protocol/src/groups/project.ts:49",
-          "excerpt": "      description: \"Project routes.\","
+          "location": "packages/protocol/src/groups/project.ts:28",
+          "excerpt": "        description: \"List known projects. Archived projects are excluded unless archived=true.\","
+        },
+        {
+          "location": "packages/protocol/src/groups/project.ts:42",
+          "excerpt": "        description: \"Update the project canonical directory, display metadata, and workspace commands.\","
         }
       ]
     },
     {
       "type": "OpenCodeClient",
       "member": "Providers",
-      "summary": "Experimental provider routes.",
+      "summary": "Lists the active AI providers, and gets one with its settings.",
       "remarks": null,
-      "reason": "Describe the upstream route group exposed by this family.",
+      "reason": "Say what the family does. opencode's own text names a group of routes, and calls several of them experimental that are not.",
       "sources": [
         {
-          "location": "packages/protocol/src/groups/provider.ts:43",
-          "excerpt": "      description: \"Experimental provider routes.\","
+          "location": "packages/protocol/src/groups/provider.ts:20",
+          "excerpt": "          description: \"Retrieve active AI providers so clients can show provider availability and configuration.\","
+        },
+        {
+          "location": "packages/protocol/src/groups/provider.ts:36",
+          "excerpt": "          description: \"Retrieve a single AI provider so clients can inspect its availability and endpoint settings.\","
         }
       ]
     },
     {
       "type": "ProvidersClient",
       "member": null,
-      "summary": "Experimental provider routes.",
+      "summary": "Lists the active AI providers, and gets one with its settings.",
       "remarks": null,
-      "reason": "Describe the upstream route group exposed by this family.",
+      "reason": "Say what the family does. opencode's own text names a group of routes, and calls several of them experimental that are not.",
       "sources": [
         {
-          "location": "packages/protocol/src/groups/provider.ts:43",
-          "excerpt": "      description: \"Experimental provider routes.\","
+          "location": "packages/protocol/src/groups/provider.ts:20",
+          "excerpt": "          description: \"Retrieve active AI providers so clients can show provider availability and configuration.\","
+        },
+        {
+          "location": "packages/protocol/src/groups/provider.ts:36",
+          "excerpt": "          description: \"Retrieve a single AI provider so clients can inspect its availability and endpoint settings.\","
         }
       ]
     },
     {
       "type": "OpenCodeClient",
       "member": "Ptys",
-      "summary": "Experimental location-scoped PTY routes.",
+      "summary": "Starts, lists and connects the terminals of a location.",
       "remarks": null,
-      "reason": "Describe the upstream route group exposed by this family.",
+      "reason": "Say what the family does. opencode's own text names a group of routes, and calls several of them experimental that are not.",
       "sources": [
         {
-          "location": "packages/protocol/src/groups/pty.ts:154",
-          "excerpt": "    .annotateMerge(OpenApi.annotations({ title: \"pty\", description: \"Experimental location-scoped PTY routes.\" }))"
+          "location": "packages/protocol/src/groups/pty.ts:34",
+          "excerpt": "            description: \"List PTY sessions for a location, including exited sessions retained until removal.\","
+        },
+        {
+          "location": "packages/protocol/src/groups/pty.ts:50",
+          "excerpt": "            description: \"Create a pseudo-terminal session for a location.\","
+        },
+        {
+          "location": "packages/protocol/src/groups/pty.ts:135",
+          "excerpt": "          description: \"Establish a WebSocket connection streaming PTY output and accepting terminal input.\","
         }
       ]
     },
     {
       "type": "OpenCodeClient",
       "member": "References",
-      "summary": "Location-scoped project references.",
+      "summary": "Lists the references of a location: other folders and Git repositories that its configuration names.",
       "remarks": null,
-      "reason": "Describe the upstream route group exposed by this family.",
+      "reason": "Say what the family does. opencode's own text names a group of routes, and calls several of them experimental that are not.",
       "sources": [
         {
-          "location": "packages/protocol/src/groups/reference.ts:40",
-          "excerpt": "      description: \"Location-scoped project references.\","
+          "location": "packages/protocol/src/groups/reference.ts:33",
+          "excerpt": "          description: \"List references available in the requested location.\","
+        },
+        {
+          "location": "packages/schema/src/reference.ts:12",
+          "excerpt": "export const LocalSource = Schema.Struct({"
+        },
+        {
+          "location": "packages/schema/src/reference.ts:20",
+          "excerpt": "export const GitSource = Schema.Struct({"
         }
       ]
     },
     {
       "type": "ReferencesClient",
       "member": null,
-      "summary": "Location-scoped project references.",
+      "summary": "Lists the references of a location: other folders and Git repositories that its configuration names.",
       "remarks": null,
-      "reason": "Describe the upstream route group exposed by this family.",
+      "reason": "Say what the family does. opencode's own text names a group of routes, and calls several of them experimental that are not.",
       "sources": [
         {
-          "location": "packages/protocol/src/groups/reference.ts:40",
-          "excerpt": "      description: \"Location-scoped project references.\","
+          "location": "packages/protocol/src/groups/reference.ts:33",
+          "excerpt": "          description: \"List references available in the requested location.\","
+        },
+        {
+          "location": "packages/schema/src/reference.ts:12",
+          "excerpt": "export const LocalSource = Schema.Struct({"
+        },
+        {
+          "location": "packages/schema/src/reference.ts:20",
+          "excerpt": "export const GitSource = Schema.Struct({"
         }
       ]
     },
     {
       "type": "OpenCodeClient",
       "member": "Rpc",
-      "summary": "Plugin RPC routes.",
+      "summary": "Calls a method that a plugin of the server offers.",
       "remarks": null,
-      "reason": "Describe the upstream route group exposed by this family.",
+      "reason": "Say what the family does. opencode's own text names a group of routes, and calls several of them experimental that are not.",
       "sources": [
         {
-          "location": "packages/protocol/src/groups/rpc.ts:30",
-          "excerpt": "  .annotateMerge(OpenApi.annotations({ title: \"rpc\", description: \"Plugin RPC routes.\" }))"
+          "location": "packages/protocol/src/groups/rpc.ts:26",
+          "excerpt": "          description: \"Dispatch a method to the currently registered RPC at the requested location.\","
         }
       ]
     },
     {
       "type": "RpcClient",
       "member": null,
-      "summary": "Plugin RPC routes.",
+      "summary": "Calls a method that a plugin of the server offers.",
       "remarks": null,
-      "reason": "Describe the upstream route group exposed by this family.",
+      "reason": "Say what the family does. opencode's own text names a group of routes, and calls several of them experimental that are not.",
       "sources": [
         {
-          "location": "packages/protocol/src/groups/rpc.ts:30",
-          "excerpt": "  .annotateMerge(OpenApi.annotations({ title: \"rpc\", description: \"Plugin RPC routes.\" }))"
+          "location": "packages/protocol/src/groups/rpc.ts:26",
+          "excerpt": "          description: \"Dispatch a method to the currently registered RPC at the requested location.\","
         }
       ]
     },
     {
       "type": "OpenCodeClient",
       "member": "Shells",
-      "summary": "Location-scoped shell command routes.",
+      "summary": "Runs shell commands at a location without a terminal, and lists the running ones.",
       "remarks": null,
-      "reason": "Describe the upstream route group exposed by this family.",
+      "reason": "Say what the family does. opencode's own text names a group of routes, and calls several of them experimental that are not.",
       "sources": [
         {
-          "location": "packages/protocol/src/groups/shell.ts:87",
-          "excerpt": "OpenApi.annotations({ title: \"shell\", description: \"Location-scoped shell command routes.\" })"
+          "location": "packages/protocol/src/groups/shell.ts:36",
+          "excerpt": "            \"Spawn one non-interactive shell command for a location. Combined stdout/stderr is captured to a file pageable via output.\","
+        },
+        {
+          "location": "packages/protocol/src/groups/shell.ts:19",
+          "excerpt": "          description: \"List currently running shell commands for a location. Exited commands are not included.\","
         }
       ]
     },
     {
       "type": "ShellsClient",
       "member": null,
-      "summary": "Location-scoped shell command routes.",
+      "summary": "Runs shell commands at a location without a terminal, and lists the running ones.",
       "remarks": null,
-      "reason": "Describe the upstream route group exposed by this family.",
+      "reason": "Say what the family does. opencode's own text names a group of routes, and calls several of them experimental that are not.",
       "sources": [
         {
-          "location": "packages/protocol/src/groups/shell.ts:87",
-          "excerpt": "OpenApi.annotations({ title: \"shell\", description: \"Location-scoped shell command routes.\" })"
+          "location": "packages/protocol/src/groups/shell.ts:36",
+          "excerpt": "            \"Spawn one non-interactive shell command for a location. Combined stdout/stderr is captured to a file pageable via output.\","
+        },
+        {
+          "location": "packages/protocol/src/groups/shell.ts:19",
+          "excerpt": "          description: \"List currently running shell commands for a location. Exited commands are not included.\","
         }
       ]
     },
     {
       "type": "OpenCodeClient",
       "member": "Skills",
-      "summary": "Experimental skill routes.",
+      "summary": "Lists the skills that are registered at a location.",
       "remarks": null,
-      "reason": "Describe the upstream route group exposed by this family.",
+      "reason": "Say what the family does. opencode's own text names a group of routes, and calls several of them experimental that are not.",
       "sources": [
         {
-          "location": "packages/protocol/src/groups/skill.ts:44",
-          "excerpt": "      description: \"Experimental skill routes.\","
+          "location": "packages/protocol/src/groups/skill.ts:19",
+          "excerpt": "          description: \"Retrieve currently registered skills.\","
         }
       ]
     },
     {
       "type": "SkillsClient",
       "member": null,
-      "summary": "Experimental skill routes.",
+      "summary": "Lists the skills that are registered at a location.",
       "remarks": null,
-      "reason": "Describe the upstream route group exposed by this family.",
+      "reason": "Say what the family does. opencode's own text names a group of routes, and calls several of them experimental that are not.",
       "sources": [
         {
-          "location": "packages/protocol/src/groups/skill.ts:44",
-          "excerpt": "      description: \"Experimental skill routes.\","
+          "location": "packages/protocol/src/groups/skill.ts:19",
+          "excerpt": "          description: \"Retrieve currently registered skills.\","
         }
       ]
     },
     {
       "type": "OpenCodeClient",
       "member": "Vcs",
-      "summary": "Location-scoped version control routes.",
+      "summary": "Reads the version control of a location: branches, changed files and their differences. Creates a repository where there is none.",
       "remarks": null,
-      "reason": "Describe the upstream route group exposed by this family.",
+      "reason": "Say what the family does. opencode's own text names a group of routes, and calls several of them experimental that are not.",
       "sources": [
         {
-          "location": "packages/protocol/src/groups/vcs.ts:129",
-          "excerpt": "      description: \"Location-scoped version control routes.\","
+          "location": "packages/protocol/src/groups/vcs.ts:62",
+          "excerpt": "          description: \"Get current and default branch information for the requested location.\","
+        },
+        {
+          "location": "packages/protocol/src/groups/vcs.ts:92",
+          "excerpt": "          description: \"List uncommitted working-copy changes relative to the requested location.\","
+        },
+        {
+          "location": "packages/protocol/src/groups/vcs.ts:120",
+          "excerpt": "          summary: \"VCS diff\","
+        },
+        {
+          "location": "packages/protocol/src/groups/vcs.ts:46",
+          "excerpt": "          summary: \"Initialize VCS repository\","
         }
       ]
     },
     {
       "type": "VcsClient",
       "member": null,
-      "summary": "Location-scoped version control routes.",
+      "summary": "Reads the version control of a location: branches, changed files and their differences. Creates a repository where there is none.",
       "remarks": null,
-      "reason": "Describe the upstream route group exposed by this family.",
+      "reason": "Say what the family does. opencode's own text names a group of routes, and calls several of them experimental that are not.",
       "sources": [
         {
-          "location": "packages/protocol/src/groups/vcs.ts:129",
-          "excerpt": "      description: \"Location-scoped version control routes.\","
+          "location": "packages/protocol/src/groups/vcs.ts:62",
+          "excerpt": "          description: \"Get current and default branch information for the requested location.\","
+        },
+        {
+          "location": "packages/protocol/src/groups/vcs.ts:92",
+          "excerpt": "          description: \"List uncommitted working-copy changes relative to the requested location.\","
+        },
+        {
+          "location": "packages/protocol/src/groups/vcs.ts:120",
+          "excerpt": "          summary: \"VCS diff\","
+        },
+        {
+          "location": "packages/protocol/src/groups/vcs.ts:46",
+          "excerpt": "          summary: \"Initialize VCS repository\","
         }
       ]
     },
     {
       "type": "OpenCodeClient",
       "member": "Websearch",
-      "summary": "Location-scoped web search routes.",
+      "summary": "Searches the web through one of the server's providers, and lists these providers.",
       "remarks": null,
-      "reason": "Describe the upstream route group exposed by this family.",
+      "reason": "Say what the family does. opencode's own text names a group of routes, and calls several of them experimental that are not.",
       "sources": [
         {
-          "location": "packages/protocol/src/groups/websearch.ts:44",
-          "excerpt": "      description: \"Location-scoped web search routes.\","
+          "location": "packages/protocol/src/groups/websearch.ts:37",
+          "excerpt": "            \"Run one web search through the selected provider. Specify a provider to override the configured default.\","
+        },
+        {
+          "location": "packages/protocol/src/groups/websearch.ts:20",
+          "excerpt": "          description: \"Return the registered web search providers.\","
         }
       ]
     },
     {
       "type": "WebsearchClient",
       "member": null,
-      "summary": "Location-scoped web search routes.",
+      "summary": "Searches the web through one of the server's providers, and lists these providers.",
       "remarks": null,
-      "reason": "Describe the upstream route group exposed by this family.",
+      "reason": "Say what the family does. opencode's own text names a group of routes, and calls several of them experimental that are not.",
       "sources": [
         {
-          "location": "packages/protocol/src/groups/websearch.ts:44",
-          "excerpt": "      description: \"Location-scoped web search routes.\","
+          "location": "packages/protocol/src/groups/websearch.ts:37",
+          "excerpt": "            \"Run one web search through the selected provider. Specify a provider to override the configured default.\","
+        },
+        {
+          "location": "packages/protocol/src/groups/websearch.ts:20",
+          "excerpt": "          description: \"Return the registered web search providers.\","
         }
       ]
     },
     {
       "type": "OpenCodeClient",
       "member": "Worktrees",
-      "summary": "Project-based worktree management routes.",
+      "summary": "Creates, lists, refreshes and removes the worktrees of a project.",
       "remarks": null,
-      "reason": "Describe the upstream route group exposed by this family.",
+      "reason": "Say what the family does. opencode's own text names a group of routes, and calls several of them experimental that are not.",
       "sources": [
         {
-          "location": "packages/protocol/src/groups/worktree.ts:78",
-          "excerpt": "  .annotateMerge(OpenApi.annotations({ title: \"worktree\", description: \"Project-based worktree management routes.\" }))"
+          "location": "packages/protocol/src/groups/worktree.ts:46",
+          "excerpt": "          \"Load the project's canonical configuration, create a local worktree using its selected strategy, then run the project's setup script.\","
+        },
+        {
+          "location": "packages/protocol/src/groups/worktree.ts:32",
+          "excerpt": "          \"Return the project's saved worktree inventory without loading configuration or running discovery.\","
+        },
+        {
+          "location": "packages/protocol/src/groups/worktree.ts:74",
+          "excerpt": "          \"Load the project's canonical configuration, discover worktrees across known checkout roots using all available strategies, and reconcile saved state.\","
+        },
+        {
+          "location": "packages/protocol/src/groups/worktree.ts:60",
+          "excerpt": "          \"Load the project's canonical configuration and remove a saved worktree using its recorded strategy.\","
         }
       ]
     },
     {
       "type": "WorktreesClient",
       "member": null,
-      "summary": "Project-based worktree management routes.",
+      "summary": "Creates, lists, refreshes and removes the worktrees of a project.",
       "remarks": null,
-      "reason": "Describe the upstream route group exposed by this family.",
+      "reason": "Say what the family does. opencode's own text names a group of routes, and calls several of them experimental that are not.",
       "sources": [
         {
-          "location": "packages/protocol/src/groups/worktree.ts:78",
-          "excerpt": "  .annotateMerge(OpenApi.annotations({ title: \"worktree\", description: \"Project-based worktree management routes.\" }))"
+          "location": "packages/protocol/src/groups/worktree.ts:46",
+          "excerpt": "          \"Load the project's canonical configuration, create a local worktree using its selected strategy, then run the project's setup script.\","
+        },
+        {
+          "location": "packages/protocol/src/groups/worktree.ts:32",
+          "excerpt": "          \"Return the project's saved worktree inventory without loading configuration or running discovery.\","
+        },
+        {
+          "location": "packages/protocol/src/groups/worktree.ts:74",
+          "excerpt": "          \"Load the project's canonical configuration, discover worktrees across known checkout roots using all available strategies, and reconcile saved state.\","
+        },
+        {
+          "location": "packages/protocol/src/groups/worktree.ts:60",
+          "excerpt": "          \"Load the project's canonical configuration and remove a saved worktree using its recorded strategy.\","
         }
       ]
     },
@@ -1694,9 +1838,9 @@
     {
       "type": "OpenCodeClient",
       "member": "Debug",
-      "summary": "Lists loaded locations and evicts their cached services.",
+      "summary": "Lists loaded locations, evicts their cached services, and writes a heap snapshot of the server.",
       "remarks": null,
-      "reason": "Describe the purpose of the generated family rather than repeat its name.",
+      "reason": "Say what the family does. opencode's own text names a group of routes, and calls several of them experimental that are not.",
       "sources": [
         {
           "location": "packages/protocol/src/groups/debug.ts:50",
@@ -1705,15 +1849,19 @@
         {
           "location": "packages/protocol/src/groups/debug.ts:64",
           "excerpt": "          description: \"Dispose the requested location's cached services so its next use boots them fresh.\","
+        },
+        {
+          "location": "packages/protocol/src/groups/debug.ts:37",
+          "excerpt": "        summary: \"Write a heap snapshot\","
         }
       ]
     },
     {
       "type": "DebugClient",
       "member": null,
-      "summary": "Lists loaded locations and evicts their cached services.",
+      "summary": "Lists loaded locations, evicts their cached services, and writes a heap snapshot of the server.",
       "remarks": null,
-      "reason": "Describe the purpose of the generated family rather than repeat its name.",
+      "reason": "Say what the family does. opencode's own text names a group of routes, and calls several of them experimental that are not.",
       "sources": [
         {
           "location": "packages/protocol/src/groups/debug.ts:50",
@@ -1722,6 +1870,10 @@
         {
           "location": "packages/protocol/src/groups/debug.ts:64",
           "excerpt": "          description: \"Dispose the requested location's cached services so its next use boots them fresh.\","
+        },
+        {
+          "location": "packages/protocol/src/groups/debug.ts:37",
+          "excerpt": "        summary: \"Write a heap snapshot\","
         }
       ]
     },
@@ -1897,9 +2049,9 @@
     {
       "type": "OpenCodeClient",
       "member": "Permissions",
-      "summary": "Lists location permission requests and saved permissions, and removes saved permissions.",
+      "summary": "Lists the open permission requests of a location, and lists, changes and removes saved permissions.",
       "remarks": null,
-      "reason": "Describe the purpose of the generated family rather than repeat its name.",
+      "reason": "Say what the family does. opencode's own text names a group of routes, and calls several of them experimental that are not.",
       "sources": [
         {
           "location": "packages/protocol/src/groups/permission.ts:39",
@@ -1907,7 +2059,11 @@
         },
         {
           "location": "packages/protocol/src/groups/permission.ts:57",
-          "excerpt": "          description: \"Retrieve saved permissions, optionally filtered by project.\","
+          "excerpt": "            description: \"Retrieve saved permissions, optionally filtered by project.\","
+        },
+        {
+          "location": "packages/protocol/src/groups/permission.ts:75",
+          "excerpt": "            \"Change the action or resource of a saved permission. Fails with a conflict when the project already has a saved permission with the same action and resource.\","
         },
         {
           "location": "packages/protocol/src/groups/permission.ts:87",
@@ -1918,9 +2074,9 @@
     {
       "type": "PermissionsClient",
       "member": null,
-      "summary": "Lists location permission requests and saved permissions, and removes saved permissions.",
+      "summary": "Lists the open permission requests of a location, and lists, changes and removes saved permissions.",
       "remarks": null,
-      "reason": "Describe the purpose of the generated family rather than repeat its name.",
+      "reason": "Say what the family does. opencode's own text names a group of routes, and calls several of them experimental that are not.",
       "sources": [
         {
           "location": "packages/protocol/src/groups/permission.ts:39",
@@ -1928,7 +2084,11 @@
         },
         {
           "location": "packages/protocol/src/groups/permission.ts:57",
-          "excerpt": "          description: \"Retrieve saved permissions, optionally filtered by project.\","
+          "excerpt": "            description: \"Retrieve saved permissions, optionally filtered by project.\","
+        },
+        {
+          "location": "packages/protocol/src/groups/permission.ts:75",
+          "excerpt": "            \"Change the action or resource of a saved permission. Fails with a conflict when the project already has a saved permission with the same action and resource.\","
         },
         {
           "location": "packages/protocol/src/groups/permission.ts:87",
@@ -2048,7 +2208,7 @@
     {
       "type": "UsageLimitsMeter",
       "member": "Limited",
-      "summary": "Whether Go refuses requests until the window resets.",
+      "summary": "Whether OpenCode Go, the subscription, refuses requests until the window resets.",
       "reason": "Upstream documents this declaration in its schema source, which the OpenAPI projection does not carry.",
       "sources": [
         { "location": "packages/schema/src/usage-limits.ts:17", "excerpt": "  /** Go refuses requests until the window resets. */" }

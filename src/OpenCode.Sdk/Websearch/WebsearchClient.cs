@@ -5,7 +5,7 @@ using OpenCode.Sdk.Models;
 
 namespace OpenCode.Sdk;
 /// <summary>
-/// Location-scoped web search routes.
+/// Searches the web through one of the server&apos;s providers, and lists these providers.
 /// </summary>
 public class WebsearchClient
 {

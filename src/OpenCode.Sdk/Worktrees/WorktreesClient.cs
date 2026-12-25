@@ -5,7 +5,7 @@ using OpenCode.Sdk.Models;
 
 namespace OpenCode.Sdk;
 /// <summary>
-/// Project-based worktree management routes.
+/// Creates, lists, refreshes and removes the worktrees of a project.
 /// </summary>
 public class WorktreesClient
 {

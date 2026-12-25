@@ -5,7 +5,7 @@ using OpenCode.Sdk.Models;
 
 namespace OpenCode.Sdk;
 /// <summary>
-/// Project routes.
+/// Lists the projects that the server knows, and changes one.
 /// </summary>
 public class ProjectsClient
 {

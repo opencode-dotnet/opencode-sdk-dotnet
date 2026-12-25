@@ -3,7 +3,7 @@ using OpenCode.Sdk.Models;
 
 namespace OpenCode.Sdk;
 
-/// <summary>A plugin RPC call's failure, unwrapped as opencode's own client unwraps it.</summary>
+/// <summary>The failure of a call to a plugin's RPC method, with its type, message and data.</summary>
 /// <remarks>
 /// ErrorType is an RPC system type such as rpc.unavailable or rpc.invalid_input, or the plugin's declared
 /// error type. The exception message is the failure's message, and ErrorData is the failure's data;

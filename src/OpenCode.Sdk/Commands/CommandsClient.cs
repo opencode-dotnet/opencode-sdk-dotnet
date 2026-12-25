@@ -4,7 +4,7 @@ using OpenCode.Sdk.Internal;
 
 namespace OpenCode.Sdk;
 /// <summary>
-/// Experimental command routes.
+/// Lists the commands that a session can run.
 /// </summary>
 public class CommandsClient
 {

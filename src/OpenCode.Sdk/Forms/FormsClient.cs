@@ -4,7 +4,7 @@ using OpenCode.Sdk.Internal;
 
 namespace OpenCode.Sdk;
 /// <summary>
-/// Location form routes.
+/// Lists the forms of a location that wait for an answer.
 /// </summary>
 public class FormsClient
 {

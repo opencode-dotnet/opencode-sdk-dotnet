@@ -4,7 +4,7 @@ using OpenCode.Sdk.Models;
 namespace OpenCode.Sdk;
 
 /// <summary>
-/// Experimental event stream routes.
+/// Streams what happens on the server. All subscriptions share one connection.
 /// </summary>
 public class EventsClient
 {

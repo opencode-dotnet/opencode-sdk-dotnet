@@ -142,7 +142,7 @@ public class OpenCodeClient : IDisposable
     /// </summary>
     public virtual AgentsClient Agents => _agents ?? throw MockSeam.CreateError("OpenCodeClient", "Agents");
     /// <summary>
-    /// Experimental command routes.
+    /// Lists the commands that a session can run.
     /// </summary>
     public virtual CommandsClient Commands => _commands ?? throw MockSeam.CreateError("OpenCodeClient", "Commands");
     /// <summary>
@@ -154,11 +154,11 @@ public class OpenCodeClient : IDisposable
     /// </summary>
     public virtual CredentialsClient Credentials => _credentials ?? throw MockSeam.CreateError("OpenCodeClient", "Credentials");
     /// <summary>
-    /// Lists loaded locations and evicts their cached services.
+    /// Lists loaded locations, evicts their cached services, and writes a heap snapshot of the server.
     /// </summary>
     public virtual DebugClient Debug => _debug ?? throw MockSeam.CreateError("OpenCodeClient", "Debug");
     /// <summary>
-    /// Experimental event stream routes.
+    /// Streams what happens on the server. All subscriptions share one connection.
     /// </summary>
     public virtual EventsClient Events => _events ?? throw MockSeam.CreateError("OpenCodeClient", "Events");
 
@@ -172,7 +172,7 @@ public class OpenCodeClient : IDisposable
     /// </summary>
     public virtual FileSystemClient FileSystem => _fileSystem ?? throw MockSeam.CreateError("OpenCodeClient", "FileSystem");
     /// <summary>
-    /// Location form routes.
+    /// Lists the forms of a location that wait for an answer.
     /// </summary>
     public virtual FormsClient Forms => _forms ?? throw MockSeam.CreateError("OpenCodeClient", "Forms");
     /// <summary>
@@ -180,7 +180,7 @@ public class OpenCodeClient : IDisposable
     /// </summary>
     public virtual IntegrationsClient Integrations => _integrations ?? throw MockSeam.CreateError("OpenCodeClient", "Integrations");
     /// <summary>
-    /// Experimental model routes.
+    /// Lists the models that the server offers, and gets the default one.
     /// </summary>
     public virtual LanguageModelsClient LanguageModels => _languageModels ?? throw MockSeam.CreateError("OpenCodeClient", "LanguageModels");
     /// <summary>
@@ -188,37 +188,37 @@ public class OpenCodeClient : IDisposable
     /// </summary>
     public virtual McpServersClient McpServers => _mcpServers ?? throw MockSeam.CreateError("OpenCodeClient", "McpServers");
     /// <summary>
-    /// Lists location permission requests and saved permissions, and removes saved permissions.
+    /// Lists the open permission requests of a location, and lists, changes and removes saved permissions.
     /// </summary>
     public virtual PermissionsClient Permissions => _permissions ?? throw MockSeam.CreateError("OpenCodeClient", "Permissions");
 
     /// <summary>
-    /// Prototype persistent PTY routes.
+    /// Starts, lists and connects terminals that belong to a session and can outlive a restart of the server. OpenCode calls them a prototype.
     /// </summary>
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE002", UrlFormat = "https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/experimental.md#opencode002")]
     public virtual PersistentPtysClient PersistentPtys => _persistentPtys ?? throw MockSeam.CreateError("OpenCodeClient", "PersistentPtys");
     /// <summary>
-    /// Experimental plugin routes.
+    /// Lists the server&apos;s plugins, reads the manifest of a plugin&apos;s GUI, checks for updates and installs them.
     /// </summary>
     public virtual PluginsClient Plugins => _plugins ?? throw MockSeam.CreateError("OpenCodeClient", "Plugins");
     /// <summary>
-    /// Project routes.
+    /// Lists the projects that the server knows, and changes one.
     /// </summary>
     public virtual ProjectsClient Projects => _projects ?? throw MockSeam.CreateError("OpenCodeClient", "Projects");
     /// <summary>
-    /// Experimental provider routes.
+    /// Lists the active AI providers, and gets one with its settings.
     /// </summary>
     public virtual ProvidersClient Providers => _providers ?? throw MockSeam.CreateError("OpenCodeClient", "Providers");
     /// <summary>
-    /// Experimental location-scoped PTY routes.
+    /// Starts, lists and connects the terminals of a location.
     /// </summary>
     public virtual PtysClient Ptys => _ptys ?? throw MockSeam.CreateError("OpenCodeClient", "Ptys");
     /// <summary>
-    /// Location-scoped project references.
+    /// Lists the references of a location: other folders and Git repositories that its configuration names.
     /// </summary>
     public virtual ReferencesClient References => _references ?? throw MockSeam.CreateError("OpenCodeClient", "References");
     /// <summary>
-    /// Plugin RPC routes.
+    /// Calls a method that a plugin of the server offers.
     /// </summary>
     public virtual RpcClient Rpc => _rpc ?? throw MockSeam.CreateError("OpenCodeClient", "Rpc");
     /// <summary>
@@ -230,23 +230,23 @@ public class OpenCodeClient : IDisposable
     /// </summary>
     public virtual SessionsClient Sessions => _sessions ?? throw MockSeam.CreateError("OpenCodeClient", "Sessions");
     /// <summary>
-    /// Location-scoped shell command routes.
+    /// Runs shell commands at a location without a terminal, and lists the running ones.
     /// </summary>
     public virtual ShellsClient Shells => _shells ?? throw MockSeam.CreateError("OpenCodeClient", "Shells");
     /// <summary>
-    /// Experimental skill routes.
+    /// Lists the skills that are registered at a location.
     /// </summary>
     public virtual SkillsClient Skills => _skills ?? throw MockSeam.CreateError("OpenCodeClient", "Skills");
     /// <summary>
-    /// Location-scoped version control routes.
+    /// Reads the version control of a location: branches, changed files and their differences. Creates a repository where there is none.
     /// </summary>
     public virtual VcsClient Vcs => _vcs ?? throw MockSeam.CreateError("OpenCodeClient", "Vcs");
     /// <summary>
-    /// Location-scoped web search routes.
+    /// Searches the web through one of the server&apos;s providers, and lists these providers.
     /// </summary>
     public virtual WebsearchClient Websearch => _websearch ?? throw MockSeam.CreateError("OpenCodeClient", "Websearch");
     /// <summary>
-    /// Project-based worktree management routes.
+    /// Creates, lists, refreshes and removes the worktrees of a project.
     /// </summary>
     public virtual WorktreesClient Worktrees => _worktrees ?? throw MockSeam.CreateError("OpenCodeClient", "Worktrees");
     private Pipeline Pipeline => _pipeline ?? throw MockSeam.CreateError("OpenCodeClient", "Pipeline");
