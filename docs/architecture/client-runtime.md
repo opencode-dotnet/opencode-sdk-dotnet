@@ -23,12 +23,17 @@ upstream's behaviour. Each one is listed, with its reason, in the section it con
   120-second pooled connection lifetime and a 3-second pooled idle timeout. Downlevel targets
   configure the endpoint-and-proxy `ServicePoint` with an effectively unbounded connection limit,
   the same 120-second connection lease and the same 3-second `MaxIdleTime` before construction and
-  each owned send, avoiding both long-lived stream starvation and stale endpoint retention without
-  mutating process-global defaults. The endpoint-scoped `ServicePoint` itself is process-shared, so
-  this policy also governs other process traffic to the same endpoint-and-proxy pair (ADR-0010).
+  before an owned send, unless one that went out less than a second ago did so. That avoids both
+  long-lived stream starvation and stale endpoint retention without mutating process-global defaults.
+  The platform drops a `ServicePoint` whose last connection ended its `MaxIdleTime` ago, and the next one
+  starts with the platform's defaults, two connections among them; a second is shorter than that. The
+  endpoint-scoped `ServicePoint` itself is process-shared, so this policy also governs other process
+  traffic to the same endpoint-and-proxy pair (ADR-0010). For up to a second a call can go out without
+  these settings when other code changes them, when the default proxy changes and with it the
+  `ServicePoint`, or when a call falls into the moment in which an idle one is dropped.
   - Recorded divergence: upstream's client leaves fetch's default `redirect: "follow"`
     (`packages/client/src/promise/generated/client.ts:370-382` at the pin), and the SDK-owned handler follows no
-    redirect (`src/OpenCode.Sdk/Internal/Transport/TransportPolicy.cs:119`, `:129`). Reason: .NET's redirect handling removes `Authorization` on every redirect, a
+    redirect (`CreateOwnedHttpHandler` in `src/OpenCode.Sdk/Internal/Transport/TransportPolicy.cs`). Reason: .NET's redirect handling removes `Authorization` on every redirect, a
     same-origin one included (observed on .NET 11 with `SocketsHttpHandler`), while upstream's
     reference runtime keeps it on a same-origin redirect and removes it only across origins
     (observed on Bun 1.4.4). A redirect the SDK followed would reach its target without the

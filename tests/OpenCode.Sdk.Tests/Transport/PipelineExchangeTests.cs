@@ -17,7 +17,7 @@ public sealed class PipelineExchangeTests
     {
         using var handler = new RecordingHttpHandler();
         using var httpClient = new HttpClient(handler);
-        using var transport = new TransportPolicy(httpClient, ownsHttpClient: false);
+        using var transport = Transport(httpClient);
         var exchange = CreateExchange([transport]);
         var first = new SessionPromptRequest { Text = "first" };
         var second = new SessionPromptRequest { Text = "other 😀" };
@@ -99,7 +99,7 @@ public sealed class PipelineExchangeTests
         using var stream = new WriteStream(wait: true);
         using var handler = new CopyingHandler(stream, expected, duplex: true);
         using var http = new HttpClient(handler);
-        using var transport = new TransportPolicy(http, ownsHttpClient: false);
+        using var transport = Transport(http);
         var exchange = CreateExchange([transport], pool);
         using var message = CreateMessage(exchange, body);
         try
@@ -130,7 +130,7 @@ public sealed class PipelineExchangeTests
         using var stream = new WriteStream(wait: false);
         using var handler = new CopyingHandler(stream, expected, duplex: false);
         using var http = new HttpClient(handler);
-        using var transport = new TransportPolicy(http, ownsHttpClient: false);
+        using var transport = Transport(http);
         var exchange = CreateExchange([transport], pool);
         using var message = CreateMessage(exchange, body);
 
@@ -145,6 +145,8 @@ public sealed class PipelineExchangeTests
             await Assert.That(prefix).IsEquivalentTo(new byte[expected.Length], CollectionOrdering.Matching);
         }
     }
+
+    private static TransportPolicy Transport(HttpClient http) => new(http, ownsHttpClient: false, new ManualTimeProvider());
 
     private static PipelineExchange CreateExchange(PipelinePolicy[] policies, ArrayPool<byte>? pool = null) =>
         new(new ConnectionSnapshot("https://test.invalid", authorization: null, location: null, httpHandler: null, TimeProvider.System),
