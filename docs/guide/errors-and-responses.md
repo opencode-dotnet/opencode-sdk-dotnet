@@ -8,7 +8,7 @@ or a transport failure you cannot. A typed plugin RPC call returns its decoded o
 ([Calling a plugin's RPC](requests.md#-calling-a-plugins-rpc)). Nothing is stringly typed, and
 nothing is swallowed.
 
-- [🧩 The response spine](#-the-response-spine)
+- [🧩 What every response contains](#-what-every-response-contains)
 - [💥 Calls throw by default](#-calls-throw-by-default)
 - [🤝 Ask for the failure as data instead](#-ask-for-the-failure-as-data-instead)
 - [🏷️ The typed error family](#️-the-typed-error-family)
@@ -16,7 +16,7 @@ nothing is swallowed.
 - [🔌 Transport failures are a different plane](#-transport-failures-are-a-different-plane)
 - [🚀 When a local-server door fails](#-when-a-local-server-door-fails)
 
-## 🧩 The response spine
+## 🧩 What every response contains
 
 Every response type derives from `OpenCodeResponse`:
 

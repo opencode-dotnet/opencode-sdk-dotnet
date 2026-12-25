@@ -2,7 +2,7 @@
 
 Date: 2026-12-22
 
-opencode has two terminal families, and they are genuinely different animals:
+opencode has two kinds of terminal, and they have different lifetimes:
 
 | | **PTY** | **Persistent PTY** |
 |---|---|---|
@@ -14,9 +14,8 @@ opencode has two terminal families, and they are genuinely different animals:
 | Resize | `PtyClient.UpdateAsync` with `Size`, over HTTP | `PersistentPtyClient.UpdateAsync` with `Size`, or `ResizeAsync` on the socket |
 | Available on Windows | ✅ yes | ✅ yes, from opencode 2.1.x — [when the daemon is unavailable](#-when-the-daemon-is-unavailable) |
 
-Both live sessions ride a **WebSocket**, not the HTTP pipeline. They are the only two doors in the
-SDK that do, and they are hand-written for exactly that reason — a socket upgrade cannot be
-generated from an OpenAPI document.
+Both live sessions ride a **WebSocket**, not the HTTP pipeline. They are hand-written for exactly that
+reason — a socket upgrade cannot be generated from an OpenAPI document.
 
 - [🧵 A normal PTY, end to end](#-a-normal-pty-end-to-end)
 - [♻️ Resuming with a cursor](#️-resuming-with-a-cursor)

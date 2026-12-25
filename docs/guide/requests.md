@@ -419,6 +419,8 @@ Data that does not match your type, or that your metadata reads as null, throws
 
 ## 💾 Models in your own JSON
 
+**Newer than version 2.2.2:** with that version, use a [nightly build](getting-started.md#nightly-builds-github-packages).
+
 The SDK's models work in a source-generated JSON context of your own, also under native AOT and on
 .NET Framework. Put them into your types and name those in the context; there is nothing to register:
 
@@ -582,7 +584,8 @@ worktree has its own pitfalls — see
 ### File-system entry paths
 
 `ListEntriesAsync` returns paths relative to the location, even when you list a subdirectory.
-It uses the location's native separators. `FindEntriesAsync` joins segments with `/`. Both
+It uses the location's native separators. `FindEntriesAsync` joins segments with `/`; it ranks
+file and directory paths by fuzzy match, and the HTTP API has no search in file contents. Both
 append a native separator to directory entries (`/`, or `\` on Windows). Remove that final
 separator only for directories: a backslash can be part of a Unix filename. These formats
 come from upstream's implementation at the pin.

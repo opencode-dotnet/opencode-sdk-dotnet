@@ -1,98 +1,127 @@
 # 🚀 Getting started
 
-Date: 2026-12-02
+Date: 2026-12-25
 
-Install the package, point a client at a server, and make three calls. Ten minutes, and the last
-one talks to a model.
+Install the package, make your first call, and get an answer from a model: that takes about ten minutes.
+The rest of the page is for when you build your own application.
 
 - [📦 Install](#-install)
-- [🔌 Construct a client](#-construct-a-client)
-- [▶️ Your first calls](#️-your-first-calls)
+- [▶️ Your first call](#️-your-first-call)
+- [💬 Your first answer](#-your-first-answer)
+- [🔌 A client for a server you run](#-a-client-for-a-server-you-run)
+- [🧰 More calls](#-more-calls)
 - [🧭 How the client is organised](#-how-the-client-is-organised)
+- [🧱 Other packages and projects](#-other-packages-and-projects)
 - [➡️ Where to go next](#️-where-to-go-next)
 
 ## 📦 Install
 
+In a console project for .NET 10 or .NET 11:
+
 ```bash
 dotnet add package OpenCodeDotNet.Sdk
-dotnet add package OpenCodeDotNet.Sdk.Extensions   # dependency injection, optional
+npm install -g @opencode/cli@2.6.7
 ```
 
 > **The package id is not the namespace.** You install `OpenCodeDotNet.Sdk` and you write
 > `using OpenCode.Sdk;` — nuget.org reserves the `OpenCode.` id prefix for an unrelated owner, so
 > the artifact carries a different name than the code inside it.
 
-The packages target `netstandard2.0`, `net472`, `net10.0`, and `net11.0`, so any project on one of
-those works — a .NET Framework project after one language setting, below. A project on an older
-.NET, such as `net8.0` or `net9.0`, still installs the `netstandard2.0` asset but gets a build
-warning: that runtime is not one the packages are tested on. Nightly builds
-of `master` live on a GitHub Packages feed: see
-[Nightly builds](#nightly-builds-github-packages) below.
+For dependency injection, a nightly build or a .NET Framework project, see
+[other packages and projects](#-other-packages-and-projects).
 
-You also need an `opencode` server. Either install the CLI and run one yourself, or let the SDK
-start a private one for you — [connection modes](connection-modes.md) covers both, and
-[**Installation** in the root README](../../README.md#-installation) has the CLI install line.
+## ▶️ Your first call
 
-### Nightly builds (GitHub Packages)
+This program starts a private server, creates a session and prints its ID. It needs no model:
 
-Every code push to `master` publishes a nightly of the next version, `{version}-nightly.{yyyyMMdd}.g{shortSha}`, to GitHub Packages:
+```csharp
+using OpenCode.Sdk;
+using OpenCode.Sdk.Models;
 
-```bash
-# Add the GitHub Packages source (PAT: classic token with the read:packages scope)
-dotnet nuget add source https://nuget.pkg.github.com/opencode-dotnet/index.json \
-  --name github-opencode-sdk \
-  --username YOUR_GITHUB_USERNAME \
-  --password YOUR_GITHUB_PAT \
-  --store-password-in-clear-text
+await using var server = await OpenCodeServer.StartAsync();
+using var client = server.CreateClient();
 
-# Install the nightly packages
-dotnet add package OpenCodeDotNet.Sdk --prerelease --source github-opencode-sdk
-dotnet add package OpenCodeDotNet.Sdk.Extensions --prerelease --source github-opencode-sdk
+var created = await client.Sessions.CreateSessionAsync(new SessionCreateRequest { Title = "Hello from .NET" });
+Console.WriteLine($"Session: {created.Session.Id}");
 ```
 
-To keep the token out of shell history, put the source and its credentials in a `nuget.config` instead:
-
-```xml
-<?xml version="1.0" encoding="utf-8"?>
-<configuration>
-  <packageSources>
-    <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />
-    <add key="github-opencode-sdk" value="https://nuget.pkg.github.com/opencode-dotnet/index.json" />
-  </packageSources>
-  <packageSourceCredentials>
-    <github-opencode-sdk>
-      <add key="Username" value="%GITHUB_USERNAME%" />
-      <add key="ClearTextPassword" value="%GITHUB_PAT%" />
-    </github-opencode-sdk>
-  </packageSourceCredentials>
-</configuration>
+```text
+Session: ses_d5237a811ffe4bIRbok0N3iAfk
 ```
 
-> **🔑 GitHub Packages authentication**: GitHub Packages requires a
-> [classic Personal Access Token](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/creating-a-personal-access-token)
-> with the `read:packages` scope, even for public packages. The NuGet registry does not accept
-> fine-grained tokens. Linux and macOS need `--store-password-in-clear-text`, because NuGet cannot
-> encrypt stored credentials there. Never commit a real token. Inside GitHub Actions you need no
-> PAT: the workflow's own `GITHUB_TOKEN` works as the password.
+The server is a new process, but it uses this machine's opencode configuration and history. Disposing it
+stops the process. [Connection modes](connection-modes.md) shows the other ways to reach a server.
 
-### .NET Framework projects
+## 💬 Your first answer
 
-`dotnet new console` offers no `net472` framework, so create the project with its default framework
-and retarget it. A .NET Framework project also defaults to C# 7.3, which is too old for the SDK:
-its public surface uses async streams and `init` accessors, which need C# 9, and the console
-template's implicit usings need C# 10. Set both properties in the project file:
+This program picks a free model of opencode's own provider, sends a prompt and prints the answer while the
+model writes it. It gives up after two minutes with an `OperationCanceledException`.
 
-```xml
-<TargetFramework>net472</TargetFramework>
-<LangVersion>10.0</LangVersion>
+```csharp
+using OpenCode.Sdk;
+using OpenCode.Sdk.Models;
+
+using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));
+var token = deadline.Token;
+
+await using var server = await OpenCodeServer.StartAsync(cancellationToken: token);
+using var client = server.CreateClient();
+
+// To use your own provider, replace this block with: var model = new ModelRef { Id = "...", ProviderId = "..." };
+await client.LanguageModels.WaitForDefaultAsync(cancellationToken: token);
+var catalog = await client.LanguageModels.ListModelsAsync(cancellationToken: token);
+var model = catalog.Models.FirstOrDefault(static m =>
+    m.ProviderId == "opencode" && m.Cost.Count > 0 && m.Cost.All(static c => c.Input <= 0 && c.Output <= 0));
+if (model is null)
+{
+    await Console.Error.WriteLineAsync("No opencode model lists zero input and output rates yet. The server may still be loading plugins: run the program again.");
+    return;
+}
+
+var created = await client.Sessions.CreateSessionAsync(
+    new SessionCreateRequest { Model = new ModelRef { Id = model.Id, ProviderId = model.ProviderId } },
+    cancellationToken: token);
+
+// Subscribe before you prompt: the live event stream has no replay.
+await using var events = client.Events.SubscribeAsync(cancellationToken: token).GetAsyncEnumerator();
+await events.MoveNextAsync();
+
+await client.Sessions.GetSessionClient(created.Session.Id)
+    .PromptAsync(new SessionPromptRequest { Text = "In one sentence, what is a typed SDK?" }, cancellationToken: token);
+
+while (await events.MoveNextAsync())
+{
+    switch (events.Current)
+    {
+        case SessionTextDelta delta when delta.Data.SessionId == created.Session.Id:
+            Console.Write(delta.Data.Delta);
+            break;
+        case SessionExecutionSucceeded done when done.Data.SessionId == created.Session.Id:
+            Console.WriteLine();
+            return;
+        case SessionExecutionFailed failed when failed.Data.SessionId == created.Session.Id:
+            Console.WriteLine($"the turn failed: {failed.Data.Error.Message}");
+            return;
+        case SessionExecutionInterrupted stopped when stopped.Data.SessionId == created.Session.Id:
+            Console.WriteLine($"the turn was interrupted: {stopped.Data.Reason}");
+            return;
+    }
+}
 ```
 
-Nothing else is needed — no extra package and no polyfill; the packages' `net472` dependencies
-arrive with them. A project without implicit usings can use `9.0`.
-The guides' snippets use newer syntax, including collection expressions: set `LangVersion` to
-`12.0` to use them. That is a snippet requirement, not the packages' minimum.
+- **Subscribe before you prompt.** The live events have no replay: what happens before you listen is gone.
+- **The folder.** The session runs in the folder you start the program from. The agent can read that folder's
+  files, and what it sends, your prompt included, goes to the model's provider.
+- **The model.** Free `opencode/*` models need no login; their list changes, and they have limits.
+  [Choosing a model](#choosing-a-model) shows how to use your own provider.
+- **Permission requests.** This program answers none, so an agent that asks waits until the time is up.
+  [Streaming](streaming.md#-answering-permissions-and-questions) shows how to answer.
+- **In an application,** use the longer recipe in [Streaming](streaming.md#️-streaming-an-answer-as-it-arrives). It also finds
+  your own prompt among several, and copes with events that a newer server has changed.
+  [QuickStart](../../playground/quickstart/README.md) is this program as an app you can run; it also waits for the
+  server's start and reports retries.
 
-## 🔌 Construct a client
+## 🔌 A client for a server you run
 
 `OpenCodeClient` is the root. It owns its transport, so construct it once and keep it — a singleton
 per server is the intended shape, not a per-call object.
@@ -139,7 +168,7 @@ for ambient and per-call header behavior.
 Options are validated when the client is built: a missing endpoint or a blank or colon-bearing
 username throws straight away rather than on the first call.
 
-## ▶️ Your first calls
+## 🧰 More calls
 
 ### Is the server alive?
 
@@ -401,6 +430,78 @@ Two shapes repeat everywhere, and once you have seen them the rest of the surfac
   usual one; name it as `cancellationToken: token` when omitting the options. [Requests](requests.md)
   covers what goes in the request argument, including the members that tell "leave this alone"
   apart from "clear this".
+
+## 🧱 Other packages and projects
+
+The packages target `netstandard2.0`, `net472`, `net10.0`, and `net11.0`, so any project on one of
+those works — a .NET Framework project after one language setting, below. A project on an older
+.NET, such as `net8.0` or `net9.0`, still installs the `netstandard2.0` asset but gets a build
+warning: that runtime is not one the packages are tested on.
+
+For [dependency injection](connection-modes.md#-registering-with-dependency-injection), add the second package:
+
+```bash
+dotnet add package OpenCodeDotNet.Sdk.Extensions
+```
+
+### Nightly builds (GitHub Packages)
+
+Every code push to `master` publishes a nightly of the next version, `{version}-nightly.{yyyyMMdd}.g{shortSha}`, to GitHub Packages:
+
+```bash
+# Add the GitHub Packages source (PAT: classic token with the read:packages scope)
+dotnet nuget add source https://nuget.pkg.github.com/opencode-dotnet/index.json \
+  --name github-opencode-sdk \
+  --username YOUR_GITHUB_USERNAME \
+  --password YOUR_GITHUB_PAT \
+  --store-password-in-clear-text
+
+# Install the nightly packages
+dotnet add package OpenCodeDotNet.Sdk --prerelease --source github-opencode-sdk
+dotnet add package OpenCodeDotNet.Sdk.Extensions --prerelease --source github-opencode-sdk
+```
+
+To keep the token out of shell history, put the source and its credentials in a `nuget.config` instead:
+
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<configuration>
+  <packageSources>
+    <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />
+    <add key="github-opencode-sdk" value="https://nuget.pkg.github.com/opencode-dotnet/index.json" />
+  </packageSources>
+  <packageSourceCredentials>
+    <github-opencode-sdk>
+      <add key="Username" value="%GITHUB_USERNAME%" />
+      <add key="ClearTextPassword" value="%GITHUB_PAT%" />
+    </github-opencode-sdk>
+  </packageSourceCredentials>
+</configuration>
+```
+
+> **🔑 GitHub Packages authentication**: GitHub Packages requires a
+> [classic Personal Access Token](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/creating-a-personal-access-token)
+> with the `read:packages` scope, even for public packages. The NuGet registry does not accept
+> fine-grained tokens. Linux and macOS need `--store-password-in-clear-text`, because NuGet cannot
+> encrypt stored credentials there. Never commit a real token. Inside GitHub Actions you need no
+> PAT: the workflow's own `GITHUB_TOKEN` works as the password.
+
+### .NET Framework projects
+
+`dotnet new console` offers no `net472` framework, so create the project with its default framework
+and retarget it. A .NET Framework project also defaults to C# 7.3, which is too old for the SDK:
+its public surface uses async streams and `init` accessors, which need C# 9, and the console
+template's implicit usings need C# 10. Set both properties in the project file:
+
+```xml
+<TargetFramework>net472</TargetFramework>
+<LangVersion>10.0</LangVersion>
+```
+
+Nothing else is needed — no extra package and no polyfill; the packages' `net472` dependencies
+arrive with them. A project without implicit usings can use `9.0`.
+The guides' snippets use newer syntax, including collection expressions: set `LangVersion` to
+`12.0` to use them. That is a snippet requirement, not the packages' minimum.
 
 ## ➡️ Where to go next
 

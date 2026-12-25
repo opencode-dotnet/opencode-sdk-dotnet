@@ -273,6 +273,8 @@ to a .NET attachment using a ticket.
 
 ### Browser tunnel
 
+**Newer than version 2.2.2:** with that version, use a [nightly build](getting-started.md#nightly-builds-github-packages).
+
 An application that shows a browser can attach it to a session, and the agent of that session can then use
 it. When the opencode server runs on another machine, that browser cannot reach a page on the server's
 `localhost`. The tunnel closes this gap: the server makes the network connection on its side, and your

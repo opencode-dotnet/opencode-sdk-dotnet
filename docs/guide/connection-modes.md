@@ -970,7 +970,8 @@ the client certificates of your handler have no effect on them, and code in fron
 
 **Your certificate callback is not asked for them either. They connect to every server whose certificate
 the system trusts, and send it the password.** Give them a socket of your own instead. `WebSocketFactory`
-is on `PtyConnectOptions`, `PersistentPtyConnectOptions`, `ClientMcpOptions` and `BrowserTunnelOptions`, and
+is on `PtyConnectOptions`, `PersistentPtyConnectOptions`, `ClientMcpOptions` and `BrowserTunnelOptions` (version 2.2.2
+has it on `ClientMcpOptions` only), and
 the socket's options take a proxy, credentials, cookies and client certificates on every target:
 
 ```csharp
