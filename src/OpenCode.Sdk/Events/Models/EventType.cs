@@ -334,14 +334,17 @@ public readonly struct EventType : IEquatable<EventType>
         /// <summary>
         /// The &apos;persistent-pty.added&apos; wire spelling.
         /// </summary>
+        [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE002", UrlFormat = "https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/experimental.md#opencode002")]
         public const string PersistentPtyAdded = "persistent-pty.added";
         /// <summary>
         /// The &apos;persistent-pty.removed&apos; wire spelling.
         /// </summary>
+        [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE002", UrlFormat = "https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/experimental.md#opencode002")]
         public const string PersistentPtyRemoved = "persistent-pty.removed";
         /// <summary>
         /// The &apos;persistent-pty.updated&apos; wire spelling.
         /// </summary>
+        [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE002", UrlFormat = "https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/experimental.md#opencode002")]
         public const string PersistentPtyUpdated = "persistent-pty.updated";
         /// <summary>
         /// The &apos;shell.created&apos; wire spelling.
@@ -358,6 +361,7 @@ public readonly struct EventType : IEquatable<EventType>
         /// <summary>
         /// The &apos;experimental.job.updated&apos; wire spelling.
         /// </summary>
+        [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat = "https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/experimental.md#opencode001")]
         public const string ExperimentalJobUpdated = "experimental.job.updated";
         /// <summary>
         /// The &apos;form.created&apos; wire spelling.
@@ -378,22 +382,27 @@ public readonly struct EventType : IEquatable<EventType>
         /// <summary>
         /// The &apos;experimental.push.updated&apos; wire spelling.
         /// </summary>
+        [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat = "https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/experimental.md#opencode001")]
         public const string ExperimentalPushUpdated = "experimental.push.updated";
         /// <summary>
         /// The &apos;artifact.updated&apos; wire spelling.
         /// </summary>
+        [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat = "https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/experimental.md#opencode001")]
         public const string ArtifactUpdated = "artifact.updated";
         /// <summary>
         /// The &apos;session.asset.added&apos; wire spelling.
         /// </summary>
+        [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat = "https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/experimental.md#opencode001")]
         public const string SessionAssetAdded = "session.asset.added";
         /// <summary>
         /// The &apos;session.asset.updated&apos; wire spelling.
         /// </summary>
+        [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat = "https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/experimental.md#opencode001")]
         public const string SessionAssetUpdated = "session.asset.updated";
         /// <summary>
         /// The &apos;session.asset.removed&apos; wire spelling.
         /// </summary>
+        [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat = "https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/experimental.md#opencode001")]
         public const string SessionAssetRemoved = "session.asset.removed";
         /// <summary>
         /// The &apos;session.status&apos; wire spelling.
@@ -442,6 +451,7 @@ public readonly struct EventType : IEquatable<EventType>
         /// <summary>
         /// The &apos;experimental.mcp.event&apos; wire spelling.
         /// </summary>
+        [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat = "https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/experimental.md#opencode001")]
         public const string ExperimentalMcpEvent = "experimental.mcp.event";
     }
 
@@ -749,17 +759,23 @@ public readonly struct EventType : IEquatable<EventType>
     /// Gets the &apos;pty.deleted&apos; wire value.
     /// </summary>
     public static EventType PtyDeleted { get; } = new(Values.PtyDeleted);
+
     /// <summary>
     /// Gets the &apos;persistent-pty.added&apos; wire value.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE002", UrlFormat = "https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/experimental.md#opencode002")]
     public static EventType PersistentPtyAdded { get; } = new(Values.PersistentPtyAdded);
+
     /// <summary>
     /// Gets the &apos;persistent-pty.removed&apos; wire value.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE002", UrlFormat = "https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/experimental.md#opencode002")]
     public static EventType PersistentPtyRemoved { get; } = new(Values.PersistentPtyRemoved);
+
     /// <summary>
     /// Gets the &apos;persistent-pty.updated&apos; wire value.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE002", UrlFormat = "https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/experimental.md#opencode002")]
     public static EventType PersistentPtyUpdated { get; } = new(Values.PersistentPtyUpdated);
     /// <summary>
     /// Gets the &apos;shell.created&apos; wire value.
@@ -773,9 +789,11 @@ public readonly struct EventType : IEquatable<EventType>
     /// Gets the &apos;shell.deleted&apos; wire value.
     /// </summary>
     public static EventType ShellDeleted { get; } = new(Values.ShellDeleted);
+
     /// <summary>
     /// Gets the &apos;experimental.job.updated&apos; wire value.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat = "https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/experimental.md#opencode001")]
     public static EventType ExperimentalJobUpdated { get; } = new(Values.ExperimentalJobUpdated);
     /// <summary>
     /// Gets the &apos;form.created&apos; wire value.
@@ -793,25 +811,35 @@ public readonly struct EventType : IEquatable<EventType>
     /// Gets the &apos;websearch.updated&apos; wire value.
     /// </summary>
     public static EventType WebsearchUpdated { get; } = new(Values.WebsearchUpdated);
+
     /// <summary>
     /// Gets the &apos;experimental.push.updated&apos; wire value.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat = "https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/experimental.md#opencode001")]
     public static EventType ExperimentalPushUpdated { get; } = new(Values.ExperimentalPushUpdated);
+
     /// <summary>
     /// Gets the &apos;artifact.updated&apos; wire value.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat = "https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/experimental.md#opencode001")]
     public static EventType ArtifactUpdated { get; } = new(Values.ArtifactUpdated);
+
     /// <summary>
     /// Gets the &apos;session.asset.added&apos; wire value.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat = "https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/experimental.md#opencode001")]
     public static EventType SessionAssetAdded { get; } = new(Values.SessionAssetAdded);
+
     /// <summary>
     /// Gets the &apos;session.asset.updated&apos; wire value.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat = "https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/experimental.md#opencode001")]
     public static EventType SessionAssetUpdated { get; } = new(Values.SessionAssetUpdated);
+
     /// <summary>
     /// Gets the &apos;session.asset.removed&apos; wire value.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat = "https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/experimental.md#opencode001")]
     public static EventType SessionAssetRemoved { get; } = new(Values.SessionAssetRemoved);
     /// <summary>
     /// Gets the &apos;session.status&apos; wire value.
@@ -857,9 +885,11 @@ public readonly struct EventType : IEquatable<EventType>
     /// Gets the &apos;mcp.resources.changed&apos; wire value.
     /// </summary>
     public static EventType McpResourcesChanged { get; } = new(Values.McpResourcesChanged);
+
     /// <summary>
     /// Gets the &apos;experimental.mcp.event&apos; wire value.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat = "https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/experimental.md#opencode001")]
     public static EventType ExperimentalMcpEvent { get; } = new(Values.ExperimentalMcpEvent);
     /// <summary>
     /// Gets the wire spelling, or an empty string for a default value, which has none; match it against Values.

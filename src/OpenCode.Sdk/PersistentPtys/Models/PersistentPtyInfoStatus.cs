@@ -7,6 +7,7 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// The persistent pty info status. The pinned server&apos;s values are the static properties; a value a newer server sends is kept as it arrived, and IsKnown tells the two apart.
 /// </summary>
+[System.Diagnostics.CodeAnalysis.Experimental("OPENCODE002", UrlFormat = "https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/experimental.md#opencode002")]
 [JsonConverter(typeof(OpenCodeJsonConverter))]
 [ModelConverter(typeof(PersistentPtyInfoStatusJsonConverter))]
 public readonly struct PersistentPtyInfoStatus : IEquatable<PersistentPtyInfoStatus>
@@ -25,6 +26,7 @@ public readonly struct PersistentPtyInfoStatus : IEquatable<PersistentPtyInfoSta
     /// <summary>
     /// The pinned wire spellings, for a case label or a property pattern on Value.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE002", UrlFormat = "https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/experimental.md#opencode002")]
     public static class Values
     {
         /// <summary>

@@ -6,6 +6,7 @@ using OpenCode.Sdk.Tools.Generator.Binding.Models;
 using OpenCode.Sdk.Tools.Generator.Emission;
 using OpenCode.Sdk.Tools.Tests.Generator.Emission.Support;
 using OpenCode.Sdk.Tools.Tests.Support;
+using TUnit.Assertions.Enums;
 using static OpenCode.Sdk.Tools.Tests.Support.BindingScenarioData;
 
 namespace OpenCode.Sdk.Tools.Tests.Generator.Emission;
@@ -13,8 +14,8 @@ namespace OpenCode.Sdk.Tools.Tests.Generator.Emission;
 /// <summary>
 /// Where the experimental mark lands: on a class whose operations are all experimental instead of
 /// its members, on each experimental member of a mixed class, on every way into a marked class,
-/// on the per-operation records and the types only experimental operations reach, and never on an
-/// internal artifact. A consumer compilation proves the emitted id is the one the compiler reports.
+/// on the per-operation records and the types only experimental operations reach, on the experimental
+/// parts of a stable operation, and never on an internal artifact. A consumer compilation proves the emitted id is the one the compiler reports.
 /// </summary>
 [ClassDataSource<PinnedBinding>(Shared = SharedType.PerTestSession)]
 public sealed class ExperimentalSurfaceEmissionTests(PinnedBinding pinned)
@@ -139,6 +140,54 @@ public sealed class ExperimentalSurfaceEmissionTests(PinnedBinding pinned)
             .IsEqualTo("OPENCODE001");
     }
 
+    /// <summary>
+    /// A stable operation returns a model with an <c>experimental</c> key and a stream of events, one of
+    /// them from a family that only an experimental operation serves. The mark lands on the member, on the
+    /// event's value and its constant, and on the types that nothing else reaches, and on nothing beside them.
+    /// </summary>
+    [Test]
+    public async Task Emit_Should_Mark_The_Experimental_Parts_Of_A_Stable_Operation()
+    {
+        var document = await BindingTestHost.IngestAsync(SpecScenario.Define(static spec => spec
+            .WithSchema("WidgetSpeed", static schema => schema.Type("object").Property("tier", static tier => tier.Type("string")))
+            .WithSchema("NoticeType", static schema => schema.Type("string").Enum("widget.created", "artifact.updated"))
+            .WithSchema("WidgetInfo", static schema => schema.Type("object")
+                .Property("notice", static notice => notice.Ref("NoticeType"), required: true)
+                .Property("last", static last => last.Ref("Notice"), required: true)
+                .Property("experimental", static speed => speed.Ref("WidgetSpeed")))
+            .WithSchema("WidgetCreated", static schema => schema.Type("object")
+                .Property("type", static type => type.Type("string").Const("widget.created"), required: true)
+                .Property("data", static data => data.Type("object").Property("name", static name => name.Type("string")), required: true))
+            .WithSchema("ArtifactUpdated", static schema => schema.Type("object")
+                .Property("type", static type => type.Type("string").Const("artifact.updated"), required: true)
+                .Property("data", static data => data.Type("object").Property("title", static title => title.Type("string")), required: true))
+            .WithSchema("Notice", static schema => schema.AnyOf(static arm => arm.Ref("WidgetCreated"), static arm => arm.Ref("ArtifactUpdated")))
+            .WithOperation("widget.get", path: "/api/widget", configure: static operation => operation
+                .Response(200, "application/json", static schema => schema.Ref("WidgetInfo")))
+            .WithOperation("experimental.artifacts.get", path: "/api/experimental/artifacts", configure: static operation => operation
+                .Response(200, "application/json", static schema => schema.Type("object")))));
+        var groups = Groups("widget", ClientGroup("Widgets", null, null));
+        groups.Add("experimental", ClientGroup("Experimental", null, null, experimentalDiagnostic: "OPENCODE001"));
+
+        var sources = SourceEmitter.Emit(new BindingTestHost().Bind(document, Selection("widget.get", "experimental.artifacts.get"), Curation(groups)));
+
+        foreach (var marked in (string[])["WidgetSpeed", "ArtifactUpdated", "ArtifactUpdatedData"])
+        {
+            await Assert.That(Diagnostic(Type<RecordDeclarationSyntax>(sources, marked))).IsEqualTo("OPENCODE001");
+        }
+
+        var widget = Type<RecordDeclarationSyntax>(sources, "WidgetInfo");
+        await Assert.That(MarkedMembers(widget)).IsEquivalentTo(["Experimental"], CollectionOrdering.Matching);
+        var values = Type<StructDeclarationSyntax>(sources, "NoticeType");
+        await Assert.That(MarkedMembers(values)).IsEquivalentTo(["ArtifactUpdated"], CollectionOrdering.Matching);
+        await Assert.That(MarkedMembers(values.Members.OfType<ClassDeclarationSyntax>().Single())).IsEquivalentTo(["ArtifactUpdated"], CollectionOrdering.Matching);
+        foreach (var stable in (BaseTypeDeclarationSyntax[])[widget, values, Type<InterfaceDeclarationSyntax>(sources, "INotice"),
+                     Type<RecordDeclarationSyntax>(sources, "UnknownNotice"), Type<RecordDeclarationSyntax>(sources, "WidgetCreated"), Type<RecordDeclarationSyntax>(sources, "WidgetCreatedData")])
+        {
+            await Assert.That(Diagnostic(stable)).IsNull();
+        }
+    }
+
     [Test]
     public async Task Emit_Should_Leave_Internal_Artifacts_Unmarked()
     {
@@ -235,6 +284,9 @@ public sealed class ExperimentalSurfaceEmissionTests(PinnedBinding pinned)
             Curation(Groups("probe", ClientGroup("Probes", null, null, emission, "OPENCODE001")),
                 stringQueryParameters: ExperimentalOperationScenario.QueryRows));
     }
+
+    private static string[] MarkedMembers(TypeDeclarationSyntax type) => [.. type.Members.Where(static member => ExperimentalAttribute(member) is not null)
+        .Select(static member => member is FieldDeclarationSyntax field ? field.Declaration.Variables.Single().Identifier.ValueText : ((PropertyDeclarationSyntax)member).Identifier.ValueText)];
 
     private static T Type<T>(IReadOnlyList<GeneratedSource> sources, string name) where T : BaseTypeDeclarationSyntax =>
         sources.SelectMany(static source => Parse(source).DescendantNodes().OfType<T>())

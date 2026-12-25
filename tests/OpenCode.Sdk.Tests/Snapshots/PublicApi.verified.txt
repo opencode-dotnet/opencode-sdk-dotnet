@@ -3199,6 +3199,8 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("updated")]
         public required double Updated { get; init; }
     }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
     public sealed class ArtifactUpdated : OpenCode.Sdk.Models.IEvent, System.IEquatable<OpenCode.Sdk.Models.ArtifactUpdated>
     {
         public ArtifactUpdated() { }
@@ -3715,6 +3717,8 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("_tag")]
         public string Tag { get; }
     }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
     public sealed class BlobSize : System.IEquatable<OpenCode.Sdk.Models.BlobSize>
     {
         public BlobSize() { }
@@ -3997,6 +4001,8 @@ namespace OpenCode.Sdk.Models
             public const string Id = "id";
         }
     }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
     public sealed class ConfigImageGenerateOptions : System.IEquatable<OpenCode.Sdk.Models.ConfigImageGenerateOptions>
     {
         public ConfigImageGenerateOptions() { }
@@ -4025,6 +4031,8 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.Text.Json.Serialization.JsonPropertyName("enterprise")]
         public OpenCode.Sdk.Models.ConfigInfoEnterprise? Enterprise { get; init; }
+        [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+            "erimental.md#opencode001")]
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.Text.Json.Serialization.JsonPropertyName("experimental")]
         public OpenCode.Sdk.Models.ConfigInfoExperimental? Experimental { get; init; }
@@ -4152,6 +4160,8 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("url")]
         public string? Url { get; init; }
     }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
     public sealed class ConfigInfoExperimental : System.IEquatable<OpenCode.Sdk.Models.ConfigInfoExperimental>
     {
         public ConfigInfoExperimental() { }
@@ -4267,6 +4277,8 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("video_generate")]
         public OpenCode.Sdk.Models.ConfigInfoExperimentalVideoGenerate? VideoGenerate { get; init; }
     }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
     [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class ConfigInfoExperimentalImageGenerate : System.IEquatable<OpenCode.Sdk.Models.ConfigInfoExperimentalImageGenerate>
     {
@@ -4279,12 +4291,16 @@ namespace OpenCode.Sdk.Models
         public static OpenCode.Sdk.Models.ConfigInfoExperimentalImageGenerate FromConfigImageGenerateOptions(OpenCode.Sdk.Models.ConfigImageGenerateOptions value) { }
         public static OpenCode.Sdk.Models.ConfigInfoExperimentalImageGenerate FromUnknown(System.Text.Json.JsonElement value) { }
     }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
     public enum ConfigInfoExperimentalImageGenerateKind
     {
         Boolean = 0,
         ConfigImageGenerateOptions = 1,
         Unknown = 2,
     }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
     [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class ConfigInfoExperimentalLocationIdleTimeout : System.IEquatable<OpenCode.Sdk.Models.ConfigInfoExperimentalLocationIdleTimeout>
     {
@@ -4297,12 +4313,16 @@ namespace OpenCode.Sdk.Models
         public static OpenCode.Sdk.Models.ConfigInfoExperimentalLocationIdleTimeout FromText(string value) { }
         public static OpenCode.Sdk.Models.ConfigInfoExperimentalLocationIdleTimeout FromUnknown(System.Text.Json.JsonElement value) { }
     }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
     public enum ConfigInfoExperimentalLocationIdleTimeoutKind
     {
         Text = 0,
         Boolean = 1,
         Unknown = 2,
     }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
     [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class ConfigInfoExperimentalMachineRelays : System.IEquatable<OpenCode.Sdk.Models.ConfigInfoExperimentalMachineRelays>
     {
@@ -4315,12 +4335,16 @@ namespace OpenCode.Sdk.Models
         public static OpenCode.Sdk.Models.ConfigInfoExperimentalMachineRelays FromTextList(System.Collections.Generic.IReadOnlyList<string> value) { }
         public static OpenCode.Sdk.Models.ConfigInfoExperimentalMachineRelays FromUnknown(System.Text.Json.JsonElement value) { }
     }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
     public enum ConfigInfoExperimentalMachineRelaysKind
     {
         TextList = 0,
         Boolean = 1,
         Unknown = 2,
     }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
     public sealed class ConfigInfoExperimentalPolicies : System.IEquatable<OpenCode.Sdk.Models.ConfigInfoExperimentalPolicies>
     {
         public ConfigInfoExperimentalPolicies() { }
@@ -4331,6 +4355,8 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("resource")]
         public required string Resource { get; init; }
     }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
     [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct ConfigInfoExperimentalPoliciesAction : System.IEquatable<OpenCode.Sdk.Models.ConfigInfoExperimentalPoliciesAction>
     {
@@ -4356,6 +4382,8 @@ namespace OpenCode.Sdk.Models
         public static OpenCode.Sdk.Models.ConfigInfoExperimentalPoliciesAction op_Implicit(string value) { }
         public static bool operator !=(OpenCode.Sdk.Models.ConfigInfoExperimentalPoliciesAction left, OpenCode.Sdk.Models.ConfigInfoExperimentalPoliciesAction right) { }
         public static bool operator ==(OpenCode.Sdk.Models.ConfigInfoExperimentalPoliciesAction left, OpenCode.Sdk.Models.ConfigInfoExperimentalPoliciesAction right) { }
+        [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+            "erimental.md#opencode001")]
         public static class Values
         {
             public const string ExperimentalPermissionSave = "experimental.permission.save";
@@ -4371,6 +4399,8 @@ namespace OpenCode.Sdk.Models
             public const string WebsearchUse = "websearch.use";
         }
     }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
     [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct ConfigInfoExperimentalPoliciesEffect : System.IEquatable<OpenCode.Sdk.Models.ConfigInfoExperimentalPoliciesEffect>
     {
@@ -4387,12 +4417,16 @@ namespace OpenCode.Sdk.Models
         public static OpenCode.Sdk.Models.ConfigInfoExperimentalPoliciesEffect op_Implicit(string value) { }
         public static bool operator !=(OpenCode.Sdk.Models.ConfigInfoExperimentalPoliciesEffect left, OpenCode.Sdk.Models.ConfigInfoExperimentalPoliciesEffect right) { }
         public static bool operator ==(OpenCode.Sdk.Models.ConfigInfoExperimentalPoliciesEffect left, OpenCode.Sdk.Models.ConfigInfoExperimentalPoliciesEffect right) { }
+        [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+            "erimental.md#opencode001")]
         public static class Values
         {
             public const string Allow = "allow";
             public const string Deny = "deny";
         }
     }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
     [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public sealed class ConfigInfoExperimentalVideoGenerate : System.IEquatable<OpenCode.Sdk.Models.ConfigInfoExperimentalVideoGenerate>
     {
@@ -4405,6 +4439,8 @@ namespace OpenCode.Sdk.Models
         public static OpenCode.Sdk.Models.ConfigInfoExperimentalVideoGenerate FromConfigVideoGenerateOptions(OpenCode.Sdk.Models.ConfigVideoGenerateOptions value) { }
         public static OpenCode.Sdk.Models.ConfigInfoExperimentalVideoGenerate FromUnknown(System.Text.Json.JsonElement value) { }
     }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
     public enum ConfigInfoExperimentalVideoGenerateKind
     {
         Boolean = 0,
@@ -5231,6 +5267,8 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("type")]
         public string Type { get; }
     }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
     public sealed class ConfigVideoGenerateOptions : System.IEquatable<OpenCode.Sdk.Models.ConfigVideoGenerateOptions>
     {
         public ConfigVideoGenerateOptions() { }
@@ -5300,6 +5338,8 @@ namespace OpenCode.Sdk.Models
     public sealed class ConnectionCredentialInfo : OpenCode.Sdk.Models.IConnectionInfo, System.IEquatable<OpenCode.Sdk.Models.ConnectionCredentialInfo>
     {
         public ConnectionCredentialInfo() { }
+        [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+            "erimental.md#opencode001")]
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.Text.Json.Serialization.JsonPropertyName("experimental")]
         public OpenCode.Sdk.Models.ConnectionCredentialInfoExperimental? Experimental { get; init; }
@@ -5315,6 +5355,8 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("type")]
         public string Type { get; }
     }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
     public sealed class ConnectionCredentialInfoExperimental : System.IEquatable<OpenCode.Sdk.Models.ConnectionCredentialInfoExperimental>
     {
         public ConnectionCredentialInfoExperimental() { }
@@ -5587,13 +5629,21 @@ namespace OpenCode.Sdk.Models
         public bool IsKnown { get; }
         public string Value { get; }
         public static OpenCode.Sdk.Models.EventType AgentUpdated { get; }
+        [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+            "erimental.md#opencode001")]
         public static OpenCode.Sdk.Models.EventType ArtifactUpdated { get; }
         public static OpenCode.Sdk.Models.EventType CommandUpdated { get; }
         public static OpenCode.Sdk.Models.EventType ConfigUpdated { get; }
         public static OpenCode.Sdk.Models.EventType CredentialSwitched { get; }
         public static OpenCode.Sdk.Models.EventType CredentialUpdated { get; }
+        [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+            "erimental.md#opencode001")]
         public static OpenCode.Sdk.Models.EventType ExperimentalJobUpdated { get; }
+        [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+            "erimental.md#opencode001")]
         public static OpenCode.Sdk.Models.EventType ExperimentalMcpEvent { get; }
+        [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+            "erimental.md#opencode001")]
         public static OpenCode.Sdk.Models.EventType ExperimentalPushUpdated { get; }
         public static OpenCode.Sdk.Models.EventType FilesystemChanged { get; }
         public static OpenCode.Sdk.Models.EventType FormCancelled { get; }
@@ -5609,8 +5659,14 @@ namespace OpenCode.Sdk.Models
         public static OpenCode.Sdk.Models.EventType ModelsDevRefreshed { get; }
         public static OpenCode.Sdk.Models.EventType PermissionAsked { get; }
         public static OpenCode.Sdk.Models.EventType PermissionReplied { get; }
+        [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE002", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+            "erimental.md#opencode002")]
         public static OpenCode.Sdk.Models.EventType PersistentPtyAdded { get; }
+        [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE002", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+            "erimental.md#opencode002")]
         public static OpenCode.Sdk.Models.EventType PersistentPtyRemoved { get; }
+        [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE002", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+            "erimental.md#opencode002")]
         public static OpenCode.Sdk.Models.EventType PersistentPtyUpdated { get; }
         public static OpenCode.Sdk.Models.EventType PluginUpdated { get; }
         public static OpenCode.Sdk.Models.EventType ProjectUpdated { get; }
@@ -5622,8 +5678,14 @@ namespace OpenCode.Sdk.Models
         public static OpenCode.Sdk.Models.EventType ReferenceUpdated { get; }
         public static OpenCode.Sdk.Models.EventType SessionAgentSelected { get; }
         public static OpenCode.Sdk.Models.EventType SessionArchived { get; }
+        [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+            "erimental.md#opencode001")]
         public static OpenCode.Sdk.Models.EventType SessionAssetAdded { get; }
+        [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+            "erimental.md#opencode001")]
         public static OpenCode.Sdk.Models.EventType SessionAssetRemoved { get; }
+        [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+            "erimental.md#opencode001")]
         public static OpenCode.Sdk.Models.EventType SessionAssetUpdated { get; }
         public static OpenCode.Sdk.Models.EventType SessionCompactionDelta { get; }
         public static OpenCode.Sdk.Models.EventType SessionCompactionEnded { get; }
@@ -5701,13 +5763,21 @@ namespace OpenCode.Sdk.Models
         public static class Values
         {
             public const string AgentUpdated = "agent.updated";
+            [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+                "erimental.md#opencode001")]
             public const string ArtifactUpdated = "artifact.updated";
             public const string CommandUpdated = "command.updated";
             public const string ConfigUpdated = "config.updated";
             public const string CredentialSwitched = "credential.switched";
             public const string CredentialUpdated = "credential.updated";
+            [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+                "erimental.md#opencode001")]
             public const string ExperimentalJobUpdated = "experimental.job.updated";
+            [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+                "erimental.md#opencode001")]
             public const string ExperimentalMcpEvent = "experimental.mcp.event";
+            [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+                "erimental.md#opencode001")]
             public const string ExperimentalPushUpdated = "experimental.push.updated";
             public const string FilesystemChanged = "filesystem.changed";
             public const string FormCancelled = "form.cancelled";
@@ -5723,8 +5793,14 @@ namespace OpenCode.Sdk.Models
             public const string ModelsDevRefreshed = "models-dev.refreshed";
             public const string PermissionAsked = "permission.asked";
             public const string PermissionReplied = "permission.replied";
+            [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE002", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+                "erimental.md#opencode002")]
             public const string PersistentPtyAdded = "persistent-pty.added";
+            [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE002", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+                "erimental.md#opencode002")]
             public const string PersistentPtyRemoved = "persistent-pty.removed";
+            [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE002", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+                "erimental.md#opencode002")]
             public const string PersistentPtyUpdated = "persistent-pty.updated";
             public const string PluginUpdated = "plugin.updated";
             public const string ProjectUpdated = "project.updated";
@@ -5736,8 +5812,14 @@ namespace OpenCode.Sdk.Models
             public const string ReferenceUpdated = "reference.updated";
             public const string SessionAgentSelected = "session.agent.selected";
             public const string SessionArchived = "session.archived";
+            [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+                "erimental.md#opencode001")]
             public const string SessionAssetAdded = "session.asset.added";
+            [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+                "erimental.md#opencode001")]
             public const string SessionAssetRemoved = "session.asset.removed";
+            [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+                "erimental.md#opencode001")]
             public const string SessionAssetUpdated = "session.asset.updated";
             public const string SessionCompactionDelta = "session.compaction.delta";
             public const string SessionCompactionEnded = "session.compaction.ended";
@@ -6092,6 +6174,8 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("url")]
         public required string Url { get; init; }
     }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
     public sealed class ExperimentalJobUpdated : OpenCode.Sdk.Models.IEvent, System.IEquatable<OpenCode.Sdk.Models.ExperimentalJobUpdated>
     {
         public ExperimentalJobUpdated() { }
@@ -6110,6 +6194,8 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("type")]
         public string Type { get; }
     }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
     public sealed class ExperimentalJobUpdatedData : System.IEquatable<OpenCode.Sdk.Models.ExperimentalJobUpdatedData>
     {
         public ExperimentalJobUpdatedData() { }
@@ -6180,6 +6266,8 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("uri")]
         public required string Uri { get; init; }
     }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
     public sealed class ExperimentalMcpEvent : OpenCode.Sdk.Models.IEvent, System.IEquatable<OpenCode.Sdk.Models.ExperimentalMcpEvent>
     {
         public ExperimentalMcpEvent() { }
@@ -6198,6 +6286,8 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("type")]
         public string Type { get; }
     }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
     public sealed class ExperimentalMcpEventData : System.IEquatable<OpenCode.Sdk.Models.ExperimentalMcpEventData>
     {
         public ExperimentalMcpEventData() { }
@@ -6344,6 +6434,8 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("settings")]
         public OpenCode.Sdk.Models.PushDeviceSettings? Settings { get; init; }
     }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
     public sealed class ExperimentalPushUpdated : OpenCode.Sdk.Models.IEvent, System.IEquatable<OpenCode.Sdk.Models.ExperimentalPushUpdated>
     {
         public ExperimentalPushUpdated() { }
@@ -6424,6 +6516,8 @@ namespace OpenCode.Sdk.Models
             public const string Summary = "summary";
         }
     }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
     public sealed class ExperimentalSpaceDeleted : OpenCode.Sdk.Models.IEvent, System.IEquatable<OpenCode.Sdk.Models.ExperimentalSpaceDeleted>
     {
         public ExperimentalSpaceDeleted() { }
@@ -6442,6 +6536,8 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("type")]
         public string Type { get; }
     }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
     public sealed class ExperimentalSpaceDeletedData : System.IEquatable<OpenCode.Sdk.Models.ExperimentalSpaceDeletedData>
     {
         public ExperimentalSpaceDeletedData() { }
@@ -6452,6 +6548,8 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("space")]
         public required string Space { get; init; }
     }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
     public sealed class ExperimentalSpaceResync : OpenCode.Sdk.Models.IEvent, System.IEquatable<OpenCode.Sdk.Models.ExperimentalSpaceResync>
     {
         public ExperimentalSpaceResync() { }
@@ -6470,6 +6568,8 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("type")]
         public string Type { get; }
     }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
     public sealed class ExperimentalSpaceResyncData : System.IEquatable<OpenCode.Sdk.Models.ExperimentalSpaceResyncData>
     {
         public ExperimentalSpaceResyncData() { }
@@ -6525,6 +6625,8 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("stream")]
         public required string Stream { get; init; }
     }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
     public sealed class ExperimentalSpaceUpdated : OpenCode.Sdk.Models.IEvent, System.IEquatable<OpenCode.Sdk.Models.ExperimentalSpaceUpdated>
     {
         public ExperimentalSpaceUpdated() { }
@@ -6543,6 +6645,8 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("type")]
         public string Type { get; }
     }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
     public sealed class ExperimentalSpaceUpdatedData : System.IEquatable<OpenCode.Sdk.Models.ExperimentalSpaceUpdatedData>
     {
         public ExperimentalSpaceUpdatedData() { }
@@ -7974,6 +8078,8 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("type")]
         string Type { get; }
     }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
     [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter?))]
     public interface IJobInfo
     {
@@ -8662,6 +8768,8 @@ namespace OpenCode.Sdk.Models
         public IntegrationInfo() { }
         [System.Text.Json.Serialization.JsonPropertyName("connections")]
         public required System.Collections.Generic.IReadOnlyList<OpenCode.Sdk.Models.IConnectionInfo> Connections { get; init; }
+        [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+            "erimental.md#opencode001")]
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.Text.Json.Serialization.JsonPropertyName("experimental")]
         public OpenCode.Sdk.Models.IntegrationInfoExperimental? Experimental { get; init; }
@@ -8675,6 +8783,8 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("name")]
         public required string Name { get; init; }
     }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
     public sealed class IntegrationInfoExperimental : System.IEquatable<OpenCode.Sdk.Models.IntegrationInfoExperimental>
     {
         public IntegrationInfoExperimental() { }
@@ -8796,6 +8906,8 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("_tag")]
         public string Tag { get; }
     }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
     public sealed class JobCodeMode : OpenCode.Sdk.Models.IJobInfo, System.IEquatable<OpenCode.Sdk.Models.JobCodeMode>
     {
         public JobCodeMode() { }
@@ -8816,6 +8928,8 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("title")]
         public string? Title { get; init; }
     }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
     public sealed class JobImage : OpenCode.Sdk.Models.IJobInfo, System.IEquatable<OpenCode.Sdk.Models.JobImage>
     {
         public JobImage() { }
@@ -8872,6 +8986,8 @@ namespace OpenCode.Sdk.Models
             public const string Video = "video";
         }
     }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
     public sealed class JobProgress : System.IEquatable<OpenCode.Sdk.Models.JobProgress>
     {
         public JobProgress() { }
@@ -8894,6 +9010,8 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("total")]
         public double? Total { get; init; }
     }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
     public sealed class JobShell : OpenCode.Sdk.Models.IJobInfo, System.IEquatable<OpenCode.Sdk.Models.JobShell>
     {
         public JobShell() { }
@@ -8921,6 +9039,8 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("title")]
         public string? Title { get; init; }
     }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
     [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct JobStatus : System.IEquatable<OpenCode.Sdk.Models.JobStatus>
     {
@@ -8939,6 +9059,8 @@ namespace OpenCode.Sdk.Models
         public static OpenCode.Sdk.Models.JobStatus op_Implicit(string value) { }
         public static bool operator !=(OpenCode.Sdk.Models.JobStatus left, OpenCode.Sdk.Models.JobStatus right) { }
         public static bool operator ==(OpenCode.Sdk.Models.JobStatus left, OpenCode.Sdk.Models.JobStatus right) { }
+        [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+            "erimental.md#opencode001")]
         public static class Values
         {
             public const string Cancelled = "cancelled";
@@ -8947,6 +9069,8 @@ namespace OpenCode.Sdk.Models
             public const string Running = "running";
         }
     }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
     public sealed class JobSubagent : OpenCode.Sdk.Models.IJobInfo, System.IEquatable<OpenCode.Sdk.Models.JobSubagent>
     {
         public JobSubagent() { }
@@ -8973,6 +9097,8 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("title")]
         public string? Title { get; init; }
     }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
     public sealed class JobTime : System.IEquatable<OpenCode.Sdk.Models.JobTime>
     {
         public JobTime() { }
@@ -8982,6 +9108,8 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("started")]
         public required double Started { get; init; }
     }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
     public sealed class JobVideo : OpenCode.Sdk.Models.IJobInfo, System.IEquatable<OpenCode.Sdk.Models.JobVideo>
     {
         public JobVideo() { }
@@ -9871,6 +9999,8 @@ namespace OpenCode.Sdk.Models
         public required System.Collections.Generic.IReadOnlyList<OpenCode.Sdk.Models.ModelCost> Cost { get; init; }
         [System.Text.Json.Serialization.JsonPropertyName("enabled")]
         public required bool Enabled { get; init; }
+        [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+            "erimental.md#opencode001")]
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.Text.Json.Serialization.JsonPropertyName("experimental")]
         public OpenCode.Sdk.Models.ModelInfoExperimental? Experimental { get; init; }
@@ -9910,6 +10040,8 @@ namespace OpenCode.Sdk.Models
         public required System.Collections.Generic.IReadOnlyList<OpenCode.Sdk.Models.ModelVariant> Variants { get; init; }
         public override string ToString() { }
     }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
     public sealed class ModelInfoExperimental : System.IEquatable<OpenCode.Sdk.Models.ModelInfoExperimental>
     {
         public ModelInfoExperimental() { }
@@ -10026,6 +10158,8 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("_tag")]
         public string Tag { get; }
     }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
     public sealed class ModelPromotion : System.IEquatable<OpenCode.Sdk.Models.ModelPromotion>
     {
         public ModelPromotion() { }
@@ -10143,6 +10277,8 @@ namespace OpenCode.Sdk.Models
         public OpenCode.Sdk.Models.ProviderEncoding? Encoding { get; init; }
         public override string ToString() { }
     }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
     public sealed class ModelSpeed : System.IEquatable<OpenCode.Sdk.Models.ModelSpeed>
     {
         public ModelSpeed() { }
@@ -10484,6 +10620,8 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("type")]
         public required string Type { get; init; }
     }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE002", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode002")]
     public sealed class PersistentPtyAdded : OpenCode.Sdk.Models.IEvent, OpenCode.Sdk.Models.ISessionScopedEvent, System.IEquatable<OpenCode.Sdk.Models.PersistentPtyAdded>
     {
         public PersistentPtyAdded() { }
@@ -10502,6 +10640,8 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("type")]
         public string Type { get; }
     }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE002", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode002")]
     public sealed class PersistentPtyAddedData : System.IEquatable<OpenCode.Sdk.Models.PersistentPtyAddedData>
     {
         public PersistentPtyAddedData() { }
@@ -10548,6 +10688,8 @@ namespace OpenCode.Sdk.Models
         public required string Ticket { get; init; }
         public override string ToString() { }
     }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE002", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode002")]
     public sealed class PersistentPtyInfo : System.IEquatable<OpenCode.Sdk.Models.PersistentPtyInfo>
     {
         public PersistentPtyInfo() { }
@@ -10579,6 +10721,8 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("userTitle")]
         public required string? UserTitle { get; init; }
     }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE002", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode002")]
     public sealed class PersistentPtyInfoOutput : System.IEquatable<OpenCode.Sdk.Models.PersistentPtyInfoOutput>
     {
         public PersistentPtyInfoOutput() { }
@@ -10587,6 +10731,8 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("tail")]
         public required long Tail { get; init; }
     }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE002", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode002")]
     public sealed class PersistentPtyInfoSize : System.IEquatable<OpenCode.Sdk.Models.PersistentPtyInfoSize>
     {
         public PersistentPtyInfoSize() { }
@@ -10595,6 +10741,8 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("rows")]
         public required long Rows { get; init; }
     }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE002", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode002")]
     [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct PersistentPtyInfoStatus : System.IEquatable<OpenCode.Sdk.Models.PersistentPtyInfoStatus>
     {
@@ -10611,6 +10759,8 @@ namespace OpenCode.Sdk.Models
         public static OpenCode.Sdk.Models.PersistentPtyInfoStatus op_Implicit(string value) { }
         public static bool operator !=(OpenCode.Sdk.Models.PersistentPtyInfoStatus left, OpenCode.Sdk.Models.PersistentPtyInfoStatus right) { }
         public static bool operator ==(OpenCode.Sdk.Models.PersistentPtyInfoStatus left, OpenCode.Sdk.Models.PersistentPtyInfoStatus right) { }
+        [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE002", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+            "erimental.md#opencode002")]
         public static class Values
         {
             public const string Exited = "exited";
@@ -10657,6 +10807,8 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("y")]
         public required long Y { get; init; }
     }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE002", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode002")]
     public sealed class PersistentPtyRemoved : OpenCode.Sdk.Models.IEvent, OpenCode.Sdk.Models.ISessionScopedEvent, System.IEquatable<OpenCode.Sdk.Models.PersistentPtyRemoved>
     {
         public PersistentPtyRemoved() { }
@@ -10675,6 +10827,8 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("type")]
         public string Type { get; }
     }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE002", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode002")]
     public sealed class PersistentPtyRemovedData : System.IEquatable<OpenCode.Sdk.Models.PersistentPtyRemovedData>
     {
         public PersistentPtyRemovedData() { }
@@ -10723,6 +10877,8 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("title")]
         public OpenCode.Sdk.Optional<string?> Title { get; init; }
     }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE002", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode002")]
     public sealed class PersistentPtyUpdated : OpenCode.Sdk.Models.IEvent, OpenCode.Sdk.Models.ISessionScopedEvent, System.IEquatable<OpenCode.Sdk.Models.PersistentPtyUpdated>
     {
         public PersistentPtyUpdated() { }
@@ -10741,6 +10897,8 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("type")]
         public string Type { get; }
     }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE002", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode002")]
     public sealed class PersistentPtyUpdatedData : System.IEquatable<OpenCode.Sdk.Models.PersistentPtyUpdatedData>
     {
         public PersistentPtyUpdatedData() { }
@@ -11310,6 +11468,8 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.Text.Json.Serialization.JsonPropertyName("compatibility")]
         public OpenCode.Sdk.Models.ProviderCompatibility? Compatibility { get; init; }
+        [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+            "erimental.md#opencode001")]
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.Text.Json.Serialization.JsonPropertyName("experimental")]
         public OpenCode.Sdk.Models.ProviderInfoExperimental? Experimental { get; init; }
@@ -11354,6 +11514,8 @@ namespace OpenCode.Sdk.Models
             public const string Enabled = "enabled";
         }
     }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
     public sealed class ProviderInfoExperimental : System.IEquatable<OpenCode.Sdk.Models.ProviderInfoExperimental>
     {
         public ProviderInfoExperimental() { }
@@ -12177,6 +12339,8 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("version")]
         public required double Version { get; init; }
     }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
     public sealed class SessionAssetAdded : OpenCode.Sdk.Models.IEvent, OpenCode.Sdk.Models.ISessionScopedEvent, System.IEquatable<OpenCode.Sdk.Models.SessionAssetAdded>
     {
         public SessionAssetAdded() { }
@@ -12195,6 +12359,8 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("type")]
         public string Type { get; }
     }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
     public sealed class SessionAssetAddedData : System.IEquatable<OpenCode.Sdk.Models.SessionAssetAddedData>
     {
         public SessionAssetAddedData() { }
@@ -12217,6 +12383,8 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("video")]
         public required double Video { get; init; }
     }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
     public sealed class SessionAssetInfo : System.IEquatable<OpenCode.Sdk.Models.SessionAssetInfo>
     {
         public SessionAssetInfo() { }
@@ -12286,6 +12454,8 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("next")]
         public string? Next { get; init; }
     }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
     public sealed class SessionAssetRemoved : OpenCode.Sdk.Models.IEvent, OpenCode.Sdk.Models.ISessionScopedEvent, System.IEquatable<OpenCode.Sdk.Models.SessionAssetRemoved>
     {
         public SessionAssetRemoved() { }
@@ -12304,6 +12474,8 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("type")]
         public string Type { get; }
     }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
     public sealed class SessionAssetRemovedData : System.IEquatable<OpenCode.Sdk.Models.SessionAssetRemovedData>
     {
         public SessionAssetRemovedData() { }
@@ -12312,6 +12484,8 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("sessionID")]
         public required string SessionId { get; init; }
     }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
     [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct SessionAssetSource : System.IEquatable<OpenCode.Sdk.Models.SessionAssetSource>
     {
@@ -12331,6 +12505,8 @@ namespace OpenCode.Sdk.Models
         public static OpenCode.Sdk.Models.SessionAssetSource op_Implicit(string value) { }
         public static bool operator !=(OpenCode.Sdk.Models.SessionAssetSource left, OpenCode.Sdk.Models.SessionAssetSource right) { }
         public static bool operator ==(OpenCode.Sdk.Models.SessionAssetSource left, OpenCode.Sdk.Models.SessionAssetSource right) { }
+        [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+            "erimental.md#opencode001")]
         public static class Values
         {
             public const string Generated = "generated";
@@ -12340,6 +12516,8 @@ namespace OpenCode.Sdk.Models
             public const string Written = "written";
         }
     }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
     public sealed class SessionAssetTime : System.IEquatable<OpenCode.Sdk.Models.SessionAssetTime>
     {
         public SessionAssetTime() { }
@@ -12348,6 +12526,8 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("updated")]
         public required double Updated { get; init; }
     }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
     [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct SessionAssetType : System.IEquatable<OpenCode.Sdk.Models.SessionAssetType>
     {
@@ -12366,6 +12546,8 @@ namespace OpenCode.Sdk.Models
         public static OpenCode.Sdk.Models.SessionAssetType op_Implicit(string value) { }
         public static bool operator !=(OpenCode.Sdk.Models.SessionAssetType left, OpenCode.Sdk.Models.SessionAssetType right) { }
         public static bool operator ==(OpenCode.Sdk.Models.SessionAssetType left, OpenCode.Sdk.Models.SessionAssetType right) { }
+        [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+            "erimental.md#opencode001")]
         public static class Values
         {
             public const string Audio = "audio";
@@ -12374,6 +12556,8 @@ namespace OpenCode.Sdk.Models
             public const string Video = "video";
         }
     }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
     public sealed class SessionAssetUpdated : OpenCode.Sdk.Models.IEvent, OpenCode.Sdk.Models.ISessionScopedEvent, System.IEquatable<OpenCode.Sdk.Models.SessionAssetUpdated>
     {
         public SessionAssetUpdated() { }
@@ -12392,6 +12576,8 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("type")]
         public string Type { get; }
     }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
     public sealed class SessionAssetUpdatedData : System.IEquatable<OpenCode.Sdk.Models.SessionAssetUpdatedData>
     {
         public SessionAssetUpdatedData() { }
@@ -17678,6 +17864,8 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("type")]
         public string Type { get; }
     }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
     [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter?))]
     public sealed class UnknownJobInfo : OpenCode.Sdk.Models.IJobInfo, System.IEquatable<OpenCode.Sdk.Models.UnknownJobInfo>
     {

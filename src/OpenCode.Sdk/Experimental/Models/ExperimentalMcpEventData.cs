@@ -7,6 +7,7 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// The data of the &apos;experimental.mcp.event&apos; event.
 /// </summary>
+[System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat = "https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/experimental.md#opencode001")]
 public sealed record ExperimentalMcpEventData
 {
     /// <summary>

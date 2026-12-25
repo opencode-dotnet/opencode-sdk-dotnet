@@ -7,6 +7,7 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// The &apos;persistent-pty.removed&apos; event.
 /// </summary>
+[System.Diagnostics.CodeAnalysis.Experimental("OPENCODE002", UrlFormat = "https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/experimental.md#opencode002")]
 public sealed record PersistentPtyRemoved : IEvent, ISessionScopedEvent
 {
     /// <inheritdoc cref="IEvent.Id" />

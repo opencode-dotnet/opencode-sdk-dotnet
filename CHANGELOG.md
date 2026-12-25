@@ -30,6 +30,31 @@ Nightly builds of `master` are on
 
 ### 🔧 Changes
 
+- **Breaking when you build: what opencode calls experimental inside stable answers now carries the experimental
+  mark.** Until now only the operations under `/api/experimental/` and their types had it. In opencode 2.6.7
+  four settings and three types of this kind went away, and the compiler had warned nobody. The mark is now on:
+  - the member `Experimental` of `ConfigInfo`, `ModelInfo`, `ProviderInfo`, `IntegrationInfo` and
+    `ConnectionCredentialInfo`, with its types, such as `ModelSpeed` and `ModelPromotion`;
+  - the events of jobs, spaces, push notifications, artifacts and session assets and `ExperimentalMcpEvent`
+    (`OPENCODE001`), and those of persistent terminals (`OPENCODE002`), with their types and their values in
+    `EventType`.
+
+  Code that names one of them stops compiling until it opts in. Reading the configuration, a model or the event
+  stream stays as it is, and a compiled program runs on.
+
+  Before: `var speed = model.Experimental?.Speed;`
+
+  After:
+
+  ```csharp
+  #pragma warning disable OPENCODE001 // the speeds of a model are experimental in opencode
+  var speed = model.Experimental?.Speed;
+  #pragma warning restore OPENCODE001
+  ```
+
+  or for the whole project `<NoWarn>$(NoWarn);OPENCODE001</NoWarn>`. A JSON context of your own that holds one of
+  these five models needs one step on .NET 10 and earlier and on .NET Framework; the
+  [guide](docs/guide/requests.md#-models-in-your-own-json) says which.
 - **The maps of open JSON that the SDK returns can no longer be changed through a cast.** Members of the type
   `IReadOnlyDictionary<string, JsonElement>`, such as the input of a tool, were a `Dictionary` behind that type. Code
   that casts them to change them no longer works. Make a copy instead:

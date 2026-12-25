@@ -445,6 +445,12 @@ internal static class SessionStore
 A message or an enum value that this SDK does not know keeps its content, so you can store it and read
 it back.
 
+**On .NET 10 and earlier and on .NET Framework, a context with `ConfigInfo`, `ModelInfo`, `ProviderInfo`,
+`IntegrationInfo` or `ConnectionCredentialInfo` does not build** until you act: the code that .NET generates for it
+names their [experimental](experimental.md) members, and the compiler reports `OPENCODE001` there. Reference the
+package `System.Text.Json` 11, whose generator prevents that, or
+[opt in](experimental.md#opting-in) for the project. On .NET 11 it builds as it is.
+
 In a model that your context reads itself, open JSON is a plain `Dictionary` behind
 `IReadOnlyDictionary<string, JsonElement>`, such as the `Metadata` of a `SessionInfo`. Inside a union, such as a
 message, and in all that the SDK returns, nobody can change these maps.

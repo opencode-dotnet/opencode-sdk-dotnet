@@ -112,6 +112,7 @@ public sealed record ModelInfo
     /// <summary>
     /// Gets the experimental value.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat = "https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/experimental.md#opencode001")]
     [JsonPropertyName("experimental")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public ModelInfoExperimental? Experimental { get; init; }
