@@ -1,6 +1,5 @@
 using System.Runtime.ExceptionServices;
 using System.Text.Json;
-using System.Threading.Channels;
 using System.Threading.Tasks.Sources;
 using OpenCode.Sdk.Models;
 
@@ -23,14 +22,7 @@ internal sealed class EventSubscription<T>(SharedEventFeed feed, EventSelection?
     /// <summary>No move has this number: a source's version is a <see cref="short"/>.</summary>
     private const int NothingUnread = int.MinValue;
 
-    private readonly Channel<T>? _queue = selection is null || enumerableOnly ? null : Channel.CreateBounded<T>(
-        new BoundedChannelOptions(EventFeedBounds.SubscriberCapacity)
-        {
-            FullMode = BoundedChannelFullMode.Wait,
-            SingleReader = false,
-            SingleWriter = false,
-            AllowSynchronousContinuations = false,
-        });
+    private readonly Queue<T>? _queue = selection is null || enumerableOnly ? null : new();
     private readonly List<CancellationTokenRegistration>? _leases = enumerableOnly ? null : [];
     private readonly AfterGate _moveWork = new();
     private ManualResetValueTaskSourceCore<bool> _source = new() { RunContinuationsAsynchronously = true };
@@ -64,7 +56,7 @@ internal sealed class EventSubscription<T>(SharedEventFeed feed, EventSelection?
         {
             lock (feed.Gate)
             {
-                return _queue?.Reader.Count ?? (_latest is null ? 0 : 1);
+                return _queue?.Count ?? (_latest is null ? 0 : 1);
             }
         }
     }
@@ -141,11 +133,11 @@ internal sealed class EventSubscription<T>(SharedEventFeed feed, EventSelection?
 
     public ValueTask DisposeAsync()
     {
-        feed.WithGate(work =>
+        feed.WithGate(this, static (subscription, work) =>
         {
-            _disposed = true;
-            DrainLocked();
-            EndLocked(new SubscriptionEnd(null, PreservesBacklog: false, IsSubscriberEnding: true), work);
+            subscription._disposed = true;
+            subscription.DrainLocked();
+            subscription.EndLocked(new SubscriptionEnd(null, PreservesBacklog: false, IsSubscriberEnding: true), work);
         });
         return default;
     }
@@ -219,7 +211,11 @@ internal sealed class EventSubscription<T>(SharedEventFeed feed, EventSelection?
         {
             _latest = item;
         }
-        else if (!_queue.Writer.TryWrite(item))
+        else if (_queue.Count < EventFeedBounds.SubscriberCapacity)
+        {
+            _queue.Enqueue(item);
+        }
+        else
         {
             EndLocked(new SubscriptionEnd(OpenCodeEventSubscriberOverflowException.Create(), false, true), work);
         }
@@ -230,7 +226,6 @@ internal sealed class EventSubscription<T>(SharedEventFeed feed, EventSelection?
         if (_end is null)
         {
             _end = ending;
-            _queue?.Writer.TryComplete();
             if (!ending.PreservesBacklog)
             {
                 DrainLocked();
@@ -325,12 +320,12 @@ internal sealed class EventSubscription<T>(SharedEventFeed feed, EventSelection?
         }
     }
 
-    private void Cancel() => feed.WithGate(work =>
+    private void Cancel() => feed.WithGate(this, static (subscription, work) =>
     {
-        if (TryObserveCancellation(out var token))
+        if (subscription.TryObserveCancellation(out var token))
         {
-            DrainLocked();
-            EndLocked(new SubscriptionEnd(Canceled(token), false, true), work);
+            subscription.DrainLocked();
+            subscription.EndLocked(new SubscriptionEnd(subscription.Canceled(token), false, true), work);
         }
     });
 
@@ -384,7 +379,8 @@ internal sealed class EventSubscription<T>(SharedEventFeed feed, EventSelection?
     {
         if (_queue is not null)
         {
-            return _queue.Reader.TryRead(out item);
+            item = _queue.Count > 0 ? _queue.Dequeue() : null;
+            return item is not null;
         }
 
         item = _latest;

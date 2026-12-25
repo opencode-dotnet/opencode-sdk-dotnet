@@ -16,10 +16,15 @@ internal sealed class EventSourceRunner(IEventAttemptSource attempts, TimeProvid
                 counter = 0;
             }
 
+            if (source.Token.IsCancellationRequested)
+            {
+                return;
+            }
+
             counter++;
             feed.RecordDrop(source, result.Failure, counter);
 #if NET
-            await Task.Delay(StreamReconnect.Delay, time, source.Token).ConfigureAwait(false);
+            await Task.Delay(StreamReconnect.Delay, time, source.Token).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
 #else
             await time.Delay(StreamReconnect.Delay, source.Token).ConfigureAwait(false);
 #endif

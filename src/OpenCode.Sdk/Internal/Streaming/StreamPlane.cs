@@ -69,20 +69,20 @@ internal sealed class StreamPlane(PipelineExchange exchange, IEventStreamFramer 
             // is on the one-shot path.
             try
             {
-                var moved = await frames.MoveNextAsync().ConfigureAwait(false);
-                if (!moved)
+                if (!await frames.MoveNextAsync().ConfigureAwait(false))
                 {
                     linked.Token.ThrowIfCancellationRequested();
                     break;
                 }
             }
-            catch (Exception exception) when (FailureClassification.Handles(exception, FailurePhase.EventStreamRead))
+            catch (Exception exception) when (linked.IsCancellationRequested || FailureClassification.Handles(exception, FailurePhase.EventStreamRead))
             {
-                throw FailureClassification.Map(exception, FailurePhase.EventStreamRead, cancellationToken, lifetime.Token);
-            }
-            catch (Exception exception) when (linked.IsCancellationRequested)
-            {
-                throw FailureClassification.MapFault(exception, FailurePhase.EventStreamRead, cancellationToken, lifetime.Token);
+                if (attempt?.IsStopped is true)
+                {
+                    break; // Nobody listens any more, so nobody is to be told how it ended.
+                }
+
+                throw MapReadFailure(exception, cancellationToken, lifetime.Token);
             }
 
             if (attempt?.OnFrame(frames.Current) is not false)
@@ -113,15 +113,16 @@ internal sealed class StreamPlane(PipelineExchange exchange, IEventStreamFramer 
         {
             return await message.Response!.Content.ReadAsStreamAsync(streamToken).ConfigureAwait(false);
         }
-        catch (Exception exception) when (FailureClassification.Handles(exception, FailurePhase.EventStreamRead))
+        catch (Exception exception) when (streamToken.IsCancellationRequested || FailureClassification.Handles(exception, FailurePhase.EventStreamRead))
         {
-            throw FailureClassification.Map(exception, FailurePhase.EventStreamRead, message.CancellationToken, message.LifetimeToken);
-        }
-        catch (Exception exception) when (streamToken.IsCancellationRequested)
-        {
-            throw FailureClassification.MapFault(exception, FailurePhase.EventStreamRead, message.CancellationToken, message.LifetimeToken);
+            throw MapReadFailure(exception, message.CancellationToken, message.LifetimeToken);
         }
     }
+
+    private static Exception MapReadFailure(Exception exception, CancellationToken callerToken, CancellationToken lifetimeToken) =>
+        FailureClassification.Handles(exception, FailurePhase.EventStreamRead)
+            ? FailureClassification.Map(exception, FailurePhase.EventStreamRead, callerToken, lifetimeToken)
+            : FailureClassification.MapFault(exception, FailurePhase.EventStreamRead, callerToken, lifetimeToken);
 
     private static CancellationTokenRegistration RegisterStreamCancellation(
         HttpResponseMessage response, CancellationToken cancellationToken) =>

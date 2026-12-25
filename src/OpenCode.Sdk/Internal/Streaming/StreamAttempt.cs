@@ -9,6 +9,7 @@ internal sealed class StreamAttempt : IDisposable
 {
     private readonly ProgressWindow _window;
     private readonly TimeSpan _idleWindow;
+    private readonly CancellationToken _sourceToken;
     private bool? _startedConnected;
     /// <summary>
     /// Whether the server answered this attempt. A plain field: the send's continuation writes it,
@@ -24,6 +25,7 @@ internal sealed class StreamAttempt : IDisposable
     public StreamAttempt(TimeProvider time, TimeSpan idleWindow, CancellationToken sourceToken)
     {
         _idleWindow = idleWindow;
+        _sourceToken = sourceToken;
         _window = new ProgressWindow(idleWindow, time, sourceToken);
         _window.Restart(StreamReconnect.ConnectBound);
     }
@@ -39,6 +41,9 @@ internal sealed class StreamAttempt : IDisposable
 
     /// <summary>Gets whether the attempt has been established on its <c>server.connected</c>.</summary>
     public bool IsEstablished { get; private set; }
+
+    /// <summary>Gets whether the owning source was stopped, which happens only when nobody listens any more.</summary>
+    public bool IsStopped => _sourceToken.IsCancellationRequested;
 
     /// <summary>Records that the server answered, even when no first event follows its headers.</summary>
     public void OnResponse() => _responseReceived = true;

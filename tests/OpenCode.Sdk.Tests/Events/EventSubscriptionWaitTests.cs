@@ -83,10 +83,10 @@ public sealed class EventSubscriptionWaitTests
 
         using var held = new ManualResetEventSlim();
         using var release = new ManualResetEventSlim();
-        var holder = DedicatedThread.Run(() => scenario.Feed.WithGate(_ =>
+        var holder = DedicatedThread.Run(() => scenario.Feed.WithGate((held, release), static (gate, _) =>
         {
-            held.Set();
-            release.Wait();
+            gate.held.Set();
+            gate.release.Wait();
         }));
         Task<bool>? next = null;
         var moving = Task.CompletedTask;

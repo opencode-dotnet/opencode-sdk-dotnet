@@ -481,10 +481,10 @@ public sealed class EventSubscriptionTests
         await scenario.PublishPrefixAsync("prefix-one", "prefix-two");
         var first = new InvalidOperationException("first ending");
         var second = new InvalidOperationException("second ending");
-        scenario.Feed.WithGate(work =>
+        scenario.Feed.WithGate(events, (subscription, work) =>
         {
-            events.EndLocked(new SubscriptionEnd(first, true, false), work);
-            events.EndLocked(new SubscriptionEnd(second, true, false), work);
+            subscription.EndLocked(new SubscriptionEnd(first, true, false), work);
+            subscription.EndLocked(new SubscriptionEnd(second, true, false), work);
         });
 
         string?[] prefix = [(await EventStreamSteps.NextAsync(events)).Id, (await EventStreamSteps.NextAsync(events)).Id];
@@ -500,14 +500,14 @@ public sealed class EventSubscriptionTests
         await using var events = await scenario.AdmitAsync("atomic-overflow-marker");
         var offered = SharedEventFeedScenario.Event("atomic-overflow-offer");
         var retainedAtDecision = -1;
-        scenario.Feed.WithGate(work =>
+        scenario.Feed.WithGate(events, (subscription, work) =>
         {
             for (var index = 0; index < 4097; index++)
             {
-                events.OfferLocked(offered, work);
+                subscription.OfferLocked(offered, work);
             }
 
-            retainedAtDecision = events.RetainedCount;
+            retainedAtDecision = subscription.RetainedCount;
         });
 
         await Assert.That(retainedAtDecision).IsEqualTo(0);
@@ -515,21 +515,23 @@ public sealed class EventSubscriptionTests
     }
 
     [Test]
-    public async Task AfterGate_Should_Run_Every_Item_And_Aggregate_The_Gate_Failure_First()
+    public async Task WithGate_Should_Run_Every_Item_And_Aggregate_The_Gate_Failure_First()
     {
         var gateFailure = new InvalidOperationException("gate");
         var cleanupFailure = new InvalidOperationException("cleanup");
+        await using var scenario = new SharedEventFeedScenario();
         var ledger = new List<string>();
-        var work = new AfterGate();
+        AfterGate? used = null;
 
-        var exception = await Assert.That(() => work.Run(() =>
+        var exception = await Assert.That(() => scenario.Feed.WithGate(ledger, (steps, work) =>
         {
+            used = work;
             work.Add(() =>
             {
-                ledger.Add("cleanup");
+                steps.Add("cleanup");
                 throw cleanupFailure;
             });
-            work.Add(() => ledger.Add("stop"));
+            work.Add(() => steps.Add("stop"));
             throw gateFailure;
         })).Throws<AggregateException>();
 
@@ -538,7 +540,7 @@ public sealed class EventSubscriptionTests
         await Assert.That(ledger).IsEquivalentTo(["cleanup", "stop"], CollectionOrdering.Matching);
 
         // A source reuses its instance for every event: the next one repeats neither the work nor the failure.
-        work.Run();
+        used!.Run();
         await Assert.That(ledger.Count).IsEqualTo(2);
     }
 }
