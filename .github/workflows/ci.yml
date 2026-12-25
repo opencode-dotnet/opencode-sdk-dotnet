@@ -692,9 +692,10 @@ jobs:
           '*.SmallAnswerBenchmarks.GetAsync(*session)'
           '*.SmallAnswerBenchmarks.GetAsync(*inbox-1)'
           '*.SmallAnswerBenchmarks.GetAsync(*jobs-1)'
+          '*.SubscriptionLifetimeBenchmarks.LeaveWhileConnectedAsync'
 
       - name: Check allocations (${{ matrix.leg }})
-        run: dotnet run --file tools/opencode-tool.cs -- check-allocations .benchmarks/ci-sdk-${{ matrix.leg }}-allocations --expect-cases 17
+        run: dotnet run --file tools/opencode-tool.cs -- check-allocations .benchmarks/ci-sdk-${{ matrix.leg }}-allocations --expect-cases 18
 
       - name: Upload SDK Dry artifacts
         if: always()
