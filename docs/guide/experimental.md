@@ -2,19 +2,25 @@
 
 Date: 2026-12-23
 
-Upstream serves some of its API under `/api/experimental/`. The SDK exposes it and marks
-every member that reaches it with .NET's `[Experimental]` attribute, so the compiler tells you
-before you depend on it.
+Upstream serves some of its API under `/api/experimental/`, and some stable answers have an experimental
+part. The SDK exposes both and marks them with .NET's `[Experimental]` attribute, so the compiler tells
+you before you depend on them.
 
 Upstream may change or remove an experimental family in any release, and the SDK follows it: from
 `1.0.0`, an experimental family may change in any release that moves the protocol pin.
 
-**What "experimental" means here.** The marker says that the shape of an API can change, because
-upstream serves it under `/api/experimental/` and may change or remove it in any release. It is
-not a statement about quality. An API stops being experimental when upstream moves its route out of
-`/api/experimental/`. The SDK release that moves the pin to that upstream release then drops the
-`OPENCODE001` or `OPENCODE002` marker from the members that call it, and from the types that only
-experimental operations reached.
+**What "experimental" means here.** The marker says that upstream may change or remove an API in any
+release. It is not a statement about quality. Three things carry it:
+
+- **Operations** that upstream serves under `/api/experimental/`.
+- **Members under upstream's key `experimental`,** such as `ModelInfo.Experimental` with the speeds and
+  promotions of a model, or `ConfigInfo.Experimental`.
+- **Events** whose name starts with `experimental.`, such as `ExperimentalJobUpdated`, and events of a family
+  that upstream serves under `/api/experimental/` only: artifacts, session assets and persistent terminals. An
+  event that opencode stores in the session's log stays unmarked.
+
+A type carries the marker when only such things reach it. When upstream takes one of them out of the
+experiment, the SDK release that moves the pin to that upstream release drops the marker.
 
 ## Opting in
 
@@ -54,8 +60,10 @@ machines, machine workers and machine files, push notifications, spaces, feature
 limits, scratch locations, media and media references, blobs, artifacts, well-known
 integrations, adding, removing, connecting and disconnecting MCP servers, MCP apps, client-hosted
 MCP connections and connect tokens, voice models and sessions, file write and file watching, the
-v1 migration status, and the config update. A model that a stable operation also reaches carries
-no marker. The client-hosted MCP and browser tunnel types, extension methods and the schema helper carry
+v1 migration status, and the config update. It also covers the member `Experimental` of
+`ConfigInfo`, `ModelInfo`, `ProviderInfo`, `IntegrationInfo` and `ConnectionCredentialInfo`, and the
+events of jobs, spaces, push notifications, artifacts and session assets and `ExperimentalMcpEvent`, also as
+values of `EventType`. A model that a stable operation also reaches carries no marker. The client-hosted MCP and browser tunnel types, extension methods and the schema helper carry
 the same id, and so does the whole `OpenCodeDotNet.Sdk.Machines` package. The
 [streaming guide](streaming.md#-a-single-sessions-log) covers the durable session event stream.
 
@@ -524,5 +532,6 @@ a ticket is present and leaves the slot empty otherwise.
 The persistent-PTY family (`client.PersistentPtys`): the collection and handle clients, the
 WebSocket connect door with its session, options and frames, and the types only it uses.
 `OpenCodeServer.ShutdownPersistentPtyAsync`, which discovers the background service and shuts its
-persistent terminals down, carries the same id. The
+persistent terminals down, carries the same id, and so do the events `PersistentPtyAdded`,
+`PersistentPtyUpdated` and `PersistentPtyRemoved`. The
 [terminals guide](terminals.md#-persistent-ptys) covers how it works.

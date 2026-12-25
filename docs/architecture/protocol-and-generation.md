@@ -41,6 +41,19 @@ evidence and may contain superseded positions.
   such operations reach; the hand-written doors over an experimental family carry the same id. A
   group with an experimental route and no id, or with an id and no experimental route, fails
   generation, and so does a type reached only by experimental operations of two different ids.
+  **A stable operation can have experimental parts,** and they carry the mark too: the member, the event's value in an
+  enum, and every type that nothing stable reaches otherwise.
+  - A member under the JSON key `experimental` is experimental. This is upstream's own rule, as is the address
+    (upstream `AGENTS.md`, "Experimental API"). It carries the id of the `experimental` group.
+  - An event is experimental when its type starts with `experimental.`, or when its family, the type without its
+    last part, names operations that exist under `/api/experimental/` only. Names are compared in one spelling:
+    `persistent-pty` is `persistentPty`, and `artifact` is `artifacts`. The event carries the id of those
+    operations. Upstream has no written rule for events; this one follows from its rule for operations.
+  - **An event of such a family that carries the `durable` envelope is not experimental.** This exception is the
+    SDK's own: the stored log of a session keeps the event, so a reader meets it whatever becomes of the operation.
+
+  The generator derives all of it from the document at each run, and no list of experimental names is kept. A mark
+  that comes or goes is a changed line in the reviewed list of the public API.
   An `internalRaw` group with `rootAccessor: false` may share the diagnostic of its nearest curated
   parent, the longest proper dotted prefix across all curated groups; other distinct families cannot
   share one diagnostic. Such a subgroup inherits that parent's effective naming boundary; every
