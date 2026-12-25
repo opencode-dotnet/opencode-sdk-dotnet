@@ -76,6 +76,10 @@
         {
             <p class="status running"><span class="mark running"></span>Working</p>
         }
+        @if (Conversation.CompactionQueued)
+        {
+            <div class="compaction"><p class="compaction-divider">Session compaction queued</p></div>
+        }
         @if (Board.NeedsYou.Any(item => item.SessionId == SessionId))
         {
             <section class="queue" aria-labelledby="needs-you-here">

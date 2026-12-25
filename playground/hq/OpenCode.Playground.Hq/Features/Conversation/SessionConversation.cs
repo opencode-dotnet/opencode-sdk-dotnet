@@ -11,6 +11,8 @@ internal sealed class SessionConversation(OpenCodeClient client, ILogger<Session
     private readonly Dictionary<(string AssistantMessageId, long Ordinal), int> _live = [];
     private readonly HashSet<string> _outbox = [with(StringComparer.Ordinal)];
     private bool _executing;
+    private string? _waitingCompaction;
+    private string? _proposedCompaction;
     private int _sending;
     private string? _choicesFolder;
     private int _choicesLoad;
@@ -25,6 +27,8 @@ internal sealed class SessionConversation(OpenCodeClient client, ILogger<Session
     public bool ShowWorking => Running
         && _lines.FindLast(static line => line is { Author: "you", Pending: false } or { Compaction.State: CompactionState.Running })
             is not { Compaction: not null };
+    /// <summary>Gets whether a compaction waits for its start. The server keeps one per session; the row shows at the press, before its answer.</summary>
+    public bool CompactionQueued => _waitingCompaction is not null;
     public bool Ready { get; private set; }
     public int EndedTurns { get; private set; }
     public string? LastError { get; private set; }
@@ -81,24 +85,61 @@ internal sealed class SessionConversation(OpenCodeClient client, ILogger<Session
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
-    public async Task CompactAsync(ModelRef? model, CancellationToken cancellationToken)
+    /// <summary>Asks for a compaction. As in upstream's client, the request outlives the page, so it takes no token.</summary>
+    public async Task CompactAsync(ModelRef? model)
     {
+        var (sessionId, id) = (SessionId, $"msg_{Guid.NewGuid():N}");
         LastError = null;
+        _proposedCompaction = id;
+        _waitingCompaction ??= id;
+        Changed?.Invoke(this, EventArgs.Empty);
         try
         {
-            await SwitchAsync(null, model, cancellationToken);
             #region panel: compact
-            _ = await client.Sessions.GetSessionClient(SessionId).CompactAsync(
-                new SessionCompactRequest { Id = $"msg_{Guid.NewGuid():N}" }, cancellationToken: cancellationToken);
+            var session = client.Sessions.GetSessionClient(sessionId);
+            await SwitchAsync(null, model, CancellationToken.None);
+            var response = await session.CompactAsync(new SessionCompactRequest { Id = id });
             #endregion
+            if (_waitingCompaction == id)
+            {
+                // The server answers with the compaction that already waits, if there is one.
+                WaitFor(response.Compact.Id);
+            }
         }
         catch (OpenCodeException exception)
         {
-            logger.LogWarning(exception, "Could not compact session {SessionId}.", SessionId);
-            LastError = "Request failed";
+            logger.LogWarning(exception, "Could not compact session {SessionId}.", sessionId);
+            if (_proposedCompaction == id)
+            {
+                _ = StopWaiting(id);
+            }
+
+            if (SessionId == sessionId)
+            {
+                LastError = exception.Message;
+            }
+        }
+
+        if (_proposedCompaction == id)
+        {
+            _proposedCompaction = null;
         }
 
         Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>Shows a compaction as waiting, unless the conversation already holds it.</summary>
+    private void WaitFor(string? id) => _waitingCompaction = _lines.Exists(line => line.Compaction is { } marker && marker.Id == id) ? null : id;
+
+    private bool StopWaiting(string id)
+    {
+        if (_waitingCompaction != id)
+        {
+            return false;
+        }
+
+        _waitingCompaction = null;
+        return true;
     }
 
     private async Task SwitchAsync(string? agent, ModelRef? model, CancellationToken cancellationToken)
@@ -162,6 +203,7 @@ internal sealed class SessionConversation(OpenCodeClient client, ILogger<Session
             _live.Clear();
             _outbox.Clear();
             _executing = false;
+            (_waitingCompaction, _proposedCompaction) = (null, null);
             EndedTurns = 0;
             LastError = null;
             Ready = false;
@@ -292,7 +334,12 @@ internal sealed class SessionConversation(OpenCodeClient client, ILogger<Session
         switch (item)
         {
             case SessionInboxCancelled cancelled:
-                return TakeBack(cancelled.Data.InboxId);
+                return StopWaiting(cancelled.Data.InboxId) || TakeBack(cancelled.Data.InboxId);
+            case SessionInboxDelivered delivered:
+                return StopWaiting(delivered.Data.InboxId);
+            case SessionInboxEnqueued { Data: { Item: SessionInboxItemCompaction, InboxId: var waiting } }:
+                (_waitingCompaction, _proposedCompaction) = (waiting, null);
+                return true;
             case SessionInboxEnqueued enqueued:
                 if (Confirm(enqueued.Data.InboxId))
                 {
@@ -358,6 +405,7 @@ internal sealed class SessionConversation(OpenCodeClient client, ILogger<Session
 
     private bool ApplyCompaction(CompactionMarker marker, string text = "")
     {
+        var waited = StopWaiting(marker.Id);
         // A failure can carry an input ID; an end cannot. Upstream settles or matches only the last compaction.
         var index = marker.State == CompactionState.Running
             ? -1 : _lines.FindLastIndex(static line => line.Compaction is not null);
@@ -370,7 +418,7 @@ internal sealed class SessionConversation(OpenCodeClient client, ILogger<Session
         if ((index >= 0 && _lines[index] is { Compaction: { } settled } last && last.Text == text && marker.HasSameOutcome(settled))
             || _lines.Exists(line => line.Compaction?.Id == marker.Id))
         {
-            return false;
+            return waited;
         }
 
         _lines.Add(marker.ToLine(text));
@@ -441,6 +489,7 @@ internal sealed class SessionConversation(OpenCodeClient client, ILogger<Session
             }
         }
 
+        var inbox = await client.Sessions.GetSessionClient(SessionId).ListInboxAsync(cancellationToken: cancellationToken);
         var active = await client.Sessions.GetActiveAsync(cancellationToken: cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
         // Merged only after every await, because a send can finish meanwhile: a prompt HQ sent keeps its line, in its
@@ -455,6 +504,10 @@ internal sealed class SessionConversation(OpenCodeClient client, ILogger<Session
             _live[key] = index;
         }
 
+        // A proposal without an answer stays, because the list can be older than it.
+        var listed = inbox.Inbox.OfType<SessionInboxCompaction>().FirstOrDefault()?.Id;
+        WaitFor(listed ?? (_waitingCompaction == _proposedCompaction ? _waitingCompaction : null));
+        _proposedCompaction = listed is null ? _proposedCompaction : null;
         _executing = active.Active.ContainsKey(SessionId);
         Ready = true;
     }

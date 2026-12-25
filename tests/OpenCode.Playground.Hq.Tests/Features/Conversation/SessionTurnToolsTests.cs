@@ -21,14 +21,14 @@ public sealed class SessionTurnToolsTests
         var model = new ModelRef { Id = "chosen", ProviderId = "provider" };
         if (compact)
         {
-            await scenario.Conversation.CompactAsync(model, CancellationToken.None);
+            await scenario.Conversation.CompactAsync(model);
         }
         else
         {
             await Assert.That(await scenario.Conversation.SendAsync("question", CancellationToken.None, model: model)).IsFalse();
         }
         await Assert.That(scenario.EventCalls.Trace).IsEquivalentTo(["switchModel"], CollectionOrdering.Matching);
-        await Assert.That(scenario.Conversation.LastError).IsEqualTo(compact ? "Request failed" : "The prompt was not sent: offline");
+        await Assert.That(scenario.Conversation.LastError).IsEqualTo(compact ? "offline" : "The prompt was not sent: offline");
     }
 
     [Test]
@@ -210,7 +210,7 @@ public sealed class SessionTurnToolsTests
         scenario.MessageCalls.ToolFailure = refused ? new OpenCodeTransportException("offline") : null;
         scenario.EventCalls.Trace.Clear();
 
-        await scenario.Conversation.CompactAsync(model, CancellationToken.None);
+        await scenario.Conversation.CompactAsync(model);
 
         string[] expected = different ? ["switchModel", "compact"] : ["compact"];
         await Assert.That(scenario.EventCalls.Trace).IsEquivalentTo(expected, CollectionOrdering.Matching);
@@ -219,7 +219,8 @@ public sealed class SessionTurnToolsTests
         {
             await Assert.That(scenario.MessageCalls.SwitchModel?.Model).IsEqualTo(model);
         }
-        await Assert.That(scenario.Conversation.LastError).IsEqualTo(refused ? "Request failed" : null);
+        await Assert.That(scenario.Conversation.LastError).IsEqualTo(refused ? "offline" : null);
+        await Assert.That(scenario.Conversation.CompactionQueued).IsEqualTo(!refused);
     }
 
     [Test]

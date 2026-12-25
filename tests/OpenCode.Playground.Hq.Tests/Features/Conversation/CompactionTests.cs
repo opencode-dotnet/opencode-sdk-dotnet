@@ -20,6 +20,7 @@ public sealed class CompactionTests
 {
     private const string Working = "</span>Working</p>";
     private const string Reason = "the model <refused>";
+    private const string Queued = "<p class=\"compaction-divider\">Session compaction queued</p>";
 
     [Test]
     [Arguments(false)]
@@ -95,6 +96,99 @@ public sealed class CompactionTests
         await Assert.That(Rows(scenario)).IsEquivalentTo(["you", "msg_2 Completed", "msg_3 Failed"], CollectionOrdering.Matching);
     }
 
+    [Test]
+    public async Task SessionScreen_Should_Show_A_Compaction_As_Queued_From_The_Press_Until_The_Server_Lists_None()
+    {
+        using var scenario = new ConversationScenario().WithHistory(User());
+        await scenario.FollowAsync(Started());
+        var release = scenario.MessageCalls.CompactRelease = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        var request = scenario.Conversation.CompactAsync(null);
+        await Assert.That(await RenderAsync(scenario)).Contains(Queued).And.Contains(Working);
+
+        await scenario.FollowAsync();
+        await Assert.That(scenario.Conversation.CompactionQueued).IsTrue().Because("the server's list can be older than the press");
+
+        release.SetResult();
+        await request;
+        await Assert.That(scenario.Conversation.CompactionQueued).IsTrue();
+
+        await scenario.FollowAsync();
+        await Assert.That(scenario.Conversation.CompactionQueued).IsFalse();
+    }
+
+    [Test]
+    public async Task CompactAsync_Should_Keep_The_Row_Of_The_Compaction_That_Already_Waits()
+    {
+        using var scenario = new ConversationScenario();
+        scenario.MessageCalls.Inbox = [WaitingCompaction("msg_first")];
+        await scenario.FollowAsync();
+        var opened = scenario.Conversation.CompactionQueued;
+        scenario.MessageCalls.ToolFailure = new OpenCodeTransportException(Reason);
+        await scenario.Conversation.CompactAsync(null);
+
+        await Assert.That(opened).IsTrue();
+        await Assert.That(scenario.Conversation.CompactionQueued).IsTrue();
+    }
+
+    [Test]
+    public async Task CompactAsync_Should_Not_Touch_The_Session_Opened_Meanwhile()
+    {
+        using var scenario = new ConversationScenario();
+        await scenario.FollowAsync();
+        var release = scenario.MessageCalls.CompactRelease = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        scenario.MessageCalls.ToolFailure = new OpenCodeTransportException(Reason);
+        var request = scenario.Conversation.CompactAsync(null);
+        await scenario.Conversation.FollowAsync("ses_next", CancellationToken.None);
+        release.SetResult();
+        await request;
+
+        await Assert.That(scenario.Conversation.CompactionQueued).IsFalse();
+        await Assert.That(scenario.Conversation.LastError).IsNull();
+    }
+
+    [Test]
+    public async Task CompactAsync_Should_Not_Bring_Back_A_Row_When_The_Answer_Is_Late()
+    {
+        using var scenario = new ConversationScenario();
+        await scenario.FollowAsync(CompactionStarted("msg_first"));
+        scenario.MessageCalls.Inbox = [WaitingCompaction("msg_first")];
+        await scenario.Conversation.CompactAsync(null);
+
+        await Assert.That(scenario.Conversation.CompactionQueued).IsFalse();
+    }
+
+    [Test]
+    [Arguments("started")]
+    [Arguments("failed")]
+    [Arguments("delivered")]
+    [Arguments("cancelled")]
+    public async Task FollowAsync_Should_End_The_Wait_With_The_Servers_Event(string ending)
+    {
+        using var scenario = new ConversationScenario();
+        var waited = false;
+        scenario.EventCalls.Items = [Connected, () => CompactionEnqueued("msg_2"), () =>
+        {
+            waited = scenario.Conversation.CompactionQueued;
+            return ending switch
+            {
+                "started" => CompactionStarted("msg_2"),
+                "failed" => CompactionFailed("evt_fail", "msg_2"),
+                "delivered" => new SessionInboxDelivered { Id = "evt_delivered", Created = 7, Durable = new() { AggregateId = SessionId, Seq = 7, Version = 1 }, Data = new() { SessionId = SessionId, InboxId = "msg_2" } },
+                _ => Cancelled("msg_2"),
+            };
+        }];
+        await scenario.Conversation.FollowAsync(SessionId, CancellationToken.None);
+
+        await Assert.That(waited).IsTrue();
+        await Assert.That(scenario.Conversation.CompactionQueued).IsFalse();
+    }
+
+    private static SessionInboxEnqueued CompactionEnqueued(string id)
+    {
+        var enqueued = Enqueued(id);
+        return enqueued with { Data = enqueued.Data with { Item = new SessionInboxItemCompaction { Payload = WaitingCompaction(id).Payload, Delivery = SessionInboxDelivery.Steer } } };
+    }
+
     private static IEnumerable<string> Rows(ConversationScenario scenario) =>
         scenario.Conversation.Lines.Select(static line => line.Compaction is { } marker ? $"{marker.Id} {marker.State}" : line.Author);
 
@@ -104,6 +198,11 @@ public sealed class CompactionTests
         using var scenario = new ConversationScenario();
         _ = stored ? scenario.WithHistory(User(), message) : scenario.WithHistory(User());
         await scenario.FollowAsync(stored ? [Started()] : [Started(), .. live]);
+        return await RenderAsync(scenario);
+    }
+
+    private static async Task<string> RenderAsync(ConversationScenario scenario)
+    {
         var services = WebApplication.CreateBuilder().Services.AddSingleton<OpenCodeClient>(scenario).AddSingleton(scenario.Conversation)
             .AddSingleton<SessionBoard>().AddSingleton<SessionTerminal>().AddSingleton<PromptDraft>().AddSingleton<PanelState>().AddSingleton<SourceSnippets>();
         _ = services.AddRazorComponents();

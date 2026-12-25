@@ -76,8 +76,8 @@ Nightly builds of `master` are on
   addresses still use the proxy, and so does a handler or a socket that you supply with a proxy of its own.
 - A new session in HQ follows the server's default model and agent until you pick one. It kept the first default
   that it had read, so a prompt could go to a model that you had not chosen.
-- HQ's conversation shows a session's compactions: running, done with the summary, or failed with the reason. Until
-  now a compaction that failed left no trace on the page.
+- HQ's conversation shows a session's compactions: queued, running, done with the summary, or failed with the reason.
+  Until now a compaction that failed left no trace on the page, and leaving the page could cancel the request.
 - HQ now shows Allow always only when the server lists permission targets to save. Deny and Allow once remain
   available on every permission request.
 - HQ's pages no longer scroll sideways on a phone that is 360 pixels wide. On narrow screens the header's
