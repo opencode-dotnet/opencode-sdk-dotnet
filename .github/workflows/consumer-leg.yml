@@ -411,7 +411,7 @@ jobs:
             if ($IsLinux) { $flags += "--no-sandbox" } # AppArmor blocks Chrome's sandbox on ubuntu-24.04; this browser loads only HQ's loopback page.
             $chrome = Start-Process -FilePath $browser -ArgumentList ($flags + "about:blank") -PassThru
             for ($i = 0; $i -lt 60; $i++) { try { $null = Invoke-RestMethod "http://127.0.0.1:9222/json/version" -TimeoutSec 2; break } catch { Start-Sleep -Milliseconds 500 } }
-            & bun .github/scripts/hq-sentinel.ts 9222 "http://127.0.0.1:5199/" $sentinel 60000
+            & dotnet run --file .github/scripts/hq-sentinel/Program.cs -- 9222 "http://127.0.0.1:5199/" $sentinel 60000
             if ($LASTEXITCODE -ne 0) { throw "HQ's board never showed the seeded session." }
           }
           finally {
