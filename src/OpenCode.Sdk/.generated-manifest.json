@@ -236,6 +236,7 @@
     "Debug/Models/DebugHeapDumpMemory.cs",
     "Events/EventSubscribeRequest.cs",
     "Events/Internal/EventJsonConverter.cs",
+    "Events/Internal/EventRpcJsonReader.cs",
     "Events/Internal/EventServerConnectedJsonReader.cs",
     "Events/Internal/EventSubscribeResponseStreamAdapter.cs",
     "Events/Internal/EventTypeJsonConverter.cs",

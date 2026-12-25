@@ -15,7 +15,7 @@ internal static class UnionDispatchEmitter
         var declaration = ConverterSyntax.Declaration(converterName, TypeSyntaxEmitter.EmitNamed(union.Name),
             [
                 .. EmitDispatchMaps(union, readerArms),
-                .. EmitPrefixArm(union),
+                .. EmitPrefixArm(union, readerArms),
                 EmitDiscriminatorReader(),
                 EmitRead(union),
                 UnionDispatchWriteEmitter.EmitWrite(union),
@@ -250,7 +250,7 @@ internal static class UnionDispatchEmitter
                     .WithRefKindKeyword(SyntaxFactory.Token(SyntaxKind.RefKeyword))),
             SyntaxFactory.ThrowExpression(EmissionSyntax.JsonException($"The {union.ConceptName} payload deserialized to null.")));
 
-    private static IReadOnlyList<MemberDeclarationSyntax> EmitPrefixArm(UnionPlan union) =>
+    private static IReadOnlyList<MemberDeclarationSyntax> EmitPrefixArm(UnionPlan union, IReadOnlyDictionary<string, IReadOnlySet<string>> readerArms) =>
         union.PrefixVariant is not { } prefix
             ? []
             :
@@ -261,7 +261,7 @@ internal static class UnionDispatchEmitter
                         .WithVariables(SyntaxFactory.SingletonSeparatedList(
                             SyntaxFactory
                                 .VariableDeclarator("PrefixArm")
-                                .WithInitializer(SyntaxFactory.EqualsValueClause(ArmOf(union, prefix.TypeName))))))
+                                .WithInitializer(SyntaxFactory.EqualsValueClause(ArmOf(union, prefix.TypeName, ReaderArguments(union, prefix.TypeName, readerArms)))))))
                     .WithModifiers(SyntaxFactory.TokenList(
                         SyntaxFactory.Token(SyntaxKind.PrivateKeyword),
                         SyntaxFactory.Token(SyntaxKind.StaticKeyword),

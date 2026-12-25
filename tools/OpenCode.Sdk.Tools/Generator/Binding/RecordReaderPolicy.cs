@@ -18,7 +18,7 @@ internal static class RecordReaderPolicy
         ("IEvent", "ModelsDevRefreshed"), ("IEvent", "PermissionAsked"),
         ("IEvent", "PermissionReplied"), ("IEvent", "PluginUpdated"),
         ("IEvent", "ProjectUpdated"), ("IEvent", "ProviderUpdated"),
-        ("IEvent", "ReferenceUpdated"), ("IEvent", "EventServerConnected"),
+        ("IEvent", "ReferenceUpdated"), ("IEvent", "EventServerConnected"), ("IEvent", "EventRpc"),
         ("IEvent", "SessionCreated"), ("IEvent", "SessionExecutionStarted"),
         ("IEvent", "SessionExecutionSucceeded"), ("IEvent", "SessionInboxDelivered"),
         ("IEvent", "SessionInboxEnqueued"), ("IEvent", "SessionInstructionsUpdated"),
@@ -69,6 +69,7 @@ internal static class RecordReaderPolicy
             ["ProjectUpdated"] = new HashSet<string>(StringComparer.Ordinal) { "Data", "Location" },
             ["ProviderUpdated"] = new HashSet<string>(StringComparer.Ordinal) { "Location" },
             ["ReferenceUpdated"] = new HashSet<string>(StringComparer.Ordinal) { "Location" },
+            ["EventRpc"] = new HashSet<string>(StringComparer.Ordinal) { "Location" },
             ["EventServerConnected"] = new HashSet<string>(StringComparer.Ordinal) { "Location" },
             ["SessionCreated"] = new HashSet<string>(StringComparer.Ordinal) { "Durable", "Data", "Location" },
             ["SessionExecutionStarted"] = new HashSet<string>(StringComparer.Ordinal) { "Durable", "Data", "Location" },
@@ -106,9 +107,9 @@ internal static class RecordReaderPolicy
         {
             var names = new SortedSet<string>(StringComparer.Ordinal);
             arms.Add(union.Name, names);
-            foreach (var name in union.Variants.Where(variant => rollout.Contains((union.Name, variant.TypeName))
-                         && !variant.IsNestedUnion)
-                         .Select(static variant => variant.TypeName))
+            foreach (var name in union.Variants.Where(static variant => !variant.IsNestedUnion).Select(static variant => variant.TypeName)
+                         .Concat(union.PrefixVariant is { } prefix ? [prefix.TypeName] : [])
+                         .Where(name => rollout.Contains((union.Name, name))))
             {
                 if (!objects.TryGetValue(name, out var model))
                 {

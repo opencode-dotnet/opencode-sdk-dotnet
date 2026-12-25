@@ -119,7 +119,7 @@ internal sealed class EventJsonConverter : JsonConverter<IEvent>
         ["worktree.resolved"] = UnionArm<IEvent>.Of<WorktreeResolved>(),
         ["worktree.updated"] = UnionArm<IEvent>.Of<WorktreeUpdated>()
     }.ToUnionTagTable();
-    private static readonly UnionArm<IEvent> PrefixArm = UnionArm<IEvent>.Of<EventRpc>();
+    private static readonly UnionArm<IEvent> PrefixArm = UnionArm<IEvent>.Of(EventRpcJsonReader.Read);
     private static readonly UnionDiscriminatorReader DiscriminatorReader = new();
     public override IEvent Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
     {

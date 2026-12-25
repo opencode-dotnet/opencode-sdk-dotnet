@@ -32,6 +32,8 @@ Nightly builds of `master` are on
 - An event that no subscription selects through `Types` is no longer turned into an object. On .NET 10 it cost about
   830 bytes and now costs 14. A plugin event that the SDK cannot read and that nobody selected no longer makes
   every subscriber reconnect.
+- A plugin's event whose data you read as your own type allocates less. On .NET 10 a small one took 3,230 bytes and now
+  takes 2,020, of which 860 are your object. One with 3.7 KB of data took 20,200 and now takes 15,500.
 - **The result of one `MoveNextAsync` of an event enumeration can be read only once,** as .NET requires for a
   `ValueTask`. `await foreach` does that, and `MoveNextAsync().AsTask()` with a timeout goes on to work. Two uses
   that .NET does not allow now fail with an `InvalidOperationException`: awaiting the same result twice, which

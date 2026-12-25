@@ -125,10 +125,10 @@
 .NET 10.0	RouteComposition/QueryRoute	800	2
 .NET 10.0	RpcEvent/DeserializeData [Fixture=large-x256]	2555904	2
 .NET 10.0	RpcEvent/DeserializeData [Fixture=small-x1024]	884736	2
-.NET 10.0	RpcEvent/ReadPlainAsync [Fixture=large-x256]	1648655	2
-.NET 10.0	RpcEvent/ReadPlainAsync [Fixture=small-x1024]	2174761	2
-.NET 10.0	RpcEvent/ReadTypedAsync [Fixture=large-x256]	5168710	2
-.NET 10.0	RpcEvent/ReadTypedAsync [Fixture=small-x1024]	3299409	2
+.NET 10.0	RpcEvent/ReadPlainAsync [Fixture=large-x256]	1393492	2
+.NET 10.0	RpcEvent/ReadPlainAsync [Fixture=small-x1024]	1150956	2
+.NET 10.0	RpcEvent/ReadTypedAsync [Fixture=large-x256]	3958319	2
+.NET 10.0	RpcEvent/ReadTypedAsync [Fixture=small-x1024]	2068309	2
 .NET 10.0	ServerSentEventReader/CancelPendingReadAsync	2816	2
 .NET 10.0	ServerSentEventReader/ReadFirstFrameSuspendingAsync [fixture=large-x64]	784	2
 .NET 10.0	ServerSentEventReader/ReadFirstFrameSuspendingAsync [fixture=small-x1024]	784	2
@@ -411,10 +411,10 @@
 .NET 11.0	RouteComposition/QueryRoute	800	2
 .NET 11.0	RpcEvent/DeserializeData [Fixture=large-x256]	2555904	2
 .NET 11.0	RpcEvent/DeserializeData [Fixture=small-x1024]	884736	2
-.NET 11.0	RpcEvent/ReadPlainAsync [Fixture=large-x256]	1648010	2
-.NET 11.0	RpcEvent/ReadPlainAsync [Fixture=small-x1024]	2172889	2
-.NET 11.0	RpcEvent/ReadTypedAsync [Fixture=large-x256]	5167089	2
-.NET 11.0	RpcEvent/ReadTypedAsync [Fixture=small-x1024]	3297086	2
+.NET 11.0	RpcEvent/ReadPlainAsync [Fixture=large-x256]	1393268	2
+.NET 11.0	RpcEvent/ReadPlainAsync [Fixture=small-x1024]	1149784	2
+.NET 11.0	RpcEvent/ReadTypedAsync [Fixture=large-x256]	3958031	2
+.NET 11.0	RpcEvent/ReadTypedAsync [Fixture=small-x1024]	2068284	2
 .NET 11.0	ServerSentEventReader/CancelPendingReadAsync	2807	2
 .NET 11.0	ServerSentEventReader/ReadFirstFrameSuspendingAsync [fixture=large-x64]	783	2
 .NET 11.0	ServerSentEventReader/ReadFirstFrameSuspendingAsync [fixture=small-x1024]	781	2
@@ -681,7 +681,7 @@
 .NET Framework 4.7.2	RealTurnEvent/SubscribeAsync [Fixture=turn-coding]	38539	2
 .NET Framework 4.7.2	RealTurnEvent/SubscribeAsync [Fixture=turn-multi]	48536	2
 .NET Framework 4.7.2	RealTurnEvent/SubscribeAsync [Fixture=turn-short]	40035	2
-.NET Framework 4.7.2	RealTurnEvent/SubscribeSuspendingAsync [Fixture=turn-coding]	44773	2
+.NET Framework 4.7.2	RealTurnEvent/SubscribeSuspendingAsync [Fixture=turn-coding]	44160	2
 .NET Framework 4.7.2	RealTurnEvent/SubscribeSuspendingAsync [Fixture=turn-multi]	54570	2
 .NET Framework 4.7.2	RealTurnEvent/SubscribeSuspendingAsync [Fixture=turn-short]	45950	2
 .NET Framework 4.7.2	ResponseEncodingPolicy/Decode [fixture=declared-utf8-deep]	0	2
@@ -697,10 +697,10 @@
 .NET Framework 4.7.2	RouteComposition/QueryRoute	883	2
 .NET Framework 4.7.2	RpcEvent/DeserializeData [Fixture=large-x256]	2696982	2
 .NET Framework 4.7.2	RpcEvent/DeserializeData [Fixture=small-x1024]	903775	2
-.NET Framework 4.7.2	RpcEvent/ReadPlainAsync [Fixture=large-x256]	1752998	2
-.NET Framework 4.7.2	RpcEvent/ReadPlainAsync [Fixture=small-x1024]	2476086	2
-.NET Framework 4.7.2	RpcEvent/ReadTypedAsync [Fixture=large-x256]	5992673	2
-.NET Framework 4.7.2	RpcEvent/ReadTypedAsync [Fixture=small-x1024]	3528837	3
+.NET Framework 4.7.2	RpcEvent/ReadPlainAsync [Fixture=large-x256]	1497835	2
+.NET Framework 4.7.2	RpcEvent/ReadPlainAsync [Fixture=small-x1024]	1452281	2
+.NET Framework 4.7.2	RpcEvent/ReadTypedAsync [Fixture=large-x256]	4782282	2
+.NET Framework 4.7.2	RpcEvent/ReadTypedAsync [Fixture=small-x1024]	2204336	3
 .NET Framework 4.7.2	ServerSentEventReader/CancelPendingReadAsync	4982	2
 .NET Framework 4.7.2	ServerSentEventReader/ReadFirstFrameSuspendingAsync [fixture=large-x64]	1771	2
 .NET Framework 4.7.2	ServerSentEventReader/ReadFirstFrameSuspendingAsync [fixture=small-x1024]	1465	2

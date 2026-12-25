@@ -13,7 +13,7 @@ namespace OpenCode.Sdk.Tests.Rpc;
 
 public sealed class EventsClientRpcExtensionsTests
 {
-    private const string FirstNonce = "n1";
+    private const string FirstNonce = "n1, longer than the second, which is written over it";
     private const string SecondNonce = "n2";
     private const string OtherType = "rpc.opencode.sdk.test.rpc.other";
 

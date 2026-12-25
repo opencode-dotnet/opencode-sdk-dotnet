@@ -6,9 +6,15 @@ namespace OpenCode.Sdk.Internal;
 
 internal sealed class RpcEventReader(EventsClient client)
 {
+    private const int InitialBytes = 4096;
+
     public async IAsyncEnumerable<RpcEventPayload<TData>> ReadAsync<TData>(
         RpcEventDefinition<TData> rpcEvent, [EnumeratorCancellation] CancellationToken cancellationToken)
     {
+        // One buffer serves every event: its data is written there again and read as the caller's type.
+        var buffer = new PooledBufferWriter();
+        var writer = new Utf8JsonWriter(buffer);
+        await using var writerDisposal = writer.ConfigureAwait(false);
         // Selecting the type keeps unrelated events out of this subscription's queue. The feed still
         // admits server.connected, so the check below skips it.
         var selection = new EventSubscribeRequest { Types = [new EventType(rpcEvent.Type)] };
@@ -19,18 +25,32 @@ internal sealed class RpcEventReader(EventsClient client)
                 continue;
             }
 
-            var bytes = JsonSerializer.SerializeToUtf8Bytes(rpc.Data, OpenCodeJsonContext.Default.IReadOnlyDictionaryStringJsonElement);
             TData data;
+            buffer.Begin(ResponseBufferingPolicy.DefaultPool, InitialBytes);
             try
             {
-                data = JsonSerializer.Deserialize(bytes, rpcEvent.Data) ?? throw new JsonException("The event data read as null.");
+                writer.Reset(buffer);
+                JsonSerializer.Serialize(writer, rpc.Data, OpenCodeJsonContext.Default.IReadOnlyDictionaryStringJsonElement);
+                data = Read(buffer.Written, rpcEvent);
             }
-            catch (JsonException exception)
+            finally
             {
-                throw new OpenCodeTransportException("The data of RPC event '" + rpcEvent.Type + "' does not match its data type.", exception);
+                buffer.Abandon();
             }
 
             yield return new RpcEventPayload<TData> { Event = rpc, Data = data };
+        }
+    }
+
+    private static TData Read<TData>(ReadOnlySpan<byte> utf8Data, RpcEventDefinition<TData> rpcEvent)
+    {
+        try
+        {
+            return JsonSerializer.Deserialize(utf8Data, rpcEvent.Data) ?? throw new JsonException("The event data read as null.");
+        }
+        catch (JsonException exception)
+        {
+            throw new OpenCodeTransportException("The data of RPC event '" + rpcEvent.Type + "' does not match its data type.", exception);
         }
     }
 }

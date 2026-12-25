@@ -281,7 +281,7 @@ public sealed class RecordReaderPolicyTests(PinnedBinding pinned)
         .Order(StringComparer.Ordinal);
 
     private static string[] ExpectedEventArms() => [
-        "AgentUpdated", "CommandUpdated", "EventServerConnected", "IntegrationUpdated", "McpResourcesChanged", "McpStatusChanged",
+        "AgentUpdated", "CommandUpdated", "EventRpc", "EventServerConnected", "IntegrationUpdated", "McpResourcesChanged", "McpStatusChanged",
         "ModelUpdated", "ModelsDevRefreshed", "PermissionAsked", "PermissionReplied", "PluginUpdated", "ProjectUpdated", "ProviderUpdated",
         "ReferenceUpdated", "SessionCreated", "SessionExecutionStarted", "SessionExecutionSucceeded", "SessionInboxDelivered", "SessionInboxEnqueued",
         "SessionInstructionsUpdated", "SessionReasoningDelta", "SessionReasoningEnded", "SessionReasoningStarted", "SessionStepEnded", "SessionStepStarted",
@@ -310,7 +310,7 @@ public sealed class RecordReaderPolicyTests(PinnedBinding pinned)
     ];
 
     private static string[] ExpectedCallSites() => [
-        "AgentUpdated.Location", "CommandUpdated.Location", "EventServerConnected.Location", "IntegrationUpdated.Location",
+        "AgentUpdated.Location", "CommandUpdated.Location", "EventRpc.Location", "EventServerConnected.Location", "IntegrationUpdated.Location",
         "McpResourcesChanged.Data", "McpResourcesChanged.Location", "McpStatusChanged.Data", "McpStatusChanged.Location",
         "ModelUpdated.Location", "ModelsDevRefreshed.Location", "PermissionAsked.Data", "PermissionAsked.Location",
         "PermissionAskedData.Source",

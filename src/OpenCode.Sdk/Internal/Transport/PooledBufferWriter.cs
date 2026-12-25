@@ -10,6 +10,9 @@ internal sealed class PooledBufferWriter : IBufferWriter<byte>
     private byte[] _buffer = [];
     private int _length;
 
+    /// <summary>Gets what was written since <see cref="Begin"/>, valid until the array goes back.</summary>
+    public ReadOnlySpan<byte> Written => _buffer.AsSpan(0, _length);
+
     public void Begin(ArrayPool<byte> pool, int initialBytes)
     {
         _pool = pool;
