@@ -1,6 +1,6 @@
 # Roadmap
 
-Date: 2026-12-23
+Date: 2026-12-25
 
 What is being built, what comes next, what waits, what is still open, and what is known to be
 incomplete. This file is a summary and shrinks as work lands. `../AGENTS.md` routes to the current
@@ -21,7 +21,8 @@ for the internal backlog (`engineering/workflow.md`, Findings).
 
 ## Now
 
-No release work is in progress. The next item is below.
+No release work is in progress. In work: a library on top of the SDK can send the SDK's types on as JSON
+([#1027](https://github.com/opencode-dotnet/opencode-sdk-dotnet/issues/1027)).
 
 ## Next
 
@@ -29,6 +30,7 @@ No release work is in progress. The next item is below.
    machine and lends its own files to every session, such as documents from a database, without a server
    password. It completes the coverage. The door is written; its package, `OpenCodeDotNet.Sdk.Machines`, waits
    for a last security review before it is published. Whether a machine also runs commands is not decided.
+2. Descriptions for members that the pinned document leaves without one.
 
 ## Alongside
 
@@ -38,7 +40,8 @@ No release work is in progress. The next item is below.
 - **Less memory, more speed, and a check for both.** CI compares the memory of the most frequent
   operations with a recorded baseline, a weekly run compares all of them, and every release is measured
   against the one before. The goal: the SDK allocates nothing beyond the object that the application
-  receives. Live events come first.
+  receives. Live events have reached it on .NET 10 and .NET 11. Next are small answers, long lists of messages
+  and the configuration, and from here on their time beside their memory.
 - **Two products on top of the SDK**, each in its own repository with its own roadmap:
   [opencode-mcp](https://github.com/opencode-dotnet/opencode-mcp), an MCP server (ADR-0030), and
   [opencode-agents-ai](https://github.com/opencode-dotnet/opencode-agents-ai), a provider for
