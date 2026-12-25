@@ -46,6 +46,9 @@ Nightly builds of `master` are on
   SDK no longer puts an `HttpClient` around its own connection, and on .NET 10 and .NET 11 one time limit serves
   one call after another. Traces, events and metrics of `System.Net.Http` stay as they were, and a handler of your
   own still sits behind an `HttpClient`.
+- On .NET Framework, the SDK sets the connection limit, lease and idle time of a server's `ServicePoint` at most once
+  a second and no longer before every call, which saves 2 to 3 microseconds each time. If your application changes
+  these settings for the same server, its values stay for up to a second.
 - On .NET Framework, a prompt with a large picture or a long text no longer allocates memory for its length. A
   picture of 1 MB allocated 16 MB for each prompt; now the prompt allocates 7 KB, like a short one.
 - The answer of a client-hosted tool no longer allocates memory for its length. An answer of 256,000 characters

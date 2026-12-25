@@ -26,20 +26,32 @@ internal sealed class TransportPolicy : PipelinePolicy, IDisposable
     /// </summary>
     internal const int ConnectionIdleMilliseconds = 3_000;
 
+#if !NET
+    /// <summary>
+    /// How long the settings of the endpoint's <c>ServicePoint</c> count as made. It must stay below
+    /// <see cref="ConnectionIdleMilliseconds"/>: the platform drops one that nothing used for that long, and the next has its defaults.
+    /// </summary>
+    internal const int ServicePointSetMilliseconds = 1_000;
+#endif
+
     private readonly HttpMessageInvoker _httpClient;
     private readonly bool _ownsHttpClient;
 #if !NET
     private readonly bool _ownsHttpHandler;
+    private readonly TimeProvider _time;
+    private long _servicePointSetAt;
 #endif
 
-    public TransportPolicy(HttpMessageInvoker httpClient, bool ownsHttpClient, bool ownsHttpHandler = true)
+    public TransportPolicy(HttpMessageInvoker httpClient, bool ownsHttpClient, TimeProvider time, bool ownsHttpHandler = true)
     {
         ArgumentNullException.ThrowIfNull(httpClient);
+        ArgumentNullException.ThrowIfNull(time);
 
         _httpClient = httpClient;
         _ownsHttpClient = ownsHttpClient;
 #if !NET
         _ownsHttpHandler = ownsHttpClient && ownsHttpHandler;
+        _time = time;
 #endif
     }
 
@@ -50,8 +62,11 @@ internal sealed class TransportPolicy : PipelinePolicy, IDisposable
     {
         Debug.Assert(remaining.IsEmpty, "The transport is the pipeline's terminal policy.");
 #if !NET
-        if (_ownsHttpHandler)
+        // Two calls at the same time may both set it.
+        var servicePointSetAt = 0L;
+        if (_ownsHttpHandler && IsServicePointDue())
         {
+            servicePointSetAt = _time.GetTimestamp();
             ConfigureDownlevelServicePoint(message.Request.RequestUri!);
         }
 #endif
@@ -75,6 +90,13 @@ internal sealed class TransportPolicy : PipelinePolicy, IDisposable
             throw FailureClassification.Map(exception, FailurePhase.Send, message.CancellationToken, message.LifetimeToken);
         }
 
+#if !NET
+        if (servicePointSetAt is not 0)
+        {
+            // Finding a service point does not keep it from being dropped, only using it does: a call that never went out does not count.
+            Volatile.Write(ref _servicePointSetAt, servicePointSetAt);
+        }
+#endif
         RefuseRedirectStatus((int)message.Response.StatusCode);
     }
 
@@ -144,6 +166,12 @@ internal sealed class TransportPolicy : PipelinePolicy, IDisposable
 #endif
 
 #if !NET
+    private bool IsServicePointDue()
+    {
+        var setAt = Volatile.Read(ref _servicePointSetAt);
+        return setAt is 0 || _time.GetElapsedTime(setAt).TotalMilliseconds >= ServicePointSetMilliseconds;
+    }
+
     private static void ConfigureDownlevelServicePoint(Uri endpoint)
     {
         var servicePoint = ServicePointManager.FindServicePoint(endpoint, WebRequest.DefaultWebProxy);

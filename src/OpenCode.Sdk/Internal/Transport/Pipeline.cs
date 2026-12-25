@@ -76,7 +76,7 @@ internal sealed class Pipeline : IDisposable
         var authorization = password is null
             ? null
             : new AuthenticationHeaderValue("Basic", Convert.ToBase64String(Encoding.UTF8.GetBytes($"{username}:{password}")));
-        _transport = new TransportPolicy(httpClient, ownsHttpClient, ownsHttpHandler: httpHandler is null);
+        _transport = new TransportPolicy(httpClient, ownsHttpClient, time, ownsHttpHandler: httpHandler is null);
         var buffering = new ResponseBufferingPolicy(bufferPool ?? ResponseBufferingPolicy.DefaultPool, time, reusesWindow: httpHandler is null);
         _ownedResources.Add(buffering);
         PipelinePolicy[] policies =

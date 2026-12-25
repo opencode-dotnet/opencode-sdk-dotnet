@@ -149,6 +149,49 @@ public sealed class OwnedTransportTests
         await Assert.That(ServicePointManager.DefaultConnectionLimit).IsEqualTo(defaultConnectionLimit);
     }
 
+    [Test]
+    public async Task Execute_Should_Set_The_ServicePoint_At_Most_Once_A_Second()
+    {
+        var time = new ManualTimeProvider();
+        await using var server = StartServer();
+        using var pipeline = CreatePipeline(server, time);
+        _ = await ExecuteInfoAsync(pipeline);
+        var servicePoint = ServicePointManager.FindServicePoint(server.Endpoint, WebRequest.DefaultWebProxy);
+        await Assert.That(servicePoint.MaxIdleTime).IsGreaterThan(TransportPolicy.ServicePointSetMilliseconds).Because("an idle one is dropped after that long");
+        servicePoint.ConnectionLimit = 7;
+
+        time.Advance(TimeSpan.FromMilliseconds(TransportPolicy.ServicePointSetMilliseconds - 1));
+        _ = await ExecuteInfoAsync(pipeline);
+        await Assert.That(servicePoint.ConnectionLimit).IsEqualTo(7);
+
+        time.Advance(TimeSpan.FromMilliseconds(1));
+        _ = await ExecuteInfoAsync(pipeline);
+        await AssertOwnedServicePointPolicyAsync(servicePoint);
+    }
+
+    [Test]
+    public async Task Execute_Should_Set_The_ServicePoint_Again_After_A_Call_That_Never_Went_Out()
+    {
+        await using var server = StartServer();
+        using var pipeline = CreatePipeline(server, new ManualTimeProvider());
+        await Assert.That(ExecuteInfoAsync(pipeline, new CancellationToken(canceled: true))).Throws<OperationCanceledException>();
+        var servicePoint = ServicePointManager.FindServicePoint(server.Endpoint, WebRequest.DefaultWebProxy);
+        servicePoint.ConnectionLimit = 7;
+
+        _ = await ExecuteInfoAsync(pipeline);
+
+        await AssertOwnedServicePointPolicyAsync(servicePoint);
+    }
+
+    private static LoopbackHttpServer StartServer() =>
+        LoopbackHttpServer.Start(static _ => new LoopbackHttpResponse { StatusCode = HttpStatusCode.OK });
+
+    private static Pipeline CreatePipeline(LoopbackHttpServer server, TimeProvider time) =>
+        Pipeline.Create(new OpenCodeClientOptions { Endpoint = server.Endpoint }, time);
+
+    private static Task<TestResponse> ExecuteInfoAsync(Pipeline pipeline, CancellationToken cancellationToken = default) =>
+        pipeline.ExecuteAsync(OperationId, HttpMethod.Get, "/api/info", new RecordingResponseAdapter(), options: null, cancellationToken);
+
     /// <summary>The owned transport's per-endpoint policy: unbounded connections, a 120 s lease, a 3 s idle time.</summary>
     private static async Task AssertOwnedServicePointPolicyAsync(ServicePoint servicePoint)
     {
