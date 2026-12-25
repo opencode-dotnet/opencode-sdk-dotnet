@@ -30,7 +30,8 @@ internal sealed class SessionBoard(OpenCodeClient client, ILogger<SessionBoard> 
     }
     public IReadOnlyList<SessionRow> Sessions =>
     [
-        .. _sessions.Values.OrderByDescending(static session => session.Time.Updated)
+        // As in upstream's clients, a subagent's session is not a row. The board still knows it, for the title of its asks.
+        .. _sessions.Values.Where(static session => session.ParentId is null).OrderByDescending(static session => session.Time.Updated)
             .Select(session => new SessionRow(session, StatusOf(session.Id))),
     ];
     public IReadOnlyList<NeedsYouItem> NeedsYou => [.. _needsYou.Values.OrderBy(static item => item.Id, StringComparer.Ordinal)];
@@ -305,11 +306,12 @@ internal sealed class SessionBoard(OpenCodeClient client, ILogger<SessionBoard> 
         _sessions.Clear();
         _running.Clear();
         _needsYou.Clear();
+        var rows = 0;
         await foreach (var session in client.Sessions.EnumerateSessionsAsync(
             new SessionListRequest { Order = ListOrder.Descending, Archived = false }, cancellationToken: cancellationToken))
         {
             _sessions[session.Id] = session;
-            if (_sessions.Count == SessionLimit)
+            if (session.ParentId is null && ++rows == SessionLimit)
             {
                 break;
             }
@@ -321,8 +323,8 @@ internal sealed class SessionBoard(OpenCodeClient client, ILogger<SessionBoard> 
             _running[sessionId] = 0;
         }
 
-        foreach (var directory in Sessions.Where(row => _running.ContainsKey(row.Session.Id))
-            .Select(static row => row.Session.Location.Directory).Distinct(StringComparer.Ordinal))
+        foreach (var directory in _sessions.Values.Where(session => _running.ContainsKey(session.Id))
+            .OrderByDescending(static session => session.Time.Updated).Select(static session => session.Location.Directory).Distinct(StringComparer.Ordinal))
         {
             try
             {
@@ -381,6 +383,12 @@ internal sealed class SessionBoard(OpenCodeClient client, ILogger<SessionBoard> 
                 break;
             case SessionExecutionStarted started:
                 _running[started.Data.SessionId] = 0;
+                if (_sessions.TryGetValue(started.Data.SessionId, out var active))
+                {
+                    // The time moves the session up in the list.
+                    _sessions[active.Id] = active with { Time = active.Time with { Updated = started.Created } };
+                }
+
                 break;
             case SessionExecutionSucceeded or SessionExecutionFailed or SessionExecutionInterrupted:
                 var ended = ((ISessionScopedEvent)item).SessionId;

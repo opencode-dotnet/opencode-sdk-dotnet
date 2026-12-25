@@ -80,6 +80,9 @@ Nightly builds of `master` are on
   available on every permission request.
 - HQ's pages no longer scroll sideways on a phone that is 360 pixels wide. On narrow screens the header's
   New session button reads New.
+- HQ's list of sessions leaves out the sessions of subagents, as opencode's apps do, and a session moves up when a
+  turn starts in it. Until now a subagent's session stood in the list like your own, and the order stayed as it was
+  when HQ connected.
 - **An interrupted call no longer takes a cut answer as complete.** When a call was canceled, ran into its network
   timeout or lost its client just as it went on reading the answer, it could go on with the part that had arrived.
   A cut JSON answer then failed as invalid JSON; an answer that is not JSON, such as a sound, could come back cut
