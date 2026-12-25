@@ -8,14 +8,26 @@ namespace OpenCode.Sdk.Internal;
 
 internal sealed class ConfigModelPricingJsonConverter : JsonConverter<ConfigModelPricing>
 {
+    private static readonly UnionArm<ConfigModelCost> ConfigModelCostArm = UnionArm<ConfigModelCost>.Of(ReadConfigModelCost);
+    private static readonly UnionArm<IReadOnlyList<ConfigModelCost>> ConfigModelCostListArm = UnionArm<IReadOnlyList<ConfigModelCost>>.Of(ReadConfigModelCostList);
+    private static ConfigModelCost ReadConfigModelCost(ref Utf8JsonReader reader, JsonSerializerOptions options)
+    {
+        return ConfigModelCostJsonReader.Read(ref reader, options);
+    }
+
+    private static IReadOnlyList<ConfigModelCost> ReadConfigModelCostList(ref Utf8JsonReader reader, JsonSerializerOptions options)
+    {
+        return RecordCollectionReader.List(ref reader, options, ConfigModelCostJsonReader.Read);
+    }
+
     public override ConfigModelPricing Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
     {
         ArgumentNullException.ThrowIfNull(typeToConvert);
         ArgumentNullException.ThrowIfNull(options);
         return reader.TokenType switch
         {
-            JsonTokenType.StartObject => ConfigModelPricing.FromConfigModelCost(ReadKnown<ConfigModelCost>(ref reader)),
-            JsonTokenType.StartArray => ConfigModelPricing.FromConfigModelCostList(ReadKnown<IReadOnlyList<ConfigModelCost>>(ref reader)),
+            JsonTokenType.StartObject => ConfigModelPricing.FromConfigModelCost(ConfigModelCostArm.Read(ref reader) ?? throw new JsonException("The structural union arm materialized null.")),
+            JsonTokenType.StartArray => ConfigModelPricing.FromConfigModelCostList(ConfigModelCostListArm.Read(ref reader) ?? throw new JsonException("The structural union arm materialized null.")),
             JsonTokenType.None => throw new JsonException("JSON token 'None' cannot start this structural union value."),
             JsonTokenType.EndObject => throw new JsonException("JSON token 'EndObject' cannot start this structural union value."),
             JsonTokenType.EndArray => throw new JsonException("JSON token 'EndArray' cannot start this structural union value."),
@@ -49,14 +61,6 @@ internal sealed class ConfigModelPricingJsonConverter : JsonConverter<ConfigMode
             default:
                 throw new JsonException("The structural union kind is not recognized.");
         }
-    }
-
-    private static T ReadKnown<T>(ref Utf8JsonReader reader)
-        where T : notnull
-    {
-        var typeInfo = OpenCodeJsonContext.Default.GetTypeInfo(typeof(T)) ?? throw new JsonException("The generated context has no structural union arm metadata.");
-        var result = JsonSerializer.Deserialize(ref reader, typeInfo) ?? throw new JsonException("The structural union arm materialized null.");
-        return (T)result;
     }
 
     private static void WriteKnown<T>(Utf8JsonWriter writer, T value)

@@ -78,6 +78,9 @@
 /Config/Internal/ConfigInfoWarmingJsonConverter.cs linguist-generated
 /Config/Internal/ConfigInfoWebsearchJsonConverter.cs linguist-generated
 /Config/Internal/ConfigLspEntryJsonConverter.cs linguist-generated
+/Config/Internal/ConfigModelCostCacheJsonReader.cs linguist-generated
+/Config/Internal/ConfigModelCostJsonReader.cs linguist-generated
+/Config/Internal/ConfigModelCostTierJsonReader.cs linguist-generated
 /Config/Internal/ConfigModelPricingJsonConverter.cs linguist-generated
 /Config/Internal/ConfigModelReasoningJsonConverter.cs linguist-generated
 /Config/Internal/ConfigModelSelectionJsonConverter.cs linguist-generated
