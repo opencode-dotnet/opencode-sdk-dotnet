@@ -59,6 +59,9 @@ Nightly builds of `master` are on
   page of 440 messages took 4.8 ms on .NET 10 and now takes 3.2 ms; on .NET Framework 19.4 ms and now 11.5 ms. To
   find out which kind of object it had, the SDK read each one to its end first. It now takes the first kind that it
   finds. An object with two different kinds, which an opencode server cannot send, counted as the last one before.
+- A large answer needs less memory, and so does what you keep of it: a model, agent or tool name that comes again
+  within one answer is the same string instead of a new one. A page of 440 messages from recorded turns takes about
+  13% less.
 - Reading a session's messages allocates less on every runtime: 528 bytes for each answer of the model that has a
   snapshot of the files, and 144 bytes for each message of the user and each end of a turn.
 - Reading an answer that wraps one value or one list allocates about 150 bytes less on every runtime, for example a

@@ -1,4 +1,6 @@
+using System.Buffers;
 using System.Globalization;
+using System.Net;
 using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
@@ -85,6 +87,84 @@ public sealed class SharedStringsTests
         await Assert.That(one[1]).IsSameReferenceAs(one[0]);
         await Assert.That(other[0]).IsEqualTo(one[0]);
         await Assert.That(other[0]).IsNotSameReferenceAs(one[0]);
+    }
+
+    [Test]
+    [Arguments(ResponseMaterializer.SharedStringsBytes - 1, false)]
+    [Arguments(ResponseMaterializer.SharedStringsBytes, true)]
+    public async Task ListMessagesAsync_Should_Share_Strings_Within_One_Large_Answer(int bytes, bool shares)
+    {
+        using var client = ClientAnswering(MessagePage(bytes));
+
+        var one = await AgentsAsync(client);
+        var other = await AgentsAsync(client);
+
+        await Assert.That(ReferenceEquals(one[0], one[1])).IsEqualTo(shares);
+        await Assert.That(other[0]).IsEqualTo(one[0]);
+        await Assert.That(other[0]).IsNotSameReferenceAs(one[0]);
+    }
+
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task Materialize_Should_Leave_No_Table_Behind(bool malformed)
+    {
+        // Without its two closing brackets the body is still long enough for a table.
+        var body = Encoding.UTF8.GetBytes(MessagePage(ResponseMaterializer.SharedStringsBytes + 2));
+        using var message = new PipelineMessage
+        {
+            Request = new HttpRequestMessage(),
+            Response = new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(string.Empty) },
+        };
+        var rented = ArrayPool<byte>.Shared.Rent(body.Length);
+        body.CopyTo(rented, 0);
+        message.AdoptBody(ArrayPool<byte>.Shared, rented, malformed ? body.Length - 2 : body.Length);
+
+        // No call around it, whose end may be on another thread.
+        var failure = ReadFailure(message);
+        var leftOnThisThread = SharedStrings.Reading;
+
+        await Assert.That(failure is not null).IsEqualTo(malformed);
+        await Assert.That(leftOnThisThread).IsNull();
+    }
+
+    private static OpenCodeTransportException? ReadFailure(PipelineMessage message)
+    {
+        try
+        {
+            _ = ResponseMaterializer.Materialize(message, SessionMessageListResponseAdapter.Instance);
+            return null;
+        }
+        catch (OpenCodeTransportException failure)
+        {
+            return failure;
+        }
+    }
+
+    private static OpenCodeClient ClientAnswering(string body) => new(new OpenCodeClientOptions
+    {
+        Endpoint = new Uri("http://127.0.0.1:1"),
+        HttpHandler = new RecordingHttpHandler(_ => new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(body) }),
+    });
+
+    private static async Task<string[]> AgentsAsync(OpenCodeClient client)
+    {
+        var page = await client.Sessions.GetSessionClient("ses_1").ListMessagesAsync();
+        return [.. page.Messages.OfType<SessionMessageAssistant>().Select(static message => message.Agent)];
+    }
+
+    /// <summary>Two messages of one agent, with a text that brings the page to the given length.</summary>
+    private static string MessagePage(int length)
+    {
+        var rest = length - Page(string.Empty).Length;
+        return Page(new string('x', rest / 2)) + (rest % 2 is 0 ? string.Empty : " ");
+
+        static string Page(string text)
+        {
+            var message = "{\"id\":\"msg_1\",\"type\":\"assistant\",\"agent\":\"reviewer\",\"model\":{\"id\":\"m\",\"providerID\":\"p\"},"
+                + "\"time\":{\"created\":1},\"content\":[{\"type\":\"text\",\"text\":\"" + text + "\"}]}";
+            return "{\"data\":[" + message + "," + message + "],\"cursor\":{}}";
+        }
     }
 
     private static string? Read(SharedStrings? table, string value) =>

@@ -7,6 +7,9 @@ namespace OpenCode.Sdk.Internal;
 /// </summary>
 internal static class ResponseMaterializer
 {
+    /// <summary>From this length on, strings that repeat in a body save more than the 1 KB that their table takes.</summary>
+    internal const int SharedStringsBytes = 16 * 1024;
+
     /// <summary>Maps the buffered response onto the operation's typed envelope.</summary>
     public static TResponse Materialize<TResponse>(PipelineMessage message, ResponseAdapter<TResponse> adapter)
         where TResponse : OpenCodeResponse
@@ -24,7 +27,7 @@ internal static class ResponseMaterializer
                 var encodedBody = Decode(message);
                 return encodedBody.DecodedBody is { } decoded
                     ? adapter.Adapt(status, decoded)
-                    : adapter.AdaptSuccess(status, encodedBody.Utf8Body.Span);
+                    : ReadSuccess(status, encodedBody.Utf8Body.Span, adapter);
             case StatusVerdict.NoContentSuccess:
                 // An unexpected body was drained into the buffer and is ignored here (canon).
                 return adapter.AdaptSuccess(status, []);
@@ -40,6 +43,26 @@ internal static class ResponseMaterializer
 
     /// <summary>Reads a buffered error body as the decoded string both error channels retain.</summary>
     public static string ReadErrorBody(PipelineMessage message) => Decode(message).GetDecodedBody();
+
+    private static TResponse ReadSuccess<TResponse>(int status, ReadOnlySpan<byte> utf8Body, ResponseAdapter<TResponse> adapter)
+        where TResponse : OpenCodeResponse
+    {
+        if (utf8Body.Length < SharedStringsBytes)
+        {
+            return adapter.AdaptSuccess(status, utf8Body);
+        }
+
+        // The body is complete, so the read never waits and begins and ends on this thread.
+        SharedStrings.Reading = new SharedStrings();
+        try
+        {
+            return adapter.AdaptSuccess(status, utf8Body);
+        }
+        finally
+        {
+            SharedStrings.Reading = null;
+        }
+    }
 
     private static EncodedResponseBody Decode(PipelineMessage message)
     {
