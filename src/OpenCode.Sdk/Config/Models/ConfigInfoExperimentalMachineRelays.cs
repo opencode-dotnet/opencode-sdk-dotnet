@@ -6,7 +6,7 @@ using OpenCode.Sdk.Internal;
 
 namespace OpenCode.Sdk.Models;
 /// <summary>
-/// Represents a config info experimental machine relays structural union.
+/// Iroh relay server URLs (`http://` or `https://`) for machine connections. Omit to use n0&apos;s public relays, set to `false` or `[]` to disable relays (direct UDP only), or provide one or more custom relay URLs. Changes take effect on server restart.
 /// </summary>
 [JsonConverter(typeof(ConfigInfoExperimentalMachineRelaysJsonConverter))]
 public sealed record ConfigInfoExperimentalMachineRelays

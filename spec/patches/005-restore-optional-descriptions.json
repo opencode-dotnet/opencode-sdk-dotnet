@@ -1,0 +1,18 @@
+{
+  "patch": "005-restore-optional-descriptions.patch",
+  "sha256": "4eab5c06a8fe1ad315aafcd1f2bb48dfa293e876f36004119cedddb46b1d98ab",
+  "upstreamReport": "https://github.com/anomalyco/opencode/issues/51174",
+  "order": 5,
+  "touches": [
+    "packages/schema/src/schema.ts"
+  ],
+  "repairPredicate": {
+    "type": "componentLacksKeyword",
+    "components": [
+      "Config.InfoEncoded#default_agent",
+      "Form.StringField#hidden"
+    ],
+    "keyword": "description"
+  },
+  "retirement": "Upstream's own generator output, regenerated without this patch, carries the description that a member written as `optional(schema).annotate({ description })` declares, on Config.InfoEncoded's default_agent and on Form.StringField's hidden; prepare then refuses this patch, and the refresh that drops it retires it."
+}

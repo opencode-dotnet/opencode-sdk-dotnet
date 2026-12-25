@@ -6,7 +6,7 @@ using OpenCode.Sdk.Internal;
 
 namespace OpenCode.Sdk.Models;
 /// <summary>
-/// Represents a config info formatter structural union.
+/// Enable built-in formatters or configure formatter overrides
 /// </summary>
 [JsonConverter(typeof(ConfigInfoFormatterJsonConverter))]
 public sealed record ConfigInfoFormatter

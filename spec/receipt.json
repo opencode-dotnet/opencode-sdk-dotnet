@@ -38,9 +38,19 @@
           "sha256": "f309796d738e78e851ba38d742d048bb09f058cf2dc00a9b2ecfa80853be661c"
         }
       ]
+    },
+    {
+      "manifest": "005-restore-optional-descriptions.json",
+      "patchSha256": "4eab5c06a8fe1ad315aafcd1f2bb48dfa293e876f36004119cedddb46b1d98ab",
+      "preimages": [
+        {
+          "path": "packages/schema/src/schema.ts",
+          "sha256": "fc76a9937980e518343e1ae49661316fbbfbd8a34bd44701874bedaa2319b8f2"
+        }
+      ]
     }
   ],
-  "normalizedDocumentSha256": "9cfda0a550dcb09d4dbaa3fc3b149937a9e5d764ea16829bd0da6e6ab46c46e1",
+  "normalizedDocumentSha256": "f123806524e5245cfac33357982e872a793b6bdfa9d2f522c26636296126c65e",
   "normalizedDocumentPath": null,
   "operationSetDigest": "60a3839475ee5f11db61329b02fcbc3d0f70526186c345f7868be6a3e9995b5f",
   "operationCount": 214,

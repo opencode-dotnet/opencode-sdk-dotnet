@@ -13,43 +13,6 @@
       ]
     },
     {
-      "type": "IMcpTimeout",
-      "member": "Startup",
-      "summary": "Maximum time in milliseconds to establish and initialize the MCP server.",
-      "reason": "The optional annotation is absent from OpenAPI; document the shared timeout owner.",
-      "sources": [
-        { "location": "packages/schema/src/mcp.ts:9", "excerpt": "    description: \"Maximum time in milliseconds to establish and initialize the MCP server.\"," }
-      ]
-    },
-    {
-      "type": "IMcpTimeout",
-      "member": "Catalog",
-      "summary": "Maximum time in milliseconds to wait for MCP discovery requests such as tools/list and prompts/list.",
-      "reason": "The optional annotation is absent from OpenAPI; document the shared timeout owner.",
-      "sources": [
-        { "location": "packages/schema/src/mcp.ts:12", "excerpt": "    description: \"Maximum time in milliseconds to wait for MCP discovery requests such as tools/list and prompts/list.\"," }
-      ]
-    },
-    {
-      "type": "IMcpTimeout",
-      "member": "Execution",
-      "summary": "Maximum time in milliseconds to wait for MCP tool and prompt execution.",
-      "reason": "The optional annotation is absent from OpenAPI; document the shared timeout owner.",
-      "sources": [
-        { "location": "packages/schema/src/mcp.ts:15", "excerpt": "    description: \"Maximum time in milliseconds to wait for MCP tool and prompt execution.\"," }
-      ]
-    },
-    {
-      "type": "IMcpServerConfig",
-      "member": "Codemode",
-      "summary": "Expose this server's tools through Code Mode. Defaults to true.",
-      "reason": "The optional annotation is absent from OpenAPI; the union owner supplies the known configurations' documentation.",
-      "sources": [
-        { "location": "packages/schema/src/mcp.ts:35", "excerpt": "    description: \"Expose this server's tools through Code Mode. Defaults to true.\"," },
-        { "location": "packages/schema/src/mcp.ts:64", "excerpt": "    description: \"Expose this server's tools through Code Mode. Defaults to true.\"," }
-      ]
-    },
-    {
       "type": "ISessionMessageCompactionTime",
       "member": "Created",
       "summary": "Creation time in milliseconds since the Unix epoch.",
@@ -618,71 +581,6 @@
         {
           "location": "packages/core/src/model-resolver.ts:142",
           "excerpt": "  /** Milliseconds without streamed data before a WebSocket exchange fails; `false` disables the limit. */"
-        }
-      ]
-    },
-    {
-      "type": "ConfigInfoMcpTimeout",
-      "member": "Startup",
-      "summary": "Maximum time in milliseconds to establish and initialize the MCP server.",
-      "remarks": null,
-      "reason": "The projection omits the declared documentation for this setting.",
-      "sources": [
-        {
-          "location": "packages/schema/src/mcp.ts:9",
-          "excerpt": "    description: \"Maximum time in milliseconds to establish and initialize the MCP server.\","
-        }
-      ]
-    },
-    {
-      "type": "ConfigInfoMcpTimeout",
-      "member": "Catalog",
-      "summary": "Maximum time in milliseconds to wait for MCP discovery requests such as tools/list and prompts/list.",
-      "remarks": null,
-      "reason": "The projection omits the declared documentation for this setting.",
-      "sources": [
-        {
-          "location": "packages/schema/src/mcp.ts:12",
-          "excerpt": "    description: \"Maximum time in milliseconds to wait for MCP discovery requests such as tools/list and prompts/list.\","
-        }
-      ]
-    },
-    {
-      "type": "ConfigInfoMcpTimeout",
-      "member": "Execution",
-      "summary": "Maximum time in milliseconds to wait for MCP tool and prompt execution.",
-      "remarks": null,
-      "reason": "The projection omits the declared documentation for this setting.",
-      "sources": [
-        {
-          "location": "packages/schema/src/mcp.ts:15",
-          "excerpt": "    description: \"Maximum time in milliseconds to wait for MCP tool and prompt execution.\","
-        }
-      ]
-    },
-    {
-      "type": "ShellInfoTime",
-      "member": "Completed",
-      "summary": "Completion time in milliseconds since the Unix epoch.",
-      "remarks": null,
-      "reason": "The projection omits the declared documentation for this setting.",
-      "sources": [
-        {
-          "location": "packages/schema/src/shell.ts:31",
-          "excerpt": "    description: \"Completion time in milliseconds since the Unix epoch\","
-        }
-      ]
-    },
-    {
-      "type": "WebSearchResultTime",
-      "member": "Published",
-      "summary": "Publication time in milliseconds since the Unix epoch.",
-      "remarks": null,
-      "reason": "The projection omits the declared documentation for this setting.",
-      "sources": [
-        {
-          "location": "packages/schema/src/websearch.ts:30",
-          "excerpt": "      description: \"Publication time in milliseconds since the Unix epoch\","
         }
       ]
     },
@@ -1263,49 +1161,6 @@
         {
           "location": "packages/schema/src/event.ts:17",
           "excerpt": " * Position in one aggregate's durable log. Values originate from the durable"
-        }
-      ]
-    },
-    {
-      "type": "ConfigInfoExperimental",
-      "member": "SubagentDepth",
-      "summary": "Maximum subagent nesting depth. Defaults to 2.",
-      "remarks": null,
-      "reason": "The projection omits the declared documentation for this setting.",
-      "sources": [
-        {
-          "location": "packages/schema/src/config/experimental.ts:69",
-          "excerpt": "    description: \"Maximum subagent nesting depth. Defaults to 2.\","
-        }
-      ]
-    },
-    {
-      "type": "ConfigInfoExperimental",
-      "member": "PortableShellScanner",
-      "summary": "Deprecated: the built-in shell permission scanner is now always enabled.",
-      "remarks": null,
-      "reason": "The projection omits the declared documentation for this setting.",
-      "sources": [
-        {
-          "location": "packages/schema/src/config/experimental.ts:11",
-          "excerpt": "    description: \"Deprecated: the built-in shell permission scanner is now always enabled.\","
-        }
-      ]
-    },
-    {
-      "type": "ConfigWarming",
-      "member": "Interval",
-      "summary": "Idle time between keep-alive requests, as a duration string, or `auto` (the default) for 90% of the model's `cache.ttl`, or 4 minutes when it has none.",
-      "remarks": null,
-      "reason": "The projection omits the declared documentation for this setting.",
-      "sources": [
-        {
-          "location": "packages/schema/src/config/warming.ts:10",
-          "excerpt": "  interval: Schema.Union([Schema.Literal(\"auto\"), Schema.DurationFromString])"
-        },
-        {
-          "location": "packages/schema/src/config/warming.ts:14",
-          "excerpt": "        'Idle time between keep-alive requests (default: \"auto\"). \"auto\" uses 90% of the model\\'s cache.ttl, or 4 minutes when it has none.',"
         }
       ]
     },

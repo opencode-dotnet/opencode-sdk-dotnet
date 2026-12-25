@@ -16,203 +16,203 @@ public sealed record ConfigInfoExperimental
     public bool? PortableShellScanner { get; init; }
 
     /// <summary>
-    /// Gets the codemode vm value.
+    /// Deprecated: ignored because Code Mode always runs on the VM.
     /// </summary>
     [JsonPropertyName("codemode_vm")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? CodemodeVm { get; init; }
 
     /// <summary>
-    /// Gets the session tools value.
+    /// Deprecated: opencode.session.create and opencode.session.prompt are now always available in local sessions.
     /// </summary>
     [JsonPropertyName("session_tools")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? SessionTools { get; init; }
 
     /// <summary>
-    /// Gets the all flags value.
+    /// Enable all flags except opt-in-only flags on any build channel, like OPENCODE_FLAGS=all. Per-flag config settings take precedence over all_flags; false leaves the build defaults in effect.
     /// </summary>
     [JsonPropertyName("all_flags")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? AllFlags { get; init; }
 
     /// <summary>
-    /// Gets the todo value.
+    /// Enable the experimental todowrite tool. Off by default in every build, including local and dev; opt in with OPENCODE_FLAGS=todo or experimental.todo: true.
     /// </summary>
     [JsonPropertyName("todo")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? Todo { get; init; }
 
     /// <summary>
-    /// Gets the media blob value.
+    /// Store new session media once in a deduplicated blob table instead of inline in every message row. Defaults to on in local and dev builds and off in releases.
     /// </summary>
     [JsonPropertyName("media_blob")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? MediaBlob { get; init; }
 
     /// <summary>
-    /// Gets the session asset value.
+    /// List the images, videos, audio and documents a session shows at GET /api/experimental/session/:sessionID/asset, from a server-side index that session.asset.* events keep current. Defaults to on in local and dev builds and off in releases.
     /// </summary>
     [JsonPropertyName("session_asset")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? SessionAsset { get; init; }
 
     /// <summary>
-    /// Gets the artifacts value.
+    /// Enable experimental artifacts backed by pluggable providers. Defaults to on in local and dev builds and off in releases.
     /// </summary>
     [JsonPropertyName("artifacts")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? Artifacts { get; init; }
 
     /// <summary>
-    /// Gets the console watches value.
+    /// Watch Slack threads, GitHub pull requests, issues, commits and Actions runs, and the workspace&apos;s MCP servers&apos; events through OpenCode Console, and wake sessions when they change. Defaults to on in local and dev builds and off in releases.
     /// </summary>
     [JsonPropertyName("console_watches")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? ConsoleWatches { get; init; }
 
     /// <summary>
-    /// Gets the model promotions value.
+    /// Send a model&apos;s promotion from models.dev with it (free, or a share off its price until a day), for the model picker to show what&apos;s on offer. Defaults to on in local and dev builds and off in releases.
     /// </summary>
     [JsonPropertyName("model_promotions")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? ModelPromotions { get; init; }
 
     /// <summary>
-    /// Gets the model speeds value.
+    /// Offer a model&apos;s faster and slower service tiers (fast, flex…) as speeds of that model: one entry in the model picker with a speed selector, instead of a separate entry per tier such as gpt-5.5-fast.
     /// </summary>
     [JsonPropertyName("model_speeds")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? ModelSpeeds { get; init; }
 
     /// <summary>
-    /// Gets the full codemode value.
+    /// Enable the full Code Mode work in progress. Defaults to on in local and dev builds and off in releases.
     /// </summary>
     [JsonPropertyName("full_codemode")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? FullCodemode { get; init; }
 
     /// <summary>
-    /// Gets the subagent join value.
+    /// Let subagent work join before it reports: mark a shell persistent to keep it running after its session reports. Defaults to on in local and dev builds and off in releases.
     /// </summary>
     [JsonPropertyName("subagent_join")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? SubagentJoin { get; init; }
 
     /// <summary>
-    /// Gets the codemode repl value.
+    /// Keep Code Mode top-level declarations alive across execute calls within a session, persisted to SQLite with lazy unloading of cold bindings. Requires full_codemode. Defaults to on in local and dev builds and off in releases.
     /// </summary>
     [JsonPropertyName("codemode_repl")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? CodemodeRepl { get; init; }
 
     /// <summary>
-    /// Gets the codemode shell timeout value.
+    /// Give the shell tool in Code Mode a `timeout` (default 10 minutes, max 2 hours) that stops the command and returns its output so far with `timedOut: true`, instead of letting it run until it exits. Defaults to on in local and dev builds and off in releases.
     /// </summary>
     [JsonPropertyName("codemode_shell_timeout")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? CodemodeShellTimeout { get; init; }
 
     /// <summary>
-    /// Gets the codemode agents value.
+    /// Let Code Mode scripts start subagents with agent() and make single model calls with llm(), each optionally returning a value checked against a schema, so one script can fan work out, verify it and combine the results. Defaults to on in local and dev builds and off in releases.
     /// </summary>
     [JsonPropertyName("codemode_agents")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? CodemodeAgents { get; init; }
 
     /// <summary>
-    /// Gets the machines value.
+    /// Let a tool path name a machine, as in gpu:/work/train.py, and act on that machine&apos;s files and processes. Defaults to on in local and dev builds and off in releases.
     /// </summary>
     [JsonPropertyName("machines")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? Machines { get; init; }
 
     /// <summary>
-    /// Gets the home memory value.
+    /// Give sessions a shared global memory/, docs/ and scripts/ workspace the agent can use freely, tidied by a daily maintenance session that reads recent conversations across projects. Defaults to on in local and dev builds and off in releases.
     /// </summary>
     [JsonPropertyName("home_memory")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? HomeMemory { get; init; }
 
     /// <summary>
-    /// Gets the project overlay value.
+    /// Load a personal config dir for each project from ~/.config/opencode/project/&lt;project-id&gt;/, read like an extra .opencode dir that ranks above the repo&apos;s own. Defaults to on in local and dev builds and off in releases.
     /// </summary>
     [JsonPropertyName("project_overlay")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? ProjectOverlay { get; init; }
 
     /// <summary>
-    /// Gets the OpenCode api value.
+    /// Let Code Mode scripts call the OpenCode HTTP API with fetch(&quot;opencode:///api/...&quot;), in-process and already signed in, with calls checked as the equivalent opencode api shell command. On by default in local and dev builds and unavailable in releases.
     /// </summary>
     [JsonPropertyName("opencode_api")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? OpencodeApi { get; init; }
 
     /// <summary>
-    /// Gets the compaction jobs value.
+    /// List a session&apos;s subagents, with their session IDs, and its running background jobs in its compaction checkpoints, so the agent can still continue or account for them after compacting. Defaults to on in local and dev builds and off in releases.
     /// </summary>
     [JsonPropertyName("compaction_jobs")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? CompactionJobs { get; init; }
 
     /// <summary>
-    /// Gets the sqlite fts value.
+    /// Build an SQLite full-text index of session titles and message text in the background, and enable the opencode.session.search and opencode.session.read tools. The index covers every session in the database and starts while any loaded location enables it; SQLite keeps it current from then on, also after this is turned off. Defaults to on in local and dev builds and off in releases.
     /// </summary>
     [JsonPropertyName("sqlite_fts")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? SqliteFts { get; init; }
 
     /// <summary>
-    /// Gets the litellm gateways value.
+    /// Connect named LiteLLM gateways separately, each with its own browser sign-in and model catalog. Defaults to on in local and dev builds and off in releases.
     /// </summary>
     [JsonPropertyName("litellm_gateways")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? LitellmGateways { get; init; }
 
     /// <summary>
-    /// Gets the portkey value.
+    /// Offer Portkey in /connect and load the models a Portkey API key can use from its Model Catalog, with limits, capabilities and prices from models.dev. Defaults to on in local and dev builds and off in releases.
     /// </summary>
     [JsonPropertyName("portkey")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? Portkey { get; init; }
 
     /// <summary>
-    /// Gets the bifrost value.
+    /// Offer Bifrost in /connect and load the models a Bifrost virtual key can use from the gateway, with its limits and prices and capabilities from models.dev. Defaults to on in local and dev builds and off in releases.
     /// </summary>
     [JsonPropertyName("bifrost")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? Bifrost { get; init; }
 
     /// <summary>
-    /// Gets the browser stream tunnel value.
+    /// Stream remote desktop browser TCP traffic over one prewarmed, ticket-authenticated binary WebSocket per live browser attachment instead of per-chunk RPC. Defaults to on in local and dev builds and off in releases.
     /// </summary>
     [JsonPropertyName("browser_stream_tunnel")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? BrowserStreamTunnel { get; init; }
 
     /// <summary>
-    /// Gets the rich media value.
+    /// In the TUI, show videos inline, in a fullscreen viewer and in picture-in-picture, and attach videos to prompts. Defaults to on in local and dev builds and off in releases.
     /// </summary>
     [JsonPropertyName("rich_media")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? RichMedia { get; init; }
 
     /// <summary>
-    /// Gets the MCP apps value.
+    /// Show MCP Apps (the io.modelcontextprotocol/ui extension) in the desktop app: the interactive view an MCP server attaches to a tool draws in a sandboxed frame under the call, and can call that server&apos;s tools with the session&apos;s permissions. Tools the server shows only to its app are hidden from the model. Defaults to on in local and dev builds and off in releases.
     /// </summary>
     [JsonPropertyName("mcp_apps")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? McpApps { get; init; }
 
     /// <summary>
-    /// Gets the no project value.
+    /// Start desktop sessions without choosing a project, each in its own persistent working directory. Defaults to on in local and dev builds and off in releases.
     /// </summary>
     [JsonPropertyName("no_project")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? NoProject { get; init; }
 
     /// <summary>
-    /// Gets the sidebar multi select value.
+    /// In the desktop and web app sidebar, select several sessions or tabs with shift-click and cmd/ctrl-click and act on them together: archive, delete, pin, mute, mark read, regenerate titles and close tabs. Defaults to on in local and dev builds and off in releases.
     /// </summary>
     [JsonPropertyName("sidebar_multi_select")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -226,7 +226,7 @@ public sealed record ConfigInfoExperimental
     public ConfigInfoExperimentalVideoGenerate? VideoGenerate { get; init; }
 
     /// <summary>
-    /// Gets the part rows value.
+    /// Write each assistant part as its own session_part row instead of rewriting the whole message on every event. Defaults to true; set false to fall back to whole-message writes.
     /// </summary>
     [JsonPropertyName("part_rows")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -261,7 +261,7 @@ public sealed record ConfigInfoExperimental
     public ConfigInfoExperimentalMachineRelays? MachineRelays { get; init; }
 
     /// <summary>
-    /// Gets the policies value.
+    /// Deprecated: use top-level policies. Ordered policies controlling access to configured resources
     /// </summary>
     [JsonPropertyName("policies")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

@@ -6,7 +6,7 @@ using OpenCode.Sdk.Internal;
 
 namespace OpenCode.Sdk.Models;
 /// <summary>
-/// Represents a config info experimental image generate structural union.
+/// Settings for the generate_image tool, which is offered while a connected provider has an image model.
 /// </summary>
 [JsonConverter(typeof(ConfigInfoExperimentalImageGenerateJsonConverter))]
 public sealed record ConfigInfoExperimentalImageGenerate

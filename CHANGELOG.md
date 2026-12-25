@@ -83,6 +83,8 @@ Nightly builds of `master` are on
 - `SessionInfo.Outcome` says that it is the outcome of the last completed execution, and `SessionInfo.Permissions`
   that its rules come after the agent's and the last matching rule wins. Eleven more descriptions of sessions,
   shells, agents and forms say what the value means, such as `SessionStructuredError.RetryAfterMs`.
+- About 100 more members carry opencode's own description, most of them settings, such as `ConfigInfo.DefaultAgent`,
+  the experimental switches and the media requests. opencode writes these texts, and its OpenAPI document loses them.
 
 ## [2.2.2] - 2026-12-23
 

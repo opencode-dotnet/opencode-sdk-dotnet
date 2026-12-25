@@ -16,7 +16,7 @@ public sealed record ConfigInfoCompaction
     public bool? Auto { get; init; }
 
     /// <summary>
-    /// Gets the background value.
+    /// Write the summary in the background as the session nears automatic compaction, so it does not wait for one (default: true). A summary that is never used still costs tokens.
     /// </summary>
     [JsonPropertyName("background")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

@@ -1,0 +1,32 @@
+diff --git a/packages/schema/src/schema.ts b/packages/schema/src/schema.ts
+index 10ef8c5..a8dfbd2 100644
+--- a/packages/schema/src/schema.ts
++++ b/packages/schema/src/schema.ts
+@@ -15,7 +15,7 @@ export const AbsolutePath = Schema.String.pipe(
+ )
+ export type AbsolutePath = typeof AbsolutePath.Type
+ 
+-export const optional = <S extends Schema.Top>(schema: S) =>
++const optionalOf = <S extends Schema.Top>(schema: S) =>
+   Schema.optionalKey(schema).pipe(
+     Schema.decodeTo(Schema.optional(Schema.toType(schema)), {
+       decode: SchemaGetter.passthrough({ strict: false }),
+@@ -23,6 +23,18 @@ export const optional = <S extends Schema.Top>(schema: S) =>
+     }),
+   )
+ 
++// The OpenAPI document shows the encoded side, so an annotation on the result has to reach the inner schema too.
++export const optional = <S extends Schema.Top>(schema: S): ReturnType<typeof optionalOf<S>> => {
++  const result = optionalOf(schema)
++  const annotate = result.annotate.bind(result)
++  return Object.defineProperty(result, "annotate", {
++    value: (annotations: Parameters<typeof annotate>[0]) =>
++      typeof annotations.description === "string" && schema.ast.annotations?.identifier === undefined
++        ? optionalOf(schema.annotate({ description: annotations.description }) as S).annotate(annotations)
++        : annotate(annotations),
++  })
++}
++
+ // Effect schemas expose `make` through prototype getters, so `Object.assign` cannot override it.
+ // Defining the properties replaces a constructor as long as the schema's own `make` has not been read.
+ export const withStatics = <S extends object, M extends Record<string, unknown>>(schema: S, methods: M): S & M =>

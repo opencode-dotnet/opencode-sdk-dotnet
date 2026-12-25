@@ -20553,7 +20553,9 @@
             ],
             "description": "Max run duration for code and shell only, like \"10 minutes\", or false to remove."
           },
-          "state": {}
+          "state": {
+            "description": "Replace saved JSON state (`input.state` for code actions). Pass `null` to reset."
+          }
         },
         "additionalProperties": false
       },
@@ -21284,10 +21286,12 @@
             "description": "Client ID registered with the identity provider."
           },
           "client_secret": {
-            "type": "string"
+            "type": "string",
+            "description": "Client secret, for identity providers that require one. A public client with PKCE is preferred."
           },
           "scope": {
-            "type": "string"
+            "type": "string",
+            "description": "Scope to request. Defaults to \"openid\". Include offline_access (or the provider's equivalent) to renew tokens without signing in again."
           },
           "token": {
             "$ref": "#/components/schemas/Config.Identity.Token"
@@ -21295,10 +21299,12 @@
           "callback_port": {
             "type": "integer",
             "minimum": 1,
-            "maximum": 65535
+            "maximum": 65535,
+            "description": "Port for the sign-in callback on 127.0.0.1, for identity providers that register a fixed redirect."
           },
           "redirect_uri": {
-            "type": "string"
+            "type": "string",
+            "description": "Redirect URI registered with the identity provider. Defaults to http://127.0.0.1:<port>/callback."
           }
         },
         "required": ["type", "name", "issuer", "client_id"],
@@ -21313,10 +21319,12 @@
         "type": "object",
         "properties": {
           "$schema": {
-            "type": "string"
+            "type": "string",
+            "description": "JSON schema reference for configuration validation"
           },
           "shell": {
-            "type": "string"
+            "type": "string",
+            "description": "Default shell to use for terminal and shell tool execution"
           },
           "model": {
             "anyOf": [
@@ -21345,15 +21353,18 @@
             ]
           },
           "default_agent": {
-            "type": "string"
+            "type": "string",
+            "description": "Default primary agent to use when no session agent is selected"
           },
           "update": {
             "type": "string",
-            "enum": ["disable", "notify", "auto"]
+            "enum": ["disable", "notify", "auto"],
+            "description": "Disable updates, notify when one is available, or install updates automatically"
           },
           "share": {
             "type": "string",
-            "enum": ["manual", "auto", "disabled"]
+            "enum": ["manual", "auto", "disabled"],
+            "description": "Control whether sessions may be shared manually, automatically, or not at all"
           },
           "enterprise": {
             "type": "object",
@@ -21362,16 +21373,20 @@
                 "type": "string"
               }
             },
-            "additionalProperties": false
+            "additionalProperties": false,
+            "description": "Enterprise sharing service configuration"
           },
           "username": {
-            "type": "string"
+            "type": "string",
+            "description": "Username displayed in conversations and used for telemetry identity"
           },
           "timezone": {
-            "type": "string"
+            "type": "string",
+            "description": "IANA time zone for schedules, e.g. America/Los_Angeles. Defaults to the server's local zone"
           },
           "automations": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Run prompts, shell commands or Code Mode actions on a timer, on a cron schedule, or on push events from connected MCP servers. Defaults to true; set false to disable."
           },
           "permissions": {
             "$ref": "#/components/schemas/Permission.Ruleset"
@@ -21407,16 +21422,19 @@
               },
               "required": ["action", "resource", "effect"],
               "additionalProperties": false
-            }
+            },
+            "description": "Ordered policies controlling access to providers, tools, and integrations"
           },
           "agents": {
             "type": "object",
             "additionalProperties": {
               "$ref": "#/components/schemas/Config.AgentEncoded"
-            }
+            },
+            "description": "Named built-in agent overrides and custom agent definitions"
           },
           "snapshots": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Enable snapshots used for undo and revert behavior"
           },
           "watcher": {
             "type": "object",
@@ -21441,7 +21459,8 @@
                   "$ref": "#/components/schemas/Config.Formatter.EntryEncoded"
                 }
               }
-            ]
+            ],
+            "description": "Enable built-in formatters or configure formatter overrides"
           },
           "lsp": {
             "anyOf": [
@@ -21469,7 +21488,8 @@
                   ]
                 }
               }
-            ]
+            ],
+            "description": "Enable built-in language servers or configure server overrides"
           },
           "media": {
             "type": "object",
@@ -21526,17 +21546,20 @@
                   "startup": {
                     "type": "integer",
                     "maximum": 9007199254740991,
-                    "exclusiveMinimum": 0
+                    "exclusiveMinimum": 0,
+                    "description": "Maximum time in milliseconds to establish and initialize the MCP server."
                   },
                   "catalog": {
                     "type": "integer",
                     "maximum": 9007199254740991,
-                    "exclusiveMinimum": 0
+                    "exclusiveMinimum": 0,
+                    "description": "Maximum time in milliseconds to wait for MCP discovery requests such as tools/list and prompts/list."
                   },
                   "execution": {
                     "type": "integer",
                     "maximum": 9007199254740991,
-                    "exclusiveMinimum": 0
+                    "exclusiveMinimum": 0,
+                    "description": "Maximum time in milliseconds to wait for MCP tool and prompt execution."
                   }
                 },
                 "additionalProperties": false
@@ -21564,7 +21587,8 @@
                 "type": "boolean"
               },
               "background": {
-                "type": "boolean"
+                "type": "boolean",
+                "description": "Write the summary in the background as the session nears automatic compaction, so it does not wait for one (default: true). A summary that is never used still costs tokens."
               },
               "keep": {
                 "type": "object",
@@ -21587,7 +21611,8 @@
                     "minimum": 0,
                     "maximum": 9007199254740991
                   }
-                ]
+                ],
+                "description": "Room kept free below the model's context window before automatic compaction, as a share of the window from \"1%\" to \"99%\", such as \"20%\" to compact at 80% full. A token count is also accepted."
               }
             },
             "additionalProperties": false
@@ -21596,19 +21621,22 @@
             "type": "array",
             "items": {
               "type": "string"
-            }
+            },
+            "description": "Additional paths or URLs to discover skills from"
           },
           "commands": {
             "type": "object",
             "additionalProperties": {
               "$ref": "#/components/schemas/Config.CommandEncoded"
-            }
+            },
+            "description": "Named slash command definitions"
           },
           "instructions": {
             "type": "array",
             "items": {
               "type": "string"
-            }
+            },
+            "description": "Additional paths or URLs supplying ambient instructions"
           },
           "references": {
             "type": "object",
@@ -21624,7 +21652,8 @@
                   "$ref": "#/components/schemas/Config.Reference.LocalEncoded"
                 }
               ]
-            }
+            },
+            "description": "Named local directories or Git repositories available as external context"
           },
           "websearch": {
             "anyOf": [
@@ -21635,7 +21664,8 @@
               {
                 "$ref": "#/components/schemas/ConfigWebSearch.InfoEncoded"
               }
-            ]
+            ],
+            "description": "Web search provider selection"
           },
           "plugins": {
             "type": "array",
@@ -21648,7 +21678,8 @@
                   "$ref": "#/components/schemas/Config.Plugin.EntryEncoded"
                 }
               ]
-            }
+            },
+            "description": "Ordered plugin enablement directives and external package declarations"
           },
           "worktree": {
             "$ref": "#/components/schemas/Config.Worktree"
@@ -21661,7 +21692,8 @@
               {
                 "$ref": "#/components/schemas/Config.WarmingEncoded"
               }
-            ]
+            ],
+            "description": "Keep recently active sessions warm with transient model requests (default: false)"
           },
           "providers": {
             "type": "object",
@@ -21680,100 +21712,131 @@
                   "$ref": "#/components/schemas/Config.Identity.CommandEncoded"
                 }
               ]
-            }
+            },
+            "description": "Named ways to get a token from a company identity provider, which providers and remote MCP servers name in `identity`."
           },
           "experimental": {
             "type": "object",
             "properties": {
               "portable_shell_scanner": {
-                "type": "boolean"
+                "type": "boolean",
+                "description": "Deprecated: the built-in shell permission scanner is now always enabled."
               },
               "codemode_vm": {
-                "type": "boolean"
+                "type": "boolean",
+                "description": "Deprecated: ignored because Code Mode always runs on the VM."
               },
               "session_tools": {
-                "type": "boolean"
+                "type": "boolean",
+                "description": "Deprecated: opencode.session.create and opencode.session.prompt are now always available in local sessions."
               },
               "all_flags": {
-                "type": "boolean"
+                "type": "boolean",
+                "description": "Enable all flags except opt-in-only flags on any build channel, like OPENCODE_FLAGS=all. Per-flag config settings take precedence over all_flags; false leaves the build defaults in effect."
               },
               "todo": {
-                "type": "boolean"
+                "type": "boolean",
+                "description": "Enable the experimental todowrite tool. Off by default in every build, including local and dev; opt in with OPENCODE_FLAGS=todo or experimental.todo: true."
               },
               "media_blob": {
-                "type": "boolean"
+                "type": "boolean",
+                "description": "Store new session media once in a deduplicated blob table instead of inline in every message row. Defaults to on in local and dev builds and off in releases."
               },
               "session_asset": {
-                "type": "boolean"
+                "type": "boolean",
+                "description": "List the images, videos, audio and documents a session shows at GET /api/experimental/session/:sessionID/asset, from a server-side index that session.asset.* events keep current. Defaults to on in local and dev builds and off in releases."
               },
               "artifacts": {
-                "type": "boolean"
+                "type": "boolean",
+                "description": "Enable experimental artifacts backed by pluggable providers. Defaults to on in local and dev builds and off in releases."
               },
               "console_watches": {
-                "type": "boolean"
+                "type": "boolean",
+                "description": "Watch Slack threads, GitHub pull requests, issues, commits and Actions runs, and the workspace's MCP servers' events through OpenCode Console, and wake sessions when they change. Defaults to on in local and dev builds and off in releases."
               },
               "model_promotions": {
-                "type": "boolean"
+                "type": "boolean",
+                "description": "Send a model's promotion from models.dev with it (free, or a share off its price until a day), for the model picker to show what's on offer. Defaults to on in local and dev builds and off in releases."
               },
               "model_speeds": {
-                "type": "boolean"
+                "type": "boolean",
+                "description": "Offer a model's faster and slower service tiers (fast, flex…) as speeds of that model: one entry in the model picker with a speed selector, instead of a separate entry per tier such as gpt-5.5-fast."
               },
               "full_codemode": {
-                "type": "boolean"
+                "type": "boolean",
+                "description": "Enable the full Code Mode work in progress. Defaults to on in local and dev builds and off in releases."
               },
               "subagent_join": {
-                "type": "boolean"
+                "type": "boolean",
+                "description": "Let subagent work join before it reports: mark a shell persistent to keep it running after its session reports. Defaults to on in local and dev builds and off in releases."
               },
               "codemode_repl": {
-                "type": "boolean"
+                "type": "boolean",
+                "description": "Keep Code Mode top-level declarations alive across execute calls within a session, persisted to SQLite with lazy unloading of cold bindings. Requires full_codemode. Defaults to on in local and dev builds and off in releases."
               },
               "codemode_shell_timeout": {
-                "type": "boolean"
+                "type": "boolean",
+                "description": "Give the shell tool in Code Mode a `timeout` (default 10 minutes, max 2 hours) that stops the command and returns its output so far with `timedOut: true`, instead of letting it run until it exits. Defaults to on in local and dev builds and off in releases."
               },
               "codemode_agents": {
-                "type": "boolean"
+                "type": "boolean",
+                "description": "Let Code Mode scripts start subagents with agent() and make single model calls with llm(), each optionally returning a value checked against a schema, so one script can fan work out, verify it and combine the results. Defaults to on in local and dev builds and off in releases."
               },
               "machines": {
-                "type": "boolean"
+                "type": "boolean",
+                "description": "Let a tool path name a machine, as in gpu:/work/train.py, and act on that machine's files and processes. Defaults to on in local and dev builds and off in releases."
               },
               "home_memory": {
-                "type": "boolean"
+                "type": "boolean",
+                "description": "Give sessions a shared global memory/, docs/ and scripts/ workspace the agent can use freely, tidied by a daily maintenance session that reads recent conversations across projects. Defaults to on in local and dev builds and off in releases."
               },
               "project_overlay": {
-                "type": "boolean"
+                "type": "boolean",
+                "description": "Load a personal config dir for each project from ~/.config/opencode/project/<project-id>/, read like an extra .opencode dir that ranks above the repo's own. Defaults to on in local and dev builds and off in releases."
               },
               "opencode_api": {
-                "type": "boolean"
+                "type": "boolean",
+                "description": "Let Code Mode scripts call the OpenCode HTTP API with fetch(\"opencode:///api/...\"), in-process and already signed in, with calls checked as the equivalent opencode api shell command. On by default in local and dev builds and unavailable in releases."
               },
               "compaction_jobs": {
-                "type": "boolean"
+                "type": "boolean",
+                "description": "List a session's subagents, with their session IDs, and its running background jobs in its compaction checkpoints, so the agent can still continue or account for them after compacting. Defaults to on in local and dev builds and off in releases."
               },
               "sqlite_fts": {
-                "type": "boolean"
+                "type": "boolean",
+                "description": "Build an SQLite full-text index of session titles and message text in the background, and enable the opencode.session.search and opencode.session.read tools. The index covers every session in the database and starts while any loaded location enables it; SQLite keeps it current from then on, also after this is turned off. Defaults to on in local and dev builds and off in releases."
               },
               "litellm_gateways": {
-                "type": "boolean"
+                "type": "boolean",
+                "description": "Connect named LiteLLM gateways separately, each with its own browser sign-in and model catalog. Defaults to on in local and dev builds and off in releases."
               },
               "portkey": {
-                "type": "boolean"
+                "type": "boolean",
+                "description": "Offer Portkey in /connect and load the models a Portkey API key can use from its Model Catalog, with limits, capabilities and prices from models.dev. Defaults to on in local and dev builds and off in releases."
               },
               "bifrost": {
-                "type": "boolean"
+                "type": "boolean",
+                "description": "Offer Bifrost in /connect and load the models a Bifrost virtual key can use from the gateway, with its limits and prices and capabilities from models.dev. Defaults to on in local and dev builds and off in releases."
               },
               "browser_stream_tunnel": {
-                "type": "boolean"
+                "type": "boolean",
+                "description": "Stream remote desktop browser TCP traffic over one prewarmed, ticket-authenticated binary WebSocket per live browser attachment instead of per-chunk RPC. Defaults to on in local and dev builds and off in releases."
               },
               "rich_media": {
-                "type": "boolean"
+                "type": "boolean",
+                "description": "In the TUI, show videos inline, in a fullscreen viewer and in picture-in-picture, and attach videos to prompts. Defaults to on in local and dev builds and off in releases."
               },
               "mcp_apps": {
-                "type": "boolean"
+                "type": "boolean",
+                "description": "Show MCP Apps (the io.modelcontextprotocol/ui extension) in the desktop app: the interactive view an MCP server attaches to a tool draws in a sandboxed frame under the call, and can call that server's tools with the session's permissions. Tools the server shows only to its app are hidden from the model. Defaults to on in local and dev builds and off in releases."
               },
               "no_project": {
-                "type": "boolean"
+                "type": "boolean",
+                "description": "Start desktop sessions without choosing a project, each in its own persistent working directory. Defaults to on in local and dev builds and off in releases."
               },
               "sidebar_multi_select": {
-                "type": "boolean"
+                "type": "boolean",
+                "description": "In the desktop and web app sidebar, select several sessions or tabs with shift-click and cmd/ctrl-click and act on them together: archive, delete, pin, mute, mark read, regenerate titles and close tabs. Defaults to on in local and dev builds and off in releases."
               },
               "video_generate": {
                 "anyOf": [
@@ -21812,15 +21875,18 @@
                       "duration": {
                         "type": "integer",
                         "maximum": 9007199254740991,
-                        "exclusiveMinimum": 0
+                        "exclusiveMinimum": 0,
+                        "description": "Default video length in seconds when the generate_video tool uses the configured model and the agent doesn't set one. Other models keep their own default."
                       }
                     },
                     "additionalProperties": false
                   }
-                ]
+                ],
+                "description": "Settings for the generate_video tool, which is offered while a connected provider has a video model."
               },
               "part_rows": {
-                "type": "boolean"
+                "type": "boolean",
+                "description": "Write each assistant part as its own session_part row instead of rewriting the whole message on every event. Defaults to true; set false to fall back to whole-message writes."
               },
               "image_generate": {
                 "anyOf": [
@@ -21859,12 +21925,14 @@
                     },
                     "additionalProperties": false
                   }
-                ]
+                ],
+                "description": "Settings for the generate_image tool, which is offered while a connected provider has an image model."
               },
               "subagent_depth": {
                 "type": "integer",
                 "minimum": 0,
-                "maximum": 9007199254740991
+                "maximum": 9007199254740991,
+                "description": "Maximum subagent nesting depth. Defaults to 2."
               },
               "location_idle_timeout": {
                 "anyOf": [
@@ -21875,7 +21943,8 @@
                     "type": "boolean",
                     "enum": [false]
                   }
-                ]
+                ],
+                "description": "How long a location can go without session activity before its services are unloaded. Running sessions and background jobs keep a location loaded. Set to false to never unload (default: \"60 minutes\")"
               },
               "machine_relays": {
                 "anyOf": [
@@ -21889,7 +21958,8 @@
                     "type": "boolean",
                     "enum": [false]
                   }
-                ]
+                ],
+                "description": "Iroh relay server URLs (`http://` or `https://`) for machine connections. Omit to use n0's public relays, set to `false` or `[]` to disable relays (direct UDP only), or provide one or more custom relay URLs. Changes take effect on server restart."
               },
               "policies": {
                 "type": "array",
@@ -21922,7 +21992,8 @@
                   },
                   "required": ["action", "resource", "effect"],
                   "additionalProperties": false
-                }
+                },
+                "description": "Deprecated: use top-level policies. Ordered policies controlling access to configured resources"
               }
             },
             "additionalProperties": false
@@ -22423,7 +22494,8 @@
             "type": "object"
           },
           "identity": {
-            "type": "string"
+            "type": "string",
+            "description": "ID of an entry in `identities` whose token is sent as `Authorization: Bearer <token>`."
           },
           "discovery": {
             "type": "object",
@@ -22488,7 +22560,8 @@
         "type": "object",
         "properties": {
           "prompt": {
-            "type": "string"
+            "type": "string",
+            "description": "Prompt sent for keep-alive requests"
           },
           "interval": {
             "anyOf": [
@@ -22499,7 +22572,8 @@
               {
                 "type": "string"
               }
-            ]
+            ],
+            "description": "Idle time between keep-alive requests (default: \"auto\"). \"auto\" uses 90% of the model's cache.ttl, or 4 minutes when it has none."
           },
           "duration": {
             "type": "string"
@@ -22600,7 +22674,8 @@
             "type": "object",
             "properties": {
               "identity": {
-                "type": "string"
+                "type": "string",
+                "description": "Experimental: may change without compatibility guarantees. The identity this sign-in belongs to, shared by every provider and MCP server that uses it, so removing it signs all of them out."
               }
             },
             "additionalProperties": false
@@ -22928,7 +23003,8 @@
             "type": "boolean"
           },
           "hidden": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Skip the interactive authentication prompt and use the default unless an answer is supplied"
           },
           "when": {
             "type": "array",
@@ -22963,7 +23039,8 @@
             "type": "boolean"
           },
           "hidden": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Skip the interactive authentication prompt and use the default unless an answer is supplied"
           },
           "when": {
             "type": "array",
@@ -23188,7 +23265,8 @@
             "type": "boolean"
           },
           "hidden": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Skip the interactive authentication prompt and use the default unless an answer is supplied"
           },
           "when": {
             "type": "array",
@@ -23253,7 +23331,8 @@
             "type": "boolean"
           },
           "hidden": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Skip the interactive authentication prompt and use the default unless an answer is supplied"
           },
           "when": {
             "type": "array",
@@ -23321,7 +23400,8 @@
             "type": "boolean"
           },
           "hidden": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Skip the interactive authentication prompt and use the default unless an answer is supplied"
           },
           "when": {
             "type": "array",
@@ -23378,7 +23458,8 @@
             "type": "boolean"
           },
           "hidden": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Skip the interactive authentication prompt and use the default unless an answer is supplied"
           },
           "when": {
             "type": "array",
@@ -23435,7 +23516,8 @@
             "type": "boolean"
           },
           "hidden": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Skip the interactive authentication prompt and use the default unless an answer is supplied"
           },
           "when": {
             "type": "array",
@@ -23500,7 +23582,8 @@
             "type": "boolean"
           },
           "hidden": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Skip the interactive authentication prompt and use the default unless an answer is supplied"
           },
           "when": {
             "type": "array",
@@ -23634,7 +23717,8 @@
             "type": "boolean"
           },
           "hidden": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Skip the interactive authentication prompt and use the default unless an answer is supplied"
           },
           "when": {
             "type": "array",
@@ -23698,7 +23782,8 @@
             "type": "boolean"
           },
           "hidden": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Skip the interactive authentication prompt and use the default unless an answer is supplied"
           },
           "when": {
             "type": "array",
@@ -24220,12 +24305,14 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Generate.File"
-            }
+            },
+            "description": "Edit sources or style and subject references, in order"
           },
           "n": {
             "type": "integer",
             "maximum": 9007199254740991,
-            "exclusiveMinimum": 0
+            "exclusiveMinimum": 0,
+            "description": "Number of images to generate; defaults to 1"
           },
           "aspect": {
             "$ref": "#/components/schemas/Generate.ImageAspect"
@@ -24324,7 +24411,8 @@
                 "type": "string"
               }
             },
-            "additionalProperties": false
+            "additionalProperties": false,
+            "description": "What counts as true and as false, for statements the instructions alone leave ambiguous"
           }
         },
         "required": ["type", "name", "instructions"],
@@ -24425,20 +24513,25 @@
             "description": "Text to speak; expressive models read inline tags such as [laughs]"
           },
           "voice": {
-            "type": "string"
+            "type": "string",
+            "description": "The provider's voice: a name such as alloy or eve, or an ID such as an ElevenLabs voice ID"
           },
           "format": {
-            "type": "string"
+            "type": "string",
+            "description": "Audio format such as mp3, wav, pcm or opus; the model's default, usually mp3, when unset"
           },
           "speed": {
             "type": "number",
-            "exclusiveMinimum": 0
+            "exclusiveMinimum": 0,
+            "description": "Speaking rate, 1 for normal"
           },
           "language": {
-            "type": "string"
+            "type": "string",
+            "description": "Language to speak, such as en"
           },
           "instructions": {
-            "type": "string"
+            "type": "string",
+            "description": "How to speak, for models that take instructions such as a tone"
           }
         },
         "required": ["model", "text"],
@@ -24457,17 +24550,21 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Generate.ImageFile"
-            }
+            },
+            "description": "Images that provide visual context for the transcript, in order. Fails on models without image input"
           },
           "language": {
-            "type": "string"
+            "type": "string",
+            "description": "Language spoken in the audio, such as en; unset lets the model detect it"
           },
           "prompt": {
-            "type": "string"
+            "type": "string",
+            "description": "Context that guides the transcript, such as names and terms it contains"
           },
           "timestamps": {
             "type": "string",
-            "enum": ["segment", "word"]
+            "enum": ["segment", "word"],
+            "description": "Return segment or word times with the text; unset returns text only. Fails on models without them"
           }
         },
         "required": ["model", "audio"],
@@ -24480,22 +24577,26 @@
             "type": "string"
           },
           "language": {
-            "type": "string"
+            "type": "string",
+            "description": "Language as the provider detected or echoed it, lowercased but not normalized (en, english)"
           },
           "duration": {
-            "type": "number"
+            "type": "number",
+            "description": "Length of the audio in seconds"
           },
           "segments": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Generate.TranscriptionTiming"
-            }
+            },
+            "description": "Timed stretches of the transcript, when the model returns them"
           },
           "words": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Generate.TranscriptionTiming"
-            }
+            },
+            "description": "Timed words of the transcript, when the model returns them"
           },
           "cost": {
             "$ref": "#/components/schemas/Money.USD"
@@ -24633,12 +24734,14 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Generate.File"
-            }
+            },
+            "description": "Images, videos or audio that guide the subject or style without pinning a frame"
           },
           "duration": {
             "type": "integer",
             "maximum": 9007199254740991,
-            "exclusiveMinimum": 0
+            "exclusiveMinimum": 0,
+            "description": "Length in seconds"
           },
           "aspect": {
             "$ref": "#/components/schemas/Generate.VideoAspect"
@@ -24647,7 +24750,8 @@
             "$ref": "#/components/schemas/Generate.VideoResolution"
           },
           "sound": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether the video has a generated soundtrack; unset leaves the model's default"
           }
         },
         "required": ["model", "prompt"],
@@ -25721,7 +25825,8 @@
             "description": "Start time in milliseconds since the Unix epoch"
           },
           "completed": {
-            "type": "number"
+            "type": "number",
+            "description": "Completion time in milliseconds since the Unix epoch"
           }
         },
         "required": ["started"],
@@ -26209,7 +26314,8 @@
             }
           },
           "cwd": {
-            "type": "string"
+            "type": "string",
+            "description": "Working directory for the MCP server process. Relative paths resolve from the workspace directory."
           },
           "environment": {
             "type": "object",
@@ -26221,7 +26327,8 @@
             "type": "boolean"
           },
           "codemode": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Expose this server's tools through Code Mode. Defaults to true."
           },
           "timeout": {
             "type": "object",
@@ -26229,17 +26336,20 @@
               "startup": {
                 "type": "integer",
                 "maximum": 9007199254740991,
-                "exclusiveMinimum": 0
+                "exclusiveMinimum": 0,
+                "description": "Maximum time in milliseconds to establish and initialize the MCP server."
               },
               "catalog": {
                 "type": "integer",
                 "maximum": 9007199254740991,
-                "exclusiveMinimum": 0
+                "exclusiveMinimum": 0,
+                "description": "Maximum time in milliseconds to wait for MCP discovery requests such as tools/list and prompts/list."
               },
               "execution": {
                 "type": "integer",
                 "maximum": 9007199254740991,
-                "exclusiveMinimum": 0
+                "exclusiveMinimum": 0,
+                "description": "Maximum time in milliseconds to wait for MCP tool and prompt execution."
               }
             },
             "additionalProperties": false
@@ -26248,7 +26358,8 @@
             "$ref": "#/components/schemas/Mcp.Protocol"
           },
           "pool": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Share one connection to this server across every directory that configures it identically, instead of one per directory. Only connections that negotiate the 2026-07-28 revision are shared; an unset \"protocol\" becomes \"auto\", and \"legacy\" never shares. Defaults to false."
           }
         },
         "required": ["type", "command"],
@@ -26275,7 +26386,8 @@
             "type": "string"
           },
           "auth_server_metadata_url": {
-            "type": "string"
+            "type": "string",
+            "description": "URL of the OAuth or OpenID Connect authorization server metadata document. Set when the MCP server does not publish protected resource metadata that names its authorization server."
           }
         },
         "additionalProperties": false
@@ -26313,13 +26425,15 @@
             ]
           },
           "identity": {
-            "type": "string"
+            "type": "string",
+            "description": "ID of an entry in `identities` whose token is sent as `Authorization: Bearer <token>`, instead of the server's own OAuth."
           },
           "disabled": {
             "type": "boolean"
           },
           "codemode": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Expose this server's tools through Code Mode. Defaults to true."
           },
           "timeout": {
             "type": "object",
@@ -26327,17 +26441,20 @@
               "startup": {
                 "type": "integer",
                 "maximum": 9007199254740991,
-                "exclusiveMinimum": 0
+                "exclusiveMinimum": 0,
+                "description": "Maximum time in milliseconds to establish and initialize the MCP server."
               },
               "catalog": {
                 "type": "integer",
                 "maximum": 9007199254740991,
-                "exclusiveMinimum": 0
+                "exclusiveMinimum": 0,
+                "description": "Maximum time in milliseconds to wait for MCP discovery requests such as tools/list and prompts/list."
               },
               "execution": {
                 "type": "integer",
                 "maximum": 9007199254740991,
-                "exclusiveMinimum": 0
+                "exclusiveMinimum": 0,
+                "description": "Maximum time in milliseconds to wait for MCP tool and prompt execution."
               }
             },
             "additionalProperties": false
@@ -26346,7 +26463,8 @@
             "$ref": "#/components/schemas/Mcp.Protocol"
           },
           "pool": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Share one connection to this server across every directory that configures it identically, instead of one per directory. Only connections that negotiate the 2026-07-28 revision are shared; an unset \"protocol\" becomes \"auto\", and \"legacy\" never shares. Defaults to true."
           }
         },
         "required": ["type", "url"],
@@ -28096,10 +28214,12 @@
                   {
                     "type": "string"
                   }
-                ]
+                ],
+                "description": "Duration such as \"4 minutes\", or \"auto\" (default) for 90% of the model's cache.ttl"
               },
               "duration": {
-                "type": "string"
+                "type": "string",
+                "description": "Duration such as \"30 minutes\""
               }
             },
             "additionalProperties": false
@@ -28216,7 +28336,8 @@
             "type": "object",
             "properties": {
               "identity": {
-                "type": "string"
+                "type": "string",
+                "description": "Experimental: may change without compatibility guarantees. The configured identity whose token this provider sends, independent of integrationID."
               }
             },
             "additionalProperties": false
@@ -28315,7 +28436,8 @@
             "description": "PEM private key, usually `{file:/path/to/client.key}`"
           },
           "passphrase": {
-            "type": "string"
+            "type": "string",
+            "description": "Passphrase for an encrypted private key"
           }
         },
         "required": ["cert", "key"],
@@ -31705,7 +31827,8 @@
                 "description": "Start time in milliseconds since the Unix epoch"
               },
               "completed": {
-                "type": "number"
+                "type": "number",
+                "description": "Completion time in milliseconds since the Unix epoch"
               }
             },
             "required": ["started"],
@@ -33009,7 +33132,8 @@
             "type": "object",
             "properties": {
               "published": {
-                "type": "number"
+                "type": "number",
+                "description": "Publication time in milliseconds since the Unix epoch"
               }
             },
             "additionalProperties": false

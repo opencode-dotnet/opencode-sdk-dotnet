@@ -6,7 +6,7 @@ using OpenCode.Sdk.Internal;
 
 namespace OpenCode.Sdk.Models;
 /// <summary>
-/// Represents a config info lsp structural union.
+/// Enable built-in language servers or configure server overrides
 /// </summary>
 [JsonConverter(typeof(ConfigInfoLspJsonConverter))]
 public sealed record ConfigInfoLsp

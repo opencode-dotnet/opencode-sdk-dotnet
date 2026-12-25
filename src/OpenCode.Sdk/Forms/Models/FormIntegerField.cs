@@ -36,7 +36,7 @@ public sealed record FormIntegerField : IFormField
     public bool? Required { get; init; }
 
     /// <summary>
-    /// Gets the hidden value.
+    /// Skip the interactive authentication prompt and use the default unless an answer is supplied
     /// </summary>
     [JsonPropertyName("hidden")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

@@ -6,7 +6,7 @@ using OpenCode.Sdk.Internal;
 
 namespace OpenCode.Sdk.Models;
 /// <summary>
-/// Represents a config info websearch structural union.
+/// Web search provider selection
 /// </summary>
 [JsonConverter(typeof(ConfigInfoWebsearchJsonConverter))]
 public sealed record ConfigInfoWebsearch

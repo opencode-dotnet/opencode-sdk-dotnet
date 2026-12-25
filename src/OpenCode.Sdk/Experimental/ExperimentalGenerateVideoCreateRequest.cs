@@ -36,14 +36,14 @@ public sealed record ExperimentalGenerateVideoCreateRequest
     public GenerateImageFile? End { get; init; }
 
     /// <summary>
-    /// Gets the references value.
+    /// Images, videos or audio that guide the subject or style without pinning a frame
     /// </summary>
     [JsonPropertyName("references")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<GenerateFile>? References { get; init; }
 
     /// <summary>
-    /// Gets the duration value.
+    /// Length in seconds
     /// </summary>
     [JsonPropertyName("duration")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -64,7 +64,7 @@ public sealed record ExperimentalGenerateVideoCreateRequest
     public GenerateVideoResolution? Resolution { get; init; }
 
     /// <summary>
-    /// Gets the sound value.
+    /// Whether the video has a generated soundtrack; unset leaves the model&apos;s default
     /// </summary>
     [JsonPropertyName("sound")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

@@ -22,14 +22,14 @@ public sealed record ExperimentalGenerateImageRequest
     public required string Prompt { get; init; }
 
     /// <summary>
-    /// Gets the images value.
+    /// Edit sources or style and subject references, in order
     /// </summary>
     [JsonPropertyName("images")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<GenerateFile>? Images { get; init; }
 
     /// <summary>
-    /// Gets the n value.
+    /// Number of images to generate; defaults to 1
     /// </summary>
     [JsonPropertyName("n")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

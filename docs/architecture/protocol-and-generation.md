@@ -78,7 +78,8 @@ evidence and may contain superseded positions.
   upstream generator after the unpatched baseline run, and prepare refuses a patch whose repair
   predicate that baseline already satisfies, forcing an empty-patch retirement refresh. A
   predicate (`componentLacksKeyword`, `parameterLacksStyle`, or `componentAbsent`) is satisfied only
-  when every target carries the repair; mixed repaired and unrepaired targets refuse the patch for
+  when every target carries the repair, where a target of `componentLacksKeyword` is a component or,
+  as `Component#member`, one of its members; mixed repaired and unrepaired targets refuse the patch for
   human review, as does a missing target, except that `componentAbsent` treats an absent component
   as the defect to repair.
 - The committed receipt records the exact inputs, hashes, blob-based patch preimages,

@@ -78,7 +78,7 @@ internal static class ExtensibleEnumEmitter
     private static string StructSummary(EnumModelPlan model)
     {
         var description = model.Description ?? $"The {GeneratedDisplayName.Of(model.Name)}.";
-        return $"{description} The pinned server's values are the static properties; a value a newer server sends is kept as it arrived, and {ExtensibleEnumMemberPolicy.IsKnown} tells the two apart.";
+        return $"{UnionInterfaceEmitter.EndSentence(description)} The pinned server's values are the static properties; a value a newer server sends is kept as it arrived, and {ExtensibleEnumMemberPolicy.IsKnown} tells the two apart.";
     }
 
     private static FieldDeclarationSyntax ValueFieldDeclaration() => SyntaxFactory

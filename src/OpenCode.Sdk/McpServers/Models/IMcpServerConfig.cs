@@ -26,11 +26,8 @@ public interface IMcpServerConfig
     public bool? Disabled { get; }
 
     /// <summary>
-    /// Expose this server&apos;s tools through Code Mode. Defaults to true.
+    /// Expose this server&apos;s tools through Code Mode. Defaults to true. Every declared variant carries it; the value is null when the payload is an unrecognized variant preserved as UnknownMcpServerConfig.
     /// </summary>
-    /// <remarks>
-    /// Every declared variant carries it; an unrecognized variant preserved as UnknownMcpServerConfig returns null through this interface. An ordinary optional property may also be absent.
-    /// </remarks>
     [JsonPropertyName("codemode")]
     public bool? Codemode { get; }
 
@@ -47,7 +44,7 @@ public interface IMcpServerConfig
     public McpProtocol? Protocol { get; }
 
     /// <summary>
-    /// Gets the pool value. Every declared variant carries it; the value is null when the payload is an unrecognized variant preserved as UnknownMcpServerConfig.
+    /// Share one connection to this server across every directory that configures it identically, instead of one per directory. Only connections that negotiate the 2026-07-28 revision are shared; an unset &quot;protocol&quot; becomes &quot;auto&quot;, and &quot;legacy&quot; never shares. Defaults to false. Every declared variant carries it; the value is null when the payload is an unrecognized variant preserved as UnknownMcpServerConfig.
     /// </summary>
     [JsonPropertyName("pool")]
     public bool? Pool { get; }

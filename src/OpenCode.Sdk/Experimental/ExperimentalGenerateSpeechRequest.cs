@@ -22,35 +22,35 @@ public sealed record ExperimentalGenerateSpeechRequest
     public required string Text { get; init; }
 
     /// <summary>
-    /// Gets the voice value.
+    /// The provider&apos;s voice: a name such as alloy or eve, or an ID such as an ElevenLabs voice ID
     /// </summary>
     [JsonPropertyName("voice")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Voice { get; init; }
 
     /// <summary>
-    /// Gets the format value.
+    /// Audio format such as mp3, wav, pcm or opus; the model&apos;s default, usually mp3, when unset
     /// </summary>
     [JsonPropertyName("format")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Format { get; init; }
 
     /// <summary>
-    /// Gets the speed value.
+    /// Speaking rate, 1 for normal
     /// </summary>
     [JsonPropertyName("speed")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public double? Speed { get; init; }
 
     /// <summary>
-    /// Gets the language value.
+    /// Language to speak, such as en
     /// </summary>
     [JsonPropertyName("language")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Language { get; init; }
 
     /// <summary>
-    /// Gets the instructions value.
+    /// How to speak, for models that take instructions such as a tone
     /// </summary>
     [JsonPropertyName("instructions")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

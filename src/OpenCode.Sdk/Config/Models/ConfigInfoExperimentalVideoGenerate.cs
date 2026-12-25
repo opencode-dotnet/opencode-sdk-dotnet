@@ -6,7 +6,7 @@ using OpenCode.Sdk.Internal;
 
 namespace OpenCode.Sdk.Models;
 /// <summary>
-/// Represents a config info experimental video generate structural union.
+/// Settings for the generate_video tool, which is offered while a connected provider has a video model.
 /// </summary>
 [JsonConverter(typeof(ConfigInfoExperimentalVideoGenerateJsonConverter))]
 public sealed record ConfigInfoExperimentalVideoGenerate

@@ -84,7 +84,7 @@ internal static class UnionInterfaceEmitter
     }
 
     /// <summary>Ends text as a sentence so the note appended after it starts its own; absent or blank text stays empty.</summary>
-    private static string EndSentence(string? text)
+    internal static string EndSentence(string? text)
     {
         var trimmed = text?.TrimEnd() ?? "";
         return trimmed.Length is 0 || trimmed[^1] is '.' or '!' or '?' ? trimmed : trimmed + ".";

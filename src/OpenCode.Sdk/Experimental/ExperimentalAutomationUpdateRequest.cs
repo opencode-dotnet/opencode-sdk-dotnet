@@ -46,7 +46,7 @@ public sealed record ExperimentalAutomationUpdateRequest
     public AutomationUpdatePayloadTimeout? Timeout { get; init; }
 
     /// <summary>
-    /// Gets the state value.
+    /// Replace saved JSON state (`input.state` for code actions). Pass `null` to reset.
     /// </summary>
     [JsonPropertyName("state")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

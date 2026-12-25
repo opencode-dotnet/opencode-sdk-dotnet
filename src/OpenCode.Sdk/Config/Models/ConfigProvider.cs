@@ -67,7 +67,7 @@ public sealed record ConfigProvider
     public IReadOnlyDictionary<string, JsonElement>? Body { get; init; }
 
     /// <summary>
-    /// Gets the identity value.
+    /// ID of an entry in `identities` whose token is sent as `Authorization: Bearer &lt;token&gt;`.
     /// </summary>
     [JsonPropertyName("identity")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

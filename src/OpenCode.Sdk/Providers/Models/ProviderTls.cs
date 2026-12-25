@@ -22,7 +22,7 @@ public sealed record ProviderTls
     public required string Key { get; init; }
 
     /// <summary>
-    /// Gets the passphrase value.
+    /// Passphrase for an encrypted private key
     /// </summary>
     [JsonPropertyName("passphrase")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

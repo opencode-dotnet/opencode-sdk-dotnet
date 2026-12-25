@@ -8,17 +8,23 @@ namespace OpenCode.Sdk.Models;
 /// </summary>
 public sealed record McpLocalConfigTimeout : IMcpTimeout
 {
-    /// <inheritdoc cref="IMcpTimeout.Startup" />
+    /// <summary>
+    /// Maximum time in milliseconds to establish and initialize the MCP server.
+    /// </summary>
     [JsonPropertyName("startup")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public long? Startup { get; init; }
 
-    /// <inheritdoc cref="IMcpTimeout.Catalog" />
+    /// <summary>
+    /// Maximum time in milliseconds to wait for MCP discovery requests such as tools/list and prompts/list.
+    /// </summary>
     [JsonPropertyName("catalog")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public long? Catalog { get; init; }
 
-    /// <inheritdoc cref="IMcpTimeout.Execution" />
+    /// <summary>
+    /// Maximum time in milliseconds to wait for MCP tool and prompt execution.
+    /// </summary>
     [JsonPropertyName("execution")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public long? Execution { get; init; }
