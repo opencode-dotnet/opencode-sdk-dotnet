@@ -159,7 +159,7 @@ public sealed class SessionConversationTests
         scenario.SessionCalls.Running = true;
         await scenario.FollowAsync(Failed());
         await Assert.That(scenario.Conversation.Running).IsFalse();
-        await Assert.That(scenario.Conversation.LastError).IsEqualTo("The turn failed: provider.free-limit: limit reached");
+        await Assert.That(scenario.Conversation.Lines.Single().Text).IsEqualTo(ErrorMessage);
     }
 
     [Test]

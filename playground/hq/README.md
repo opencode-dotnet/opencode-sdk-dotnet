@@ -6,7 +6,8 @@ request's `Save`), Deny and Allow always with Allow once in the menu beside it; 
 text questions (radio options and custom text) and multiselect questions (checkboxes); other field
 kinds direct you to opencode. A session's page shows
 its conversation with rendered Markdown, streamed answer, prompt box, asks and changed files; New session picks a directory.
-While a turn runs, Stop interrupts it with resumption enabled, as in upstream's app.
+While a turn runs, Stop interrupts it with resumption enabled, as in upstream's app. A failed turn keeps its
+reason in the conversation. While the server waits to try again, the page says why and which attempt comes next.
 There is no login, database or settings UI.
 
 The board can rename, archive and delete a session; the session page can rename and delete it.

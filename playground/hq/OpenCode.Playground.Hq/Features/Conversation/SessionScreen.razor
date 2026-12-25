@@ -56,6 +56,10 @@
                 {
                     <CompactionRow @key="marker.Id" Marker="marker" Text="@line.Text" />
                 }
+                else if (line.FailureId is not null)
+                {
+                    <p class="turn-error"><span class="sr">Error: </span>@line.Text</p>
+                }
                 else if (line.Author == "you")
                 {
                     <div class="turn you @(line.Pending ? "pending" : null)">
@@ -74,7 +78,11 @@
         </div>
         @if (Conversation.ShowWorking)
         {
-            <p class="status running"><span class="mark running"></span>Working</p>
+            <p class="status running"><span class="mark running"></span>@(Conversation.Retry is { } retry ? $"Attempt {retry.Attempt} - retrying" : "Working")</p>
+            @if (Conversation.Retry is { Reason: var reason })
+            {
+                <p class="meta">@reason</p>
+            }
         }
         @if (Conversation.CompactionQueued)
         {
