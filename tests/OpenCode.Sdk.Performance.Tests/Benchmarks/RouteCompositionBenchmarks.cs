@@ -40,7 +40,7 @@ public class RouteCompositionBenchmarks : IDisposable
         UserAgentPolicy.Resolve());
 
     private PipelineExchange? _exchange;
-    private OperationRequest? _operation;
+    private OperationRequest _operation;
     private PipelineMessage? _message;
 
     [GlobalSetup]
@@ -67,7 +67,7 @@ public class RouteCompositionBenchmarks : IDisposable
     [Benchmark]
     public Uri PathRouteRequestConstruction()
     {
-        using var message = _exchange!.CreateMessage(_operation!, bufferBody: true, perCallNetworkTimeout: null, CancellationToken.None);
+        using var message = _exchange!.CreateMessage(_operation, bufferBody: true, perCallNetworkTimeout: null, CancellationToken.None);
 
         return message.Request.RequestUri!;
     }

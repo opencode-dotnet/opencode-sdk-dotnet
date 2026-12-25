@@ -23,7 +23,7 @@ namespace OpenCode.Sdk.Internal;
 /// </summary>
 internal sealed class RequestDecorationPolicy : PipelinePolicy
 {
-    private readonly AuthenticationHeaderValue? _authorization;
+    private readonly string? _authorization;
     private readonly string? _escapedDirectory;
     private readonly string _userAgent;
     private readonly IReadOnlyDictionary<string, string>? _headers;
@@ -34,7 +34,7 @@ internal sealed class RequestDecorationPolicy : PipelinePolicy
     {
         ArgumentNullException.ThrowIfNull(userAgent);
 
-        _authorization = authorization;
+        _authorization = authorization?.ToString();
         _userAgent = userAgent.ToString();
         _headers = headers is { Count: > 0 } ? headers : null;
         _mediaReferences = mediaReferences;
@@ -98,7 +98,7 @@ internal sealed class RequestDecorationPolicy : PipelinePolicy
         ApplyHeaders(request, _headers);
         if (_authorization is not null)
         {
-            request.Headers.Authorization = _authorization;
+            _ = request.Headers.TryAddWithoutValidation("Authorization", _authorization);
         }
 
         var escapedDirectory = perCall?.Location?.Directory is { } directory

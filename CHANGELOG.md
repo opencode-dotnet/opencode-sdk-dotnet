@@ -42,8 +42,8 @@ Nightly builds of `master` are on
   that .NET does not allow now fail with an `InvalidOperationException`: awaiting the same result twice, which
   worked by accident, and beginning the next move without reading a result that you had to wait for, which lost
   that event without a word.
-- An ordinary call allocates less, because the SDK no longer puts an `HttpClient` around its own connection: about
-  600 bytes less on .NET Framework, 150 on .NET 10 and 80 on .NET 11. Traces, events and metrics of
+- An ordinary call allocates less: about 690 bytes less on .NET Framework, 270 on .NET 10 and 200 on .NET 11. Most
+  of it comes from the `HttpClient` that the SDK no longer puts around its own connection. Traces, events and metrics of
   `System.Net.Http` stay as they were, and a handler of your own still sits behind an `HttpClient`.
 - On .NET Framework, a prompt with a large picture or a long text no longer allocates memory for its length. A
   picture of 1 MB allocated 16 MB for each prompt; now the prompt allocates 7 KB, like a short one.

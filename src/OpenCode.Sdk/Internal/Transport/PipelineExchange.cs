@@ -29,7 +29,7 @@ internal sealed class PipelineExchange(ConnectionSnapshot connection,
     internal ArrayPool<byte> BodyPool { get; init; } = ResponseBufferingPolicy.DefaultPool;
 #endif
 
-    public PipelineMessage CreateMessage(OperationRequest operation, bool bufferBody, TimeSpan? perCallNetworkTimeout,
+    public PipelineMessage CreateMessage(in OperationRequest operation, bool bufferBody, TimeSpan? perCallNetworkTimeout,
         CancellationToken cancellationToken)
     {
         var request = new HttpRequestMessage(operation.Method, new Uri(connection.EndpointBase + operation.Route, UriKind.Absolute));
