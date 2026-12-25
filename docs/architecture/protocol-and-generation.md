@@ -312,8 +312,9 @@ reported upstream rather than repaired from private implementation knowledge (AD
 - Optional collections remain nullable. Generated collection properties expose shallow
   `IReadOnlyList<T>` or `IReadOnlyDictionary<string, T>` references without defensive copies,
   read-only wrappers, empty normalization, or recursive child validation. Callers retain ownership
-  of supplied collections (ADR-0004, ADR-0014). The open-model `AdditionalProperties` view above is
-  the one exception: it copies on init and answers an empty view for an absent bag.
+  of supplied collections (ADR-0004, ADR-0014). Two exceptions stand above: an open
+  JSON object that the SDK returns, and the open-model `AdditionalProperties` view, which copies on init and
+  answers an empty view for an absent bag.
 - A model with a secret member overrides `ToString()` and prints that member as `[REDACTED]` (empty
   when absent), every other member in the compiler's own shape. The floor is upstream's HTTP
   recorder field list with its matching rule; reasoned `redactedMembers` rows add or lift a mask;

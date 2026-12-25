@@ -87,14 +87,18 @@ Nothing here has a date. Additive work waits in milestone
   connection survives an intermediary, are settled only by this repository's own live tests.
   Upstream has no production caller that passes `after`, so this SDK is the path's first consumer.
 - **OpenAPI projection fidelity** — the pinned document loses detail upstream's implementation
-  carries. Confirmed losses are reported upstream
-  ([anomalyco/opencode#44911](https://github.com/anomalyco/opencode/issues/44911); the restoring
-  [PR #45182](https://github.com/anomalyco/opencode/pull/45182) closed unmerged on 2026-09-26);
-  further candidates are parked for filing at the maintainer's choosing
-  (a draft item on the [project board](https://github.com/orgs/opencode-dotnet/projects/1)) — a missing security-scheme declaration, an undeclared header
-  value, a numeric range and a file path both invisible behind bare strings, a WebSocket close code
-  overloaded across two causes, and two declared arms the handler cannot produce. Findings stay
-  diagnostic and never feed generation or curation (ADR-0013).
+  carries. Three losses are reported and repaired here by the patches in `spec/patches/`: the style
+  of the `location` query parameter
+  ([anomalyco/opencode#60960](https://github.com/anomalyco/opencode/issues/60960)), media files in
+  messages ([#64246](https://github.com/anomalyco/opencode/issues/64246)) and descriptions of
+  optional members ([#51174](https://github.com/anomalyco/opencode/issues/51174)). Four more are
+  parked for filing at the maintainer's choosing
+  (a draft item on the [project board](https://github.com/orgs/opencode-dotnet/projects/1)): the
+  document declares no security scheme, the file path of three routes (`fs.read` among them) is a
+  bare `*` without a parameter, the socket of a persistent terminal closes with 4404 both for a
+  missing terminal and for an unavailable daemon, and its connect route declares a 404 and a 503
+  that the handler cannot produce. Findings stay diagnostic and never feed generation or curation
+  (ADR-0013).
 - **Release notes** — each release's notes are its CHANGELOG section; whether that flow needs more
   than a copy into the GitHub Release is open.
 - **The generator's remaining binding-locality extractions** — parked until a generator change
