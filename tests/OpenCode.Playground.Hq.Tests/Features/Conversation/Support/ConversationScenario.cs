@@ -100,6 +100,8 @@ internal sealed class ConversationScenario : OpenCodeClient
             Item = new SessionInboxItemUser { Payload = new() { Text = "prompt" }, Delivery = SessionInboxDelivery.Queue },
         },
     };
+    public static SessionInboxCompaction WaitingCompaction(string id) =>
+        new() { Id = id, SessionId = SessionId, Time = new() { Created = 1 }, Payload = new Dictionary<string, JsonElement>(StringComparer.Ordinal), Delivery = SessionInboxDelivery.Steer };
     public static SessionExecutionStarted Started(string sessionId = SessionId) => new()
     {
         Id = "started",
@@ -304,17 +306,21 @@ internal sealed class ConversationScenario : OpenCodeClient
             return FailSwitch ? Task.FromException<SessionSwitchAgentResponse>(new OpenCodeTransportException("offline"))
                 : Task.FromResult(new SessionSwitchAgentResponse { Status = 204 });
         }
-        public override Task<SessionCompactResponse> CompactAsync(SessionCompactRequest? request = null,
+        public TaskCompletionSource? CompactRelease { get; set; }
+        public IReadOnlyList<ISessionInboxInfo> Inbox { get; set; } = [];
+        public override Task<SessionInboxListResponse> ListInboxAsync(OpenCodeRequestOptions? requestOptions = null, CancellationToken cancellationToken = default) =>
+            Task.FromResult(new SessionInboxListResponse { Status = 200, Inbox = Inbox });
+        public override async Task<SessionCompactResponse> CompactAsync(SessionCompactRequest? request = null,
             OpenCodeRequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
         {
             Compact = request;
             Trace.Add("compact");
-            return ToolFailure is { } failure ? Task.FromException<SessionCompactResponse>(failure)
-                : Task.FromResult(new SessionCompactResponse
-                {
-                    Status = 200,
-                    Compact = new() { Id = request?.Id.Value ?? "msg_compact", SessionId = SessionId, Time = new() { Created = 1 }, Payload = new Dictionary<string, JsonElement>(StringComparer.Ordinal), Delivery = SessionInboxDelivery.Steer },
-                });
+            await (CompactRelease?.Task.WaitAsync(cancellationToken) ?? Task.CompletedTask);
+            return ToolFailure is { } failure ? throw failure : new SessionCompactResponse
+            {
+                Status = 200,
+                Compact = Inbox.OfType<SessionInboxCompaction>().FirstOrDefault() ?? WaitingCompaction(request?.Id.Value ?? "msg_compact"),
+            };
         }
 
         public ICollection<string> Trace { get; set; } = [];

@@ -109,7 +109,7 @@ public sealed partial class SessionScreen : IDisposable
         }
     }
 
-    private Task CompactAsync() => Conversation.CompactAsync(Conversation.Model, _lifetime.Token);
+    private Task CompactAsync() => Conversation.CompactAsync(Conversation.Model);
     private Task StopAsync() => Conversation.StopAsync(_lifetime.Token);
     private void OnDeleted() => Navigation.NavigateTo("/");
 }
