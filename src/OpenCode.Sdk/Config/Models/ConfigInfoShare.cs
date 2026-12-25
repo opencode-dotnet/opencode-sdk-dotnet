@@ -5,7 +5,7 @@ using OpenCode.Sdk.Internal;
 
 namespace OpenCode.Sdk.Models;
 /// <summary>
-/// The config info share. The pinned server&apos;s values are the static properties; a value a newer server sends is kept as it arrived, and IsKnown tells the two apart.
+/// Control whether sessions may be shared manually, automatically, or not at all. The pinned server&apos;s values are the static properties; a value a newer server sends is kept as it arrived, and IsKnown tells the two apart.
 /// </summary>
 [JsonConverter(typeof(ConfigInfoShareJsonConverter))]
 public readonly struct ConfigInfoShare : IEquatable<ConfigInfoShare>

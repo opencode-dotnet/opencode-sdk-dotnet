@@ -34,14 +34,14 @@ public sealed record ConfigIdentityOidc : IConfigInfoIdentities
     public required string ClientId { get; init; }
 
     /// <summary>
-    /// Gets the client secret value.
+    /// Client secret, for identity providers that require one. A public client with PKCE is preferred.
     /// </summary>
     [JsonPropertyName("client_secret")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? ClientSecret { get; init; }
 
     /// <summary>
-    /// Gets the scope value.
+    /// Scope to request. Defaults to &quot;openid&quot;. Include offline_access (or the provider&apos;s equivalent) to renew tokens without signing in again.
     /// </summary>
     [JsonPropertyName("scope")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -55,14 +55,14 @@ public sealed record ConfigIdentityOidc : IConfigInfoIdentities
     public ConfigIdentityToken? Token { get; init; }
 
     /// <summary>
-    /// Gets the callback port value.
+    /// Port for the sign-in callback on 127.0.0.1, for identity providers that register a fixed redirect.
     /// </summary>
     [JsonPropertyName("callback_port")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public long? CallbackPort { get; init; }
 
     /// <summary>
-    /// Gets the redirect uri value.
+    /// Redirect URI registered with the identity provider. Defaults to http://127.0.0.1:&lt;port&gt;/callback.
     /// </summary>
     [JsonPropertyName("redirect_uri")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

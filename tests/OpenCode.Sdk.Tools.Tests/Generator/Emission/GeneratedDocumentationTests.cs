@@ -108,6 +108,15 @@ public sealed class GeneratedDocumentationTests
         }
     }
 
+    [Test]
+    [ParallelLimiter<RoslynCompilationSlots>]
+    public async Task Summaries_Should_End_Upstreams_Sentence_Before_The_Sdks_Note()
+    {
+        var summaries = await LoadSummariesAsync();
+
+        await Assert.That(summaries.Where(static pair => Matches(pair.Value, @"[^.!?] (?:The pinned server's values are|Every declared variant carries)"))).IsEmpty();
+    }
+
     private static bool Matches(string text, string pattern, bool ignoreCase = true) =>
         Regex.IsMatch(text, pattern, RegexOptions.CultureInvariant | (ignoreCase ? RegexOptions.IgnoreCase : RegexOptions.None), Regex.InfiniteMatchTimeout);
 

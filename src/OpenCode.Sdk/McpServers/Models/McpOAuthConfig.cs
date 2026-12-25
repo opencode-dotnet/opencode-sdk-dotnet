@@ -45,7 +45,7 @@ public sealed record McpOAuthConfig
     public string? RedirectUri { get; init; }
 
     /// <summary>
-    /// Gets the auth server metadata url value.
+    /// URL of the OAuth or OpenID Connect authorization server metadata document. Set when the MCP server does not publish protected resource metadata that names its authorization server.
     /// </summary>
     [JsonPropertyName("auth_server_metadata_url")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

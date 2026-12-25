@@ -22,7 +22,7 @@ public sealed record McpLocalConfig : IMcpServerConfig
     public required IReadOnlyList<string> Command { get; init; }
 
     /// <summary>
-    /// Gets the cwd value.
+    /// Working directory for the MCP server process. Relative paths resolve from the workspace directory.
     /// </summary>
     [JsonPropertyName("cwd")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -42,7 +42,9 @@ public sealed record McpLocalConfig : IMcpServerConfig
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? Disabled { get; init; }
 
-    /// <inheritdoc cref="IMcpServerConfig.Codemode" />
+    /// <summary>
+    /// Expose this server&apos;s tools through Code Mode. Defaults to true.
+    /// </summary>
     [JsonPropertyName("codemode")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? Codemode { get; init; }
@@ -62,7 +64,7 @@ public sealed record McpLocalConfig : IMcpServerConfig
     public McpProtocol? Protocol { get; init; }
 
     /// <summary>
-    /// Gets the pool value.
+    /// Share one connection to this server across every directory that configures it identically, instead of one per directory. Only connections that negotiate the 2026-07-28 revision are shared; an unset &quot;protocol&quot; becomes &quot;auto&quot;, and &quot;legacy&quot; never shares. Defaults to false.
     /// </summary>
     [JsonPropertyName("pool")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

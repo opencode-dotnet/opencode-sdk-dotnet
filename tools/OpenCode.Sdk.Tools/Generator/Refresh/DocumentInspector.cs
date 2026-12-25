@@ -73,13 +73,15 @@ internal static class DocumentInspector
         ArgumentException.ThrowIfNullOrWhiteSpace(component);
         ArgumentException.ThrowIfNullOrWhiteSpace(keyword);
 
+        var target = component.Split('#');
         using var document = Parse(documentBytes);
         if (!document.RootElement.TryGetProperty("components", out var components)
             || components.ValueKind is not JsonValueKind.Object
             || !components.TryGetProperty("schemas", out var schemas)
             || schemas.ValueKind is not JsonValueKind.Object
-            || !schemas.TryGetProperty(component, out var schema)
-            || schema.ValueKind is not JsonValueKind.Object)
+            || !schemas.TryGetProperty(target[0], out var schema)
+            || schema.ValueKind is not JsonValueKind.Object
+            || (target.Length > 1 && (!schema.TryGetProperty("properties", out var members) || !members.TryGetProperty(target[1], out schema))))
         {
             return KeywordPresence.ComponentMissing;
         }

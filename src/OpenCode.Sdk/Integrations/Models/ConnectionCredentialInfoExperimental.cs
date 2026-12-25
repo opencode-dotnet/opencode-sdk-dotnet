@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record ConnectionCredentialInfoExperimental
 {
     /// <summary>
-    /// Gets the identity value.
+    /// Experimental: may change without compatibility guarantees. The identity this sign-in belongs to, shared by every provider and MCP server that uses it, so removing it signs all of them out.
     /// </summary>
     [JsonPropertyName("identity")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

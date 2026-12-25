@@ -22,21 +22,21 @@ public sealed record ExperimentalGenerateTranscriptionRequest
     public required GenerateFile Audio { get; init; }
 
     /// <summary>
-    /// Gets the images value.
+    /// Images that provide visual context for the transcript, in order. Fails on models without image input
     /// </summary>
     [JsonPropertyName("images")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<GenerateImageFile>? Images { get; init; }
 
     /// <summary>
-    /// Gets the language value.
+    /// Language spoken in the audio, such as en; unset lets the model detect it
     /// </summary>
     [JsonPropertyName("language")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Language { get; init; }
 
     /// <summary>
-    /// Gets the prompt value.
+    /// Context that guides the transcript, such as names and terms it contains
     /// </summary>
     [JsonPropertyName("prompt")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

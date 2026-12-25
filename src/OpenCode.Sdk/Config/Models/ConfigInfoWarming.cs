@@ -6,7 +6,7 @@ using OpenCode.Sdk.Internal;
 
 namespace OpenCode.Sdk.Models;
 /// <summary>
-/// Represents a config info warming structural union.
+/// Keep recently active sessions warm with transient model requests (default: false)
 /// </summary>
 [JsonConverter(typeof(ConfigInfoWarmingJsonConverter))]
 public sealed record ConfigInfoWarming

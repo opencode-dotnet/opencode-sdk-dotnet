@@ -17,28 +17,28 @@ public sealed record GenerateTranscriptionResult
     public required string Text { get; init; }
 
     /// <summary>
-    /// Gets the language value.
+    /// Language as the provider detected or echoed it, lowercased but not normalized (en, english)
     /// </summary>
     [JsonPropertyName("language")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Language { get; init; }
 
     /// <summary>
-    /// Gets the duration value.
+    /// Length of the audio in seconds
     /// </summary>
     [JsonPropertyName("duration")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public double? Duration { get; init; }
 
     /// <summary>
-    /// Gets the segments value.
+    /// Timed stretches of the transcript, when the model returns them
     /// </summary>
     [JsonPropertyName("segments")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<GenerateTranscriptionTiming>? Segments { get; init; }
 
     /// <summary>
-    /// Gets the words value.
+    /// Timed words of the transcript, when the model returns them
     /// </summary>
     [JsonPropertyName("words")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

@@ -93,7 +93,7 @@ Nothing here has a date. Additive work waits in milestone
   ([anomalyco/opencode#44911](https://github.com/anomalyco/opencode/issues/44911); the restoring
   [PR #45182](https://github.com/anomalyco/opencode/pull/45182) closed unmerged on 2026-09-26);
   further candidates are parked for filing at the maintainer's choosing
-  (a draft item on the [project board](https://github.com/orgs/opencode-dotnet/projects/1)) — a missing security-scheme declaration, 25 lost `Config.Info` descriptions, an undeclared header
+  (a draft item on the [project board](https://github.com/orgs/opencode-dotnet/projects/1)) — a missing security-scheme declaration, an undeclared header
   value, a numeric range and a file path both invisible behind bare strings, a WebSocket close code
   overloaded across two causes, and two declared arms the handler cannot produce. Findings stay
   diagnostic and never feed generation or curation (ADR-0013).

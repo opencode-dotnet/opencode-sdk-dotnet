@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record ProviderInfoExperimental
 {
     /// <summary>
-    /// Gets the identity value.
+    /// Experimental: may change without compatibility guarantees. The configured identity whose token this provider sends, independent of integrationID.
     /// </summary>
     [JsonPropertyName("identity")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

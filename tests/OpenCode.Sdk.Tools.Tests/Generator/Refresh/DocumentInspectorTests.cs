@@ -60,6 +60,23 @@ public sealed class DocumentInspectorTests
     }
 
     [Test]
+    [Arguments("Widget#told", nameof(KeywordPresence.Carries))]
+    [Arguments("Widget#untold", nameof(KeywordPresence.Lacks))]
+    [Arguments("Widget#absent", nameof(KeywordPresence.ComponentMissing))]
+    [Arguments("Bare#told", nameof(KeywordPresence.ComponentMissing))]
+    public async Task CheckComponentKeyword_Should_Look_At_One_Member(string component, string expected)
+    {
+        var document = RefreshScenarioData.DocumentBytes(spec => spec
+            .WithOperation("v2.alpha.get", path: "/api/alpha")
+            .WithSchema("Bare", schema => schema.Type("string"))
+            .WithObject("Widget", schema => schema
+                .Property("told", property => property.Type("string").Description("The text."))
+                .Property("untold", property => property.Type("string"))));
+
+        await Assert.That(DocumentInspector.CheckComponentKeyword(document, component, "description").ToString()).IsEqualTo(expected);
+    }
+
+    [Test]
     public async Task CheckParameterStyle_Should_Answer_All_Three_Ways()
     {
         var document = RefreshScenarioData.DocumentBytes(spec => spec

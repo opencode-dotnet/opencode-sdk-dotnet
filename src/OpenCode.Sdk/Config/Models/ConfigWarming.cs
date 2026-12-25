@@ -9,14 +9,14 @@ namespace OpenCode.Sdk.Models;
 public sealed record ConfigWarming
 {
     /// <summary>
-    /// Gets the prompt value.
+    /// Prompt sent for keep-alive requests
     /// </summary>
     [JsonPropertyName("prompt")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Prompt { get; init; }
 
     /// <summary>
-    /// Idle time between keep-alive requests, as a duration string, or <c>auto</c> (the default) for 90% of the model&apos;s <c>cache.ttl</c>, or 4 minutes when it has none.
+    /// Gets the interval value.
     /// </summary>
     [JsonPropertyName("interval")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

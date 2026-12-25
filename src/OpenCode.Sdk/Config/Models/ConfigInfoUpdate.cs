@@ -5,7 +5,7 @@ using OpenCode.Sdk.Internal;
 
 namespace OpenCode.Sdk.Models;
 /// <summary>
-/// The config info update. The pinned server&apos;s values are the static properties; a value a newer server sends is kept as it arrived, and IsKnown tells the two apart.
+/// Disable updates, notify when one is available, or install updates automatically. The pinned server&apos;s values are the static properties; a value a newer server sends is kept as it arrived, and IsKnown tells the two apart.
 /// </summary>
 [JsonConverter(typeof(ConfigInfoUpdateJsonConverter))]
 public readonly struct ConfigInfoUpdate : IEquatable<ConfigInfoUpdate>

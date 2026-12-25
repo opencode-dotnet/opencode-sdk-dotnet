@@ -9,14 +9,14 @@ namespace OpenCode.Sdk.Models;
 public sealed record ConfigInfo
 {
     /// <summary>
-    /// Gets the schema value.
+    /// JSON schema reference for configuration validation
     /// </summary>
     [JsonPropertyName("$schema")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Schema { get; init; }
 
     /// <summary>
-    /// Gets the shell value.
+    /// Default shell to use for terminal and shell tool execution
     /// </summary>
     [JsonPropertyName("shell")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -30,7 +30,7 @@ public sealed record ConfigInfo
     public ConfigModelSelection? Model { get; init; }
 
     /// <summary>
-    /// Gets the default agent value.
+    /// Default primary agent to use when no session agent is selected
     /// </summary>
     [JsonPropertyName("default_agent")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -58,21 +58,21 @@ public sealed record ConfigInfo
     public ConfigInfoEnterprise? Enterprise { get; init; }
 
     /// <summary>
-    /// Gets the username value.
+    /// Username displayed in conversations and used for telemetry identity
     /// </summary>
     [JsonPropertyName("username")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Username { get; init; }
 
     /// <summary>
-    /// Gets the timezone value.
+    /// IANA time zone for schedules, e.g. America/Los_Angeles. Defaults to the server&apos;s local zone
     /// </summary>
     [JsonPropertyName("timezone")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Timezone { get; init; }
 
     /// <summary>
-    /// Gets the automations value.
+    /// Run prompts, shell commands or Code Mode actions on a timer, on a cron schedule, or on push events from connected MCP servers. Defaults to true; set false to disable.
     /// </summary>
     [JsonPropertyName("automations")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -86,21 +86,21 @@ public sealed record ConfigInfo
     public IReadOnlyList<PermissionRule>? Permissions { get; init; }
 
     /// <summary>
-    /// Gets the policies value.
+    /// Ordered policies controlling access to providers, tools, and integrations
     /// </summary>
     [JsonPropertyName("policies")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<ConfigInfoPolicies>? Policies { get; init; }
 
     /// <summary>
-    /// Gets the agents value.
+    /// Named built-in agent overrides and custom agent definitions
     /// </summary>
     [JsonPropertyName("agents")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyDictionary<string, ConfigAgent>? Agents { get; init; }
 
     /// <summary>
-    /// Gets the snapshots value.
+    /// Enable snapshots used for undo and revert behavior
     /// </summary>
     [JsonPropertyName("snapshots")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -156,28 +156,28 @@ public sealed record ConfigInfo
     public ConfigInfoCompaction? Compaction { get; init; }
 
     /// <summary>
-    /// Gets the skills value.
+    /// Additional paths or URLs to discover skills from
     /// </summary>
     [JsonPropertyName("skills")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<string>? Skills { get; init; }
 
     /// <summary>
-    /// Gets the commands value.
+    /// Named slash command definitions
     /// </summary>
     [JsonPropertyName("commands")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyDictionary<string, ConfigCommand>? Commands { get; init; }
 
     /// <summary>
-    /// Gets the instructions value.
+    /// Additional paths or URLs supplying ambient instructions
     /// </summary>
     [JsonPropertyName("instructions")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<string>? Instructions { get; init; }
 
     /// <summary>
-    /// Gets the references value.
+    /// Named local directories or Git repositories available as external context
     /// </summary>
     [JsonPropertyName("references")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -191,7 +191,7 @@ public sealed record ConfigInfo
     public ConfigInfoWebsearch? Websearch { get; init; }
 
     /// <summary>
-    /// Gets the plugins value.
+    /// Ordered plugin enablement directives and external package declarations
     /// </summary>
     [JsonPropertyName("plugins")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -219,7 +219,7 @@ public sealed record ConfigInfo
     public IReadOnlyDictionary<string, ConfigProvider>? Providers { get; init; }
 
     /// <summary>
-    /// Gets the identities value.
+    /// Named ways to get a token from a company identity provider, which providers and remote MCP servers name in `identity`.
     /// </summary>
     [JsonPropertyName("identities")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

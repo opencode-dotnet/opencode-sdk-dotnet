@@ -4,7 +4,7 @@ using System.Text.Json.Serialization;
 
 namespace OpenCode.Sdk.Models;
 /// <summary>
-/// Represents a config info enterprise value.
+/// Enterprise sharing service configuration
 /// </summary>
 public sealed record ConfigInfoEnterprise
 {

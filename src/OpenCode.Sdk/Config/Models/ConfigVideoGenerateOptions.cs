@@ -16,7 +16,7 @@ public sealed record ConfigVideoGenerateOptions
     public ConfigModelSelection? Model { get; init; }
 
     /// <summary>
-    /// Gets the duration value.
+    /// Default video length in seconds when the generate_video tool uses the configured model and the agent doesn&apos;t set one. Other models keep their own default.
     /// </summary>
     [JsonPropertyName("duration")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

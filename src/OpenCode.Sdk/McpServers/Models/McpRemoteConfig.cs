@@ -36,7 +36,7 @@ public sealed record McpRemoteConfig : IMcpServerConfig
     public McpRemoteConfigOAuth? OAuth { get; init; }
 
     /// <summary>
-    /// Gets the identity value.
+    /// ID of an entry in `identities` whose token is sent as `Authorization: Bearer &lt;token&gt;`, instead of the server&apos;s own OAuth.
     /// </summary>
     [JsonPropertyName("identity")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -49,7 +49,9 @@ public sealed record McpRemoteConfig : IMcpServerConfig
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? Disabled { get; init; }
 
-    /// <inheritdoc cref="IMcpServerConfig.Codemode" />
+    /// <summary>
+    /// Expose this server&apos;s tools through Code Mode. Defaults to true.
+    /// </summary>
     [JsonPropertyName("codemode")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? Codemode { get; init; }
@@ -69,7 +71,7 @@ public sealed record McpRemoteConfig : IMcpServerConfig
     public McpProtocol? Protocol { get; init; }
 
     /// <summary>
-    /// Gets the pool value.
+    /// Share one connection to this server across every directory that configures it identically, instead of one per directory. Only connections that negotiate the 2026-07-28 revision are shared; an unset &quot;protocol&quot; becomes &quot;auto&quot;, and &quot;legacy&quot; never shares. Defaults to true.
     /// </summary>
     [JsonPropertyName("pool")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

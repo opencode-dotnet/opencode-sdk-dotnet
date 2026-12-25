@@ -9,14 +9,14 @@ namespace OpenCode.Sdk.Models;
 public sealed record ProviderCacheWarmingSettings
 {
     /// <summary>
-    /// Gets the interval value.
+    /// Duration such as &quot;4 minutes&quot;, or &quot;auto&quot; (default) for 90% of the model&apos;s cache.ttl
     /// </summary>
     [JsonPropertyName("interval")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public ConfigWarmingInterval? Interval { get; init; }
 
     /// <summary>
-    /// Gets the duration value.
+    /// Duration such as &quot;30 minutes&quot;
     /// </summary>
     [JsonPropertyName("duration")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
