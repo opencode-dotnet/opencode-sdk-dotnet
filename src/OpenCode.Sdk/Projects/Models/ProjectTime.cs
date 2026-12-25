@@ -21,7 +21,7 @@ public sealed record ProjectTime
     public required long Updated { get; init; }
 
     /// <summary>
-    /// Gets the active value.
+    /// When the project was last used, in milliseconds since the Unix epoch. Using it does not change <c>Updated</c>.
     /// </summary>
     [JsonPropertyName("active")]
     public required long Active { get; init; }

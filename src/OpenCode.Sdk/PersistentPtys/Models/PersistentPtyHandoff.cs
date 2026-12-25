@@ -29,7 +29,7 @@ public sealed record PersistentPtyHandoff
     public required string Ticket { get; init; }
 
     /// <summary>
-    /// Gets the expires at value.
+    /// When the ticket expires, in milliseconds since the Unix epoch.
     /// </summary>
     [JsonPropertyName("expiresAt")]
     [JsonNumberHandling(JsonNumberHandling.AllowNamedFloatingPointLiterals)]

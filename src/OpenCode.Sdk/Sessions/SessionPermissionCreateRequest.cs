@@ -30,7 +30,7 @@ public sealed record SessionPermissionCreateRequest
     public required IReadOnlyList<string> Resources { get; init; }
 
     /// <summary>
-    /// Gets the save value.
+    /// What the project allows from then on when the user answers &quot;always&quot;. Unset or empty saves nothing.
     /// </summary>
     [JsonPropertyName("save")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

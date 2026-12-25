@@ -28,7 +28,7 @@ public sealed record SkillInfo
     public string? Description { get; init; }
 
     /// <summary>
-    /// Gets the autoinvoke value.
+    /// False when the agent does not learn of the skill, so that only a person can use it. It does not learn of a skill without a <c>Description</c> either.
     /// </summary>
     [JsonPropertyName("autoinvoke")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

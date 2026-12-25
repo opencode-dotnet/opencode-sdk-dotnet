@@ -15,7 +15,7 @@ public sealed record SessionMessageToolStateStreaming : ISessionMessageToolState
     public string Status => "streaming";
 
     /// <summary>
-    /// Gets the input value.
+    /// The arguments of the call as JSON text. Empty until the model has written all of them; <c>session.tool.input.delta</c> events carry the parts.
     /// </summary>
     [JsonPropertyName("input")]
     public required string Input { get; init; }

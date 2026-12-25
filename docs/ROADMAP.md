@@ -21,8 +21,7 @@ for the internal backlog (`engineering/workflow.md`, Findings).
 
 ## Now
 
-No release work is in progress. In work: descriptions for members that the pinned document leaves without
-one ([#478](https://github.com/opencode-dotnet/opencode-sdk-dotnet/issues/478)).
+No release work and no larger change is in progress.
 
 ## Next
 

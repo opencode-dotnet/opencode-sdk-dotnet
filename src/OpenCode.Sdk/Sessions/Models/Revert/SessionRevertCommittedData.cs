@@ -15,7 +15,7 @@ public sealed record SessionRevertCommittedData
     public required string SessionId { get; init; }
 
     /// <summary>
-    /// Gets the to value.
+    /// The message that the revert went back to. This message is deleted too, with all that followed it.
     /// </summary>
     [JsonPropertyName("to")]
     public required string To { get; init; }

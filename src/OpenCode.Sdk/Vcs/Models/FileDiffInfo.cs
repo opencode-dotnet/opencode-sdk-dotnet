@@ -15,7 +15,7 @@ public sealed record FileDiffInfo
     public required string File { get; init; }
 
     /// <summary>
-    /// Gets the patch value.
+    /// The changes in unified diff format. Empty for a binary file.
     /// </summary>
     [JsonPropertyName("patch")]
     public required string Patch { get; init; }

@@ -9,13 +9,13 @@ namespace OpenCode.Sdk.Models;
 public sealed record PersistentPtyInfoOutput
 {
     /// <summary>
-    /// Gets the head value.
+    /// Position in the output of the oldest byte that the server still has. It grows when old output is dropped.
     /// </summary>
     [JsonPropertyName("head")]
     public required long Head { get; init; }
 
     /// <summary>
-    /// Gets the tail value.
+    /// Position in the output after the newest byte. A connection can resume from here.
     /// </summary>
     [JsonPropertyName("tail")]
     public required long Tail { get; init; }

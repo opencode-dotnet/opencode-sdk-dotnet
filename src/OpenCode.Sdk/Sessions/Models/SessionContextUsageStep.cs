@@ -22,13 +22,13 @@ public sealed record SessionContextUsageStep
     public required string MessageId { get; init; }
 
     /// <summary>
-    /// Gets the prompt value.
+    /// All input tokens of the answer, with those from the cache.
     /// </summary>
     [JsonPropertyName("prompt")]
     public required long Prompt { get; init; }
 
     /// <summary>
-    /// Gets the input value.
+    /// Input tokens that the provider neither read from its cache nor wrote to it.
     /// </summary>
     [JsonPropertyName("input")]
     public required long Input { get; init; }
@@ -58,13 +58,13 @@ public sealed record SessionContextUsageStep
     public required long CacheWrite { get; init; }
 
     /// <summary>
-    /// Gets the delta value.
+    /// Change of <c>Prompt</c> from the answer before, and negative when the context became smaller. The first answer, and the first after a change of model, has its whole <c>Prompt</c> here.
     /// </summary>
     [JsonPropertyName("delta")]
     public required long Delta { get; init; }
 
     /// <summary>
-    /// Gets the primary value.
+    /// The bucket that grew most since the answer before.
     /// </summary>
     [JsonPropertyName("primary")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

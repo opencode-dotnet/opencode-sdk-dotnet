@@ -9,14 +9,14 @@ namespace OpenCode.Sdk.Models;
 public sealed record ConfigModelCostCache
 {
     /// <summary>
-    /// Gets the read value.
+    /// US dollars for a million input tokens that the provider reads from its cache. Unset means zero.
     /// </summary>
     [JsonPropertyName("read")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public double? Read { get; init; }
 
     /// <summary>
-    /// Gets the write value.
+    /// US dollars for a million input tokens that the provider writes to its cache. Unset means zero.
     /// </summary>
     [JsonPropertyName("write")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

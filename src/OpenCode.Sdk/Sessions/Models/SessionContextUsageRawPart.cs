@@ -58,7 +58,7 @@ public sealed record SessionContextUsageRawPart
     public required long Tokens { get; init; }
 
     /// <summary>
-    /// Gets the offset tokens value.
+    /// Tokens of all parts before this one.
     /// </summary>
     [JsonPropertyName("offsetTokens")]
     public required long OffsetTokens { get; init; }

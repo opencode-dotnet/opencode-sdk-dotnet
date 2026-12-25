@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record SessionInfoFork
 {
     /// <summary>
-    /// Gets the session id value.
+    /// The session that was copied.
     /// </summary>
     [JsonPropertyName("sessionID")]
     public required string SessionId { get; init; }

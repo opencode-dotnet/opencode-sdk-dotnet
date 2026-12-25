@@ -16,7 +16,7 @@ public sealed record IntegrationCommandAttemptTime
     public required double Created { get; init; }
 
     /// <summary>
-    /// Gets the expires value.
+    /// When the attempt expires if nobody completes it, in milliseconds since the Unix epoch.
     /// </summary>
     [JsonPropertyName("expires")]
     [JsonNumberHandling(JsonNumberHandling.AllowNamedFloatingPointLiterals)]

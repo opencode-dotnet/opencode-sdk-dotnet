@@ -28,7 +28,7 @@ public sealed record SessionStatsToolTotals
     public required long Failed { get; init; }
 
     /// <summary>
-    /// Gets the unfinished value.
+    /// Calls with neither a result nor an error, such as one that still runs or was cut off.
     /// </summary>
     [JsonPropertyName("unfinished")]
     public required long Unfinished { get; init; }

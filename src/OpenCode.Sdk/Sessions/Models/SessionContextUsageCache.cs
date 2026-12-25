@@ -16,13 +16,13 @@ public sealed record SessionContextUsageCache
     public required SessionContextUsageCacheTokens Last { get; init; }
 
     /// <summary>
-    /// Gets the session value.
+    /// The sums since the last compaction, not since the start of the session.
     /// </summary>
     [JsonPropertyName("session")]
     public required SessionContextUsageCacheTokens Session { get; init; }
 
     /// <summary>
-    /// Gets the misses value.
+    /// Answers since the last compaction for which less than half of the input came from the cache. The first one, and the first after a change of model, do not count.
     /// </summary>
     [JsonPropertyName("misses")]
     public required long Misses { get; init; }

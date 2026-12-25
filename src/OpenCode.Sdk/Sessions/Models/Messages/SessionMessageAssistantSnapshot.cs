@@ -9,21 +9,21 @@ namespace OpenCode.Sdk.Models;
 public sealed record SessionMessageAssistantSnapshot
 {
     /// <summary>
-    /// Gets the start value.
+    /// The state of the project&apos;s files before this step. Unset when the server takes no snapshots.
     /// </summary>
     [JsonPropertyName("start")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Start { get; init; }
 
     /// <summary>
-    /// Gets the end value.
+    /// The state of the project&apos;s files after this step. Unset when the server takes no snapshots.
     /// </summary>
     [JsonPropertyName("end")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? End { get; init; }
 
     /// <summary>
-    /// Gets the files value.
+    /// Files that changed between the two states, relative to the folder of the project. Another program may have changed them too. Unset when the server takes no snapshots.
     /// </summary>
     [JsonPropertyName("files")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

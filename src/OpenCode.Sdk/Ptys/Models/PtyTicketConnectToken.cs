@@ -16,7 +16,7 @@ public sealed record PtyTicketConnectToken
     public required string Ticket { get; init; }
 
     /// <summary>
-    /// Gets the expires in value.
+    /// Seconds until the ticket expires.
     /// </summary>
     [JsonPropertyName("expires_in")]
     public required long ExpiresIn { get; init; }

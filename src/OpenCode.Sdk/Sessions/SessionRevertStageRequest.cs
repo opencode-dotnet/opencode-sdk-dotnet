@@ -9,13 +9,13 @@ namespace OpenCode.Sdk.Models;
 public sealed record SessionRevertStageRequest
 {
     /// <summary>
-    /// Gets the message id value.
+    /// The message to go back to. A commit deletes this message too, with all that follow it.
     /// </summary>
     [JsonPropertyName("messageID")]
     public required string MessageId { get; init; }
 
     /// <summary>
-    /// Gets the files value.
+    /// Whether the files go back too. Unset means yes: the server then changes the files on its disk. Without snapshots it cannot, and only the messages go back.
     /// </summary>
     [JsonPropertyName("files")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]

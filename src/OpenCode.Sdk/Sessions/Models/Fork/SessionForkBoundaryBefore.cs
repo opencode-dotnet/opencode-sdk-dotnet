@@ -15,7 +15,7 @@ public sealed record SessionForkBoundaryBefore : ISessionForkBoundary
     public string Type => "before";
 
     /// <summary>
-    /// Gets the message id value.
+    /// The first message of the original session that the fork does not have.
     /// </summary>
     [JsonPropertyName("messageID")]
     public required string MessageId { get; init; }

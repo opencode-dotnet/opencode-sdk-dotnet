@@ -60,7 +60,7 @@ public sealed record AutomationInfo
     public required IAutomationAction Action { get; init; }
 
     /// <summary>
-    /// Gets the expires value.
+    /// When the automation ends for good, in milliseconds since the Unix epoch. Unset when it has no end.
     /// </summary>
     [JsonPropertyName("expires")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -73,7 +73,7 @@ public sealed record AutomationInfo
     public required AutomationStatus Status { get; init; }
 
     /// <summary>
-    /// Gets the next due at value.
+    /// When the timer is due next, in milliseconds since the Unix epoch. A paused automation keeps it, and does not run then. Unset for an event trigger and for an automation that is done.
     /// </summary>
     [JsonPropertyName("nextDueAt")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

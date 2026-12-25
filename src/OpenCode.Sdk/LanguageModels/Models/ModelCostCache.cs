@@ -9,13 +9,13 @@ namespace OpenCode.Sdk.Models;
 public sealed record ModelCostCache
 {
     /// <summary>
-    /// Gets the read value.
+    /// US dollars for a million input tokens that the provider reads from its cache.
     /// </summary>
     [JsonPropertyName("read")]
     public required double Read { get; init; }
 
     /// <summary>
-    /// Gets the write value.
+    /// US dollars for a million input tokens that the provider writes to its cache.
     /// </summary>
     [JsonPropertyName("write")]
     public required double Write { get; init; }

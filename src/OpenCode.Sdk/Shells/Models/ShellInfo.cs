@@ -53,7 +53,7 @@ public sealed record ShellInfo
     public long? Pid { get; init; }
 
     /// <summary>
-    /// Gets the exit value.
+    /// The exit code of the command. Unset while it runs, and when it ended without one, for example by a signal.
     /// </summary>
     [JsonPropertyName("exit")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

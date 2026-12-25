@@ -98,8 +98,8 @@ public sealed class GeneratedDocumentationTests
         var helperFed = summaries.Where(pair => placeholders.Any(pattern => Matches(pair.Value, pattern)) ||
             Matches(pair.Value, @"^(?:Preserves an unknown [a-z0-9 ]+ payload\.$|The [a-z0-9 ]+\. The pinned server's values are the static properties;)")).ToArray();
         using var assertions = Assert.Multiple();
-        await Assert.That(100m * historical / summaries.Count).IsLessThanOrEqualTo(42.243903m);
-        await Assert.That(100m * broad / summaries.Count).IsLessThanOrEqualTo(58.575610m);
+        await Assert.That(100m * historical / summaries.Count).IsLessThanOrEqualTo(23.153619m);
+        await Assert.That(100m * broad / summaries.Count).IsLessThanOrEqualTo(43.513048m);
         foreach (var defect in defects)
         {
             var offenders = helperFed.Where(pair => Matches(pair.Value, defect)).ToArray();

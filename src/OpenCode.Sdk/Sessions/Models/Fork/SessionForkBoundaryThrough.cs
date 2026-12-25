@@ -15,7 +15,7 @@ public sealed record SessionForkBoundaryThrough : ISessionForkBoundary
     public string Type => "through";
 
     /// <summary>
-    /// Gets the message id value.
+    /// The last message of the original session that the fork may have.
     /// </summary>
     [JsonPropertyName("messageID")]
     public required string MessageId { get; init; }

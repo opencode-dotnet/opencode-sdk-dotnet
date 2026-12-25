@@ -16,14 +16,14 @@ public sealed record SessionInfo
     public required string Id { get; init; }
 
     /// <summary>
-    /// Gets the parent id value.
+    /// The session that this one is a child of, such as the one whose agent started it. Unset for a fork: <c>Fork</c> names its original.
     /// </summary>
     [JsonPropertyName("parentID")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? ParentId { get; init; }
 
     /// <summary>
-    /// Gets the fork value.
+    /// The session that this one is a copy of, and the message at which the copy ends. Unset when it is no fork.
     /// </summary>
     [JsonPropertyName("fork")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -50,13 +50,13 @@ public sealed record SessionInfo
     public ModelRef? Model { get; init; }
 
     /// <summary>
-    /// Gets the cost value.
+    /// What the session&apos;s own requests have cost so far, in US dollars. A child session counts its own, and a fork starts at zero.
     /// </summary>
     [JsonPropertyName("cost")]
     public required double Cost { get; init; }
 
     /// <summary>
-    /// Gets the tokens value.
+    /// Tokens of all requests of the session so far. This is not the size of its context.
     /// </summary>
     [JsonPropertyName("tokens")]
     public required TokenUsageInfo Tokens { get; init; }
@@ -82,7 +82,7 @@ public sealed record SessionInfo
     public string? Title { get; init; }
 
     /// <summary>
-    /// Gets the subpath value.
+    /// Folder of the session relative to the folder of its project, with forward slashes on every system. Unset at the folder of the project.
     /// </summary>
     [JsonPropertyName("subpath")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -103,7 +103,7 @@ public sealed record SessionInfo
     public IReadOnlyList<PermissionRule>? Permissions { get; init; }
 
     /// <summary>
-    /// Gets the revert value.
+    /// The revert that is staged and that a commit or a clear will end. Unset when none is.
     /// </summary>
     [JsonPropertyName("revert")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

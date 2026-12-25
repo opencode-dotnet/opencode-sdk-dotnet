@@ -15,7 +15,7 @@ public sealed record WorktreeErrorData
     public required string Message { get; init; }
 
     /// <summary>
-    /// Gets the force required value.
+    /// True when the removal works only with <c>Force</c>, because changes would be lost or cannot be checked.
     /// </summary>
     [JsonPropertyName("forceRequired")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

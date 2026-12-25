@@ -134,6 +134,9 @@ Nightly builds of `master` are on
   value, such as the `Type` of an event or the `Tag` of an error, shows that value.
 - Each client says what it does. Seven of them, such as `Commands`, `LanguageModels` and `Skills`, were called experimental and are not.
   `PtySession`, `BrowserTunnelConnection` and a few other hand-written texts are clearer.
+- 140 members whose names mislead have a text, most of them numbers of sessions, messages and reports. `TokenUsageInfo.Input` leaves
+  out the cache, `SessionUsageUpdatedData.Cost` is the new total and not the last change, a committed revert deletes the named
+  message too, and prices are in US dollars for a million tokens.
 
 ## [2.2.2] - 2026-12-23
 

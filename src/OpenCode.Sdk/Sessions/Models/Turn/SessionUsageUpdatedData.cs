@@ -15,13 +15,13 @@ public sealed record SessionUsageUpdatedData
     public required string SessionId { get; init; }
 
     /// <summary>
-    /// Gets the cost value.
+    /// What the session has cost so far, in US dollars. It is the new total and not the last change.
     /// </summary>
     [JsonPropertyName("cost")]
     public required double Cost { get; init; }
 
     /// <summary>
-    /// Gets the tokens value.
+    /// Tokens of all requests of the session so far. It is the new total and not the last change.
     /// </summary>
     [JsonPropertyName("tokens")]
     public required TokenUsageInfo Tokens { get; init; }

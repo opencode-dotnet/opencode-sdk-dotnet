@@ -15,7 +15,7 @@ public sealed record ConfigModelCostTier
     public required string Type { get; init; }
 
     /// <summary>
-    /// Gets the size value.
+    /// The price holds for a request with more input tokens than this, cached ones included.
     /// </summary>
     [JsonPropertyName("size")]
     public required long Size { get; init; }

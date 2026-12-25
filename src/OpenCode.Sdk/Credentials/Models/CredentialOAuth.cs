@@ -35,7 +35,7 @@ public sealed record CredentialOAuth : ICredentialValue
     public required string Access { get; init; }
 
     /// <summary>
-    /// Gets the expires value.
+    /// When the access token expires, in milliseconds since the Unix epoch. Zero when the issuer gave no lifetime.
     /// </summary>
     [JsonPropertyName("expires")]
     public required long Expires { get; init; }

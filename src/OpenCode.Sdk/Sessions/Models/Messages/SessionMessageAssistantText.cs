@@ -22,7 +22,7 @@ public sealed record SessionMessageAssistantText : ISessionMessageAssistantConte
     public required string Text { get; init; }
 
     /// <summary>
-    /// Gets the native value.
+    /// Data of the provider that opencode stores and sends back to it unchanged.
     /// </summary>
     [JsonPropertyName("native")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
