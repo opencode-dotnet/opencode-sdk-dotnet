@@ -41,14 +41,14 @@ public sealed record SessionContextUsageBucketItem
     public SessionContextUsageItemRef? Ref { get; init; }
 
     /// <summary>
-    /// Gets the in tok value.
+    /// Tokens of what the model wrote to call this tool in code. Only the <c>codemode</c> bucket has it.
     /// </summary>
     [JsonPropertyName("inTok")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public long? InTok { get; init; }
 
     /// <summary>
-    /// Gets the out tok value.
+    /// Tokens of what came back from this tool called in code. Only the <c>codemode</c> bucket has it.
     /// </summary>
     [JsonPropertyName("outTok")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

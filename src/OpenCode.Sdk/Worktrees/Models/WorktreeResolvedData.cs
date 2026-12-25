@@ -21,13 +21,13 @@ public sealed record WorktreeResolvedData
     public required string Directory { get; init; }
 
     /// <summary>
-    /// Gets the previous value.
+    /// ID of the project that the folder belonged to before. A project with this ID need not exist.
     /// </summary>
     [JsonPropertyName("previous")]
     public required string Previous { get; init; }
 
     /// <summary>
-    /// Gets the adopted value.
+    /// IDs of projects without version control, in this folder or below it, which became part of this project. Unset when there are none.
     /// </summary>
     [JsonPropertyName("adopted")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

@@ -49,28 +49,28 @@ public sealed record SessionStepFailedData
     public IReadOnlyDictionary<string, JsonElement>? Native { get; init; }
 
     /// <summary>
-    /// Gets the cost value.
+    /// What the step cost, in US dollars. Unset when the provider did not finish its answer: the cost is then not known.
     /// </summary>
     [JsonPropertyName("cost")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public double? Cost { get; init; }
 
     /// <summary>
-    /// Gets the tokens value.
+    /// Tokens of the step. Unset when the provider did not finish its answer: the number is then not known.
     /// </summary>
     [JsonPropertyName("tokens")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public TokenUsageInfo? Tokens { get; init; }
 
     /// <summary>
-    /// Gets the snapshot value.
+    /// The state of the project&apos;s files after this step. Unset when the server takes no snapshots.
     /// </summary>
     [JsonPropertyName("snapshot")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Snapshot { get; init; }
 
     /// <summary>
-    /// Gets the files value.
+    /// Files that changed during the step, relative to the folder of the project. Another program may have changed them too. Unset when the server takes no snapshots.
     /// </summary>
     [JsonPropertyName("files")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

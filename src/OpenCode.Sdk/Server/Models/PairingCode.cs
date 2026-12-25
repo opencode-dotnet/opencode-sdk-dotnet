@@ -16,7 +16,7 @@ public sealed record PairingCode
     public required string Code { get; init; }
 
     /// <summary>
-    /// Gets the expires in value.
+    /// Seconds until the code expires.
     /// </summary>
     [JsonPropertyName("expires_in")]
     public required long ExpiresIn { get; init; }

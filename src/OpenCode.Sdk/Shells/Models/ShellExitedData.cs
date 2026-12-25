@@ -15,7 +15,7 @@ public sealed record ShellExitedData
     public required string Id { get; init; }
 
     /// <summary>
-    /// Gets the exit value.
+    /// The exit code of the command. Unset when it ended without one, for example by a signal.
     /// </summary>
     [JsonPropertyName("exit")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

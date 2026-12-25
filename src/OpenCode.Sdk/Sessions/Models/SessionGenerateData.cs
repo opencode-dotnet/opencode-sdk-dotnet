@@ -21,7 +21,7 @@ public sealed record SessionGenerateData
     public required TokenUsageInfo Tokens { get; init; }
 
     /// <summary>
-    /// Gets the cost value.
+    /// What the request cost, in US dollars. <c>SessionInfo.Cost</c> has it already.
     /// </summary>
     [JsonPropertyName("cost")]
     public required double Cost { get; init; }

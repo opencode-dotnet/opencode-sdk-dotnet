@@ -28,7 +28,7 @@ public sealed record SessionStatsModelUsage
     public required TokenUsageInfo Tokens { get; init; }
 
     /// <summary>
-    /// Gets the cost value.
+    /// Cost of the answers of this model, in US dollars. Compactions are only in the total.
     /// </summary>
     [JsonPropertyName("cost")]
     public required double Cost { get; init; }

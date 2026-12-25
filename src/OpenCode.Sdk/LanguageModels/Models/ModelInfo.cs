@@ -17,7 +17,7 @@ public sealed record ModelInfo
     public required string Id { get; init; }
 
     /// <summary>
-    /// Gets the model id value.
+    /// The ID that opencode sends to the provider. <c>Id</c> is the name that opencode uses, and the two can differ.
     /// </summary>
     [JsonPropertyName("modelID")]
     public required string ModelId { get; init; }
@@ -123,7 +123,7 @@ public sealed record ModelInfo
     public required ModelInfoTime Time { get; init; }
 
     /// <summary>
-    /// Gets the cost value.
+    /// The prices of the model. An entry with a <c>Tier</c> replaces the one without for a long context. When the list is empty, opencode counts zero, unless the provider reports what it charged.
     /// </summary>
     [JsonPropertyName("cost")]
     public required IReadOnlyList<ModelCost> Cost { get; init; }

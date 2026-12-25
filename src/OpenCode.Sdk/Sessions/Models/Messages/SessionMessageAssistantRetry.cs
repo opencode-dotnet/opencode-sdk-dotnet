@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record SessionMessageAssistantRetry
 {
     /// <summary>
-    /// Gets the attempt value.
+    /// Number of the attempt that comes next. The first retry is 2.
     /// </summary>
     [JsonPropertyName("attempt")]
     public required long Attempt { get; init; }

@@ -16,7 +16,7 @@ public sealed record MachineTransportIrohRoute
     public required MachineTransportIrohRoutePath Path { get; init; }
 
     /// <summary>
-    /// Gets the rtt value.
+    /// Round-trip time in milliseconds.
     /// </summary>
     [JsonPropertyName("rtt")]
     [JsonNumberHandling(JsonNumberHandling.AllowNamedFloatingPointLiterals)]

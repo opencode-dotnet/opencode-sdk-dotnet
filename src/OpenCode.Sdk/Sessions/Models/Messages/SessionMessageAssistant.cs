@@ -74,7 +74,7 @@ public sealed record SessionMessageAssistant : ISessionMessageInfo
     public SessionMessageAssistantFinish? Finish { get; init; }
 
     /// <summary>
-    /// Gets the raw finish value.
+    /// The provider&apos;s own word for why the response ended. <c>Finish</c> has opencode&apos;s word for it.
     /// </summary>
     [JsonPropertyName("rawFinish")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -102,7 +102,7 @@ public sealed record SessionMessageAssistant : ISessionMessageInfo
     public TokenUsageInfo? Tokens { get; init; }
 
     /// <summary>
-    /// Gets the error value.
+    /// Why this step failed or was cut off. Unset when it ended well.
     /// </summary>
     [JsonPropertyName("error")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

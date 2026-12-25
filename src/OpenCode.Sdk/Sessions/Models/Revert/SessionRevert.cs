@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record SessionRevert
 {
     /// <summary>
-    /// Gets the message id value.
+    /// The message that the revert goes back to. A commit deletes this message too, with all that follow it.
     /// </summary>
     [JsonPropertyName("messageID")]
     public required string MessageId { get; init; }
@@ -22,14 +22,14 @@ public sealed record SessionRevert
     public string? PartId { get; init; }
 
     /// <summary>
-    /// Gets the snapshot value.
+    /// The state of the files before the revert, which a clear puts back. Unset when the revert left the files alone, or when the server takes no snapshots.
     /// </summary>
     [JsonPropertyName("snapshot")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Snapshot { get; init; }
 
     /// <summary>
-    /// Gets the files value.
+    /// What the revert changed in the files. Empty when it left them alone, or when the server takes no snapshots.
     /// </summary>
     [JsonPropertyName("files")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

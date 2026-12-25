@@ -22,26 +22,26 @@ public sealed record SessionContextUsageBucket
     public required long Tokens { get; init; }
 
     /// <summary>
-    /// Gets the count value.
+    /// Number of items in the bucket. <c>Items</c> holds only the largest of them.
     /// </summary>
     [JsonPropertyName("count")]
     public required long Count { get; init; }
 
     /// <summary>
-    /// Gets the items value.
+    /// The largest items, 12 when the request does not say how many. <c>Count</c> has the number of all.
     /// </summary>
     [JsonPropertyName("items")]
     public required IReadOnlyList<SessionContextUsageBucketItem> Items { get; init; }
 
     /// <summary>
-    /// Gets the in tok value.
+    /// Tokens of what the model wrote to call tools in code. Only the <c>codemode</c> bucket has it.
     /// </summary>
     [JsonPropertyName("inTok")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public long? InTok { get; init; }
 
     /// <summary>
-    /// Gets the out tok value.
+    /// Tokens of what came back from tools called in code. Only the <c>codemode</c> bucket has it.
     /// </summary>
     [JsonPropertyName("outTok")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

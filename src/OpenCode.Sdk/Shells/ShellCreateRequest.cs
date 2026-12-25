@@ -23,7 +23,7 @@ public sealed record ShellCreateRequest
     public string? Cwd { get; init; }
 
     /// <summary>
-    /// Gets the timeout value.
+    /// Milliseconds after which the server stops the command. Unset or zero sets no limit.
     /// </summary>
     [JsonPropertyName("timeout")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

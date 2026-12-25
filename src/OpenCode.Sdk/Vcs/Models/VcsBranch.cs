@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record VcsBranch
 {
     /// <summary>
-    /// Gets the current value.
+    /// The checked-out branch. Unset when no branch is checked out, as with a detached HEAD.
     /// </summary>
     [JsonPropertyName("current")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

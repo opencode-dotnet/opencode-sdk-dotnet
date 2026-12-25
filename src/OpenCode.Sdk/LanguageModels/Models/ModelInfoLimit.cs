@@ -9,13 +9,13 @@ namespace OpenCode.Sdk.Models;
 public sealed record ModelInfoLimit
 {
     /// <summary>
-    /// Gets the context value.
+    /// The context window in tokens, for input and output together. Zero when it is unknown.
     /// </summary>
     [JsonPropertyName("context")]
     public required long Context { get; init; }
 
     /// <summary>
-    /// Gets the input value.
+    /// The most input tokens, when the model limits them on their own. The smaller of this and <c>Context</c> counts. Unset or zero means that only <c>Context</c> counts.
     /// </summary>
     [JsonPropertyName("input")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

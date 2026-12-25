@@ -16,25 +16,25 @@ public sealed record SessionStatsInfo
     public required SessionStatsInfoRange Range { get; init; }
 
     /// <summary>
-    /// Gets the sessions value.
+    /// Sessions with a message in the range. <c>Subagents</c> counts child sessions, and this number does not.
     /// </summary>
     [JsonPropertyName("sessions")]
     public required long Sessions { get; init; }
 
     /// <summary>
-    /// Gets the subagents value.
+    /// Child sessions with a message in the range.
     /// </summary>
     [JsonPropertyName("subagents")]
     public required long Subagents { get; init; }
 
     /// <summary>
-    /// Gets the prompts value.
+    /// User messages in the range, without those in child sessions.
     /// </summary>
     [JsonPropertyName("prompts")]
     public required long Prompts { get; init; }
 
     /// <summary>
-    /// Gets the steps value.
+    /// Answers of a model in the range, with those in child sessions. One prompt can lead to many.
     /// </summary>
     [JsonPropertyName("steps")]
     public required long Steps { get; init; }
@@ -46,7 +46,7 @@ public sealed record SessionStatsInfo
     public required TokenUsageInfo Tokens { get; init; }
 
     /// <summary>
-    /// Gets the cost value.
+    /// Cost of the model&apos;s answers and of compactions in the range, in US dollars. Child sessions are part of it.
     /// </summary>
     [JsonPropertyName("cost")]
     public required double Cost { get; init; }
@@ -58,19 +58,19 @@ public sealed record SessionStatsInfo
     public required ISessionStatsTools Tools { get; init; }
 
     /// <summary>
-    /// Gets the active days value.
+    /// Days with an answer of a model. They follow the time zone of the request, or UTC.
     /// </summary>
     [JsonPropertyName("activeDays")]
     public required long ActiveDays { get; init; }
 
     /// <summary>
-    /// Gets the streak value.
+    /// The most active days in a row within the range. The streak can be over.
     /// </summary>
     [JsonPropertyName("streak")]
     public required long Streak { get; init; }
 
     /// <summary>
-    /// Gets the activity value.
+    /// Active days with their number of answers. A day without an answer is missing.
     /// </summary>
     [JsonPropertyName("activity")]
     public required IReadOnlyList<SessionStatsActivity> Activity { get; init; }

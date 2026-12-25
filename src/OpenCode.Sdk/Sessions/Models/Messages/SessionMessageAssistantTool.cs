@@ -28,14 +28,14 @@ public sealed record SessionMessageAssistantTool : ISessionMessageAssistantConte
     public required string Name { get; init; }
 
     /// <summary>
-    /// Gets the executed value.
+    /// True when the provider ran the tool itself, such as its own web search, and opencode did not.
     /// </summary>
     [JsonPropertyName("executed")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? Executed { get; init; }
 
     /// <summary>
-    /// Gets the native value.
+    /// Data of the provider that opencode stores and sends back to it unchanged.
     /// </summary>
     [JsonPropertyName("native")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

@@ -21,13 +21,13 @@ public sealed record SessionRetryScheduledData
     public required string AssistantMessageId { get; init; }
 
     /// <summary>
-    /// Gets the attempt value.
+    /// Number of the attempt that comes next. The first retry is 2.
     /// </summary>
     [JsonPropertyName("attempt")]
     public required long Attempt { get; init; }
 
     /// <summary>
-    /// Gets the at value.
+    /// When the next attempt begins, in milliseconds since the Unix epoch.
     /// </summary>
     [JsonPropertyName("at")]
     public required long At { get; init; }

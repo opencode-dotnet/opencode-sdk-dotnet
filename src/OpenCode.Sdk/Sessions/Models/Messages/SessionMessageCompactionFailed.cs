@@ -53,14 +53,14 @@ public sealed record SessionMessageCompactionFailed : ISessionMessageCompaction
     public required SessionStructuredError Error { get; init; }
 
     /// <summary>
-    /// Gets the cost value.
+    /// What the failed request for a summary cost, in US dollars.
     /// </summary>
     [JsonPropertyName("cost")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public double? Cost { get; init; }
 
     /// <summary>
-    /// Gets the tokens value.
+    /// Tokens of the failed request for a summary. This is not the size of the context.
     /// </summary>
     [JsonPropertyName("tokens")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

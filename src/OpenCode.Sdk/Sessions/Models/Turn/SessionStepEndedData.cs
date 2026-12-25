@@ -28,7 +28,7 @@ public sealed record SessionStepEndedData
     public required SessionStepEndedDataFinish Finish { get; init; }
 
     /// <summary>
-    /// Gets the raw finish value.
+    /// The provider&apos;s own word for why the response ended. <c>Finish</c> has opencode&apos;s word for it.
     /// </summary>
     [JsonPropertyName("rawFinish")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -42,7 +42,7 @@ public sealed record SessionStepEndedData
     public IReadOnlyDictionary<string, JsonElement>? Native { get; init; }
 
     /// <summary>
-    /// Gets the cost value.
+    /// What this step cost, in US dollars.
     /// </summary>
     [JsonPropertyName("cost")]
     public required double Cost { get; init; }
@@ -54,14 +54,14 @@ public sealed record SessionStepEndedData
     public required TokenUsageInfo Tokens { get; init; }
 
     /// <summary>
-    /// Gets the snapshot value.
+    /// The state of the project&apos;s files after this step. Unset when the server takes no snapshots.
     /// </summary>
     [JsonPropertyName("snapshot")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Snapshot { get; init; }
 
     /// <summary>
-    /// Gets the files value.
+    /// Files that changed during the step, relative to the folder of the project. Another program may have changed them too. Unset when the server takes no snapshots.
     /// </summary>
     [JsonPropertyName("files")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

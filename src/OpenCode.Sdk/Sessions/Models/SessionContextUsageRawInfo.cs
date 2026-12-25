@@ -35,7 +35,7 @@ public sealed record SessionContextUsageRawInfo
     public ModelRef? Model { get; init; }
 
     /// <summary>
-    /// Gets the measured prompt value.
+    /// Input tokens of the last answer as the provider counted them. Zero before the first answer. The tokens of <c>Parts</c> are estimates.
     /// </summary>
     [JsonPropertyName("measuredPrompt")]
     public required long MeasuredPrompt { get; init; }

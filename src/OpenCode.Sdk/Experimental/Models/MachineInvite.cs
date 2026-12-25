@@ -23,7 +23,7 @@ public sealed record MachineInvite
     public required string Join { get; init; }
 
     /// <summary>
-    /// Gets the expires value.
+    /// When the invitation expires, in milliseconds since the Unix epoch.
     /// </summary>
     [JsonPropertyName("expires")]
     public required long Expires { get; init; }

@@ -3071,6 +3071,1335 @@
           "excerpt": "  durable: { aggregate: \"projectID\", version: 1 },"
         }
       ]
+    },
+    {
+      "type": "TokenUsageInfo",
+      "member": "Input",
+      "summary": "Input tokens that the provider neither read from its cache nor wrote to it.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/usage.ts:12", "excerpt": "  input: safe(usage?.nonCachedInputTokens)," }
+      ]
+    },
+    {
+      "type": "TokenUsageInfo",
+      "member": "Output",
+      "summary": "Output tokens without those for reasoning.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/usage.ts:13", "excerpt": "  output: safe(usage && Usage.visibleOutputTokens(usage))," },
+        { "location": "packages/ai/src/schema/events.ts:47", "excerpt": " * - `outputTokens` — total output tokens, *including* reasoning." }
+      ]
+    },
+    {
+      "type": "TokenUsageInfo",
+      "member": "Reasoning",
+      "summary": "Output tokens that the model used for reasoning. `Output` does not count them.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/usage.ts:14", "excerpt": "  reasoning: safe(usage?.reasoningTokens)," }
+      ]
+    },
+    {
+      "type": "TokenUsageInfoCache",
+      "member": "Read",
+      "summary": "Input tokens that the provider read from its prompt cache. `Input` does not count them.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/usage.ts:16", "excerpt": "    read: safe(usage?.cacheReadInputTokens)," }
+      ]
+    },
+    {
+      "type": "TokenUsageInfoCache",
+      "member": "Write",
+      "summary": "Input tokens that the provider wrote to its prompt cache. `Input` does not count them.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/usage.ts:17", "excerpt": "    write: safe(usage?.cacheWriteInputTokens)," }
+      ]
+    },
+    {
+      "type": "SessionInfo",
+      "member": "Cost",
+      "summary": "What the session's own requests have cost so far, in US dollars. A child session counts its own, and a fork starts at zero.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/projector.ts:97", "excerpt": "    cost: sql`${SessionTable.cost} + ${value.cost}`," },
+        { "location": "packages/core/src/session/projector.ts:202", "excerpt": "      cost: 0," }
+      ]
+    },
+    {
+      "type": "SessionInfo",
+      "member": "Tokens",
+      "summary": "Tokens of all requests of the session so far. This is not the size of its context.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/projector.ts:98", "excerpt": "    tokens_input: sql`${SessionTable.tokens_input} + ${value.tokens.input}`," }
+      ]
+    },
+    {
+      "type": "SessionInfo",
+      "member": "ParentId",
+      "summary": "The session that this one is a child of, such as the one whose agent started it. Unset for a fork: `Fork` names its original.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/tool/plugin/subagent.ts:159", "excerpt": "                    parentID: context.sessionID," },
+        { "location": "packages/core/src/session/projector.ts:188", "excerpt": "      parent_id: null," }
+      ]
+    },
+    {
+      "type": "SessionInfo",
+      "member": "Fork",
+      "summary": "The session that this one is a copy of, and the message at which the copy ends. Unset when it is no fork.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/projector.ts:189", "excerpt": "      fork_session_id: event.data.parentID," },
+        { "location": "packages/core/src/session/projector.ts:190", "excerpt": "      fork_boundary: event.data.boundary," }
+      ]
+    },
+    {
+      "type": "SessionInfo",
+      "member": "Subpath",
+      "summary": "Folder of the session relative to the folder of its project, with forward slashes on every system. Unset at the folder of the project.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session.ts:345", "excerpt": "              subpath: RelativePath.make(path.relative(project.directory, location.directory).replaceAll(\"\\\\\", \"/\"))," },
+        { "location": "packages/core/src/session/info.ts:48", "excerpt": "    subpath: row.path ? RelativePath.make(row.path) : undefined," }
+      ]
+    },
+    {
+      "type": "SessionInfo",
+      "member": "Revert",
+      "summary": "The revert that is staged and that a commit or a clear will end. Unset when none is.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/projector.ts:1192", "excerpt": "      return setSession(db, event.data.sessionID, { revert: event.data.revert, time_updated: event.created })" },
+        { "location": "packages/core/src/session/projector.ts:1195", "excerpt": "      return setSession(db, event.data.sessionID, { revert: null, time_updated: event.created })" }
+      ]
+    },
+    {
+      "type": "SessionInfoFork",
+      "member": "SessionId",
+      "summary": "The session that was copied.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/projector.ts:189", "excerpt": "      fork_session_id: event.data.parentID," }
+      ]
+    },
+    {
+      "type": "SessionForkBoundaryBefore",
+      "member": "MessageId",
+      "summary": "The first message of the original session that the fork does not have.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/projector.ts:174", "excerpt": "          ? lt(SessionMessageTable.seq, boundary.seq)" }
+      ]
+    },
+    {
+      "type": "SessionForkBoundaryThrough",
+      "member": "MessageId",
+      "summary": "The last message of the original session that the fork may have.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/projector.ts:175", "excerpt": "          : lte(SessionMessageTable.seq, boundary.seq)," }
+      ]
+    },
+    {
+      "type": "SessionForkRequest",
+      "member": "Before",
+      "summary": "The first message that the fork leaves out. Unset copies the whole session.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session.ts:418", "excerpt": "            boundary: { type: input.before ? \"before\" : \"through\", messageID: boundary.id }," }
+      ]
+    },
+    {
+      "type": "SessionRevert",
+      "member": "MessageId",
+      "summary": "The message that the revert goes back to. A commit deletes this message too, with all that follow it.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/projector.ts:1210", "excerpt": "            and(eq(SessionMessageTable.session_id, event.data.sessionID), gte(SessionMessageTable.seq, boundary.seq))," }
+      ]
+    },
+    {
+      "type": "SessionRevert",
+      "member": "Snapshot",
+      "summary": "The state of the files before the revert, which a clear puts back. Unset when the revert left the files alone, or when the server takes no snapshots.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/revert.ts:44", "excerpt": "      ? (input.session.revert?.snapshot ?? (yield* snapshot.capture()))" },
+        { "location": "packages/core/src/session/revert.ts:62", "excerpt": "      snapshot: revertFiles ? original : undefined," },
+        { "location": "packages/core/src/session/revert.ts:82", "excerpt": "        files: new Map((session.revert.files ?? []).map((file) => [RelativePath.make(file.file), original]))," }
+      ]
+    },
+    {
+      "type": "SessionRevert",
+      "member": "Files",
+      "summary": "What the revert changed in the files. Empty when it left them alone, or when the server takes no snapshots.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/revert.ts:55", "excerpt": "            from: original," },
+        { "location": "packages/core/src/session/revert.ts:59", "excerpt": "        : []" }
+      ]
+    },
+    {
+      "type": "SessionRevertStageRequest",
+      "member": "MessageId",
+      "summary": "The message to go back to. A commit deletes this message too, with all that follow it.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/projector.ts:1210", "excerpt": "            and(eq(SessionMessageTable.session_id, event.data.sessionID), gte(SessionMessageTable.seq, boundary.seq))," }
+      ]
+    },
+    {
+      "type": "SessionRevertStageRequest",
+      "member": "Files",
+      "summary": "Whether the files go back too. Unset means yes: the server then changes the files on its disk. Without snapshots it cannot, and only the messages go back.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/revert.ts:35", "excerpt": "    const revertFiles = input.files !== false" },
+        { "location": "packages/core/src/session/revert.ts:51", "excerpt": "    if (restore.size) yield* snapshot.restore({ files: restore })" }
+      ]
+    },
+    {
+      "type": "SessionMessageAssistantSnapshot",
+      "member": "Start",
+      "summary": "The state of the project's files before this step. Unset when the server takes no snapshots.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/message-updater.ts:238", "excerpt": "              if (event.data.snapshot) draft.snapshot = { ...draft.snapshot, start: event.data.snapshot }" },
+        { "location": "packages/core/src/snapshot.ts:47", "excerpt": "   * tree. Returns `undefined` when snapshots are disabled, unsupported, or the" }
+      ]
+    },
+    {
+      "type": "SessionMessageAssistantSnapshot",
+      "member": "End",
+      "summary": "The state of the project's files after this step. Unset when the server takes no snapshots.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/message-updater.ts:54", "excerpt": "      end: event.data.snapshot," },
+        { "location": "packages/core/src/snapshot.ts:47", "excerpt": "   * tree. Returns `undefined` when snapshots are disabled, unsupported, or the" }
+      ]
+    },
+    {
+      "type": "SessionMessageAssistantSnapshot",
+      "member": "Files",
+      "summary": "Files that changed between the two states, relative to the folder of the project. Another program may have changed them too. Unset when the server takes no snapshots.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/runner/step.ts:385", "excerpt": "                    .files({ from: startSnapshot, to: snapshot })" },
+        { "location": "packages/core/src/snapshot.ts:53", "excerpt": "   * List project-relative paths changed between two captured trees without" }
+      ]
+    },
+    {
+      "type": "SessionMessageAssistant",
+      "member": "RawFinish",
+      "summary": "The provider's own word for why the response ended. `Finish` has opencode's word for it.",
+      "reason": "opencode says it in a comment, which the OpenAPI projection does not carry.",
+      "sources": [
+        { "location": "packages/ai/src/schema/finish.ts:7", "excerpt": "/** Why a model call stopped: the normalized `reason`, a human-readable `detail`, and the provider's `raw` finish reason. */" }
+      ]
+    },
+    {
+      "type": "SessionMessageAssistant",
+      "member": "Error",
+      "summary": "Why this step failed or was cut off. Unset when it ended well.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/message-updater.ts:47", "excerpt": "  draft.error ??= error ?? { type: \"aborted\", message: \"Step interrupted\" }" }
+      ]
+    },
+    {
+      "type": "SessionMessageAssistantTool",
+      "member": "Executed",
+      "summary": "True when the provider ran the tool itself, such as its own web search, and opencode did not.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/runner/publish-stream-event.ts:556", "excerpt": "        const executed = event.providerExecuted === true || tool.providerExecuted" }
+      ]
+    },
+    {
+      "type": "SessionMessageAssistantTool",
+      "member": "Native",
+      "summary": "Data of the provider that opencode stores and sends back to it unchanged.",
+      "reason": "opencode says it in a comment, which the OpenAPI projection does not carry.",
+      "sources": [
+        { "location": "packages/schema/src/session-message.ts:39", "excerpt": " * Provider-owned replay data, keyed by the producing provider's metadata fields and echoed back verbatim. A tool's" }
+      ]
+    },
+    {
+      "type": "SessionMessageAssistantText",
+      "member": "Native",
+      "summary": "Data of the provider that opencode stores and sends back to it unchanged.",
+      "reason": "opencode says it in a comment, which the OpenAPI projection does not carry.",
+      "sources": [
+        { "location": "packages/schema/src/session-message.ts:39", "excerpt": " * Provider-owned replay data, keyed by the producing provider's metadata fields and echoed back verbatim. A tool's" }
+      ]
+    },
+    {
+      "type": "SessionMessageAssistantReasoning",
+      "member": "Native",
+      "summary": "Data of the provider that opencode stores and sends back to it unchanged.",
+      "reason": "opencode says it in a comment, which the OpenAPI projection does not carry.",
+      "sources": [
+        { "location": "packages/schema/src/session-message.ts:39", "excerpt": " * Provider-owned replay data, keyed by the producing provider's metadata fields and echoed back verbatim. A tool's" }
+      ]
+    },
+    {
+      "type": "SessionMessageToolStateStreaming",
+      "member": "Input",
+      "summary": "The arguments of the call as JSON text. Empty until the model has written all of them; `session.tool.input.delta` events carry the parts.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/message-updater.ts:327", "excerpt": "          state: SessionMessage.ToolStateStreaming.make({ status: \"streaming\", input: \"\" })," },
+        { "location": "packages/core/src/session/message-updater.ts:335", "excerpt": "          if (match.state.status === \"streaming\") match.state.input = event.data.text" }
+      ]
+    },
+    {
+      "type": "SessionMessageShell",
+      "member": "Exit",
+      "summary": "The exit code of the command. Unset while it runs, and when it ended without one, for example by a signal.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/shell.ts:460", "excerpt": "            ...(exit.exitCode !== undefined ? { exit: exit.exitCode } : {})," }
+      ]
+    },
+    {
+      "type": "SessionMessageShellOutput",
+      "member": "Cursor",
+      "summary": "Where the next page of the output begins, in bytes. It equals `Size` when nothing is left.",
+      "reason": "opencode says it in a comment, which the OpenAPI projection does not carry.",
+      "sources": [
+        { "location": "packages/schema/src/shell.ts:84", "excerpt": "  // Absolute cursor after this page. Equals `size` once fully caught up." }
+      ]
+    },
+    {
+      "type": "SessionMessageShellOutput",
+      "member": "Size",
+      "summary": "Bytes that the command has written so far. `Output` can hold fewer.",
+      "reason": "opencode says it in a comment, which the OpenAPI projection does not carry.",
+      "sources": [
+        { "location": "packages/schema/src/shell.ts:86", "excerpt": "  // Total bytes captured so far. A consumer has more to page while `cursor < size`." }
+      ]
+    },
+    {
+      "type": "SessionMessageCompactionCompleted",
+      "member": "Tokens",
+      "summary": "Tokens of the request that wrote the summary. This is not the size of the new context.",
+      "reason": "opencode says it in a comment, which the OpenAPI projection does not carry.",
+      "sources": [
+        { "location": "packages/schema/src/session-message.ts:261", "excerpt": "/** Usage of the compaction request itself, not the size of the resulting context. */" }
+      ]
+    },
+    {
+      "type": "SessionMessageCompactionCompleted",
+      "member": "Cost",
+      "summary": "What the request that wrote the summary cost, in US dollars.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/schema/src/session-message.ts:261", "excerpt": "/** Usage of the compaction request itself, not the size of the resulting context. */" },
+        { "location": "packages/schema/src/session-message.ts:263", "excerpt": "  cost: Money.USD.pipe(optional)," }
+      ]
+    },
+    {
+      "type": "SessionPermissionCreateRequest",
+      "member": "Save",
+      "summary": "What the project allows from then on when the user answers \"always\". Unset or empty saves nothing.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/permission.ts:429", "excerpt": "          if (input.reply === \"always\" && existing.request.save?.length) {" },
+        { "location": "packages/core/src/permission.ts:433", "excerpt": "              resources: existing.request.save," }
+      ]
+    },
+    {
+      "type": "SessionContextUsageInfo",
+      "member": "ThroughSeq",
+      "summary": "The last position in the log of the session that the report counts.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/context-usage.ts:836", "excerpt": "    .select({ maxSeq: sql<number | null>`max(${SessionMessageTable.seq})` })" },
+        { "location": "packages/core/src/session/context-usage.ts:933", "excerpt": "    throughSeq: nonNeg(maxRow?.maxSeq)," }
+      ]
+    },
+    {
+      "type": "SessionContextUsageInfo",
+      "member": "EstimatedTotal",
+      "summary": "Tokens in all buckets together, an estimate. `Window.Measured` is what the provider counted.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/context-usage.ts:782", "excerpt": "    estimatedTotal: built.reduce((s, b) => s + b.tokens, 0)," }
+      ]
+    },
+    {
+      "type": "SessionContextUsageInfo",
+      "member": "Steps",
+      "summary": "The answers of the model since the last compaction, the newest 200 at most.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/context-usage.ts:784", "excerpt": "    steps: steps.slice(-200)," },
+        { "location": "packages/core/src/session/context-usage.ts:884", "excerpt": "    const where = bound === undefined ? and(byS, hi) : and(byS, gte(SessionMessageTable.seq, bound), hi)" }
+      ]
+    },
+    {
+      "type": "SessionContextUsageWindow",
+      "member": "Measured",
+      "summary": "Input tokens of the last answer as the provider counted them, with those from its cache. Zero before the first answer.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/context-usage.ts:956", "excerpt": "    measured: attr.lastStep?.prompt ?? 0," },
+        { "location": "packages/core/src/session/compaction.ts:1053", "excerpt": "  tokens.input + tokens.cache.read + tokens.cache.write" }
+      ]
+    },
+    {
+      "type": "SessionContextUsageWindow",
+      "member": "Limit",
+      "summary": "The most input tokens that the model takes. Zero when the server does not know it.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/context-usage.ts:794", "excerpt": "  if (!info || limit <= 0) return { limit: 0 }" }
+      ]
+    },
+    {
+      "type": "SessionContextUsageWindow",
+      "member": "CompactionTrigger",
+      "summary": "Number of input tokens at which an automatic compaction would begin. It is here even when the configuration switches automatic compaction off. Unset when the server does not know the limit of the model.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/context-usage.ts:803", "excerpt": "  const compactionTrigger = Math.max(0, Math.min(limit, Math.round(ceiling)))" },
+        { "location": "packages/core/src/session/context-usage.ts:794", "excerpt": "  if (!info || limit <= 0) return { limit: 0 }" },
+        { "location": "packages/core/src/session/compaction.ts:312", "excerpt": "      if (trigger.reason !== \"manual\" && !settings.auto) return { status: \"skipped\" }" }
+      ]
+    },
+    {
+      "type": "SessionContextUsageWindow",
+      "member": "Reserve",
+      "summary": "Tokens between `CompactionTrigger` and `Limit`.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/context-usage.ts:804", "excerpt": "  return { limit, compactionTrigger, reserve: Math.max(0, limit - compactionTrigger) }" }
+      ]
+    },
+    {
+      "type": "SessionContextUsageWindow",
+      "member": "LastOutput",
+      "summary": "Output tokens of the last answer, without those for reasoning.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/context-usage.ts:958", "excerpt": "    lastOutput: attr.lastStep?.output ?? 0," },
+        { "location": "packages/core/src/session/usage.ts:13", "excerpt": "  output: safe(usage && Usage.visibleOutputTokens(usage))," }
+      ]
+    },
+    {
+      "type": "SessionContextUsageCache",
+      "member": "Session",
+      "summary": "The sums since the last compaction, not since the start of the session.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/context-usage.ts:786", "excerpt": "    cache: { last, session: { input: totIn, cacheRead: totCr, cacheWrite: totCw }, misses }," },
+        { "location": "packages/core/src/session/context-usage.ts:884", "excerpt": "    const where = bound === undefined ? and(byS, hi) : and(byS, gte(SessionMessageTable.seq, bound), hi)" }
+      ]
+    },
+    {
+      "type": "SessionContextUsageCache",
+      "member": "Misses",
+      "summary": "Answers since the last compaction for which less than half of the input came from the cache. The first one, and the first after a change of model, do not count.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/context-usage.ts:743", "excerpt": "    if (steps.length > 1 && !modelChanged && ev.prompt > 0 && ev.cacheRead / ev.prompt < 0.5) misses += 1" }
+      ]
+    },
+    {
+      "type": "SessionContextUsageCacheTokens",
+      "member": "Input",
+      "summary": "Input tokens that the provider neither read from its cache nor wrote to it.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/context-usage.ts:365", "excerpt": "          input: nonNeg(t.input)," },
+        { "location": "packages/core/src/session/usage.ts:12", "excerpt": "  input: safe(usage?.nonCachedInputTokens)," }
+      ]
+    },
+    {
+      "type": "SessionContextUsagePromptPart",
+      "member": "Tokens",
+      "summary": "An estimate from the number of characters.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/context-usage.ts:261", "excerpt": "    const tokens = estimateTokens(text.length, 3.5)" }
+      ]
+    },
+    {
+      "type": "SessionContextUsageBucket",
+      "member": "Count",
+      "summary": "Number of items in the bucket. `Items` holds only the largest of them.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/context-usage.ts:759", "excerpt": "      count: b.count," },
+        { "location": "packages/core/src/session/context-usage.ts:764", "excerpt": "        .slice(0, topItems)" }
+      ]
+    },
+    {
+      "type": "SessionContextUsageBucket",
+      "member": "Items",
+      "summary": "The largest items, 12 when the request does not say how many. `Count` has the number of all.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/context-usage.ts:764", "excerpt": "        .slice(0, topItems)" },
+        { "location": "packages/core/src/session/context-usage.ts:947", "excerpt": "  const attr = attributeEpoch(p.items, p.prompt, input.topItems ?? 12)" }
+      ]
+    },
+    {
+      "type": "SessionContextUsageBucket",
+      "member": "InTok",
+      "summary": "Tokens of what the model wrote to call tools in code. Only the `codemode` bucket has it.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/context-usage.ts:760", "excerpt": "      ...(id === \"codemode\" && b.inTok > 0 ? { inTok: b.inTok } : {})," }
+      ]
+    },
+    {
+      "type": "SessionContextUsageBucket",
+      "member": "OutTok",
+      "summary": "Tokens of what came back from tools called in code. Only the `codemode` bucket has it.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/context-usage.ts:761", "excerpt": "      ...(id === \"codemode\" && b.outTok > 0 ? { outTok: b.outTok } : {})," }
+      ]
+    },
+    {
+      "type": "SessionContextUsageBucketItem",
+      "member": "InTok",
+      "summary": "Tokens of what the model wrote to call this tool in code. Only the `codemode` bucket has it.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/context-usage.ts:768", "excerpt": "            ...(id === \"codemode\" && inTok > 0 ? { inTok } : {})," }
+      ]
+    },
+    {
+      "type": "SessionContextUsageBucketItem",
+      "member": "OutTok",
+      "summary": "Tokens of what came back from this tool called in code. Only the `codemode` bucket has it.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/context-usage.ts:769", "excerpt": "            ...(id === \"codemode\" && outTok > 0 ? { outTok } : {})," }
+      ]
+    },
+    {
+      "type": "SessionContextUsageStep",
+      "member": "Prompt",
+      "summary": "All input tokens of the answer, with those from the cache.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/context-usage.ts:357", "excerpt": "      const prompt = nonNeg(SessionCompaction.promptTokens(t))" },
+        { "location": "packages/core/src/session/compaction.ts:1053", "excerpt": "  tokens.input + tokens.cache.read + tokens.cache.write" }
+      ]
+    },
+    {
+      "type": "SessionContextUsageStep",
+      "member": "Input",
+      "summary": "Input tokens that the provider neither read from its cache nor wrote to it.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/context-usage.ts:365", "excerpt": "          input: nonNeg(t.input)," },
+        { "location": "packages/core/src/session/usage.ts:12", "excerpt": "  input: safe(usage?.nonCachedInputTokens)," }
+      ]
+    },
+    {
+      "type": "SessionContextUsageStep",
+      "member": "Delta",
+      "summary": "Change of `Prompt` from the answer before, and negative when the context became smaller. The first answer, and the first after a change of model, has its whole `Prompt` here.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/context-usage.ts:700", "excerpt": "    const delta = isFirst ? ev.prompt : ev.prompt - prevPrompt!" },
+        { "location": "packages/core/src/session/context-usage.ts:699", "excerpt": "    const isFirst = prevPrompt === undefined || modelChanged" }
+      ]
+    },
+    {
+      "type": "SessionContextUsageStep",
+      "member": "Primary",
+      "summary": "The bucket that grew most since the answer before.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/context-usage.ts:730", "excerpt": "    for (const [cat, tok] of pending) if (tok > best) [primary, best] = [cat, tok]" }
+      ]
+    },
+    {
+      "type": "SessionContextUsageRawInfo",
+      "member": "MeasuredPrompt",
+      "summary": "Input tokens of the last answer as the provider counted them. Zero before the first answer. The tokens of `Parts` are estimates.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/context-usage.ts:938", "excerpt": "    measuredPrompt: lastStep?.prompt ?? 0," },
+        { "location": "packages/core/src/session/context-usage.ts:1030", "excerpt": "    measuredPrompt: p.measuredPrompt," }
+      ]
+    },
+    {
+      "type": "SessionContextUsageRawPart",
+      "member": "OffsetTokens",
+      "summary": "Tokens of all parts before this one.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/context-usage.ts:988", "excerpt": "    offsetTokens += tokens" }
+      ]
+    },
+    {
+      "type": "SessionStatsInfo",
+      "member": "Sessions",
+      "summary": "Sessions with a message in the range. `Subagents` counts child sessions, and this number does not.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/stats.ts:153", "excerpt": "                if (row.parentID === null) sessions.add(row.sessionID)" }
+      ]
+    },
+    {
+      "type": "SessionStatsInfo",
+      "member": "Subagents",
+      "summary": "Child sessions with a message in the range.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/stats.ts:154", "excerpt": "                else subagents.add(row.sessionID)" }
+      ]
+    },
+    {
+      "type": "SessionStatsInfo",
+      "member": "Prompts",
+      "summary": "User messages in the range, without those in child sessions.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/stats.ts:156", "excerpt": "                  if (row.parentID === null) totals.prompts++" }
+      ]
+    },
+    {
+      "type": "SessionStatsInfo",
+      "member": "Steps",
+      "summary": "Answers of a model in the range, with those in child sessions. One prompt can lead to many.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/stats.ts:160", "excerpt": "                totals.steps++" }
+      ]
+    },
+    {
+      "type": "SessionStatsInfo",
+      "member": "Cost",
+      "summary": "Cost of the model's answers and of compactions in the range, in US dollars. Child sessions are part of it.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/stats.ts:163", "excerpt": "                totals.cost += row.cost ?? 0" },
+        { "location": "packages/core/src/session/stats.ts:346", "excerpt": "    totals.cost += decoded.value.cost" },
+        { "location": "packages/core/src/session/stats.ts:333", "excerpt": "            sql`json_extract(${EventTable.data}, '$.source') = 'compaction'`," }
+      ]
+    },
+    {
+      "type": "SessionStatsInfo",
+      "member": "ActiveDays",
+      "summary": "Days with an answer of a model. They follow the time zone of the request, or UTC.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/stats.ts:377", "excerpt": "    activeDays: days.length," },
+        { "location": "packages/core/src/session/stats.ts:432", "excerpt": "function makeDateKey(timezone = \"UTC\") {" }
+      ]
+    },
+    {
+      "type": "SessionStatsInfo",
+      "member": "Streak",
+      "summary": "The most active days in a row within the range. The streak can be over.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/stats.ts:450", "excerpt": "      return { current, longest: Math.max(result.longest, current) }" }
+      ]
+    },
+    {
+      "type": "SessionStatsInfo",
+      "member": "Activity",
+      "summary": "Active days with their number of answers. A day without an answer is missing.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/stats.ts:379", "excerpt": "    activity: days.map(([date, steps]) => ({ date, steps }))," }
+      ]
+    },
+    {
+      "type": "SessionStatsModelUsage",
+      "member": "Cost",
+      "summary": "Cost of the answers of this model, in US dollars. Compactions are only in the total.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/stats.ts:180", "excerpt": "                model.cost += row.cost ?? 0" },
+        { "location": "packages/core/src/session/stats.ts:346", "excerpt": "    totals.cost += decoded.value.cost" }
+      ]
+    },
+    {
+      "type": "SessionStatsToolTotals",
+      "member": "Unfinished",
+      "summary": "Calls with neither a result nor an error, such as one that still runs or was cut off.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/stats.ts:429", "excerpt": "  target.unfinished++" }
+      ]
+    },
+    {
+      "type": "SessionStatsToolUsage",
+      "member": "Unfinished",
+      "summary": "Calls with neither a result nor an error, such as one that still runs or was cut off.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/stats.ts:429", "excerpt": "  target.unfinished++" }
+      ]
+    },
+    {
+      "type": "SessionStatsToolUsage",
+      "member": "DurationP50",
+      "summary": "The median duration of a call, in milliseconds. Unset when no call has a duration.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/stats.ts:374", "excerpt": "                  durationP50: median(tool.durations)," }
+      ]
+    },
+    {
+      "type": "AutomationInfo",
+      "member": "NextDueAt",
+      "summary": "When the timer is due next, in milliseconds since the Unix epoch. A paused automation keeps it, and does not run then. Unset for an event trigger and for an automation that is done.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/automation/lifecycle.ts:247", "excerpt": "    lifecycle: row.status === \"active\" ? TimerActive.make({ nextDue, ...retry }) : TimerPaused.make({ nextDue })," },
+        { "location": "packages/core/src/automation/lifecycle.ts:286", "excerpt": "  schedule._tag === \"Timer\" && schedule.lifecycle._tag !== \"Done\" ? schedule.lifecycle.nextDue : undefined" }
+      ]
+    },
+    {
+      "type": "CredentialOAuth",
+      "member": "Expires",
+      "summary": "When the access token expires, in milliseconds since the Unix epoch. Zero when the issuer gave no lifetime.",
+      "reason": "opencode says it in a comment, which the OpenAPI projection does not carry.",
+      "sources": [
+        { "location": "packages/core/src/credential.ts:32", "excerpt": "/** Whether an access token is due for a refresh. `expires` 0 means the issuer gave no lifetime. */" }
+      ]
+    },
+    {
+      "type": "ModelInfo",
+      "member": "Cost",
+      "summary": "The prices of the model. An entry with a `Tier` replaces the one without for a long context. When the list is empty, opencode counts zero, unless the provider reports what it charged.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/usage.ts:24", "excerpt": "  const tier = costs" },
+        { "location": "packages/core/src/session/usage.ts:27", "excerpt": "  const cost = tier ?? costs.find((cost) => cost.tier === undefined)" },
+        { "location": "packages/core/src/session/usage.ts:28", "excerpt": "  if (!cost) return Money.USD.zero" },
+        { "location": "packages/core/src/session/usage.ts:62", "excerpt": "    // What an endpoint says it charged beats the catalog, which can't see its peak pricing, subscriptions or routing." }
+      ]
+    },
+    {
+      "type": "ModelCostTier",
+      "member": "Size",
+      "summary": "The price holds for a request with more input tokens than this, cached ones included.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/usage.ts:25", "excerpt": "    .filter((cost) => cost.tier?.type === \"context\" && context > cost.tier.size)" },
+        { "location": "packages/core/src/session/usage.ts:23", "excerpt": "  const context = contextTokens === undefined ? usage.input + usage.cache.read + usage.cache.write : safe(contextTokens)" }
+      ]
+    },
+    {
+      "type": "ModelInfo",
+      "member": "ModelId",
+      "summary": "The ID that opencode sends to the provider. `Id` is the name that opencode uses, and the two can differ.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/model-resolver.ts:263", "excerpt": "    try: () => module.model(resolved.modelID ?? resolved.id, settings)," }
+      ]
+    },
+    {
+      "type": "ModelInfoLimit",
+      "member": "Input",
+      "summary": "The most input tokens, when the model limits them on their own. The smaller of this and `Context` counts. Unset or zero means that only `Context` counts.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/compaction.ts:1262", "excerpt": "  limit.input && limit.context ? Math.min(limit.input, limit.context) : limit.input || limit.context" },
+        { "location": "packages/core/src/session/compaction.ts:1258", "excerpt": " * falls back to the context window. The context window also holds the reply, so an input limit above it, as some" }
+      ]
+    },
+    {
+      "type": "PersistentPtyInfoOutput",
+      "member": "Head",
+      "summary": "Position in the output of the oldest byte that the server still has. It grows when old output is dropped.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/process-daemon/src/service.rs:2048", "excerpt": "        self.head = self.tail.saturating_sub(self.bytes.len() as u64);" }
+      ]
+    },
+    {
+      "type": "PersistentPtyInfoOutput",
+      "member": "Tail",
+      "summary": "Position in the output after the newest byte. A connection can resume from here.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/process-daemon/src/service.rs:2039", "excerpt": "        self.tail = self.tail.saturating_add(bytes.len() as u64);" }
+      ]
+    },
+    {
+      "type": "WorktreeResolvedData",
+      "member": "Previous",
+      "summary": "ID of the project that the folder belonged to before. A project with this ID need not exist.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/project.ts:260", "excerpt": "              previous: project.previous ?? (item.projectID === dirID ? ID.global : dirID)," }
+      ]
+    },
+    {
+      "type": "WorktreeResolvedData",
+      "member": "Adopted",
+      "summary": "IDs of projects without version control, in this folder or below it, which became part of this project. Unset when there are none.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/project.ts:261", "excerpt": "              ...(adopted.length ? { adopted: adopted.map((candidate) => candidate.id) } : {})," },
+        { "location": "packages/core/src/project.ts:237", "excerpt": "                isNull(ProjectTable.vcs)," },
+        { "location": "packages/core/src/project.ts:238", "excerpt": "                gte(ProjectTable.worktree, directory)," }
+      ]
+    },
+    {
+      "type": "ModelCost",
+      "member": "Input",
+      "summary": "US dollars for a million input tokens that do not come from the cache.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/schema/src/model.ts:113", "excerpt": "  input: Money.USDPerMillionTokens," },
+        { "location": "packages/core/src/session/usage.ts:30", "excerpt": "    (usage.input * finite(cost.input) +" }
+      ]
+    },
+    {
+      "type": "ModelCost",
+      "member": "Output",
+      "summary": "US dollars for a million output tokens, with those for reasoning.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/schema/src/model.ts:114", "excerpt": "  output: Money.USDPerMillionTokens," },
+        { "location": "packages/core/src/session/usage.ts:31", "excerpt": "      (usage.output + usage.reasoning) * finite(cost.output) +" }
+      ]
+    },
+    {
+      "type": "ModelCostCache",
+      "member": "Read",
+      "summary": "US dollars for a million input tokens that the provider reads from its cache.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/schema/src/model.ts:116", "excerpt": "    read: Money.USDPerMillionTokens," }
+      ]
+    },
+    {
+      "type": "ModelCostCache",
+      "member": "Write",
+      "summary": "US dollars for a million input tokens that the provider writes to its cache.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/schema/src/model.ts:117", "excerpt": "    write: Money.USDPerMillionTokens," }
+      ]
+    },
+    {
+      "type": "ConfigModelCost",
+      "member": "Input",
+      "summary": "US dollars for a million input tokens that do not come from the cache.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/config/plugin/provider.ts:284", "excerpt": "        input: cost.input," },
+        { "location": "packages/schema/src/model.ts:113", "excerpt": "  input: Money.USDPerMillionTokens," }
+      ]
+    },
+    {
+      "type": "ConfigModelCost",
+      "member": "Output",
+      "summary": "US dollars for a million output tokens, with those for reasoning.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/config/plugin/provider.ts:285", "excerpt": "        output: cost.output," },
+        { "location": "packages/schema/src/model.ts:114", "excerpt": "  output: Money.USDPerMillionTokens," }
+      ]
+    },
+    {
+      "type": "ConfigModelCostCache",
+      "member": "Read",
+      "summary": "US dollars for a million input tokens that the provider reads from its cache. Unset means zero.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/config/plugin/provider.ts:287", "excerpt": "          read: cost.cache?.read ?? Money.USDPerMillionTokens.zero," }
+      ]
+    },
+    {
+      "type": "ConfigModelCostCache",
+      "member": "Write",
+      "summary": "US dollars for a million input tokens that the provider writes to its cache. Unset means zero.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/config/plugin/provider.ts:288", "excerpt": "          write: cost.cache?.write ?? Money.USDPerMillionTokens.zero," }
+      ]
+    },
+    {
+      "type": "ConfigModelCostTier",
+      "member": "Size",
+      "summary": "The price holds for a request with more input tokens than this, cached ones included.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/usage.ts:25", "excerpt": "    .filter((cost) => cost.tier?.type === \"context\" && context > cost.tier.size)" }
+      ]
+    },
+    {
+      "type": "ModelInfoLimit",
+      "member": "Context",
+      "summary": "The context window in tokens, for input and output together. Zero when it is unknown.",
+      "reason": "opencode says it in a comment, which the OpenAPI projection does not carry.",
+      "sources": [
+        { "location": "packages/core/src/session/compaction.ts:1257", "excerpt": " * The largest prompt the model takes, or 0 when unknown. Unknown limits are reported as 0, and an unknown input limit" },
+        { "location": "packages/core/src/session/compaction.ts:1258", "excerpt": " * falls back to the context window. The context window also holds the reply, so an input limit above it, as some" }
+      ]
+    },
+    {
+      "type": "ShellInfo",
+      "member": "Exit",
+      "summary": "The exit code of the command. Unset while it runs, and when it ended without one, for example by a signal.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/shell.ts:460", "excerpt": "            ...(exit.exitCode !== undefined ? { exit: exit.exitCode } : {})," }
+      ]
+    },
+    {
+      "type": "ShellExitedData",
+      "member": "Exit",
+      "summary": "The exit code of the command. Unset when it ended without one, for example by a signal.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/shell.ts:403", "excerpt": "      { id, ...(outcome.exit !== undefined ? { exit: outcome.exit } : {}), status: outcome.status }," }
+      ]
+    },
+    {
+      "type": "ShellOutputData",
+      "member": "Cursor",
+      "summary": "Where the next page of the output begins, in bytes. It equals `Size` when nothing is left.",
+      "reason": "opencode says it in a comment, which the OpenAPI projection does not carry.",
+      "sources": [
+        { "location": "packages/schema/src/shell.ts:84", "excerpt": "  // Absolute cursor after this page. Equals `size` once fully caught up." }
+      ]
+    },
+    {
+      "type": "ShellOutputData",
+      "member": "Size",
+      "summary": "Bytes that the command has written so far. `Output` can hold fewer.",
+      "reason": "opencode says it in a comment, which the OpenAPI projection does not carry.",
+      "sources": [
+        { "location": "packages/schema/src/shell.ts:86", "excerpt": "  // Total bytes captured so far. A consumer has more to page while `cursor < size`." }
+      ]
+    },
+    {
+      "type": "ShellCreateRequest",
+      "member": "Timeout",
+      "summary": "Milliseconds after which the server stops the command. Unset or zero sets no limit.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/shell.ts:941", "excerpt": "          timeout: input.timeout ?? 0," },
+        { "location": "packages/core/src/shell.ts:493", "excerpt": "      timeoutDeadline: !input.waited && input.timeout > 0 ? input.info.time.started + input.timeout : undefined," }
+      ]
+    },
+    {
+      "type": "PtyTicketConnectToken",
+      "member": "ExpiresIn",
+      "summary": "Seconds until the ticket expires.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/pty/ticket.ts:59", "excerpt": "    const expiresIn = Math.max(1, Math.round(Duration.toSeconds(Duration.fromInputUnsafe(ttl))))" }
+      ]
+    },
+    {
+      "type": "PairingCode",
+      "member": "ExpiresIn",
+      "summary": "Seconds until the code expires.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/server/src/pairing.ts:27", "excerpt": "        return { code, expires_in: Duration.toSeconds(TTL) }" }
+      ]
+    },
+    {
+      "type": "PersistentPtyHandoff",
+      "member": "ExpiresAt",
+      "summary": "When the ticket expires, in milliseconds since the Unix epoch.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/persistent-pty/daemon.ts:462", "excerpt": "      if (inherited.expiresAt <= Date.now())" }
+      ]
+    },
+    {
+      "type": "MachineInvite",
+      "member": "Expires",
+      "summary": "When the invitation expires, in milliseconds since the Unix epoch.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/machine/machines.ts:585", "excerpt": "        const expires = now + INVITE_TTL" }
+      ]
+    },
+    {
+      "type": "IntegrationAttemptTime",
+      "member": "Expires",
+      "summary": "When the attempt expires if nobody completes it, in milliseconds since the Unix epoch.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/integration.ts:701", "excerpt": "      const time = { created, expires: authorization.expiresAt ?? created + attemptLifetime }" },
+        { "location": "packages/core/src/integration.ts:617", "excerpt": "          if (attempt.status === \"pending\" && !attempt.persisting && attempt.time.expires <= now) {" }
+      ]
+    },
+    {
+      "type": "IntegrationCommandAttemptTime",
+      "member": "Expires",
+      "summary": "When the attempt expires if nobody completes it, in milliseconds since the Unix epoch.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/integration.ts:750", "excerpt": "      const time = { created, expires: created + attemptLifetime }" },
+        { "location": "packages/core/src/integration.ts:617", "excerpt": "          if (attempt.status === \"pending\" && !attempt.persisting && attempt.time.expires <= now) {" }
+      ]
+    },
+    {
+      "type": "FileDiffInfo",
+      "member": "Patch",
+      "summary": "The changes in unified diff format. Empty for a binary file.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/git.ts:1060", "excerpt": "            patch: stat?.binary ? \"\" : (patches.get(entry.file) ?? VcsPatch.emptyPatch(entry.file))," }
+      ]
+    },
+    {
+      "type": "VcsBranch",
+      "member": "Current",
+      "summary": "The checked-out branch. Unset when no branch is checked out, as with a detached HEAD.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/plugin/vcs/git.ts:257", "excerpt": "    if (result.exitCode !== 0) return" }
+      ]
+    },
+    {
+      "type": "ProjectTime",
+      "member": "Active",
+      "summary": "When the project was last used, in milliseconds since the Unix epoch. Using it does not change `Updated`.",
+      "reason": "opencode says it in a comment, which the OpenAPI projection does not carry.",
+      "sources": [
+        { "location": "packages/core/src/project.ts:319", "excerpt": "        // Activity is not a metadata edit, so keep time_updated out of the implicit bump." }
+      ]
+    },
+    {
+      "type": "WorktreeErrorData",
+      "member": "ForceRequired",
+      "summary": "True when the removal works only with `Force`, because changes would be lost or cannot be checked.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/git.ts:1395", "excerpt": "        forceRequired: operation === \"remove\" && /contains modified or untracked files|is dirty/i.test(message)," },
+        { "location": "packages/core/src/worktree.ts:277", "excerpt": "      // for changes nor remove it: like a dirty worktree, only a forced removal deletes the folder and its row." }
+      ]
+    },
+    {
+      "type": "SkillInfo",
+      "member": "Autoinvoke",
+      "summary": "False when the agent does not learn of the skill, so that only a person can use it. It does not learn of a skill without a `Description` either.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/skill/instructions.ts:64", "excerpt": "            skill.description === undefined || skill.autoinvoke === false" }
+      ]
+    },
+    {
+      "type": "AutomationInfo",
+      "member": "Expires",
+      "summary": "When the automation ends for good, in milliseconds since the Unix epoch. Unset when it has no end.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/automation/lifecycle.ts:178", "excerpt": "  next === undefined || (expiresAt !== undefined && next > expiresAt)" }
+      ]
+    },
+    {
+      "type": "MachineTransportIrohRoute",
+      "member": "Rtt",
+      "summary": "Round-trip time in milliseconds.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/schema/src/machine.ts:59", "excerpt": "        rtt: Schema.Number.annotate({ description: \"Round-trip time in milliseconds\" })," }
+      ]
+    },
+    {
+      "type": "SessionUsageUpdatedData",
+      "member": "Cost",
+      "summary": "What the session has cost so far, in US dollars. It is the new total and not the last change.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/projector.ts:132", "excerpt": "    cost: Money.USD.make(row.cost)," },
+        { "location": "packages/core/src/session/projector.ts:97", "excerpt": "    cost: sql`${SessionTable.cost} + ${value.cost}`," }
+      ]
+    },
+    {
+      "type": "SessionUsageUpdatedData",
+      "member": "Tokens",
+      "summary": "Tokens of all requests of the session so far. It is the new total and not the last change.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/projector.ts:134", "excerpt": "      input: row.input," },
+        { "location": "packages/core/src/session/projector.ts:98", "excerpt": "    tokens_input: sql`${SessionTable.tokens_input} + ${value.tokens.input}`," }
+      ]
+    },
+    {
+      "type": "SessionRetryScheduledData",
+      "member": "Attempt",
+      "summary": "Number of the attempt that comes next. The first retry is 2.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/model-retry.ts:78", "excerpt": "  let attempt = 1" },
+        { "location": "packages/core/src/model-retry.ts:90", "excerpt": "      attempt++" }
+      ]
+    },
+    {
+      "type": "SessionMessageAssistantRetry",
+      "member": "Attempt",
+      "summary": "Number of the attempt that comes next. The first retry is 2.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/model-retry.ts:78", "excerpt": "  let attempt = 1" },
+        { "location": "packages/core/src/model-retry.ts:90", "excerpt": "      attempt++" }
+      ]
+    },
+    {
+      "type": "SessionRetryScheduledData",
+      "member": "At",
+      "summary": "When the next attempt begins, in milliseconds since the Unix epoch.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/runner/retry.ts:69", "excerpt": "          at: scheduled + input.decision.delay," }
+      ]
+    },
+    {
+      "type": "SessionStepFailedData",
+      "member": "Cost",
+      "summary": "What the step cost, in US dollars. Unset when the provider did not finish its answer: the cost is then not known.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/runner/step.ts:388", "excerpt": "          const usage = record.finish ? SessionUsage.record(record.finish.usage, input.model.cost) : undefined" }
+      ]
+    },
+    {
+      "type": "SessionStepFailedData",
+      "member": "Tokens",
+      "summary": "Tokens of the step. Unset when the provider did not finish its answer: the number is then not known.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/runner/step.ts:388", "excerpt": "          const usage = record.finish ? SessionUsage.record(record.finish.usage, input.model.cost) : undefined" }
+      ]
+    },
+    {
+      "type": "SessionStepStartedData",
+      "member": "Snapshot",
+      "summary": "The state of the project's files before this step. Unset when the server takes no snapshots.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/runner/publish-stream-event.ts:142", "excerpt": "    const snapshot = input.pendingSnapshot ? yield* input.pendingSnapshot : undefined" },
+        { "location": "packages/core/src/snapshot.ts:47", "excerpt": "   * tree. Returns `undefined` when snapshots are disabled, unsupported, or the" }
+      ]
+    },
+    {
+      "type": "SessionStepEndedData",
+      "member": "Snapshot",
+      "summary": "The state of the project's files after this step. Unset when the server takes no snapshots.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/runner/step.ts:379", "excerpt": "          const snapshot = yield* snapshots.capture()" },
+        { "location": "packages/core/src/snapshot.ts:47", "excerpt": "   * tree. Returns `undefined` when snapshots are disabled, unsupported, or the" }
+      ]
+    },
+    {
+      "type": "SessionStepEndedData",
+      "member": "Files",
+      "summary": "Files that changed during the step, relative to the folder of the project. Another program may have changed them too. Unset when the server takes no snapshots.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/runner/step.ts:385", "excerpt": "                    .files({ from: startSnapshot, to: snapshot })" },
+        { "location": "packages/core/src/snapshot.ts:53", "excerpt": "   * List project-relative paths changed between two captured trees without" }
+      ]
+    },
+    {
+      "type": "SessionStepFailedData",
+      "member": "Snapshot",
+      "summary": "The state of the project's files after this step. Unset when the server takes no snapshots.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/runner/step.ts:390", "excerpt": "          if (record.failure) yield* publisher.publishStepFailure({ ...usage, snapshot, files })" },
+        { "location": "packages/core/src/snapshot.ts:47", "excerpt": "   * tree. Returns `undefined` when snapshots are disabled, unsupported, or the" }
+      ]
+    },
+    {
+      "type": "SessionStepFailedData",
+      "member": "Files",
+      "summary": "Files that changed during the step, relative to the folder of the project. Another program may have changed them too. Unset when the server takes no snapshots.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/runner/step.ts:390", "excerpt": "          if (record.failure) yield* publisher.publishStepFailure({ ...usage, snapshot, files })" },
+        { "location": "packages/core/src/snapshot.ts:53", "excerpt": "   * List project-relative paths changed between two captured trees without" }
+      ]
+    },
+    {
+      "type": "SessionStepStartedData",
+      "member": "Started",
+      "summary": "When opencode sent the request to the provider, in milliseconds since the Unix epoch.",
+      "reason": "opencode says it in a comment, which the OpenAPI projection does not carry.",
+      "sources": [
+        { "location": "packages/schema/src/session-event.ts:344", "excerpt": "      /** Request dispatch time, before waiting for provider output. */" }
+      ]
+    },
+    {
+      "type": "SessionStepEndedData",
+      "member": "Cost",
+      "summary": "What this step cost, in US dollars.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/runner/step.ts:388", "excerpt": "          const usage = record.finish ? SessionUsage.record(record.finish.usage, input.model.cost) : undefined" },
+        { "location": "packages/schema/src/session-event.ts:381", "excerpt": "      cost: Money.USD," }
+      ]
+    },
+    {
+      "type": "SessionStepEndedData",
+      "member": "RawFinish",
+      "summary": "The provider's own word for why the response ended. `Finish` has opencode's word for it.",
+      "reason": "opencode says it in a comment, which the OpenAPI projection does not carry.",
+      "sources": [
+        { "location": "packages/ai/src/schema/finish.ts:7", "excerpt": "/** Why a model call stopped: the normalized `reason`, a human-readable `detail`, and the provider's `raw` finish reason. */" }
+      ]
+    },
+    {
+      "type": "SessionRevertCommittedData",
+      "member": "To",
+      "summary": "The message that the revert went back to. This message is deleted too, with all that followed it.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/projector.ts:1210", "excerpt": "            and(eq(SessionMessageTable.session_id, event.data.sessionID), gte(SessionMessageTable.seq, boundary.seq))," }
+      ]
+    },
+    {
+      "type": "SessionCompactionEndedData",
+      "member": "Cost",
+      "summary": "What the request that wrote the summary cost, in US dollars.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/schema/src/session-message.ts:261", "excerpt": "/** Usage of the compaction request itself, not the size of the resulting context. */" },
+        { "location": "packages/schema/src/session-event.ts:646", "excerpt": "      cost: SessionMessage.CompactionCompleted.fields.cost," }
+      ]
+    },
+    {
+      "type": "SessionCompactionEndedData",
+      "member": "Tokens",
+      "summary": "Tokens of the request that wrote the summary. This is not the size of the new context.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/schema/src/session-message.ts:261", "excerpt": "/** Usage of the compaction request itself, not the size of the resulting context. */" },
+        { "location": "packages/schema/src/session-event.ts:647", "excerpt": "      tokens: SessionMessage.CompactionCompleted.fields.tokens," }
+      ]
+    },
+    {
+      "type": "SessionCompactionFailedData",
+      "member": "Cost",
+      "summary": "What the failed request for a summary cost, in US dollars.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/schema/src/session-message.ts:261", "excerpt": "/** Usage of the compaction request itself, not the size of the resulting context. */" },
+        { "location": "packages/schema/src/session-event.ts:660", "excerpt": "      cost: SessionMessage.CompactionFailed.fields.cost," }
+      ]
+    },
+    {
+      "type": "SessionCompactionFailedData",
+      "member": "Tokens",
+      "summary": "Tokens of the failed request for a summary. This is not the size of the context.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/schema/src/session-message.ts:261", "excerpt": "/** Usage of the compaction request itself, not the size of the resulting context. */" },
+        { "location": "packages/schema/src/session-event.ts:661", "excerpt": "      tokens: SessionMessage.CompactionFailed.fields.tokens," }
+      ]
+    },
+    {
+      "type": "SessionMessageCompactionFailed",
+      "member": "Cost",
+      "summary": "What the failed request for a summary cost, in US dollars.",
+      "reason": "opencode says it in a comment, which the OpenAPI projection does not carry.",
+      "sources": [
+        { "location": "packages/schema/src/session-message.ts:261", "excerpt": "/** Usage of the compaction request itself, not the size of the resulting context. */" }
+      ]
+    },
+    {
+      "type": "SessionMessageCompactionFailed",
+      "member": "Tokens",
+      "summary": "Tokens of the failed request for a summary. This is not the size of the context.",
+      "reason": "opencode says it in a comment, which the OpenAPI projection does not carry.",
+      "sources": [
+        { "location": "packages/schema/src/session-message.ts:261", "excerpt": "/** Usage of the compaction request itself, not the size of the resulting context. */" }
+      ]
+    },
+    {
+      "type": "PermissionRequest",
+      "member": "Save",
+      "summary": "What the project allows from then on when the answer is \"always\". Unset or empty saves nothing, and \"always\" then counts for this request only.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/permission.ts:429", "excerpt": "          if (input.reply === \"always\" && existing.request.save?.length) {" },
+        { "location": "packages/core/src/permission.ts:433", "excerpt": "              resources: existing.request.save," }
+      ]
+    },
+    {
+      "type": "PermissionAskedData",
+      "member": "Save",
+      "summary": "What the project allows from then on when the answer is \"always\". Unset or empty saves nothing, and \"always\" then counts for this request only.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/permission.ts:429", "excerpt": "          if (input.reply === \"always\" && existing.request.save?.length) {" },
+        { "location": "packages/core/src/permission.ts:433", "excerpt": "              resources: existing.request.save," }
+      ]
+    },
+    {
+      "type": "SessionShellEndedDataOutput",
+      "member": "Cursor",
+      "summary": "Where the next page of the output begins, in bytes. It equals `Size` when nothing is left.",
+      "reason": "opencode says it in a comment, which the OpenAPI projection does not carry.",
+      "sources": [
+        { "location": "packages/schema/src/shell.ts:84", "excerpt": "  // Absolute cursor after this page. Equals `size` once fully caught up." }
+      ]
+    },
+    {
+      "type": "SessionShellEndedDataOutput",
+      "member": "Size",
+      "summary": "Bytes that the command wrote. `Output` can hold fewer.",
+      "reason": "opencode says it in a comment, which the OpenAPI projection does not carry.",
+      "sources": [
+        { "location": "packages/schema/src/shell.ts:86", "excerpt": "  // Total bytes captured so far. A consumer has more to page while `cursor < size`." }
+      ]
+    },
+    {
+      "type": "SessionToolCalledData",
+      "member": "Executed",
+      "summary": "True when the provider ran the tool itself, such as its own web search, and opencode did not.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/runner/publish-stream-event.ts:341", "excerpt": "      providerExecuted: event.providerExecuted === true," },
+        { "location": "packages/schema/src/session-event.ts:530", "excerpt": "      executed: Schema.Boolean," }
+      ]
+    },
+    {
+      "type": "SessionToolSuccessData",
+      "member": "Executed",
+      "summary": "True when the provider ran the tool itself, such as its own web search, and opencode did not.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/runner/publish-stream-event.ts:556", "excerpt": "        const executed = event.providerExecuted === true || tool.providerExecuted" }
+      ]
+    },
+    {
+      "type": "SessionToolFailedData",
+      "member": "Executed",
+      "summary": "True when the provider ran the tool itself, such as its own web search, and opencode did not.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/runner/publish-stream-event.ts:556", "excerpt": "        const executed = event.providerExecuted === true || tool.providerExecuted" }
+      ]
+    },
+    {
+      "type": "SessionGenerateData",
+      "member": "Cost",
+      "summary": "What the request cost, in US dollars. `SessionInfo.Cost` has it already.",
+      "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
+      "sources": [
+        { "location": "packages/core/src/session/generate.ts:106", "excerpt": "    yield* bus.publish(SessionEvent.UsageRecorded, { sessionID: session.id, source: \"generate\", ...usage })" },
+        { "location": "packages/core/src/session/projector.ts:1096", "excerpt": "      return applyUsage(db, event.data.sessionID, event.data)" }
+      ]
     }
   ],
   "sessionScopedEvent": {

@@ -16,13 +16,13 @@ public sealed record ConfigModelCost
     public ConfigModelCostTier? Tier { get; init; }
 
     /// <summary>
-    /// Gets the input value.
+    /// US dollars for a million input tokens that do not come from the cache.
     /// </summary>
     [JsonPropertyName("input")]
     public required double Input { get; init; }
 
     /// <summary>
-    /// Gets the output value.
+    /// US dollars for a million output tokens, with those for reasoning.
     /// </summary>
     [JsonPropertyName("output")]
     public required double Output { get; init; }

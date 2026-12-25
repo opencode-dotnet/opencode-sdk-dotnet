@@ -10,7 +10,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record SessionContextUsageCacheTokens
 {
     /// <summary>
-    /// Gets the input value.
+    /// Input tokens that the provider neither read from its cache nor wrote to it.
     /// </summary>
     [JsonPropertyName("input")]
     public required long Input { get; init; }

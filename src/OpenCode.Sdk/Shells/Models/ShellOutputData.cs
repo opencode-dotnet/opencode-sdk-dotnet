@@ -15,13 +15,13 @@ public sealed record ShellOutputData
     public required string Output { get; init; }
 
     /// <summary>
-    /// Gets the cursor value.
+    /// Where the next page of the output begins, in bytes. It equals <c>Size</c> when nothing is left.
     /// </summary>
     [JsonPropertyName("cursor")]
     public required long Cursor { get; init; }
 
     /// <summary>
-    /// Gets the size value.
+    /// Bytes that the command has written so far. <c>Output</c> can hold fewer.
     /// </summary>
     [JsonPropertyName("size")]
     public required long Size { get; init; }

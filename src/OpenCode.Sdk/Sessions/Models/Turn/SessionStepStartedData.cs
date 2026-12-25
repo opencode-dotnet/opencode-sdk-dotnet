@@ -40,14 +40,14 @@ public sealed record SessionStepStartedData
     public string? CredentialId { get; init; }
 
     /// <summary>
-    /// Gets the snapshot value.
+    /// The state of the project&apos;s files before this step. Unset when the server takes no snapshots.
     /// </summary>
     [JsonPropertyName("snapshot")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Snapshot { get; init; }
 
     /// <summary>
-    /// Gets the started value.
+    /// When opencode sent the request to the provider, in milliseconds since the Unix epoch.
     /// </summary>
     [JsonPropertyName("started")]
     public required long Started { get; init; }

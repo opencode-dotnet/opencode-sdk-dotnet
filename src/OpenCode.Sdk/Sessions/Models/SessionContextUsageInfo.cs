@@ -16,7 +16,7 @@ public sealed record SessionContextUsageInfo
     public required string SessionId { get; init; }
 
     /// <summary>
-    /// Gets the through seq value.
+    /// The last position in the log of the session that the report counts.
     /// </summary>
     [JsonPropertyName("throughSeq")]
     public required long ThroughSeq { get; init; }
@@ -34,7 +34,7 @@ public sealed record SessionContextUsageInfo
     public required long CompactionCount { get; init; }
 
     /// <summary>
-    /// Gets the estimated total value.
+    /// Tokens in all buckets together, an estimate. <c>Window.Measured</c> is what the provider counted.
     /// </summary>
     [JsonPropertyName("estimatedTotal")]
     public required long EstimatedTotal { get; init; }
@@ -70,7 +70,7 @@ public sealed record SessionContextUsageInfo
     public required IReadOnlyList<SessionContextUsageBucket> Buckets { get; init; }
 
     /// <summary>
-    /// Gets the steps value.
+    /// The answers of the model since the last compaction, the newest 200 at most.
     /// </summary>
     [JsonPropertyName("steps")]
     public required IReadOnlyList<SessionContextUsageStep> Steps { get; init; }

@@ -28,7 +28,7 @@ public sealed record SessionContextUsagePromptPart
     public required long Chars { get; init; }
 
     /// <summary>
-    /// Gets the tokens value.
+    /// An estimate from the number of characters.
     /// </summary>
     [JsonPropertyName("tokens")]
     public required long Tokens { get; init; }

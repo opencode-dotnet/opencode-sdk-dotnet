@@ -9,19 +9,19 @@ namespace OpenCode.Sdk.Models;
 public sealed record TokenUsageInfo
 {
     /// <summary>
-    /// Gets the input value.
+    /// Input tokens that the provider neither read from its cache nor wrote to it.
     /// </summary>
     [JsonPropertyName("input")]
     public required double Input { get; init; }
 
     /// <summary>
-    /// Gets the output value.
+    /// Output tokens without those for reasoning.
     /// </summary>
     [JsonPropertyName("output")]
     public required double Output { get; init; }
 
     /// <summary>
-    /// Gets the reasoning value.
+    /// Output tokens that the model used for reasoning. <c>Output</c> does not count them.
     /// </summary>
     [JsonPropertyName("reasoning")]
     public required double Reasoning { get; init; }

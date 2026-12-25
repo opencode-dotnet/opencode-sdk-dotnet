@@ -10,33 +10,33 @@ namespace OpenCode.Sdk.Models;
 public sealed record SessionContextUsageWindow
 {
     /// <summary>
-    /// Gets the measured value.
+    /// Input tokens of the last answer as the provider counted them, with those from its cache. Zero before the first answer.
     /// </summary>
     [JsonPropertyName("measured")]
     public required long Measured { get; init; }
 
     /// <summary>
-    /// Gets the limit value.
+    /// The most input tokens that the model takes. Zero when the server does not know it.
     /// </summary>
     [JsonPropertyName("limit")]
     public required long Limit { get; init; }
 
     /// <summary>
-    /// Gets the compaction trigger value.
+    /// Number of input tokens at which an automatic compaction would begin. It is here even when the configuration switches automatic compaction off. Unset when the server does not know the limit of the model.
     /// </summary>
     [JsonPropertyName("compactionTrigger")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public long? CompactionTrigger { get; init; }
 
     /// <summary>
-    /// Gets the reserve value.
+    /// Tokens between <c>CompactionTrigger</c> and <c>Limit</c>.
     /// </summary>
     [JsonPropertyName("reserve")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public long? Reserve { get; init; }
 
     /// <summary>
-    /// Gets the last output value.
+    /// Output tokens of the last answer, without those for reasoning.
     /// </summary>
     [JsonPropertyName("lastOutput")]
     public required long LastOutput { get; init; }

@@ -41,7 +41,7 @@ public sealed record SessionToolSuccessData
     public IReadOnlyDictionary<string, JsonElement>? Metadata { get; init; }
 
     /// <summary>
-    /// Gets the executed value.
+    /// True when the provider ran the tool itself, such as its own web search, and opencode did not.
     /// </summary>
     [JsonPropertyName("executed")]
     public required bool Executed { get; init; }

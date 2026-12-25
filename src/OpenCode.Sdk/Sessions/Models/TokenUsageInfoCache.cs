@@ -9,13 +9,13 @@ namespace OpenCode.Sdk.Models;
 public sealed record TokenUsageInfoCache
 {
     /// <summary>
-    /// Gets the read value.
+    /// Input tokens that the provider read from its prompt cache. <c>Input</c> does not count them.
     /// </summary>
     [JsonPropertyName("read")]
     public required double Read { get; init; }
 
     /// <summary>
-    /// Gets the write value.
+    /// Input tokens that the provider wrote to its prompt cache. <c>Input</c> does not count them.
     /// </summary>
     [JsonPropertyName("write")]
     public required double Write { get; init; }
