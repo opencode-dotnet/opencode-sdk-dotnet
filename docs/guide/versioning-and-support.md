@@ -134,5 +134,5 @@ Each GitHub Release publishes that version's CHANGELOG section. Only the latest 
 NuGet.org is supported. [SUPPORT.md](../../.github/SUPPORT.md) says where to ask and what to
 expect.
 
-Weekly, and on demand, the core `net10.0` tests and three playground apps (AotCli, Worker and HQ)
+Weekly, and on demand, the core `net10.0` tests and four playground apps (AotCli, OwnTools, Worker and HQ)
 also run against the `@opencode/cli` release that npm publishes for the pin.
