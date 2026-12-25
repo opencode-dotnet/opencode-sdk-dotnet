@@ -8,7 +8,7 @@ namespace OpenCode.Sdk;
 [Experimental("OPENCODE001", UrlFormat = "https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/experimental.md#opencode001")]
 public sealed record ClientMcpOptions
 {
-    /// <summary>Gets the MCP namespace; the helper adds no name validator.</summary>
+    /// <summary>Gets the name under which the server knows these tools. The SDK sends it unchecked.</summary>
     public required string Name { get; init; }
 
     /// <summary>Gets tools in declaration order; an empty list is valid and the first duplicate wins.</summary>

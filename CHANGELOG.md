@@ -130,6 +130,8 @@ Nightly builds of `master` are on
   `ModelCompatibility` counts.
 - The members that every event has say what they are, such as the time and the location. A member that always holds one
   value, such as the `Type` of an event or the `Tag` of an error, shows that value.
+- Each client says what it does. Seven of them, such as `Commands`, `LanguageModels` and `Skills`, were called experimental and are not.
+  `PtySession`, `BrowserTunnelConnection` and a few other hand-written texts are clearer.
 
 ## [2.2.2] - 2026-12-23
 

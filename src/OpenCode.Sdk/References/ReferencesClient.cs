@@ -4,7 +4,7 @@ using OpenCode.Sdk.Internal;
 
 namespace OpenCode.Sdk;
 /// <summary>
-/// Location-scoped project references.
+/// Lists the references of a location: other folders and Git repositories that its configuration names.
 /// </summary>
 public class ReferencesClient
 {

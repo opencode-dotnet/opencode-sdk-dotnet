@@ -4,7 +4,7 @@ using OpenCode.Sdk.Internal;
 
 namespace OpenCode.Sdk;
 /// <summary>
-/// Location-scoped version control routes.
+/// Reads the version control of a location: branches, changed files and their differences. Creates a repository where there is none.
 /// </summary>
 public class VcsClient
 {

@@ -73,7 +73,7 @@ public class PersistentPtySession : IAsyncDisposable
 
     /// <summary>
     /// Writes terminal input as one framed binary message carrying the current viewport. The
-    /// bytes are sent exactly as given: this is the raw door, for partial input, control
+    /// bytes are sent exactly as given. Use it for partial input, control
     /// sequences, and bytes a terminal emulator already produced. A terminal's Enter key is
     /// carriage return (<c>\r</c>), so a caller submitting a command ends the line with it — or
     /// calls <see cref="SubmitAsync"/>, which adds that terminator. Sends are serialized: the

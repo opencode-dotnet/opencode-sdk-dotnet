@@ -16,7 +16,7 @@ public sealed record UsageLimitsMeter
     public required double Percent { get; init; }
 
     /// <summary>
-    /// Whether Go refuses requests until the window resets.
+    /// Whether OpenCode Go, the subscription, refuses requests until the window resets.
     /// </summary>
     [JsonPropertyName("limited")]
     public required bool Limited { get; init; }

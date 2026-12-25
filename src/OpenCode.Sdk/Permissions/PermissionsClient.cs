@@ -5,7 +5,7 @@ using OpenCode.Sdk.Models;
 
 namespace OpenCode.Sdk;
 /// <summary>
-/// Lists location permission requests and saved permissions, and removes saved permissions.
+/// Lists the open permission requests of a location, and lists, changes and removes saved permissions.
 /// </summary>
 public class PermissionsClient
 {

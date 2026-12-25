@@ -4,7 +4,7 @@ using OpenCode.Sdk.Internal;
 
 namespace OpenCode.Sdk;
 /// <summary>
-/// Experimental model routes.
+/// Lists the models that the server offers, and gets the default one.
 /// </summary>
 public class LanguageModelsClient
 {

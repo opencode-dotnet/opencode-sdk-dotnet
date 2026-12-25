@@ -4,7 +4,7 @@ using OpenCode.Sdk.Internal;
 
 namespace OpenCode.Sdk;
 /// <summary>
-/// Lists loaded locations and evicts their cached services.
+/// Lists loaded locations, evicts their cached services, and writes a heap snapshot of the server.
 /// </summary>
 public class DebugClient
 {

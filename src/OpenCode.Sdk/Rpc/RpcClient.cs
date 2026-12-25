@@ -5,7 +5,7 @@ using OpenCode.Sdk.Models;
 
 namespace OpenCode.Sdk;
 /// <summary>
-/// Plugin RPC routes.
+/// Calls a method that a plugin of the server offers.
 /// </summary>
 public class RpcClient
 {

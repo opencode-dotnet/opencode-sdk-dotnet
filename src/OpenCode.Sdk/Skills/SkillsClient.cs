@@ -4,7 +4,7 @@ using OpenCode.Sdk.Internal;
 
 namespace OpenCode.Sdk;
 /// <summary>
-/// Experimental skill routes.
+/// Lists the skills that are registered at a location.
 /// </summary>
 public class SkillsClient
 {
