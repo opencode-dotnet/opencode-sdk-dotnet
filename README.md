@@ -58,11 +58,12 @@ or run HQ, a dashboard built with this SDK:
 
 ## 🧰 What you can build
 
-Four apps in [`playground/`](https://github.com/opencode-dotnet/opencode-sdk-dotnet/tree/master/playground) are ready to run:
+Five apps in [`playground/`](https://github.com/opencode-dotnet/opencode-sdk-dotnet/tree/master/playground) are ready to run:
 
 | App | What it shows |
 |---|---|
 | [QuickStart](https://github.com/opencode-dotnet/opencode-sdk-dotnet/tree/master/playground/quickstart), a console app | An answer that prints while the model writes it. Exit code 0 or 1, so you can adapt it to a step of a CI job. |
+| [OwnTools](https://github.com/opencode-dotnet/opencode-sdk-dotnet/tree/master/playground/own-tools), a console app | The agent calls a function of the program itself. OpenCode calls this feature experimental. |
 | [HQ](https://github.com/opencode-dotnet/opencode-sdk-dotnet/tree/master/playground/hq), Blazor Server with Aspire | Sessions with live status, permission requests, questions and changed files. It has no login, so run it on your own machine only. |
 | [Worker](https://github.com/opencode-dotnet/opencode-sdk-dotnet/tree/master/playground/worker), a Generic Host console app | A hosted service that follows the live events, and exits with code 1 when its server ends, so that a service manager restarts it. |
 | [AotCli](https://github.com/opencode-dotnet/opencode-sdk-dotnet/tree/master/playground/aotcli), a Native AOT console app | A native executable that inspects a repository. It needs no model. |
