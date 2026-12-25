@@ -1,1 +1,1 @@
-{"type":"assistant","id":"msg_1","time":{"created":1},"text":"hello","type":"user"}
+{"type":"user","id":"msg_1","time":{"created":1},"text":"hello","type":"assistant"}

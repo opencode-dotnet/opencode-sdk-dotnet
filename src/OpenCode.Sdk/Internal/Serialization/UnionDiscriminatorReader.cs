@@ -128,8 +128,9 @@ internal sealed class UnionDiscriminatorReader
     }
 
     /// <summary>
-    /// Scans a copy of the reader for the last top-level occurrence of the marker property and
-    /// returns a reader positioned on its value. A payload that is not a well-formed object, or
+    /// Scans a copy of the reader for the first top-level occurrence of the marker property and
+    /// returns a reader positioned on its value. It does not read on for a second one, because each
+    /// enclosing union would then walk the whole payload again. A payload that is not an object, or
     /// that does not carry the property, is malformed under the union's contract.
     /// </summary>
     private Utf8JsonReader Find(ref Utf8JsonReader reader, string propertyName, string conceptName)
@@ -140,8 +141,6 @@ internal sealed class UnionDiscriminatorReader
         }
 
         var scan = reader;
-        var found = false;
-        var marker = default(Utf8JsonReader);
         while (scan.Read() && scan.TokenType is not JsonTokenType.EndObject)
         {
             if (scan.TokenType is not JsonTokenType.PropertyName)
@@ -157,8 +156,7 @@ internal sealed class UnionDiscriminatorReader
 
             if (matches)
             {
-                marker = scan;
-                found = true;
+                return scan;
             }
 
             if (!scan.TrySkip())
@@ -167,8 +165,6 @@ internal sealed class UnionDiscriminatorReader
             }
         }
 
-        return found
-            ? marker
-            : throw new JsonException($"The {conceptName} payload must contain '{propertyName}'.");
+        throw new JsonException($"The {conceptName} payload must contain '{propertyName}'.");
     }
 }

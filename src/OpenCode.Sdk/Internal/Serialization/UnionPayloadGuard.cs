@@ -18,7 +18,7 @@ internal sealed class UnionPayloadGuard
     public void RequireString(JsonElement payload, string propertyName, string expected)
     {
         if (payload.ValueKind is not JsonValueKind.Object
-            || !payload.TryGetProperty(propertyName, out var marker)
+            || !TryGetFirst(payload, propertyName, out var marker)
             || marker.ValueKind != _stringToken
             || !marker.ValueEquals(expected))
         {
@@ -29,11 +29,29 @@ internal sealed class UnionPayloadGuard
     public void RequireBoolean(JsonElement payload, string propertyName, bool expected)
     {
         if (payload.ValueKind is not JsonValueKind.Object
-            || !payload.TryGetProperty(propertyName, out var marker)
+            || !TryGetFirst(payload, propertyName, out var marker)
             || marker.ValueKind != (expected ? _trueToken : _falseToken))
         {
             throw Mismatch(propertyName, nameof(payload));
         }
+    }
+
+    /// <summary>Finds the marker that the union readers take, the first one; <see cref="JsonElement.TryGetProperty(string, out JsonElement)"/> finds the last.</summary>
+    private static bool TryGetFirst(JsonElement payload, string propertyName, out JsonElement marker)
+    {
+        foreach (var property in payload.EnumerateObject())
+        {
+            if (!property.NameEquals(propertyName))
+            {
+                continue;
+            }
+
+            marker = property.Value;
+            return true;
+        }
+
+        marker = default;
+        return false;
     }
 
     private static ArgumentException Mismatch(string propertyName, string parameterName) =>

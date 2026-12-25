@@ -59,7 +59,7 @@ public sealed class OpenCodeJsonContextTests
     }
 
     [Test]
-    public async Task Deserialize_Should_Use_The_Last_Duplicate_Marker_For_A_Known_Variant()
+    public async Task Deserialize_Should_Use_The_First_Duplicate_Marker_For_A_Known_Variant()
     {
         var json = _fixtures.LoadJson("Serialization.duplicate-known-session-message-marker.json");
 
@@ -69,7 +69,7 @@ public sealed class OpenCodeJsonContextTests
     }
 
     [Test]
-    public async Task Deserialize_Should_Use_The_Last_Duplicate_Marker_For_An_Unknown_Variant()
+    public async Task Deserialize_Should_Use_The_First_Duplicate_Marker_For_An_Unknown_Variant()
     {
         var json = _fixtures.LoadJson("Serialization.duplicate-unknown-session-message-marker.json");
 

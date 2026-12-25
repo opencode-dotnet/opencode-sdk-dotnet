@@ -28,7 +28,7 @@ public class UnionDeserializationBenchmarks
         var composer = Composer.Value;
         yield return Message("deep-marker-early", composer.MarkerEarly());
         yield return Message("deep-marker-last", composer.MarkerLast());
-        yield return Message("deep-duplicate-marker", composer.DuplicateMarkerLastKnown());
+        yield return Message("deep-duplicate-marker", composer.DuplicateMarkerFirstKnown());
         yield return Message("deep-unknown-marker", composer.UnknownMarker());
         yield return Message("medium-message", composer.WithContentParts(MediumParts));
         yield return Message("large-message", composer.WithContentParts(LargeParts));
