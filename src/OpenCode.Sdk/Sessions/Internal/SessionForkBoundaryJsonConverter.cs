@@ -10,8 +10,8 @@ internal sealed class SessionForkBoundaryJsonConverter : JsonConverter<ISessionF
 {
     private static readonly UnionTagTable<UnionArm<ISessionForkBoundary>> ArmsByTag = new Dictionary<string, UnionArm<ISessionForkBoundary>>(StringComparer.Ordinal)
     {
-        ["before"] = UnionArm<ISessionForkBoundary>.Of<SessionForkBoundaryBefore>(),
-        ["through"] = UnionArm<ISessionForkBoundary>.Of<SessionForkBoundaryThrough>()
+        ["before"] = UnionArm<ISessionForkBoundary>.Of(SessionForkBoundaryBeforeJsonReader.Read),
+        ["through"] = UnionArm<ISessionForkBoundary>.Of(SessionForkBoundaryThroughJsonReader.Read)
     }.ToUnionTagTable();
     private static readonly UnionDiscriminatorReader DiscriminatorReader = new();
     public override ISessionForkBoundary Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)

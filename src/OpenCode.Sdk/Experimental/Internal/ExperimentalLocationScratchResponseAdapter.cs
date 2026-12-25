@@ -40,7 +40,7 @@ internal sealed class ExperimentalLocationScratchResponseAdapter : ResponseAdapt
     public override ExperimentalLocationScratchResponse AdaptSuccess(int status, ReadOnlySpan<byte> utf8Body) => new()
     {
         Status = status,
-        LocationScratch = ReadBarePayload(utf8Body, OpenCodeJsonContext.Default.LocationPublicRef)
+        LocationScratch = EnvelopePayloadReader.ReadOrNull(utf8Body, ""u8, static (ref reader, options) => LocationPublicRefJsonReader.Read(ref reader, options)) ?? ReadBarePayload(utf8Body, OpenCodeJsonContext.Default.LocationPublicRef)
     };
     /// <summary>
     /// Maps one buffered response onto the typed envelope.

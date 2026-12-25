@@ -100,7 +100,7 @@ internal static class StreamAdapterEmitter
                 SyntaxFactory.Token(SyntaxKind.StaticKeyword),
                 SyntaxFactory.Token(SyntaxKind.ReadOnlyKeyword)));
 
-    private static PropertyDeclarationSyntax EmitInstance(string adapterTypeName) =>
+    internal static PropertyDeclarationSyntax EmitInstance(string adapterTypeName) =>
         SyntaxFactory
             .PropertyDeclaration(TypeSyntaxEmitter.EmitNamed(adapterTypeName), "Instance")
             .WithModifiers(SyntaxFactory.TokenList(

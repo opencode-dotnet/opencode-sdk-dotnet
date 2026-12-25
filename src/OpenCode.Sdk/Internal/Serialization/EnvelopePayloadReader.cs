@@ -8,8 +8,9 @@ internal static class EnvelopePayloadReader
     /// <summary>
     /// Reads the payload member of a UTF-8 envelope. A body that this reader refuses gives <see langword="null"/>:
     /// the caller then reads it through the envelope's metadata, which owns every refusal and its message.
+    /// An empty name says that the body is the payload itself. A payload without a generated reader takes its metadata.
     /// </summary>
-    internal static TPayload? ReadOrNull<TPayload>(ReadOnlySpan<byte> utf8Body, ReadOnlySpan<byte> payloadName)
+    internal static TPayload? ReadOrNull<TPayload>(ReadOnlySpan<byte> utf8Body, ReadOnlySpan<byte> payloadName, UnionVariantRead<TPayload>? read = null)
         where TPayload : class
     {
         try
@@ -20,23 +21,22 @@ internal static class EnvelopePayloadReader
                 return null;
             }
 
-            TPayload? payload = null;
+            read ??= static (ref reader, options) => UnionMemberReader.Read<TPayload>(ref reader, options)!; // Never called for a JSON null.
+            var payload = payloadName.IsEmpty ? read(ref reader, OpenCodeJsonContext.Default.Options) : null;
             while (reader.Read() && reader.TokenType is JsonTokenType.PropertyName)
             {
-                var isPayload = reader.ValueTextEquals(payloadName);
-                if (!reader.Read() || (isPayload && reader.TokenType is JsonTokenType.Null))
+                if (!reader.ValueTextEquals(payloadName))
+                {
+                    UnionMemberReader.Skip(ref reader);
+                    continue;
+                }
+
+                if (!reader.Read() || reader.TokenType is JsonTokenType.Null)
                 {
                     return null;
                 }
 
-                if (isPayload)
-                {
-                    payload = UnionMemberReader.Read<TPayload>(ref reader, OpenCodeJsonContext.Default.Options);
-                }
-                else
-                {
-                    reader.Skip();
-                }
+                payload = read(ref reader, OpenCodeJsonContext.Default.Options);
             }
 
             // Reading on after the envelope refuses anything but white space.

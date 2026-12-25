@@ -7,7 +7,6 @@ namespace OpenCode.Sdk.Tests.Serialization.Support;
 /// <summary>Keeps converted unions and their nested records on the metadata-only path.</summary>
 internal sealed class ToolUnionMetadataOracle<TUnion> : MetadataUnionJsonConverter<TUnion>
 {
-    private static readonly bool State = typeof(TUnion) == typeof(ISessionMessageToolState);
     private static readonly bool Event = typeof(TUnion) == typeof(IEvent);
     protected override string Concept => typeof(TUnion).Name switch
     {
@@ -15,61 +14,38 @@ internal sealed class ToolUnionMetadataOracle<TUnion> : MetadataUnionJsonConvert
         nameof(ISessionMessageToolState) => "SessionMessageToolState",
         nameof(ISessionMessageInfo) => "SessionMessageInfo",
         nameof(ISessionMessageAssistantContent) => "SessionMessageAssistantContent",
+        nameof(IJobInfo) => "JobInfo",
+        nameof(ISessionInboxInfo) => "SessionInboxInfo",
+        nameof(ISessionForkBoundary) => "SessionForkBoundary",
         _ => "ToolContent",
     };
-    protected override string Marker => State ? "status" : "type";
+    protected override string Marker => typeof(TUnion).Name switch { nameof(ISessionMessageToolState) => "status", nameof(IJobInfo) => "kind", _ => "type" };
     protected override UnionTagTable<Type?> Types => Table;
     protected override string? Prefix => PrefixValue;
     protected override Type? PrefixType => PrefixTypeValue;
     public static string? PrefixValue => Event ? "rpc." : null;
     public static Type? PrefixTypeValue => Event ? typeof(EventRpc) : null;
     public static IReadOnlyDictionary<string, Type?> Map { get; } = CreateMap();
-    private static Dictionary<string, Type?> CreateMap()
+    private static Dictionary<string, Type?> CreateMap() => typeof(TUnion).Name switch
     {
-        if (Event)
-        {
-            return EventTypes().Concat(SessionEventTypes()).ToDictionary(static entry => entry.Key, static entry => entry.Value, StringComparer.Ordinal);
-        }
-        if (typeof(TUnion) == typeof(ISessionMessageInfo))
-        {
-            return new Dictionary<string, Type?>(StringComparer.Ordinal)
-            {
-                ["agent-switched"] = typeof(SessionMessageAgentSelected),
-                ["assistant"] = typeof(SessionMessageAssistant),
-                ["compaction"] = typeof(ISessionMessageCompaction),
-                ["idle"] = typeof(SessionMessageIdle),
-                ["location-switched"] = typeof(SessionMessageLocationSwitched),
-                ["model-switched"] = typeof(SessionMessageModelSelected),
-                ["shell"] = typeof(SessionMessageShell),
-                ["skill"] = typeof(SessionMessageSkill),
-                ["synthetic"] = typeof(SessionMessageSynthetic),
-                ["system"] = typeof(SessionMessageSystem),
-                ["user"] = typeof(SessionMessageUser),
-            };
-        }
-        if (typeof(TUnion) == typeof(ISessionMessageAssistantContent))
-        {
-            return new Dictionary<string, Type?>(StringComparer.Ordinal)
-            {
-                ["reasoning"] = typeof(SessionMessageAssistantReasoning),
-                ["text"] = typeof(SessionMessageAssistantText),
-                ["tool"] = typeof(SessionMessageAssistantTool),
-            };
-        }
-        return State
-        ? new Dictionary<string, Type?>(StringComparer.Ordinal)
-        {
-            ["completed"] = typeof(SessionMessageToolStateCompleted),
-            ["error"] = typeof(SessionMessageToolStateError),
-            ["running"] = typeof(SessionMessageToolStateRunning),
-            ["streaming"] = typeof(SessionMessageToolStateStreaming),
-        }
-        : new Dictionary<string, Type?>(StringComparer.Ordinal)
-        {
-            ["file"] = typeof(ToolFileContent),
-            ["text"] = typeof(ToolTextContent),
-        };
-    }
+        nameof(IEvent) => EventTypes().Concat(SessionEventTypes()).ToDictionary(static entry => entry.Key, static entry => entry.Value, StringComparer.Ordinal),
+        nameof(ISessionMessageInfo) => Arms(("agent-switched", typeof(SessionMessageAgentSelected)), ("assistant", typeof(SessionMessageAssistant)),
+            ("compaction", typeof(ISessionMessageCompaction)), ("idle", typeof(SessionMessageIdle)), ("location-switched", typeof(SessionMessageLocationSwitched)),
+            ("model-switched", typeof(SessionMessageModelSelected)), ("shell", typeof(SessionMessageShell)), ("skill", typeof(SessionMessageSkill)),
+            ("synthetic", typeof(SessionMessageSynthetic)), ("system", typeof(SessionMessageSystem)), ("user", typeof(SessionMessageUser))),
+        nameof(ISessionMessageAssistantContent) => Arms(("reasoning", typeof(SessionMessageAssistantReasoning)), ("text", typeof(SessionMessageAssistantText)),
+            ("tool", typeof(SessionMessageAssistantTool))),
+        nameof(ISessionMessageToolState) => Arms(("completed", typeof(SessionMessageToolStateCompleted)), ("error", typeof(SessionMessageToolStateError)),
+            ("running", typeof(SessionMessageToolStateRunning)), ("streaming", typeof(SessionMessageToolStateStreaming))),
+        nameof(IJobInfo) => Arms(("codemode", typeof(JobCodeMode)), ("image", typeof(JobImage)), ("shell", typeof(JobShell)),
+            ("subagent", typeof(JobSubagent)), ("video", typeof(JobVideo))),
+        nameof(ISessionInboxInfo) => Arms(("compaction", typeof(SessionInboxCompaction)), ("move", typeof(SessionInboxMove)),
+            ("synthetic", typeof(SessionInboxSynthetic)), ("user", typeof(SessionInboxUser))),
+        nameof(ISessionForkBoundary) => Arms(("before", typeof(SessionForkBoundaryBefore)), ("through", typeof(SessionForkBoundaryThrough))),
+        _ => Arms(("file", typeof(ToolFileContent)), ("text", typeof(ToolTextContent))),
+    };
+    private static Dictionary<string, Type?> Arms(params (string Tag, Type? Type)[] arms) =>
+        arms.ToDictionary(static arm => arm.Tag, static arm => arm.Type, StringComparer.Ordinal);
     private static readonly UnionTagTable<Type?> Table = Map.ToUnionTagTable();
 
     protected override TUnion Unknown(string marker, JsonElement payload) =>
@@ -79,6 +55,9 @@ internal sealed class ToolUnionMetadataOracle<TUnion> : MetadataUnionJsonConvert
             nameof(ISessionMessageToolState) => new UnknownSessionMessageToolState(marker, payload),
             nameof(ISessionMessageInfo) => new UnknownSessionMessageInfo(marker, payload),
             nameof(ISessionMessageAssistantContent) => new UnknownSessionMessageAssistantContent(marker, payload),
+            nameof(IJobInfo) => new UnknownJobInfo(marker, payload),
+            nameof(ISessionInboxInfo) => new UnknownSessionInboxInfo(marker, payload),
+            nameof(ISessionForkBoundary) => new UnknownSessionForkBoundary(marker, payload),
             _ => new UnknownToolContent(marker, payload),
         });
 
@@ -90,6 +69,9 @@ internal sealed class ToolUnionMetadataOracle<TUnion> : MetadataUnionJsonConvert
         options.Converters.Insert(0, new ToolUnionMetadataOracle<IEvent>());
         options.Converters.Insert(0, new ToolUnionMetadataOracle<ISessionMessageInfo>());
         options.Converters.Insert(0, new ToolUnionMetadataOracle<ISessionMessageAssistantContent>());
+        options.Converters.Insert(0, new ToolUnionMetadataOracle<IJobInfo>());
+        options.Converters.Insert(0, new ToolUnionMetadataOracle<ISessionInboxInfo>());
+        options.Converters.Insert(0, new ToolUnionMetadataOracle<ISessionForkBoundary>());
         return new OpenCodeJsonContext(options);
     }
 

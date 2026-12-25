@@ -557,7 +557,9 @@ analyzer wall up to 65 members.
 A base64 binary member reads a JSON null through its registered converter, as the metadata path does.
 
 A success body that wraps one non-nullable payload is read without materializing its envelope:
-`EnvelopePayloadReader` finds the payload's member and hands it to the payload's own converter. A
-body that it refuses is read again through the envelope's metadata, so every refusal keeps that
-path's exception, message and path. Envelopes with a cursor or a location beside the payload, and
-those whose payload may be null, keep their metadata.
+`EnvelopePayloadReader` finds the payload's member and hands it to the payload's generated reader, or
+to its own converter when it has none. The five small answers that `AnswerReaderPolicy` lists have
+generated readers for every closed record inside them (ADR-0039), and any other answer that holds one
+of these records uses the same reader. A body that it refuses is read again through the metadata, so
+every refusal keeps that path's exception, message and path. Envelopes with a cursor or a location
+beside the payload, and those whose payload may be null, keep their metadata.

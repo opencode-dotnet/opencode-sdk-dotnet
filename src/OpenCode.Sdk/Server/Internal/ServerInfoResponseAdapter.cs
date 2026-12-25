@@ -34,7 +34,7 @@ internal sealed class ServerInfoResponseAdapter : ResponseAdapter<ServerInfoResp
     public override ServerInfoResponse AdaptSuccess(int status, ReadOnlySpan<byte> utf8Body) => new()
     {
         Status = status,
-        ServerInfo = ReadBarePayload(utf8Body, OpenCodeJsonContext.Default.ServerInfo)
+        ServerInfo = EnvelopePayloadReader.ReadOrNull(utf8Body, ""u8, static (ref reader, options) => ServerInfoJsonReader.Read(ref reader, options)) ?? ReadBarePayload(utf8Body, OpenCodeJsonContext.Default.ServerInfo)
     };
     /// <summary>
     /// Maps one buffered response onto the typed envelope.

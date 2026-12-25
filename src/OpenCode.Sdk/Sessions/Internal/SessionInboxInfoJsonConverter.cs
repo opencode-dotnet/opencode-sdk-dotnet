@@ -10,10 +10,10 @@ internal sealed class SessionInboxInfoJsonConverter : JsonConverter<ISessionInbo
 {
     private static readonly UnionTagTable<UnionArm<ISessionInboxInfo>> ArmsByTag = new Dictionary<string, UnionArm<ISessionInboxInfo>>(StringComparer.Ordinal)
     {
-        ["compaction"] = UnionArm<ISessionInboxInfo>.Of<SessionInboxCompaction>(),
-        ["move"] = UnionArm<ISessionInboxInfo>.Of<SessionInboxMove>(),
-        ["synthetic"] = UnionArm<ISessionInboxInfo>.Of<SessionInboxSynthetic>(),
-        ["user"] = UnionArm<ISessionInboxInfo>.Of<SessionInboxUser>()
+        ["compaction"] = UnionArm<ISessionInboxInfo>.Of(SessionInboxCompactionJsonReader.Read),
+        ["move"] = UnionArm<ISessionInboxInfo>.Of(SessionInboxMoveJsonReader.Read),
+        ["synthetic"] = UnionArm<ISessionInboxInfo>.Of(SessionInboxSyntheticJsonReader.Read),
+        ["user"] = UnionArm<ISessionInboxInfo>.Of(SessionInboxUserJsonReader.Read)
     }.ToUnionTagTable();
     private static readonly UnionDiscriminatorReader DiscriminatorReader = new();
     public override ISessionInboxInfo Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)

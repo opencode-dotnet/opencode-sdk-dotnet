@@ -118,6 +118,17 @@ public sealed class MessageReaderParityTests
 
     [Test]
     [MethodDataSource(nameof(Arms))]
+    public async Task Read_Should_Refuse_An_Unknown_Member_With_An_Invalid_Name(string row)
+    {
+        var seed = System.Text.Encoding.UTF8.GetString(ToolUnionCaseBuilder.Bytes(Seed(row)));
+        foreach (var name in new[] { @"\ud800", @"\ud800, half of a character in a name that the SDK does not know" })
+        {
+            await RefusalAsync(System.Text.Encoding.UTF8.GetBytes("{\"" + name + "\":1," + seed[1..]), row, row + "/" + name);
+        }
+    }
+
+    [Test]
+    [MethodDataSource(nameof(Arms))]
     public async Task Read_Should_Preserve_Every_Member(string row)
     {
         var seed = Seed(row);

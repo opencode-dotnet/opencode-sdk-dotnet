@@ -21,6 +21,11 @@ internal static class MetadataUnionOracleEmitter
             GeneratedPlacement.ConverterPathOf(plan.Placement, name, ConverterNamePolicy.Reader(name))).ToHashSet(StringComparer.Ordinal);
         var replacements = plan.Unions.ToDictionary(union => GeneratedPlacement.ConverterPathOf(plan.Placement,
             union.Name, ConverterNamePolicy.Of(union.ConceptName)), union => Converter(union, plan), StringComparer.Ordinal);
+        foreach (var adapter in ResponseAdapterEmitter.Emit(plan.Clients, plan.Namespaces))
+        {
+            replacements[adapter.RelativePath] = adapter; // Emitted without the names of the readers, it reads every payload through metadata.
+        }
+
         return [.. sources.Where(source => !readerPaths.Contains(source.RelativePath))
             .Select(source => replacements.GetValueOrDefault(source.RelativePath, source)),
             Source("Internal/Serialization/MetadataUnionJsonConverter.cs", new FixtureLoader().Load("Serialization.MetadataUnionJsonConverter.cs"))];
