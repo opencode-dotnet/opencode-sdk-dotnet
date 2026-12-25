@@ -72,7 +72,7 @@ public sealed record ProviderSettings
     [JsonIgnore]
     public IReadOnlyDictionary<string, JsonElement> AdditionalProperties
     {
-        get => OpenMembers ?? EmptyOpenMembers.Instance;
+        get => OpenMembersView.Of(OpenMembers);
         init
         {
             ArgumentNullException.ThrowIfNull(value);

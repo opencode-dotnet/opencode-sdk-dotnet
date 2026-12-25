@@ -79,6 +79,21 @@ public sealed partial class OwnJsonContextTests
         }
     }
 
+    /// <summary>The SDK reads the message of a list in its own context, so its open JSON is the SDK's map, also here.</summary>
+    [Test]
+    [Arguments("{}")]
+    [Arguments("""{"a":1}""")]
+    [Arguments("""{"a":1,"b":2,"c":3,"d":4,"e":5,"f":6,"g":7,"h":8,"i":9}""")]
+    public async Task Open_Json_That_The_Sdk_Read_Should_Be_Written(string metadata)
+    {
+        var message = "{\"id\":\"msg_1\",\"metadata\":" + metadata + "," + Message["{\"id\":\"msg_1\",".Length..];
+        var read = (SessionMessageUser)JsonSerializer.Deserialize(message, StoreJson.Default.ISessionMessageInfo)!;
+
+        var held = JsonSerializer.Serialize(new Held(new Dictionary<string, AgentInfoMode>(StringComparer.Ordinal), Mode: null, [], read), StoreJson.Default.Held);
+
+        await Assert.That(held).IsEqualTo("{\"Modes\":{},\"Mode\":null,\"Answers\":[],\"Direct\":" + message + "}");
+    }
+
     private static async Task AssertRoundTripAsync<T>(T value, JsonTypeInfo<T> metadata, string json)
     {
         await Assert.That(JsonSerializer.Serialize(value, metadata)).IsEqualTo(json);

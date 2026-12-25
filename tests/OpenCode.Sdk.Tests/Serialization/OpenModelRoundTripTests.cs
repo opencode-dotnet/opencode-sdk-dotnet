@@ -1,4 +1,5 @@
 using System.Text.Json;
+using OpenCode.Sdk.Internal;
 using OpenCode.Sdk.Models;
 using OpenCode.Sdk.Tests.Support;
 using TUnit.Assertions.Enums;
@@ -68,6 +69,28 @@ public sealed class OpenModelRoundTripTests
         // Dictionary/set membership is the contract; enumeration order is not.
         await Assert.That(settings.AdditionalProperties.Keys).IsEquivalentTo(["reasoningEffort", "temperature"], CollectionOrdering.Any);
         await AssertRoundTripAsync(json, _serializer.Serialize(settings));
+    }
+
+    [Test]
+    [Arguments(typeof(ConfigModelSettings))]
+    [Arguments(typeof(ConfigModelVariantSettings))]
+    [Arguments(typeof(ConfigProviderSettings))]
+    [Arguments(typeof(ModelSettings))]
+    [Arguments(typeof(ModelVariantSettings))]
+    [Arguments(typeof(ProviderSettings))]
+    public async Task Open_Members_Should_Be_Filled_And_Written_Back_And_No_Cast_Should_Change_Them(Type model)
+    {
+        ArgumentNullException.ThrowIfNull(model);
+        const string json = "{\"custom\":1}";
+        var typeInfo = OpenCodeJsonContext.Default.GetTypeInfo(model)!;
+
+        var settings = JsonSerializer.Deserialize(json, typeInfo)!;
+        var open = (IReadOnlyDictionary<string, JsonElement>)model.GetProperty(nameof(ModelSettings.AdditionalProperties))!.GetValue(settings)!;
+
+        await Assert.That(open["custom"].GetInt32()).IsEqualTo(1);
+        await Assert.That(open is Dictionary<string, JsonElement>).IsFalse();
+        _ = await Assert.That(() => ((IDictionary<string, JsonElement>)open).Clear()).Throws<NotSupportedException>();
+        await Assert.That(JsonSerializer.Serialize(settings, typeInfo)).IsEqualTo(json);
     }
 
     private static async Task AssertRoundTripAsync(string expected, string actual)

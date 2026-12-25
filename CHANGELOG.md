@@ -30,6 +30,13 @@ Nightly builds of `master` are on
 
 ### 🔧 Changes
 
+- **The maps of open JSON that the SDK returns can no longer be changed through a cast.** Members of the type
+  `IReadOnlyDictionary<string, JsonElement>`, such as the input of a tool, were a `Dictionary` behind that type. Code
+  that casts them to change them no longer works. Make a copy instead:
+  `state.Input.ToDictionary(entry => entry.Key, entry => entry.Value)`. The same holds for `AdditionalProperties`
+  of the settings of models and providers. This is about what the SDK reads. A model that your own JSON context reads,
+  such as `SessionInfo`, still gets a `Dictionary` for these members. A map with one entry now takes about 170 bytes
+  less, which makes a long list of messages about a tenth smaller.
 - Live events allocate much less memory. For an event of a normal turn that arrives while one subscriber waits, the
   SDK allocated about 1,850 bytes on .NET 10 and .NET 11; now it is about 560. With eight subscribers it was about
   5,800 bytes and is now the same 560. What is left is the event itself, and a session ID, folder or model that comes

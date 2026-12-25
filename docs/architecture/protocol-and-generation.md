@@ -286,6 +286,10 @@ reported upstream rather than repaired from private implementation knowledge (AD
   and the public surface keeps the init-only rule above; the bag is created on the first open
   member, so a body without one allocates nothing. A typed additional-properties schema beside
   named properties still refuses: no member could carry it without loss.
+- An open JSON object that the SDK returns, an `IReadOnlyDictionary<string, JsonElement>`, cannot be changed whatever a caller casts it to
+  (maintainer's decision, 2026-12-25). Up to eight entries it is a `SmallJsonMap`, 72 bytes for one entry instead of
+  240; above that it is .NET's `ReadOnlyDictionary`. The `AdditionalProperties` view above wraps
+  the serializer's bag at each look, because keeping the wrapper would cost every open model more than one look.
 - An untyped `allOf` containing exactly one reference and one or more annotation-only elements
   projects as that reference. Description precedence is host, reference's own, then first non-null
   annotation description. Only `description`, `title`, `examples`, `deprecated`, `readOnly`, `writeOnly`
