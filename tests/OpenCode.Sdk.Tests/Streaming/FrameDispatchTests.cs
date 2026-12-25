@@ -53,9 +53,11 @@ public sealed class FrameDispatchTests
         var frame = TestFrames.FromText(ServerSentEvent.DefaultName, MalformedData);
 
         var exception = Assert.Throws<OpenCodeTransportException>(
-            () => _ = FrameDispatch.ReadPayload(frame, new TestStreamAdapter()));
+            () => _ = FrameDispatch.ReadPayload(frame, new TestStreamAdapter(), new SharedStrings()));
+        var leftOnThisThread = SharedStrings.Reading;
 
         await Assert.That(exception.InnerException).IsTypeOf<JsonException>();
+        await Assert.That(leftOnThisThread).IsNull();
     }
 
     [Test]

@@ -123,7 +123,7 @@ internal static class SessionMessageSkillJsonReader
             throw new JsonException("A non-nullable member was null.");
         }
 
-        state.value0 = reader.GetString();
+        state.value0 = SharedStrings.Read(ref reader);
         state.present0 |= 1UL;
         return true;
     }
@@ -156,7 +156,7 @@ internal static class SessionMessageSkillJsonReader
             throw new JsonException("A non-nullable member was null.");
         }
 
-        state.value3 = reader.GetString();
+        state.value3 = SharedStrings.Read(ref reader);
         state.present0 |= 4UL;
         return true;
     }
@@ -169,7 +169,7 @@ internal static class SessionMessageSkillJsonReader
             throw new JsonException("A non-nullable member was null.");
         }
 
-        state.value4 = reader.GetString();
+        state.value4 = SharedStrings.Read(ref reader);
         state.present0 |= 8UL;
         return true;
     }
@@ -182,7 +182,7 @@ internal static class SessionMessageSkillJsonReader
             throw new JsonException("A non-nullable member was null.");
         }
 
-        state.value5 = reader.GetString();
+        state.value5 = SharedStrings.Read(ref reader);
         state.present0 |= 16UL;
         return true;
     }

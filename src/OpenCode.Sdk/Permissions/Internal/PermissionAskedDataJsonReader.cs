@@ -137,7 +137,7 @@ internal static class PermissionAskedDataJsonReader
             throw new JsonException("A non-nullable member was null.");
         }
 
-        state.value0 = reader.GetString();
+        state.value0 = SharedStrings.Read(ref reader);
         state.present0 |= 1UL;
         return true;
     }
@@ -150,7 +150,7 @@ internal static class PermissionAskedDataJsonReader
             throw new JsonException("A non-nullable member was null.");
         }
 
-        state.value1 = reader.GetString();
+        state.value1 = SharedStrings.Read(ref reader);
         state.present0 |= 2UL;
         return true;
     }
@@ -163,7 +163,7 @@ internal static class PermissionAskedDataJsonReader
             throw new JsonException("A non-nullable member was null.");
         }
 
-        state.value2 = reader.GetString();
+        state.value2 = SharedStrings.Read(ref reader);
         state.present0 |= 4UL;
         return true;
     }
@@ -205,7 +205,7 @@ internal static class PermissionAskedDataJsonReader
     private static bool ReadMessage(ref Utf8JsonReader reader, ref State state, JsonSerializerOptions _)
     {
         AdvanceToValue(ref reader);
-        state.value7 = reader.TokenType == JsonTokenType.Null ? default : reader.GetString();
+        state.value7 = reader.TokenType == JsonTokenType.Null ? default : SharedStrings.Read(ref reader);
         return true;
     }
 }

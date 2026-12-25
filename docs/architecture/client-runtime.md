@@ -738,6 +738,9 @@ connecting side of upstream's `core/src/machine/link.ts` and answers the message
   (ADR-0041). Invalid JSON in unselected traffic fails the shared attempt for every subscriber; an
   unselected event of an unexpected shape does not. Tolerated payload skew in a selected event still
   arrives through the existing unknown arm.
+- Short strings that repeat in a connection's events, such as its session and folder, are one object each.
+  The table (`SharedStrings`, 128 places, at most 64 characters a string) belongs to the physical attempt
+  and its one reader; a string leaves it only after every byte was compared.
 - EventSubscribeRequest.Types is local selection captured and validated at the call. Null or an
   empty list selects everything; comparisons are exact ordinal spellings, RPC names have no wildcard,
   and typed or drifted server.connected markers are always selected. No physical attempt sends types.

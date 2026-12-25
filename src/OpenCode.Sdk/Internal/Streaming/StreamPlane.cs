@@ -87,7 +87,7 @@ internal sealed class StreamPlane(PipelineExchange exchange, IEventStreamFramer 
 
             if (attempt?.OnFrame(frames.Current) is not false)
             {
-                yield return FrameDispatch.ReadPayload(frames.Current, adapter);
+                yield return FrameDispatch.ReadPayload(frames.Current, adapter, attempt?.Strings);
             }
         }
     }

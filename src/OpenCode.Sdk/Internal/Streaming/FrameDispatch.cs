@@ -11,7 +11,8 @@ namespace OpenCode.Sdk.Internal;
 /// </summary>
 internal static class FrameDispatch
 {
-    public static TPayload ReadPayload<TPayload, TCause>(ServerSentEvent frame, IStreamAdapter<TPayload, TCause> adapter)
+    public static TPayload ReadPayload<TPayload, TCause>(
+        ServerSentEvent frame, IStreamAdapter<TPayload, TCause> adapter, SharedStrings? strings = null)
         where TCause : IReadOnlyList<IOpenCodeStreamFailureCause>
     {
         ArgumentNullException.ThrowIfNull(adapter);
@@ -26,7 +27,16 @@ internal static class FrameDispatch
             throw new OpenCodeTransportException($"The opencode event stream produced an undeclared frame named '{frame.Name}'.");
         }
 
-        return ReadFramePayload(frame.Data.Span, adapter.PayloadTypeInfo, adapter.UnknownPayloadTypeInfo);
+        // The read never waits, so it begins and ends on this thread.
+        SharedStrings.Reading = strings;
+        try
+        {
+            return ReadFramePayload(frame.Data.Span, adapter.PayloadTypeInfo, adapter.UnknownPayloadTypeInfo);
+        }
+        finally
+        {
+            SharedStrings.Reading = null;
+        }
     }
 
     private static TCause ReadCause<TCause>(ReadOnlySpan<byte> utf8Payload, JsonTypeInfo<TCause> typeInfo)
