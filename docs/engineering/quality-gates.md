@@ -362,8 +362,9 @@ shipped launcher from `PATH` (with `PATHEXT`, which is what starts an npm `.cmd`
 also re-proves that resolution on every run. The job therefore installs the build, asserts
 `opencode --version`, and runs the whole `OpenCode.Sdk.Tests` project on `net10.0` and the
 playground apps as a consumer runs them: AotCli publishes natively and inspects a scratch
-repository, Worker starts its server through the launcher's default command and stops with exit
-code 1 when it ends, and HQ's board, read through headless Chrome, shows a session seeded on an
+repository, the server takes over the tool that OwnTools serves (without a model, so no agent calls
+it), Worker starts its server through the launcher's default command and stops with exit code 1 when
+it ends, and HQ's board, read through headless Chrome, shows a session seeded on an
 isolated server. A run whose summary is missing, or whose executed-test count
 falls under the job's floor, fails on the count, because an empty run must not read as a pass.
 

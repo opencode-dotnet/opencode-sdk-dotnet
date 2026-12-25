@@ -123,11 +123,12 @@ while (await events.MoveNextAsync())
 
 ## 🧰 What you can build
 
-Four apps in [`playground/`](https://github.com/opencode-dotnet/opencode-sdk-dotnet/tree/master/playground) are ready to run:
+Five apps in [`playground/`](https://github.com/opencode-dotnet/opencode-sdk-dotnet/tree/master/playground) are ready to run:
 
 | App | What it shows |
 |---|---|
 | [QuickStart](https://github.com/opencode-dotnet/opencode-sdk-dotnet/tree/master/playground/quickstart), a console app | The program above as an app; it also waits for the server's start and reports retries. Exit code 0 or 1, so you can adapt it to a step of a CI job; it is not a ready-made CI integration. |
+| [OwnTools](https://github.com/opencode-dotnet/opencode-sdk-dotnet/tree/master/playground/own-tools), a console app | The agent calls a function of the program itself. OpenCode calls this feature experimental. |
 | [HQ](https://github.com/opencode-dotnet/opencode-sdk-dotnet/tree/master/playground/hq), Blazor Server with Aspire | Sessions with live status, permission requests, questions and changed files. It has no login, so run it on your own machine only. |
 | [Worker](https://github.com/opencode-dotnet/opencode-sdk-dotnet/tree/master/playground/worker), a Generic Host console app | A hosted service that follows the live events, and exits with code 1 when its server ends, so that a service manager set to restart on failure can restart it. |
 | [AotCli](https://github.com/opencode-dotnet/opencode-sdk-dotnet/tree/master/playground/aotcli), a Native AOT console app | A native executable that inspects a repository. It needs no model. |
@@ -135,8 +136,8 @@ Four apps in [`playground/`](https://github.com/opencode-dotnet/opencode-sdk-dot
 ![OpenCode HQ: the Needs you queue with a question form and a shell-command permission, beside the sessions list and their status](https://raw.githubusercontent.com/opencode-dotnet/opencode-sdk-dotnet/master/docs/assets/hq-board.png)
 
 **What they can read.** QuickStart and Worker work in the folder you start them from, AotCli in the folder you
-name, and HQ in the directory you pick for each session. HQ also shows this machine's existing OpenCode history.
-Each app's README has the command that runs it.
+name, and HQ in the directory you pick for each session. The agent of OwnTools may use only the program's own tool
+and reads no file. HQ also shows this machine's existing OpenCode history. Each app's README has the command that runs it.
 
 ## 🔌 Connection modes
 
