@@ -90,6 +90,8 @@ Nightly builds of `master` are on
   which attempt comes next. The Changes tab says that nothing changed only after it has asked the server.
 - HQ now shows Allow always only when the server lists permission targets to save. Deny and Allow once remain
   available on every permission request.
+- HQ answers questions with number and yes or no fields, starts with the default answers, shows a field that depends on
+  another answer only with that answer, and shows the message of the program that asks.
 - HQ's pages no longer scroll sideways on a phone that is 360 pixels wide. On narrow screens the header's
   New session button reads New.
 - HQ's list of sessions leaves out the sessions of subagents, as opencode's apps do, and a session moves up when a

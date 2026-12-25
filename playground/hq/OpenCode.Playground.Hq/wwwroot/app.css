@@ -54,7 +54,7 @@ button.decide:hover { background: var(--decide); filter: brightness(1.1); }
 button.danger { background: transparent; border-color: var(--remove-edge); color: var(--remove); }
 button.danger:hover { background: var(--remove-tint); color: var(--remove); }
 button:disabled { opacity: 0.5; cursor: default; }
-input[type="text"], textarea { width: 100%; min-height: 40px; padding: var(--s2) var(--s3); background: var(--surface); color: var(--text); border: 1px solid var(--edge); border-radius: var(--r-control); font: inherit; }
+input[type="text"], input[type="number"], textarea { width: 100%; min-height: 40px; padding: var(--s2) var(--s3); background: var(--surface); color: var(--text); border: 1px solid var(--edge); border-radius: var(--r-control); font: inherit; }
 textarea { display: block; resize: vertical; }
 ::placeholder { color: var(--muted); opacity: 1; }
 [role="alert"], .notice { padding: var(--s3) var(--s4); background: var(--remove-tint); border: 1px solid var(--remove-edge); border-radius: var(--r-block); }
@@ -93,6 +93,7 @@ header.top { position: sticky; top: 0; z-index: 3; display: flex; align-items: c
 .choice:has(input:checked) { background: var(--decide-tint); border-color: var(--decide); }
 .choice input { grid-row: span 2; width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--decide); }
 .choice-note { grid-column: 2; color: var(--muted); font-size: var(--t-small); line-height: 20px; }
+.field > p:empty { display: none; }
 .own { display: grid; gap: var(--s1); margin-top: var(--s2); color: var(--muted); font-size: var(--t-small); line-height: 20px; }
 .own input { font-size: var(--t-body); }
 .command { margin: 0; padding: 10px var(--s3); background: var(--well); border: 1px solid var(--rule); border-radius: var(--r-control); line-height: 20px; white-space: pre; overflow-x: auto; }

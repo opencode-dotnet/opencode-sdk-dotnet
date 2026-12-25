@@ -15,18 +15,22 @@
                 <span> in <span title="@directory">@SessionsScreen.FolderName(directory)</span></span>
             }</p>
     </header>
+    @if (Form.Metadata?.TryGetValue("message", out var message) == true && message.ValueKind == System.Text.Json.JsonValueKind.String)
+    {
+        <p>@message.GetString()</p>
+    }
     @if (!_draft.Answerable)
     {
-        <p>Answer this form in opencode: HQ answers text and choice questions only.</p>
+        <p>Answer this form in opencode: it has a field that HQ does not show.</p>
     }
     else
     {
-        @foreach (var field in _draft.Form.Fields)
+        @foreach (var field in _draft.ShownFields())
         {
             @switch (field)
             {
                 case FormStringField text:
-                    <fieldset class="field">
+                    <fieldset class="field" @key="text.Key">
                         @if (text.Options is { Count: > 0 })
                         {
                             <legend>@(text.Title ?? text.Key)</legend>
@@ -55,7 +59,7 @@
                     </fieldset>
                     break;
                 case FormMultiselectField multi:
-                    <fieldset class="field">
+                    <fieldset class="field" @key="multi.Key">
                         <legend>@(multi.Title ?? multi.Key)</legend>
                         @if (multi.Description is { } multiDescription)
                         {
@@ -65,7 +69,7 @@
                             @foreach (var option in multi.Options)
                             {
                                 <label class="choice">
-                                    <input type="checkbox" checked="@_draft.IsChosen(multi.Key, option.Value)" @onchange="() => _draft.Toggle(multi.Key, option.Value)" />
+                                    <input type="checkbox" checked="@_draft.IsChosen(multi.Key, option.Value)" @onchange="() => _draft.Toggle(multi, option.Value)" />
                                     <span>@option.Label</span>
                                     @if (option.Description is { } note)
                                     {
@@ -74,6 +78,27 @@
                                 </label>
                             }
                         </div>
+                    </fieldset>
+                    break;
+                case FormBooleanField yesNo:
+                    <fieldset class="field" @key="yesNo.Key">
+                        <legend>@(yesNo.Title ?? yesNo.Key)</legend>
+                        <p>@yesNo.Description</p>
+                        <div class="choices">
+                            @foreach (var value in new[] { true, false })
+                            {
+                                <label class="choice">
+                                    <input type="radio" name="@($"{Form.Id}-{yesNo.Key}")" checked="@_draft.Is(yesNo.Key, value)" @onchange="() => _draft.Set(yesNo.Key, FormValue.FromBoolean(value))" />
+                                    <span>@(value ? "Yes" : "No")</span>
+                                </label>
+                            }
+                        </div>
+                    </fieldset>
+                    break;
+                case FormNumberField or FormIntegerField when field.Key is { } key:
+                    <fieldset class="field" @key="key">
+                        <p>@field.Description</p>
+                        <label class="own">@(field.Title ?? key)<input type="number" step="any" value="@_draft.NumberOf(key)" @onchange="args => _draft.SetNumber(key, args.Value?.ToString())" /></label>
                     </fieldset>
                     break;
             }
