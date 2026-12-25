@@ -29,6 +29,8 @@ internal sealed class SessionConversation(OpenCodeClient client, ILogger<Session
             is not { Compaction: not null };
     /// <summary>Gets whether a compaction waits for its start. The server keeps one per session; the row shows at the press, before its answer.</summary>
     public bool CompactionQueued => _waitingCompaction is not null;
+    /// <summary>Gets why the last attempt failed and the number of the next one, while the server waits to try again.</summary>
+    public (string Reason, long Attempt)? Retry { get; private set; }
     public bool Ready { get; private set; }
     public int EndedTurns { get; private set; }
     public string? LastError { get; private set; }
@@ -203,7 +205,7 @@ internal sealed class SessionConversation(OpenCodeClient client, ILogger<Session
             _live.Clear();
             _outbox.Clear();
             _executing = false;
-            (_waitingCompaction, _proposedCompaction) = (null, null);
+            (_waitingCompaction, _proposedCompaction, Retry) = (null, null, null);
             EndedTurns = 0;
             LastError = null;
             Ready = false;
@@ -374,15 +376,44 @@ internal sealed class SessionConversation(OpenCodeClient client, ILogger<Session
                 return true;
             case SessionExecutionSucceeded or SessionExecutionFailed or SessionExecutionInterrupted:
                 _executing = false;
+                Retry = null;
                 EndedTurns++;
                 if (item is SessionExecutionFailed failed)
                 {
-                    LastError = $"The turn failed: {failed.Data.Error.Message}";
+                    AddTurnFailure(_lines, FromEvent(failed.Id), failed.Data.Error);
                 }
 
                 return true;
+            case SessionStepStarted:
+                Retry = null;
+                return true;
+            case SessionStepFailed { Data: var step }:
+                AddFailure(_lines, step.AssistantMessageId, step.Error);
+                return true;
+            case SessionRetryScheduled { Data: var retry }:
+                Retry = (retry.Error.Message, retry.Attempt);
+                return true;
             default:
                 return false;
+        }
+    }
+
+    /// <summary>Adds the row of a failure. As in upstream's desktop app, an interruption is none.</summary>
+    private static void AddFailure(List<ConversationLine> lines, string id, SessionStructuredError? error)
+    {
+        if (error is not null && !error.Type.Contains("abort", StringComparison.OrdinalIgnoreCase)
+            && !error.Type.Contains("interrupt", StringComparison.OrdinalIgnoreCase) && !lines.Exists(line => line.FailureId == id))
+        {
+            lines.Add(new ConversationLine("failure", error.Message, FailureId: id));
+        }
+    }
+
+    /// <summary>Adds the row of a failed turn, unless its last step already said why.</summary>
+    private static void AddTurnFailure(List<ConversationLine> lines, string id, SessionStructuredError? error)
+    {
+        if (lines.FindLast(static line => line.Compaction is null) is not { FailureId: not null })
+        {
+            AddFailure(lines, id, error);
         }
     }
 
@@ -460,6 +491,7 @@ internal sealed class SessionConversation(OpenCodeClient client, ILogger<Session
         Ready = false;
         var stored = new List<ConversationLine>();
         var live = new Dictionary<(string AssistantMessageId, long Ordinal), int>();
+        SessionMessageAssistantRetry? retry = null;
         await foreach (var message in client.Sessions.GetSessionClient(SessionId).EnumerateMessagesAsync(
             new SessionMessageListRequest { Order = ListOrder.Ascending }, cancellationToken: cancellationToken))
         {
@@ -482,6 +514,11 @@ internal sealed class SessionConversation(OpenCodeClient client, ILogger<Session
                         stored.Add(new ConversationLine("assistant", text.Text));
                     }
 
+                    AddFailure(stored, assistant.Id, assistant.Error);
+                    retry = assistant.Retry;
+                    break;
+                case SessionMessageIdle idle:
+                    AddTurnFailure(stored, idle.Id, idle.Error);
                     break;
                 case ISessionMessageCompaction compaction when FromStoredCompaction(compaction) is { } line:
                     stored.Add(line);
@@ -509,6 +546,7 @@ internal sealed class SessionConversation(OpenCodeClient client, ILogger<Session
         WaitFor(listed ?? (_waitingCompaction == _proposedCompaction ? _waitingCompaction : null));
         _proposedCompaction = listed is null ? _proposedCompaction : null;
         _executing = active.Active.ContainsKey(SessionId);
+        Retry = retry is null ? null : (retry.Error.Message, retry.Attempt);
         Ready = true;
     }
 

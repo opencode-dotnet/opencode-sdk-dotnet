@@ -5,6 +5,10 @@
 {
     <p role="alert">Changed files are unavailable: @error</p>
 }
+else if (!_loaded)
+{
+    <p class="meta">The files that a turn changed show here when it ends.</p>
+}
 else if (_diffs.Count == 0)
 {
     <p class="meta">Nothing changed in the last turn.</p>

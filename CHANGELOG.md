@@ -78,6 +78,8 @@ Nightly builds of `master` are on
   that it had read, so a prompt could go to a model that you had not chosen.
 - HQ's conversation shows a session's compactions: queued, running, done with the summary, or failed with the reason.
   Until now a compaction that failed left no trace on the page, and leaving the page could cancel the request.
+- HQ's conversation keeps the reason of a failed turn, also after a reload, and says why the server tries again and
+  which attempt comes next. The Changes tab says that nothing changed only after it has asked the server.
 - HQ now shows Allow always only when the server lists permission targets to save. Deny and Allow once remain
   available on every permission request.
 - HQ's pages no longer scroll sideways on a phone that is 360 pixels wide. On narrow screens the header's

@@ -201,7 +201,7 @@ public sealed class CompactionTests
         return await RenderAsync(scenario);
     }
 
-    private static async Task<string> RenderAsync(ConversationScenario scenario)
+    internal static async Task<string> RenderAsync(ConversationScenario scenario)
     {
         var services = WebApplication.CreateBuilder().Services.AddSingleton<OpenCodeClient>(scenario).AddSingleton(scenario.Conversation)
             .AddSingleton<SessionBoard>().AddSingleton<SessionTerminal>().AddSingleton<PromptDraft>().AddSingleton<PanelState>().AddSingleton<SourceSnippets>();

@@ -2,6 +2,7 @@ namespace OpenCode.Playground.Hq.Features.Conversation;
 
 /// <summary>
 /// One conversation line, with its author and text so far. A user line carries its message id, and a prompt HQ sent
-/// is pending until the server takes it.
+/// is pending until the server takes it. A failure carries the id of the message that failed.
 /// </summary>
-internal sealed record ConversationLine(string Author, string Text, string? PromptId = null, bool Pending = false, CompactionMarker? Compaction = null);
+internal sealed record ConversationLine(string Author, string Text, string? PromptId = null, bool Pending = false, CompactionMarker? Compaction = null,
+    string? FailureId = null);
