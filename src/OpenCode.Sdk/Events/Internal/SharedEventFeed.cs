@@ -83,20 +83,28 @@ internal sealed class SharedEventFeed(IEventAttemptSource attempts, TimeProvider
     public IAsyncEnumerable<EventConnectionState> Watch(CancellationToken cancellationToken) =>
         new EventStateWatcher(this, cancellationToken, default, enumerableOnly: true);
 
-    internal void WithGate(Action<AfterGate> section)
+    internal void WithGate<TState>(TState state, Action<TState, AfterGate> section)
     {
         var work = new AfterGate();
-        work.Run(() =>
+        try
         {
             lock (Gate)
             {
-                section(work);
+                section(state, work);
             }
-        });
+        }
+        catch (Exception exception)
+        {
+            work.RecordFailure(exception);
+        }
+        finally
+        {
+            work.Run();
+        }
     }
 
     internal void Adopt<T>(EventSubscription<T> subscription, CancellationTokenRegistration lease) where T : class =>
-        WithGate(work => subscription.AdoptLocked(lease, work));
+        WithGate((subscription, lease), static (state, work) => state.subscription.AdoptLocked(state.lease, work));
 
     internal void AdmitLocked<T>(EventSubscription<T> subscription, AfterGate work) where T : class
     {
@@ -144,15 +152,13 @@ internal sealed class SharedEventFeed(IEventAttemptSource attempts, TimeProvider
         }
     }
 
-    public void RecordConnected(EventSource source, IEvent marker) => WithGate(work =>
+    public void RecordConnected(EventSource source, IEvent marker) => WithGate((feed: this, source, marker), static (state, work) =>
     {
-        if (IsDisposed || !ReferenceEquals(_current, source))
+        if (!state.feed.IsDisposed && ReferenceEquals(state.feed._current, state.source))
         {
-            return;
+            state.feed.SetStateLocked(new EventConnectionState(EventConnectionStatus.Connected, 0, null), work);
+            state.feed.PublishLocked(state.marker, work);
         }
-
-        SetStateLocked(new EventConnectionState(EventConnectionStatus.Connected, 0, null), work);
-        PublishLocked(marker, work);
     });
 
     /// <summary>Delivers one event. Every event takes this path, so it captures nothing and reuses the source's work.</summary>
@@ -249,25 +255,25 @@ internal sealed class SharedEventFeed(IEventAttemptSource attempts, TimeProvider
         return false;
     }
 
-    public void RecordDrop(EventSource source, Exception failure, int attempt) => WithGate(work =>
+    public void RecordDrop(EventSource source, Exception failure, int attempt) => WithGate((feed: this, source, failure, attempt), static (state, work) =>
     {
-        if (!IsDisposed && ReferenceEquals(_current, source))
+        if (!state.feed.IsDisposed && ReferenceEquals(state.feed._current, state.source))
         {
-            _marker = null;
-            SetStateLocked(new EventConnectionState(EventConnectionStatus.Reconnecting, attempt, failure), work);
+            state.feed._marker = null;
+            state.feed.SetStateLocked(new EventConnectionState(EventConnectionStatus.Reconnecting, state.attempt, state.failure), work);
         }
     });
 
-    public void RecordFault(EventSource source, Exception exception) => WithGate(work =>
+    public void RecordFault(EventSource source, Exception exception) => WithGate((feed: this, source, exception), static (state, work) =>
     {
-        if (IsDisposed || !ReferenceEquals(_current, source))
+        if (state.feed.IsDisposed || !ReferenceEquals(state.feed._current, state.source))
         {
             return;
         }
 
-        DetachLocked(work);
-        var ending = new SubscriptionEnd(exception, true, false);
-        foreach (var subscription in _subscriptions.ToArray())
+        state.feed.DetachLocked(work);
+        var ending = new SubscriptionEnd(state.exception, true, false);
+        foreach (var subscription in state.feed._subscriptions.ToArray())
         {
             subscription.EndLocked(ending, work);
         }
@@ -354,7 +360,13 @@ internal sealed class SharedEventFeed(IEventAttemptSource attempts, TimeProvider
 
     internal void Complete(EventSource source, Task task)
     {
-        var failure = task.Exception?.InnerException ?? (task.IsCanceled
+        var fault = task.Exception?.InnerException; // Read first: a fault nobody takes counts as observed.
+        if (!RecordAttemptStarted(source))
+        {
+            return; // The usual end: nobody listens any more.
+        }
+
+        var failure = fault ?? (task.IsCanceled
             ? new TaskCanceledException(task)
             : new InvalidOperationException("The current event source returned without an ending."));
         RecordFault(source, failure);

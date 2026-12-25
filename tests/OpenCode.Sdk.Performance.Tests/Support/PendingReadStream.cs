@@ -6,7 +6,7 @@ namespace OpenCode.Sdk.Performance.Tests.Support;
 /// that is really in flight costs. <see cref="PendingReads"/> lets a setup prove the read was
 /// pending when it was cancelled.
 /// </summary>
-internal sealed class PendingReadStream : Stream
+internal class PendingReadStream : Stream
 {
     /// <summary>Gets how many asynchronous reads were started.</summary>
     public int PendingReads { get; private set; }

@@ -11,22 +11,6 @@ internal sealed class AfterGate
 
     public void RecordFailure(Exception exception) => (_failures ??= []).Add(exception);
 
-    public void Run(Action gateSection)
-    {
-        try
-        {
-            gateSection();
-        }
-        catch (Exception exception)
-        {
-            RecordFailure(exception);
-        }
-        finally
-        {
-            Run();
-        }
-    }
-
     /// <summary>Runs what was deferred and forgets it, so one instance can serve one gate section after another.</summary>
     public void Run()
     {

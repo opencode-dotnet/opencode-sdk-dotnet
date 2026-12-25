@@ -959,6 +959,10 @@ server lets the event stream and one more stream hold every connection. Set
 `ServicePointManager.FindServicePoint(endpoint, proxy).ConnectionLimit` afterwards, with the proxy
 your handler uses.
 
+**A handler finds no caller's context on the event connection.** All event subscriptions of a client share that
+connection, so its request, and each reconnect, runs without the context of the code that subscribed: a handler that
+reads a tenant or a token from an `AsyncLocal` finds nothing there.
+
 **On .NET Framework, and on .NET 9 and earlier, a terminal does not use your handler.** The same holds for
 persistent terminals, client-hosted MCP and the browser tunnel. The proxy, the credentials, the cookies and
 the client certificates of your handler have no effect on them, and code in front of it, such as a

@@ -32,6 +32,62 @@ public sealed class EventSourceRunnerTests
         await Assert.That(scenario.Attempts.OpenCount).IsEqualTo(2);
     }
 
+    /// <summary>A stopped source has no listener left, so its reader just ends. Whatever else cuts a connection is still reported.</summary>
+    [Test]
+    [Arguments(true)]
+    [Arguments(false)]
+    public async Task OpenAsync_Should_End_Without_A_Failure_Only_When_Its_Source_Was_Stopped(bool stopped)
+    {
+        using var body = new LiveEventBody(EventStreamSteps.ConnectedFrame);
+        using var handler = new RecordingHttpHandler(_ => ScriptedEventServer.Stream(body));
+        using var httpClient = new HttpClient(handler);
+        using var pipeline = PipelineFactory.Create(httpClient);
+        using var stop = new CancellationTokenSource();
+        using var attempt = new StreamAttempt(TimeProvider.System, EventStreamSteps.IdleWindow, stop.Token);
+        await using var events = new EventAttemptSource(pipeline).OpenAsync(attempt, attempt.Token).GetAsyncEnumerator(CancellationToken.None);
+        await Assert.That(await events.MoveNextAsync()).IsTrue();
+        var reading = body.NextEmptyRead;
+        var next = events.MoveNextAsync().AsTask();
+        await reading.WaitAsync(HangGuard.Bound);
+
+        if (stopped)
+        {
+            await stop.CancelOnWorkerAsync();
+            await Assert.That(await next.WaitAsync(HangGuard.Bound)).IsFalse();
+        }
+        else
+        {
+            body.Fail();
+            _ = await Assert.That(next.WaitAsync(HangGuard.Bound)).Throws<OpenCodeTransportException>();
+        }
+    }
+
+    /// <summary>A reader that was stopped ran to its end and holds no exception, so none can stay unobserved.</summary>
+    [Test]
+    public async Task RunAsync_Should_Complete_Without_An_Exception_When_The_Last_Subscriber_Leaves()
+    {
+        await using var scenario = new SharedEventFeedScenario();
+        await using var events = await scenario.AdmitAsync("M");
+        var source = scenario.Feed.GetCurrentSource()!;
+        using var body = new LiveEventBody(EventStreamSteps.ConnectedFrame);
+        using var handler = new RecordingHttpHandler(_ => ScriptedEventServer.Stream(body));
+        using var httpClient = new HttpClient(handler);
+        using var pipeline = PipelineFactory.Create(httpClient);
+        var reading = body.NextEmptyRead;
+        var running = new EventSourceRunner(new EventAttemptSource(pipeline), TimeProvider.System, EventStreamSteps.IdleWindow)
+            .RunAsync(scenario.Feed, scenario.Feed.GetCurrentSource()!);
+        await reading.WaitAsync(HangGuard.Bound);
+
+        await events.DisposeAsync();
+        await running.WaitAsync(HangGuard.Bound);
+
+        await Assert.That(running.Status).IsEqualTo(TaskStatus.RanToCompletion);
+        await Assert.That(running.Exception).IsNull();
+        scenario.CurrentAttempt!.ReleaseCleanup();
+        await EventStreamSteps.ObserveSourceCompletionAsync(source);
+        await EventStreamSteps.ObserveSourceCompletionAsync(source, cancellation: true);
+    }
+
     [Test]
     public async Task OpenAsync_Should_Fault_Synchronously_Without_Retry_And_Allow_A_Fresh_Subscription()
     {
@@ -49,10 +105,10 @@ public sealed class EventSourceRunnerTests
             await using var watcher = scenario.CreateWatcher();
             Task<bool>? moving = null;
             Task<bool>? connecting = null;
-            scenario.Feed.WithGate(_ =>
+            scenario.Feed.WithGate((events, watcher), (state, _) =>
             {
-                moving = EventStreamSteps.PendingNext(events);
-                connecting = EventStreamSteps.PendingNext(watcher);
+                moving = EventStreamSteps.PendingNext(state.events);
+                connecting = EventStreamSteps.PendingNext(state.watcher);
             });
             await Assert.That(await connecting!.WaitAsync(HangGuard.Bound)).IsTrue();
             await Assert.That(watcher.Current.Status).IsEqualTo(EventConnectionStatus.Connecting);
