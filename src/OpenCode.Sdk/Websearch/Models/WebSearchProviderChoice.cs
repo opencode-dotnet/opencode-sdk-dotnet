@@ -7,7 +7,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// The web search provider choice. The pinned server&apos;s values are the static properties; a value a newer server sends is kept as it arrived, and IsKnown tells the two apart.
 /// </summary>
-[JsonConverter(typeof(WebSearchProviderChoiceJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(WebSearchProviderChoiceJsonConverter))]
 public readonly struct WebSearchProviderChoice : IEquatable<WebSearchProviderChoice>
 {
     private readonly string? _value;

@@ -36,9 +36,7 @@ internal static class UnionInterfaceEmitter
             .InterfaceDeclaration(union.Name)
             .AddAttributeLists(ExperimentalAttributeSyntax.Emit(union.ExperimentalDiagnostic))
             .WithModifiers(SyntaxFactory.TokenList(SyntaxFactory.Token(SyntaxKind.PublicKeyword)))
-            .AddAttributeLists(EmissionSyntax.Attribute(
-                "JsonConverter",
-                SyntaxFactory.AttributeArgument(SyntaxFactory.TypeOfExpression(TypeSyntaxEmitter.EmitNamed(converterTypeName)))))
+            .AddAttributeLists(ConverterSyntax.ModelAttributes(converterTypeName))
             .WithMembers(SyntaxFactory.List(members))
             .WithLeadingTrivia(DocumentationSyntax.MemberDocumentation(
                 union.Description ?? $"Represents {GeneratedDisplayName.WithIndefiniteArticle(union.ConceptName)} union.",

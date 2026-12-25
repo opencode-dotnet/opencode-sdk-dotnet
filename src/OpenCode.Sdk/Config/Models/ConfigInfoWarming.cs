@@ -8,7 +8,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// Keep recently active sessions warm with transient model requests (default: false)
 /// </summary>
-[JsonConverter(typeof(ConfigInfoWarmingJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(ConfigInfoWarmingJsonConverter))]
 public sealed record ConfigInfoWarming
 {
     private readonly object _value;

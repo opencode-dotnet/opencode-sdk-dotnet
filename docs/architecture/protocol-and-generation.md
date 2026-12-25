@@ -268,8 +268,9 @@ reported upstream rather than repaired from private implementation knowledge (AD
   property emits `Optional<T?>` and keeps absence, an explicit null, and a value apart (ADR-0004,
   ADR-0014).
 - A tri-state request property emits `[JsonIgnore(Condition = WhenWritingDefault)]` beside a
-  property-level `[JsonConverter]` naming the closed converter emitted for its instantiation: the
-  wrapper is generic, so no type-level converter can name it; a special-number instantiation's
+  property-level `[JsonConverter]` naming the public `OptionalJsonConverter`, which creates the closed
+  converter emitted for its instantiation: the wrapper is generic, so no type-level converter can
+  name it; a special-number instantiation's
   converter reads and writes the named literals `NaN`, `Infinity` and `-Infinity` itself, because
   `[JsonNumberHandling]` is invalid on the wrapper member. A member-level converter costs the
   containing type its serialization fast path, which makes `JsonSourceGenerationMode.Metadata` on
@@ -546,6 +547,15 @@ System.Text.Json source generation is mandatory. The generator emits the single 
 registry used by product code; reflection fallback is not a product path. `IsAotCompatible` is
 enabled on every modern target the packages build (`net10.0` and later), where the platform supports
 that contract, as a target-framework range rather than a named target (ADR-0003).
+
+**A model works in an application's own JSON context.** An internal converter cannot be named by the
+source generator of another assembly, so an enum, a union and a structural union carry
+`[JsonConverter(typeof(OpenCodeJsonConverter))]` and, beside it, an internal `[ModelConverter]` that
+names the real one. The public converter creates the internal one. The internal attribute stands on the
+model, so trimming keeps only the converters of the models in use; one table of all converters would
+keep them all. `OptionalJsonConverter` does the same for `Optional<T>` members through a generated
+table, because an attribute on a member cannot be read there. The two are the only public converters,
+and they are hidden from the editor's suggestions, because no user has to type them.
 
 The converted union variants' generated readers preserve the registry's materialization rules.
 Their concrete-record metadata remains registered for writes and canonical failure reporting.

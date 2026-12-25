@@ -115,7 +115,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// The example mode. The pinned server&apos;s values are the static properties; a value a newer server sends is kept as it arrived, and IsKnown tells the two apart.
 /// </summary>
-[JsonConverter(typeof(ExampleModeJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(ExampleModeJsonConverter))]
 public readonly struct ExampleMode : IEquatable<ExampleMode>
 {
     private readonly string? _value;
@@ -301,7 +302,7 @@ public sealed record WidgetCreateRequest
     /// </summary>
     [JsonPropertyName("title")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    [JsonConverter(typeof(OptionalOfStringJsonConverter))]
+    [JsonConverter(typeof(OptionalJsonConverter))]
     public Optional<string?> Title { get; init; }
 
     /// <summary>
@@ -309,7 +310,7 @@ public sealed record WidgetCreateRequest
     /// </summary>
     [JsonPropertyName("retain")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    [JsonConverter(typeof(OptionalOfBooleanJsonConverter))]
+    [JsonConverter(typeof(OptionalJsonConverter))]
     public Optional<bool?> Retain { get; init; }
 
     /// <summary>

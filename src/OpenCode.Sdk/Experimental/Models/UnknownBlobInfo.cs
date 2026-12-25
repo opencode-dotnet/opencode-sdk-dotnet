@@ -9,7 +9,8 @@ namespace OpenCode.Sdk.Models;
 /// Preserves an unknown blob info payload.
 /// </summary>
 [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat = "https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/experimental.md#opencode001")]
-[JsonConverter(typeof(UnknownBlobInfoJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(UnknownBlobInfoJsonConverter))]
 public sealed record UnknownBlobInfo : IBlobInfo
 {
     private readonly string _marker;

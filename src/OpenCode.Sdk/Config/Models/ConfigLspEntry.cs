@@ -8,7 +8,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// Represents a config lsp entry structural union.
 /// </summary>
-[JsonConverter(typeof(ConfigLspEntryJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(ConfigLspEntryJsonConverter))]
 public sealed record ConfigLspEntry
 {
     private readonly object _value;

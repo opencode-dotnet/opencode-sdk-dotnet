@@ -972,6 +972,7 @@
     "Integrations/Models/UnknownIntegrationCommandAttemptStatus.cs",
     "Integrations/Models/UnknownIntegrationMethod.cs",
     "Internal/Serialization/OpenCodeJsonContext.cs",
+    "Internal/Serialization/OptionalConverters.cs",
     "Internal/Serialization/OptionalOfBooleanJsonConverter.cs",
     "Internal/Serialization/OptionalOfFormValueDictionaryJsonConverter.cs",
     "Internal/Serialization/OptionalOfJsonElementDictionaryJsonConverter.cs",

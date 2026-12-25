@@ -7,7 +7,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// The filesystem changed data event. The pinned server&apos;s values are the static properties; a value a newer server sends is kept as it arrived, and IsKnown tells the two apart.
 /// </summary>
-[JsonConverter(typeof(FilesystemChangedDataEventJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(FilesystemChangedDataEventJsonConverter))]
 public readonly struct FilesystemChangedDataEvent : IEquatable<FilesystemChangedDataEvent>
 {
     private readonly string? _value;

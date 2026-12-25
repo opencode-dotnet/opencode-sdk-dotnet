@@ -8,7 +8,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// Settings for the generate_video tool, which is offered while a connected provider has a video model.
 /// </summary>
-[JsonConverter(typeof(ConfigInfoExperimentalVideoGenerateJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(ConfigInfoExperimentalVideoGenerateJsonConverter))]
 public sealed record ConfigInfoExperimentalVideoGenerate
 {
     private readonly object _value;

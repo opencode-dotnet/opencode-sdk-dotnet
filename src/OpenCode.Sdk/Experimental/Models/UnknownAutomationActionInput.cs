@@ -9,7 +9,8 @@ namespace OpenCode.Sdk.Models;
 /// Preserves an unknown automation action input payload.
 /// </summary>
 [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat = "https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/experimental.md#opencode001")]
-[JsonConverter(typeof(UnknownAutomationActionInputJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(UnknownAutomationActionInputJsonConverter))]
 public sealed record UnknownAutomationActionInput : IAutomationActionInput
 {
     private readonly string _marker;

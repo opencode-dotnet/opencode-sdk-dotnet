@@ -8,7 +8,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// Represents a config model pricing structural union.
 /// </summary>
-[JsonConverter(typeof(ConfigModelPricingJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(ConfigModelPricingJsonConverter))]
 public sealed record ConfigModelPricing
 {
     private readonly object _value;

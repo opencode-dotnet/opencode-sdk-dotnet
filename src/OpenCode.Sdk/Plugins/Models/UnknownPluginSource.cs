@@ -8,7 +8,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// Preserves an unknown plugin source payload.
 /// </summary>
-[JsonConverter(typeof(UnknownPluginSourceJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(UnknownPluginSourceJsonConverter))]
 public sealed record UnknownPluginSource : IPluginSource
 {
     private readonly string _marker;

@@ -7,7 +7,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// The session execution interrupted data reason. The pinned server&apos;s values are the static properties; a value a newer server sends is kept as it arrived, and IsKnown tells the two apart.
 /// </summary>
-[JsonConverter(typeof(SessionExecutionInterruptedDataReasonJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(SessionExecutionInterruptedDataReasonJsonConverter))]
 public readonly struct SessionExecutionInterruptedDataReason : IEquatable<SessionExecutionInterruptedDataReason>
 {
     private readonly string? _value;

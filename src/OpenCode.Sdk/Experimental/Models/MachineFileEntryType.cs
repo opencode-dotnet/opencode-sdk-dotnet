@@ -8,7 +8,8 @@ namespace OpenCode.Sdk.Models;
 /// The machine file entry type. The pinned server&apos;s values are the static properties; a value a newer server sends is kept as it arrived, and IsKnown tells the two apart.
 /// </summary>
 [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat = "https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/experimental.md#opencode001")]
-[JsonConverter(typeof(MachineFileEntryTypeJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(MachineFileEntryTypeJsonConverter))]
 public readonly struct MachineFileEntryType : IEquatable<MachineFileEntryType>
 {
     private readonly string? _value;

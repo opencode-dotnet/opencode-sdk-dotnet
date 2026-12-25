@@ -7,7 +7,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// The form string field format. The pinned server&apos;s values are the static properties; a value a newer server sends is kept as it arrived, and IsKnown tells the two apart.
 /// </summary>
-[JsonConverter(typeof(FormStringFieldFormatJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(FormStringFieldFormatJsonConverter))]
 public readonly struct FormStringFieldFormat : IEquatable<FormStringFieldFormat>
 {
     private readonly string? _value;

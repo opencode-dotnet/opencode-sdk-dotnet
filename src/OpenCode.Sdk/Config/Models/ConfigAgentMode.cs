@@ -7,7 +7,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// The config agent mode. The pinned server&apos;s values are the static properties; a value a newer server sends is kept as it arrived, and IsKnown tells the two apart.
 /// </summary>
-[JsonConverter(typeof(ConfigAgentModeJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(ConfigAgentModeJsonConverter))]
 public readonly struct ConfigAgentMode : IEquatable<ConfigAgentMode>
 {
     private readonly string? _value;

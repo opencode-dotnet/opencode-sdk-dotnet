@@ -8,7 +8,8 @@ namespace OpenCode.Sdk.Models;
 /// The session context usage raw slot. The pinned server&apos;s values are the static properties; a value a newer server sends is kept as it arrived, and IsKnown tells the two apart.
 /// </summary>
 [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat = "https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/experimental.md#opencode001")]
-[JsonConverter(typeof(SessionContextUsageRawSlotJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(SessionContextUsageRawSlotJsonConverter))]
 public readonly struct SessionContextUsageRawSlot : IEquatable<SessionContextUsageRawSlot>
 {
     private readonly string? _value;

@@ -8,7 +8,8 @@ namespace OpenCode.Sdk.Models;
 /// Size tier such as 1K, 2K or 4K; 1K is about as many pixels as 1024x1024 at the requested aspect. The pinned server&apos;s values are the static properties; a value a newer server sends is kept as it arrived, and IsKnown tells the two apart.
 /// </summary>
 [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat = "https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/experimental.md#opencode001")]
-[JsonConverter(typeof(GenerateImageResolutionJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(GenerateImageResolutionJsonConverter))]
 public readonly struct GenerateImageResolution : IEquatable<GenerateImageResolution>
 {
     private readonly string? _value;

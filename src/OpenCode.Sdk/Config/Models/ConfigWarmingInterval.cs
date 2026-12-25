@@ -7,7 +7,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// Idle time between keep-alive requests (default: &quot;auto&quot;). &quot;auto&quot; uses 90% of the model&apos;s cache.ttl, or 4 minutes when it has none. The pinned server&apos;s values are the static properties; a value a newer server sends is kept as it arrived, and IsKnown tells the two apart.
 /// </summary>
-[JsonConverter(typeof(ConfigWarmingIntervalJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(ConfigWarmingIntervalJsonConverter))]
 public readonly struct ConfigWarmingInterval : IEquatable<ConfigWarmingInterval>
 {
     private readonly string? _value;

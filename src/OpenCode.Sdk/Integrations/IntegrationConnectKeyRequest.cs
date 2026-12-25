@@ -20,7 +20,7 @@ public sealed record IntegrationConnectKeyRequest
     /// </summary>
     [JsonPropertyName("answer")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    [JsonConverter(typeof(OptionalOfFormValueDictionaryJsonConverter))]
+    [JsonConverter(typeof(OptionalJsonConverter))]
     public Optional<IReadOnlyDictionary<string, FormValue>?> Answer { get; init; }
 
     /// <summary>
@@ -28,7 +28,7 @@ public sealed record IntegrationConnectKeyRequest
     /// </summary>
     [JsonPropertyName("label")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    [JsonConverter(typeof(OptionalOfStringJsonConverter))]
+    [JsonConverter(typeof(OptionalJsonConverter))]
     public Optional<string?> Label { get; init; }
 
     /// <summary>

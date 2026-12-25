@@ -9,7 +9,8 @@ namespace OpenCode.Sdk.Models;
 /// Preserves an unknown MCP resource content part payload.
 /// </summary>
 [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat = "https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/experimental.md#opencode001")]
-[JsonConverter(typeof(UnknownMcpResourceContentPartJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(UnknownMcpResourceContentPartJsonConverter))]
 public sealed record UnknownMcpResourceContentPart : IMcpResourceContentPart
 {
     private readonly string _marker;

@@ -27,18 +27,8 @@ internal static class StructuralUnionCarrierEmitter
         members.Add(EmitValueGetter(union));
         members.Add(EmitToString(union));
 
-        var declaration = SyntaxFactory
-            .RecordDeclaration(SyntaxFactory.Token(SyntaxKind.RecordKeyword), union.Name)
-            .AddAttributeLists(ExperimentalAttributeSyntax.Emit(union.ExperimentalDiagnostic))
-            .WithModifiers(SyntaxFactory.TokenList(
-                SyntaxFactory.Token(SyntaxKind.PublicKeyword),
-                SyntaxFactory.Token(SyntaxKind.SealedKeyword)))
-            .WithOpenBraceToken(SyntaxFactory.Token(SyntaxKind.OpenBraceToken))
-            .WithCloseBraceToken(SyntaxFactory.Token(SyntaxKind.CloseBraceToken))
-            .AddAttributeLists(EmissionSyntax.Attribute(
-                "JsonConverter",
-                SyntaxFactory.AttributeArgument(SyntaxFactory.TypeOfExpression(
-                    TypeSyntaxEmitter.EmitNamed(ConverterNamePolicy.Of(union.Name))))))
+        var declaration = EmissionSyntax.SealedRecord(union.Name, union.ExperimentalDiagnostic)
+            .AddAttributeLists(ConverterSyntax.ModelAttributes(ConverterNamePolicy.Of(union.Name)))
             .WithMembers(SyntaxFactory.List(members))
             .WithLeadingTrivia(DocumentationSyntax.Documentation(
                 union.Description ?? $"Represents {GeneratedDisplayName.WithIndefiniteArticle(union.Name)} structural union."));

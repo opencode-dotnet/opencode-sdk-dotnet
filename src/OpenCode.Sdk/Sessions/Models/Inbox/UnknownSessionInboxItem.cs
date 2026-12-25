@@ -8,7 +8,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// Preserves an unknown session inbox item payload.
 /// </summary>
-[JsonConverter(typeof(UnknownSessionInboxItemJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(UnknownSessionInboxItemJsonConverter))]
 public sealed record UnknownSessionInboxItem : ISessionInboxItem
 {
     private readonly string _marker;

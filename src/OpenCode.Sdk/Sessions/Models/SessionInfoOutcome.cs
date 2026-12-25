@@ -7,7 +7,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// The session info outcome. The pinned server&apos;s values are the static properties; a value a newer server sends is kept as it arrived, and IsKnown tells the two apart.
 /// </summary>
-[JsonConverter(typeof(SessionInfoOutcomeJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(SessionInfoOutcomeJsonConverter))]
 public readonly struct SessionInfoOutcome : IEquatable<SessionInfoOutcome>
 {
     private readonly string? _value;

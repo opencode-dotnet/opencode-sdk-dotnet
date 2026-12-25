@@ -2,7 +2,6 @@
 // Do not edit by hand — change tools/curation.json or the emitters, then regenerate.
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using OpenCode.Sdk.Internal;
 
 namespace OpenCode.Sdk.Models;
 /// <summary>
@@ -22,7 +21,7 @@ public sealed record ExperimentalVoiceSessionRequest
     /// </summary>
     [JsonPropertyName("session")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    [JsonConverter(typeof(OptionalOfJsonElementDictionaryJsonConverter))]
+    [JsonConverter(typeof(OptionalJsonConverter))]
     public Optional<IReadOnlyDictionary<string, JsonElement>?> Session { get; init; }
 
     /// <summary>

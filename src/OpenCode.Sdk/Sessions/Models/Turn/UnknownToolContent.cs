@@ -8,7 +8,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// Preserves an unknown tool content payload.
 /// </summary>
-[JsonConverter(typeof(UnknownToolContentJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(UnknownToolContentJsonConverter))]
 public sealed record UnknownToolContent : IToolContent
 {
     private readonly string _marker;

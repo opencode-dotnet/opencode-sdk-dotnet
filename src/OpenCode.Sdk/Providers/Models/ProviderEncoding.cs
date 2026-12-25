@@ -7,7 +7,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// The provider encoding. The pinned server&apos;s values are the static properties; a value a newer server sends is kept as it arrived, and IsKnown tells the two apart.
 /// </summary>
-[JsonConverter(typeof(ProviderEncodingJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(ProviderEncodingJsonConverter))]
 public readonly struct ProviderEncoding : IEquatable<ProviderEncoding>
 {
     private readonly string? _value;

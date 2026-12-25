@@ -8,7 +8,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// Represents the timeout setting&apos;s alternatives. Time between streamed HTTP response chunks or without session WebSocket data, in milliseconds; false disables the limit. If unset, the HTTP fallback is 900,000 ms.
 /// </summary>
-[JsonConverter(typeof(ProviderSettingsChunkTimeoutJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(ProviderSettingsChunkTimeoutJsonConverter))]
 public sealed record ProviderSettingsChunkTimeout
 {
     private readonly object _value;

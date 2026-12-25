@@ -11,7 +11,8 @@ namespace OpenCode.Sdk.Models;
 /// <remarks>
 /// Consume this interface; do not implement it outside tests. Its members follow the pinned protocol document and change when the SDK moves to a newer pin.
 /// </remarks>
-[JsonConverter(typeof(EventJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(EventJsonConverter))]
 public interface IEvent
 {
     /// <summary>

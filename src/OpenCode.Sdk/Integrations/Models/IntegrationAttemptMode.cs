@@ -7,7 +7,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// The integration attempt mode. The pinned server&apos;s values are the static properties; a value a newer server sends is kept as it arrived, and IsKnown tells the two apart.
 /// </summary>
-[JsonConverter(typeof(IntegrationAttemptModeJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(IntegrationAttemptModeJsonConverter))]
 public readonly struct IntegrationAttemptMode : IEquatable<IntegrationAttemptMode>
 {
     private readonly string? _value;

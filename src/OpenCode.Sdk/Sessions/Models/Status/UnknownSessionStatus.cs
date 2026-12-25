@@ -8,7 +8,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// Preserves an unknown session status payload.
 /// </summary>
-[JsonConverter(typeof(UnknownSessionStatusJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(UnknownSessionStatusJsonConverter))]
 public sealed record UnknownSessionStatus : ISessionStatus
 {
     private readonly string _marker;

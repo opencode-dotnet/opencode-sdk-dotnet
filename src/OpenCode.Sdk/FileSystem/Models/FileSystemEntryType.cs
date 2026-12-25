@@ -7,7 +7,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// The file system entry type. The pinned server&apos;s values are the static properties; a value a newer server sends is kept as it arrived, and IsKnown tells the two apart.
 /// </summary>
-[JsonConverter(typeof(FileSystemEntryTypeJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(FileSystemEntryTypeJsonConverter))]
 public readonly struct FileSystemEntryType : IEquatable<FileSystemEntryType>
 {
     private readonly string? _value;

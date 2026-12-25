@@ -8,7 +8,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// Room kept free below the model&apos;s context window before automatic compaction, as a share of the window from &quot;1%&quot; to &quot;99%&quot;, such as &quot;20%&quot; to compact at 80% full. A token count is also accepted.
 /// </summary>
-[JsonConverter(typeof(ConfigInfoCompactionBufferJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(ConfigInfoCompactionBufferJsonConverter))]
 public sealed record ConfigInfoCompactionBuffer
 {
     private readonly object _value;

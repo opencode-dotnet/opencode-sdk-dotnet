@@ -7,7 +7,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// Which token to send: &quot;access&quot; (default), the access token, or &quot;id&quot;, the OpenID Connect ID token, for gateways that validate ID tokens. The pinned server&apos;s values are the static properties; a value a newer server sends is kept as it arrived, and IsKnown tells the two apart.
 /// </summary>
-[JsonConverter(typeof(ConfigIdentityTokenJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(ConfigIdentityTokenJsonConverter))]
 public readonly struct ConfigIdentityToken : IEquatable<ConfigIdentityToken>
 {
     private readonly string? _value;

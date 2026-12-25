@@ -7,7 +7,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// The model info status. The pinned server&apos;s values are the static properties; a value a newer server sends is kept as it arrived, and IsKnown tells the two apart.
 /// </summary>
-[JsonConverter(typeof(ModelInfoStatusJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(ModelInfoStatusJsonConverter))]
 public readonly struct ModelInfoStatus : IEquatable<ModelInfoStatus>
 {
     private readonly string? _value;

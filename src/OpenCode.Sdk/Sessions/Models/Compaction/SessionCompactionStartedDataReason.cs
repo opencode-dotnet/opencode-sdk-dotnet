@@ -7,7 +7,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// The session compaction started data reason. The pinned server&apos;s values are the static properties; a value a newer server sends is kept as it arrived, and IsKnown tells the two apart.
 /// </summary>
-[JsonConverter(typeof(SessionCompactionStartedDataReasonJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(SessionCompactionStartedDataReasonJsonConverter))]
 public readonly struct SessionCompactionStartedDataReason : IEquatable<SessionCompactionStartedDataReason>
 {
     private readonly string? _value;

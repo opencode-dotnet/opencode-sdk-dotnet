@@ -15,6 +15,8 @@ namespace OpenCode.Sdk.Tools.Generator.Emission;
 /// </summary>
 internal static class OptionalConverterEmitter
 {
+    private const string RegistryTypeName = "OptionalConverters";
+
     /// <summary>The named types the emitters render without reaching into the generated models namespace.</summary>
     private static readonly string[] NonModelNames = ["bool", "double", "long", "string", "int", "JsonElement", "Uri"];
 
@@ -31,14 +33,38 @@ internal static class OptionalConverterEmitter
         ArgumentNullException.ThrowIfNull(models);
         ArgumentNullException.ThrowIfNull(namespaces);
 
-        var instantiations = models
+        TypeReferencePlan[] instantiations = [.. models
             .OfType<ObjectModelPlan>()
             .SelectMany(static model => model.Properties)
             .Where(static property => property.EmitsOptionalWrapper)
             .Select(static property => property.Type)
             .DistinctBy(static type => (TypeReferenceNamePolicy.Format(type), ConverterNamePolicy.Optional(type)))
-            .OrderBy(static type => ConverterNamePolicy.Optional(type), StringComparer.Ordinal);
-        return Array.AsReadOnly([.. instantiations.Select(inner => EmitConverter(inner, namespaces))]);
+            .OrderBy(static type => ConverterNamePolicy.Optional(type), StringComparer.Ordinal)];
+        return instantiations.Length == 0
+            ? []
+            : Array.AsReadOnly([.. instantiations.Select(inner => EmitConverter(inner, namespaces)), EmitRegistry(instantiations, namespaces)]);
+    }
+
+    /// <summary>The closed converters by the type that they convert, for the public converter that each member names.</summary>
+    private static GeneratedSource EmitRegistry(TypeReferencePlan[] instantiations, GeneratedNamespacePlan namespaces)
+    {
+        var type = SyntaxFactory.IdentifierName("typeToConvert");
+        // A plain and a special number are the same C# type. The special converter does all that the plain one does, and admits the named literals.
+        var statements = instantiations.GroupBy(static inner => OptionalType(inner).ToString(), StringComparer.Ordinal)
+            .Select(static same => same.FirstOrDefault(static inner => inner is SpecialNumberTypeReferencePlan) ?? same.First()).Select(inner => (StatementSyntax)SyntaxFactory.IfStatement(
+                SyntaxFactory.BinaryExpression(SyntaxKind.EqualsExpression, type, SyntaxFactory.TypeOfExpression(OptionalType(inner))),
+                SyntaxFactory.Block(SyntaxFactory.ReturnStatement(SyntaxFactory.ObjectCreationExpression(SyntaxFactory.IdentifierName(ConverterNamePolicy.Optional(inner)))
+                    .WithArgumentList(SyntaxFactory.ArgumentList())))))
+            .Append(SyntaxFactory.ReturnStatement(SyntaxFactory.LiteralExpression(SyntaxKind.NullLiteralExpression)));
+        var create = SyntaxFactory.MethodDeclaration(SyntaxFactory.NullableType(SyntaxFactory.IdentifierName("JsonConverter")), "Create")
+            .AddModifiers(SyntaxFactory.Token(SyntaxKind.InternalKeyword), SyntaxFactory.Token(SyntaxKind.StaticKeyword))
+            .AddParameterListParameters(SyntaxFactory.Parameter(type.Identifier).WithType(SyntaxFactory.IdentifierName("Type")))
+            .WithBody(SyntaxFactory.Block(statements));
+        var declaration = SyntaxFactory.ClassDeclaration(RegistryTypeName)
+            .AddModifiers(SyntaxFactory.Token(SyntaxKind.InternalKeyword), SyntaxFactory.Token(SyntaxKind.StaticKeyword))
+            .AddMembers(create);
+        var unit = EmissionSyntax.CompilationUnit(namespaces.Internal, [.. instantiations.SelectMany(inner => CollectUsings(inner, namespaces))], [declaration]);
+        return EmissionSyntax.CreateSource(GeneratedPlacement.PathOf(GeneratedKind.SharedSerialization, null, RegistryTypeName), unit);
     }
 
     private static GeneratedSource EmitConverter(TypeReferencePlan inner, GeneratedNamespacePlan namespaces)

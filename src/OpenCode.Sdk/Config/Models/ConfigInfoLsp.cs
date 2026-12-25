@@ -8,7 +8,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// Enable built-in language servers or configure server overrides
 /// </summary>
-[JsonConverter(typeof(ConfigInfoLspJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(ConfigInfoLspJsonConverter))]
 public sealed record ConfigInfoLsp
 {
     private readonly object _value;

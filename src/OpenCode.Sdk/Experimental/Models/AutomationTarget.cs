@@ -9,7 +9,8 @@ namespace OpenCode.Sdk.Models;
 /// Represents an automation target structural union.
 /// </summary>
 [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat = "https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/experimental.md#opencode001")]
-[JsonConverter(typeof(AutomationTargetJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(AutomationTargetJsonConverter))]
 public sealed record AutomationTarget
 {
     private readonly object _value;

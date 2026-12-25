@@ -8,7 +8,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// Represents the timeout setting&apos;s alternatives. Time for HTTP response headers in milliseconds; false disables it. If the provider leaves it unset, the fallback is 600,000 ms for model families starting with gemini or deepseek and 300,000 ms otherwise.
 /// </summary>
-[JsonConverter(typeof(ConfigProviderSettingsHeaderTimeoutJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(ConfigProviderSettingsHeaderTimeoutJsonConverter))]
 public sealed record ConfigProviderSettingsHeaderTimeout
 {
     private readonly object _value;

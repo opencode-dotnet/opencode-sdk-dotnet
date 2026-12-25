@@ -80,6 +80,13 @@ internal static class EmissionSyntax
         return result;
     }
 
+    public static RecordDeclarationSyntax SealedRecord(string name, string? experimentalDiagnostic) => SyntaxFactory
+        .RecordDeclaration(SyntaxFactory.Token(SyntaxKind.RecordKeyword), name)
+        .AddAttributeLists(ExperimentalAttributeSyntax.Emit(experimentalDiagnostic))
+        .AddModifiers(SyntaxFactory.Token(SyntaxKind.PublicKeyword), SyntaxFactory.Token(SyntaxKind.SealedKeyword))
+        .WithOpenBraceToken(SyntaxFactory.Token(SyntaxKind.OpenBraceToken))
+        .WithCloseBraceToken(SyntaxFactory.Token(SyntaxKind.CloseBraceToken));
+
     public static AttributeListSyntax Attribute(string name, params AttributeArgumentSyntax[] arguments)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);

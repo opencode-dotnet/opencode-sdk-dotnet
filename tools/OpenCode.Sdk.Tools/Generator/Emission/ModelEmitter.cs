@@ -47,14 +47,7 @@ internal static class ModelEmitter
             throw new InvalidOperationException($"Union variant '{model.Name}' must carry exactly one '{unmatched.WireName}' marker.");
         }
 
-        var declaration = SyntaxFactory
-            .RecordDeclaration(SyntaxFactory.Token(SyntaxKind.RecordKeyword), model.Name)
-            .AddAttributeLists(ExperimentalAttributeSyntax.Emit(model.ExperimentalDiagnostic))
-            .WithModifiers(SyntaxFactory.TokenList(
-                SyntaxFactory.Token(SyntaxKind.PublicKeyword),
-                SyntaxFactory.Token(SyntaxKind.SealedKeyword)))
-            .WithOpenBraceToken(SyntaxFactory.Token(SyntaxKind.OpenBraceToken))
-            .WithCloseBraceToken(SyntaxFactory.Token(SyntaxKind.CloseBraceToken))
+        var declaration = EmissionSyntax.SealedRecord(model.Name, model.ExperimentalDiagnostic)
             .WithMembers(SyntaxFactory.List(
             [
                 .. model.Properties.Select(property => ModelPropertyEmitter.EmitProperty(property, CarriedMarker(chainMarkers, property))),

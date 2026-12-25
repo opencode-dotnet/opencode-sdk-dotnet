@@ -8,7 +8,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// Web search provider selection
 /// </summary>
-[JsonConverter(typeof(ConfigInfoWebsearchJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(ConfigInfoWebsearchJsonConverter))]
 public sealed record ConfigInfoWebsearch
 {
     private readonly object _value;

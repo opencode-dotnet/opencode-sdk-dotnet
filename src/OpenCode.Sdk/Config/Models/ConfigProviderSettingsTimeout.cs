@@ -8,7 +8,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// Represents the timeout setting&apos;s alternatives. HTTP timeout in milliseconds, or false to disable it.
 /// </summary>
-[JsonConverter(typeof(ConfigProviderSettingsTimeoutJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(ConfigProviderSettingsTimeoutJsonConverter))]
 public sealed record ConfigProviderSettingsTimeout
 {
     private readonly object _value;

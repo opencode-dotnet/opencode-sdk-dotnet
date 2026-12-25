@@ -8,7 +8,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// Preserves an unknown session message info payload.
 /// </summary>
-[JsonConverter(typeof(UnknownSessionMessageInfoJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(UnknownSessionMessageInfoJsonConverter))]
 public sealed record UnknownSessionMessageInfo : ISessionMessageInfo
 {
     private readonly string _marker;

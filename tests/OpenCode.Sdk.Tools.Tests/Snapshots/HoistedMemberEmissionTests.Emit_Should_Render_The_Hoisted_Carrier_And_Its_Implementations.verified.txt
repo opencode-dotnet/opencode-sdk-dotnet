@@ -350,7 +350,8 @@ namespace OpenCode.Sdk.Models;
 /// <remarks>
 /// Consume this interface; do not implement it outside tests. Its members follow the pinned protocol document and change when the SDK moves to a newer pin.
 /// </remarks>
-[JsonConverter(typeof(ExampleEventJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(ExampleEventJsonConverter))]
 public interface IExampleEvent
 {
     /// <summary>
@@ -391,7 +392,8 @@ namespace OpenCode.Sdk.Models;
 /// <remarks>
 /// Consume this interface; do not implement it outside tests. Its members follow the pinned protocol document and change when the SDK moves to a newer pin.
 /// </remarks>
-[JsonConverter(typeof(ExamplePhaseJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(ExamplePhaseJsonConverter))]
 public interface IExamplePhase : IExampleEvent
 {
     /// <summary>
@@ -571,7 +573,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// Preserves an unknown example event payload.
 /// </summary>
-[JsonConverter(typeof(UnknownExampleEventJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(UnknownExampleEventJsonConverter))]
 public sealed record UnknownExampleEvent : IExampleEvent
 {
     private readonly string _marker;
@@ -621,7 +624,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// Preserves an unknown example phase payload.
 /// </summary>
-[JsonConverter(typeof(UnknownExamplePhaseJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(UnknownExamplePhaseJsonConverter))]
 public sealed record UnknownExamplePhase : IExamplePhase
 {
     private readonly string _marker;

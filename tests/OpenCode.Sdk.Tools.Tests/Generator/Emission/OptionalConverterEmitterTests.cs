@@ -30,6 +30,7 @@ public sealed class OptionalConverterEmitterTests(PinnedBinding pinned)
         [
             "Internal/Serialization/OptionalOfDoubleJsonConverter.cs",
             "Internal/Serialization/OptionalOfSpecialNumberJsonConverter.cs",
+            "Internal/Serialization/OptionalConverters.cs",
         ], CollectionOrdering.Matching);
     }
 
@@ -72,6 +73,7 @@ public sealed class OptionalConverterEmitterTests(PinnedBinding pinned)
             [
                 "Internal/Serialization/OptionalOfBooleanJsonConverter.cs",
                 "Internal/Serialization/OptionalOfStringJsonConverter.cs",
+                "Internal/Serialization/OptionalConverters.cs",
             ], CollectionOrdering.Any);
     }
 

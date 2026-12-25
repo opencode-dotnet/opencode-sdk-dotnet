@@ -8,7 +8,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// Preserves an unknown integration method payload.
 /// </summary>
-[JsonConverter(typeof(UnknownIntegrationMethodJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(UnknownIntegrationMethodJsonConverter))]
 public sealed record UnknownIntegrationMethod : IIntegrationMethod
 {
     private readonly string _marker;

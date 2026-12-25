@@ -8,7 +8,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// Preserves an unknown connection info payload.
 /// </summary>
-[JsonConverter(typeof(UnknownConnectionInfoJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(UnknownConnectionInfoJsonConverter))]
 public sealed record UnknownConnectionInfo : IConnectionInfo
 {
     private readonly string _marker;

@@ -311,6 +311,7 @@ public sealed class PackedConsumerFeed : IAsyncInitializer, IAsyncDisposable
         Equal(((ToolFileContent)error.Content[1]).Uri, "error:reader");
         Equal(((ToolFileContent)error.Content[1]).Mime, "error/mime");
         Equal(((ToolFileContent)error.Content[1]).Name, "error.txt");
+        {{OwnContextProgram}}
         {{MessageArmsProgram}}
         {{PromptEventsProgram}}
         {{RpcFacadeProgram}}
@@ -324,8 +325,28 @@ public sealed class PackedConsumerFeed : IAsyncInitializer, IAsyncDisposable
                 throw new InvalidOperationException($"Expected {expected}, received {actual}.");
             }
         }
+        {{OwnContextTypes}}
         {{ClientMcpSchemaTypes}}
         {{RpcFacadeTypes}}
+        """;
+
+    /// <summary>Stores a message, an open enum and a tri-state member in the application's own JSON context, without a trimming warning.</summary>
+    private const string OwnContextProgram =
+        """
+        var stored = JsonSerializer.Serialize(new Stored([message], AgentInfoMode.Primary, new() { Title = "one" }), StoreJson.Default.Stored);
+        var loaded = JsonSerializer.Deserialize(stored, StoreJson.Default.Stored);
+        Equal(((SessionMessageAssistant)loaded.Messages[0]).Content.Count, 6);
+        Equal(loaded.Mode, AgentInfoMode.Primary);
+        Equal(loaded.Update.Title, "one");
+        Equal(stored.Contains("\"Update\":{\"title\":\"one\"}", StringComparison.Ordinal), true);
+        """;
+
+    private const string OwnContextTypes =
+        """
+        internal sealed record Stored(IReadOnlyList<ISessionMessageInfo> Messages, AgentInfoMode Mode, SessionUpdateRequest Update);
+
+        [JsonSerializable(typeof(Stored))]
+        internal sealed partial class StoreJson : JsonSerializerContext;
         """;
 
     /// <summary>

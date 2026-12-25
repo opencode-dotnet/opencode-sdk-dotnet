@@ -46,8 +46,8 @@ validation stop?" and the questions after it on curation, evidence, and null mat
   explicit JSON null. Optional schema-non-null and schema-nullable values intentionally share the
   same C# representation wherever a request body does not reach the schema.
 - **A request-reachable optional-and-nullable property emits `Optional<T?>`** with
-  `WhenWritingDefault` and a closed property-level `[JsonConverter]` per instantiation, because the
-  wrapper is generic and no type-level converter can name it. `default` is absent and is not
+  `WhenWritingDefault` and a property-level `[JsonConverter]`, which creates the closed converter of
+  the instantiation, because the wrapper is generic and no type-level converter can name it. `default` is absent and is not
   written; a set null writes JSON null; a value assigns through an implicit conversion.
   `JsonSourceGenerationMode.Metadata` on the emitted registry is load-bearing for that member-level
   converter, not a performance preference. Reachability is the whole key: no verb, no curation row,

@@ -48,20 +48,10 @@ internal static class UnionUnknownEmitter
         // The concrete-type converter keeps consumer serialization of the carrier itself
         // reproducing the preserved document; without it, source-generated metadata would
         // write the carrier as an ordinary record.
-        var declaration = SyntaxFactory
-            .RecordDeclaration(SyntaxFactory.Token(SyntaxKind.RecordKeyword), union.UnknownTypeName)
-            .AddAttributeLists(ExperimentalAttributeSyntax.Emit(union.ExperimentalDiagnostic))
-            .WithModifiers(SyntaxFactory.TokenList(
-                SyntaxFactory.Token(SyntaxKind.PublicKeyword),
-                SyntaxFactory.Token(SyntaxKind.SealedKeyword)))
-            .WithOpenBraceToken(SyntaxFactory.Token(SyntaxKind.OpenBraceToken))
-            .WithCloseBraceToken(SyntaxFactory.Token(SyntaxKind.CloseBraceToken))
+        var declaration = EmissionSyntax.SealedRecord(union.UnknownTypeName, union.ExperimentalDiagnostic)
             .WithBaseList(SyntaxFactory.BaseList(SyntaxFactory.SingletonSeparatedList<BaseTypeSyntax>(
                 SyntaxFactory.SimpleBaseType(TypeSyntaxEmitter.EmitNamed(union.Name)))))
-            .AddAttributeLists(EmissionSyntax.Attribute(
-                "JsonConverter",
-                SyntaxFactory.AttributeArgument(SyntaxFactory.TypeOfExpression(
-                    TypeSyntaxEmitter.EmitNamed(ConverterNamePolicy.Of(union.UnknownTypeName))))))
+            .AddAttributeLists(ConverterSyntax.ModelAttributes(ConverterNamePolicy.Of(union.UnknownTypeName)))
             .WithMembers(SyntaxFactory.List(members))
             .WithLeadingTrivia(DocumentationSyntax.Documentation(union.IsStreamFallbackCarrier
                 ? $"Preserves an unknown or unmaterializable {GeneratedDisplayName.Of(union.ConceptName)} payload."

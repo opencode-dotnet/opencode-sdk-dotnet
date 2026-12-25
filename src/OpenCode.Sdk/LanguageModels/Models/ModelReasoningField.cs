@@ -7,7 +7,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// The model reasoning field. The pinned server&apos;s values are the static properties; a value a newer server sends is kept as it arrived, and IsKnown tells the two apart.
 /// </summary>
-[JsonConverter(typeof(ModelReasoningFieldJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(ModelReasoningFieldJsonConverter))]
 public readonly struct ModelReasoningField : IEquatable<ModelReasoningField>
 {
     private readonly string? _value;

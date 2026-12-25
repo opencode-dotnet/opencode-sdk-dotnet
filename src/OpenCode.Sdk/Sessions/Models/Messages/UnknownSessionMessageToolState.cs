@@ -8,7 +8,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// Preserves an unknown session message tool state payload.
 /// </summary>
-[JsonConverter(typeof(UnknownSessionMessageToolStateJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(UnknownSessionMessageToolStateJsonConverter))]
 public sealed record UnknownSessionMessageToolState : ISessionMessageToolState
 {
     private readonly string _marker;

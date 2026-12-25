@@ -8,7 +8,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// Represents a config info plugins structural union.
 /// </summary>
-[JsonConverter(typeof(ConfigInfoPluginsJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(ConfigInfoPluginsJsonConverter))]
 public sealed record ConfigInfoPlugins
 {
     private readonly object _value;

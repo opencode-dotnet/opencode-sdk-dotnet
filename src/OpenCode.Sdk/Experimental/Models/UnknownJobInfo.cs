@@ -8,7 +8,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// Preserves an unknown job info payload.
 /// </summary>
-[JsonConverter(typeof(UnknownJobInfoJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(UnknownJobInfoJsonConverter))]
 public sealed record UnknownJobInfo : IJobInfo
 {
     private readonly string _marker;

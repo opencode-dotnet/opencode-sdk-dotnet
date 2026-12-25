@@ -8,7 +8,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// Represents a form value structural union.
 /// </summary>
-[JsonConverter(typeof(FormValueJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(FormValueJsonConverter))]
 public sealed record FormValue
 {
     private readonly object _value;

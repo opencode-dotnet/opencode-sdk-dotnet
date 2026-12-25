@@ -7,7 +7,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// The tui toast show data variant. The pinned server&apos;s values are the static properties; a value a newer server sends is kept as it arrived, and IsKnown tells the two apart.
 /// </summary>
-[JsonConverter(typeof(TuiToastShowDataVariantJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(TuiToastShowDataVariantJsonConverter))]
 public readonly struct TuiToastShowDataVariant : IEquatable<TuiToastShowDataVariant>
 {
     private readonly string? _value;

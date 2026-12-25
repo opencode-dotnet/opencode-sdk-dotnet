@@ -46,6 +46,13 @@ internal static class ConverterSyntax
         ])))
         .WithBody(GuardedBody(body, guardedParameters));
 
+    /// <summary>The public converter, which any JSON context can name, and beside it the internal one that it creates.</summary>
+    public static AttributeListSyntax[] ModelAttributes(string converterName) =>
+        [ConverterAttribute("JsonConverter", "OpenCodeJsonConverter"), ConverterAttribute("ModelConverter", converterName)];
+
+    public static AttributeListSyntax ConverterAttribute(string attributeName, string converterName) =>
+        EmissionSyntax.Attribute(attributeName, SyntaxFactory.AttributeArgument(SyntaxFactory.TypeOfExpression(TypeSyntaxEmitter.EmitNamed(converterName))));
+
     public static LocalDeclarationStatementSyntax PayloadDocument()
     {
         var parse = EmissionSyntax.Invocation(

@@ -7,7 +7,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// The file diff info status. The pinned server&apos;s values are the static properties; a value a newer server sends is kept as it arrived, and IsKnown tells the two apart.
 /// </summary>
-[JsonConverter(typeof(FileDiffInfoStatusJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(FileDiffInfoStatusJsonConverter))]
 public readonly struct FileDiffInfoStatus : IEquatable<FileDiffInfoStatus>
 {
     private readonly string? _value;

@@ -8,7 +8,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// Represents a config reference entry structural union.
 /// </summary>
-[JsonConverter(typeof(ConfigReferenceEntryJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(ConfigReferenceEntryJsonConverter))]
 public sealed record ConfigReferenceEntry
 {
     private readonly object _value;

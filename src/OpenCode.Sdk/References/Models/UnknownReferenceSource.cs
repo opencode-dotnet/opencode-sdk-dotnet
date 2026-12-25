@@ -8,7 +8,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// Preserves an unknown reference source payload.
 /// </summary>
-[JsonConverter(typeof(UnknownReferenceSourceJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(UnknownReferenceSourceJsonConverter))]
 public sealed record UnknownReferenceSource : IReferenceSource
 {
     private readonly string _marker;

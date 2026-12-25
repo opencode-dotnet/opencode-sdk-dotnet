@@ -8,7 +8,8 @@ namespace OpenCode.Sdk.Models;
 /// <summary>
 /// Preserves an unknown OpenCode error payload.
 /// </summary>
-[JsonConverter(typeof(UnknownOpenCodeErrorJsonConverter))]
+[JsonConverter(typeof(OpenCodeJsonConverter))]
+[ModelConverter(typeof(UnknownOpenCodeErrorJsonConverter))]
 public sealed record UnknownOpenCodeError : IOpenCodeError
 {
     private readonly string _marker;
