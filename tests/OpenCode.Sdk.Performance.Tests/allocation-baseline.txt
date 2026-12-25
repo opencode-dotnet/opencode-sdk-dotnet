@@ -447,10 +447,10 @@
 .NET 11.0	SessionCreate/SerializeRequest [Fixture=session-envelope]	56	2
 .NET 11.0	SessionCreateRequest/CreateSessionAsync [Fixture=absent]	2208	2
 .NET 11.0	SessionCreateRequest/CreateSessionAsync [Fixture=cleared]	2208	2
-.NET 11.0	SessionCreateRequest/CreateSessionAsync [Fixture=set]	2616	2
+.NET 11.0	SessionCreateRequest/CreateSessionAsync [Fixture=set]	2552	2
 .NET 11.0	SessionCreateRequest/SerializeRequest [Fixture=absent]	32	2
 .NET 11.0	SessionCreateRequest/SerializeRequest [Fixture=cleared]	144	2
-.NET 11.0	SessionCreateRequest/SerializeRequest [Fixture=set]	672	2
+.NET 11.0	SessionCreateRequest/SerializeRequest [Fixture=set]	608	2
 .NET 11.0	SessionDiff/AdaptSuccess [Fixture=diff-1200k]	2306448	2
 .NET 11.0	SessionDiff/AdaptSuccess [Fixture=diff-17m]	33098456	2
 .NET 11.0	SessionDiff/AdaptSuccess [Fixture=diff-35m]	66418456	2
@@ -506,7 +506,7 @@
 .NET 11.0	SessionLogStream/SendRawSuspendingRequestAsync [Fixture=synced-x1024]	1048	2
 .NET 11.0	SessionLogStream/SendRawSuspendingRequestAsync [Fixture=synced-x1]	1048	2
 .NET 11.0	SessionLogStream/SendRawSuspendingRequestAsync [Fixture=tool-success-16-x64]	1048	2
-.NET 11.0	SessionPromptRequest/PromptAsync [Fixture=all-set]	2672	2
+.NET 11.0	SessionPromptRequest/PromptAsync [Fixture=all-set]	2608	2
 .NET 11.0	SessionPromptRequest/PromptAsync [Fixture=newlines-2m]	2176	2
 .NET 11.0	SessionPromptRequest/PromptAsync [Fixture=newlines-8m]	2176	2
 .NET 11.0	SessionPromptRequest/PromptAsync [Fixture=plain-2m]	2176	2
@@ -516,7 +516,7 @@
 .NET 11.0	SessionPromptRequest/PromptAsync [Fixture=text-newlines-512k]	2176	2
 .NET 11.0	SessionPromptRequest/PromptAsync [Fixture=text-only]	2176	2
 .NET 11.0	SessionPromptRequest/PromptAsync [Fixture=text-plain-512k]	2176	2
-.NET 11.0	SessionPromptRequest/SerializeRequest [Fixture=all-set]	1008	2
+.NET 11.0	SessionPromptRequest/SerializeRequest [Fixture=all-set]	944	2
 .NET 11.0	SessionPromptRequest/SerializeRequest [Fixture=newlines-2m]	2118134	2
 .NET 11.0	SessionPromptRequest/SerializeRequest [Fixture=newlines-8m]	8472528	2
 .NET 11.0	SessionPromptRequest/SerializeRequest [Fixture=plain-2m]	2097313	2
@@ -593,14 +593,14 @@
 .NET Framework 4.7.2	Config/SendRawRequestAsync [Fixture=catalog-8x24]	2190	2
 .NET Framework 4.7.2	Config/SendRawRequestAsync [Fixture=project-1x4]	2110	2
 .NET Framework 4.7.2	ErrorChannel/GetSessionNoThrowAsync [Fixture=not-found-404]	4959	2
-.NET Framework 4.7.2	ErrorChannel/GetSessionThrowingAsync [Fixture=not-found-404]	6869	2
+.NET Framework 4.7.2	ErrorChannel/GetSessionThrowingAsync [Fixture=not-found-404]	7021	2
 .NET Framework 4.7.2	ErrorChannel/ReadTolerantError [Fixture=not-found-404]	289	2
 .NET Framework 4.7.2	ErrorChannel/SendRawRequestAsync [Fixture=not-found-404]	2110	2
 .NET Framework 4.7.2	EventStream/DeserializeConcreteFrames [Fixture=idle-x1024]	953090	2
 .NET Framework 4.7.2	EventStream/DeserializeFrames [Fixture=idle-x1024]	953115	2
 .NET Framework 4.7.2	EventStream/SendRawRequestAsync [Fixture=idle-x1024]	2190	2
 .NET Framework 4.7.2	EventStream/SendRawSuspendingRequestAsync [Fixture=idle-x1024]	22886	2
-.NET Framework 4.7.2	EventStream/SubscribeAsync [Fixture=idle-x1024]	1199942	2
+.NET Framework 4.7.2	EventStream/SubscribeAsync [Fixture=idle-x1024]	1041136	2
 .NET Framework 4.7.2	EventStream/SubscribeSuspendingAsync [Fixture=idle-x1024]	1066696	2
 .NET Framework 4.7.2	Info/AdaptSuccess [Fixture=info]	409	2
 .NET Framework 4.7.2	Info/Deserialize [Fixture=info]	1115	2
@@ -699,9 +699,9 @@
 .NET Framework 4.7.2	RouteComposition/QueryRoute	883	2
 .NET Framework 4.7.2	RpcEvent/DeserializeData [Fixture=large-x256]	2696982	2
 .NET Framework 4.7.2	RpcEvent/DeserializeData [Fixture=small-x1024]	903775	2
-.NET Framework 4.7.2	RpcEvent/ReadPlainAsync [Fixture=large-x256]	1436395	2
-.NET Framework 4.7.2	RpcEvent/ReadPlainAsync [Fixture=small-x1024]	1206521	2
-.NET Framework 4.7.2	RpcEvent/ReadTypedAsync [Fixture=large-x256]	4720842	2
+.NET Framework 4.7.2	RpcEvent/ReadPlainAsync [Fixture=large-x256]	1368989	2
+.NET Framework 4.7.2	RpcEvent/ReadPlainAsync [Fixture=small-x1024]	1018129	2
+.NET Framework 4.7.2	RpcEvent/ReadTypedAsync [Fixture=large-x256]	4457309	2
 .NET Framework 4.7.2	RpcEvent/ReadTypedAsync [Fixture=small-x1024]	1954597	3
 .NET Framework 4.7.2	ServerSentEventReader/CancelPendingReadAsync	4982	2
 .NET Framework 4.7.2	ServerSentEventReader/ReadFirstFrameSuspendingAsync [fixture=large-x64]	1771	2
@@ -712,19 +712,19 @@
 .NET Framework 4.7.2	ServerSentEventReader/ReadFramesAsync [fixture=large-x64]	843	2
 .NET Framework 4.7.2	ServerSentEventReader/ReadFramesAsync [fixture=small-x1024]	844	2
 .NET Framework 4.7.2	ServerSentEventReader/ReadFramesAsync [fixture=small-x1]	602	2
-.NET Framework 4.7.2	ServerSentEventReader/ReadFramesChunkedAsync [fixture=large-x64]	8369	2
+.NET Framework 4.7.2	ServerSentEventReader/ReadFramesChunkedAsync [fixture=large-x64]	9020	2
 .NET Framework 4.7.2	ServerSentEventReader/ReadFramesChunkedAsync [fixture=small-x1024]	4680	2
-.NET Framework 4.7.2	ServerSentEventReader/ReadFramesSuspendingAsync [fixture=large-x64]	31043	2
+.NET Framework 4.7.2	ServerSentEventReader/ReadFramesSuspendingAsync [fixture=large-x64]	33332	2
 .NET Framework 4.7.2	ServerSentEventReader/ReadFramesSuspendingAsync [fixture=small-x1024]	16901	2
-.NET Framework 4.7.2	SessionActive/AdaptSuccess [Fixture=entries-16]	3618	2
+.NET Framework 4.7.2	SessionActive/AdaptSuccess [Fixture=entries-16]	3482	2
 .NET Framework 4.7.2	SessionActive/AdaptSuccess [Fixture=entries-1]	417	2
-.NET Framework 4.7.2	SessionActive/AdaptSuccess [Fixture=entries-256]	63594	2
+.NET Framework 4.7.2	SessionActive/AdaptSuccess [Fixture=entries-256]	61447	2
 .NET Framework 4.7.2	SessionActive/DeserializeEnvelope [Fixture=entries-16]	6114	2
 .NET Framework 4.7.2	SessionActive/DeserializeEnvelope [Fixture=entries-1]	1123	2
 .NET Framework 4.7.2	SessionActive/DeserializeEnvelope [Fixture=entries-256]	94890	2
 .NET Framework 4.7.2	SessionActive/GetActiveAsync [Fixture=entries-16]	7831	2
 .NET Framework 4.7.2	SessionActive/GetActiveAsync [Fixture=entries-1]	4630	2
-.NET Framework 4.7.2	SessionActive/GetActiveAsync [Fixture=entries-256]	67807	2
+.NET Framework 4.7.2	SessionActive/GetActiveAsync [Fixture=entries-256]	65662	2
 .NET Framework 4.7.2	SessionActive/SendRawRequestAsync [Fixture=entries-16]	2110	2
 .NET Framework 4.7.2	SessionActive/SendRawRequestAsync [Fixture=entries-1]	2110	2
 .NET Framework 4.7.2	SessionActive/SendRawRequestAsync [Fixture=entries-256]	2110	2
@@ -737,7 +737,7 @@
 .NET Framework 4.7.2	SessionCreateRequest/CreateSessionAsync [Fixture=set]	5721	2
 .NET Framework 4.7.2	SessionCreateRequest/SerializeRequest [Fixture=absent]	32	2
 .NET Framework 4.7.2	SessionCreateRequest/SerializeRequest [Fixture=cleared]	144	2
-.NET Framework 4.7.2	SessionCreateRequest/SerializeRequest [Fixture=set]	674	2
+.NET Framework 4.7.2	SessionCreateRequest/SerializeRequest [Fixture=set]	610	2
 .NET Framework 4.7.2	SessionDiff/AdaptSuccess [Fixture=diff-1200k]	3557319	2
 .NET Framework 4.7.2	SessionDiff/AdaptSuccess [Fixture=diff-17m]	51008556	2
 .NET Framework 4.7.2	SessionDiff/AdaptSuccess [Fixture=diff-35m]	102349095	2
@@ -803,7 +803,7 @@
 .NET Framework 4.7.2	SessionPromptRequest/PromptAsync [Fixture=text-newlines-512k]	5363	2
 .NET Framework 4.7.2	SessionPromptRequest/PromptAsync [Fixture=text-only]	5360	2
 .NET Framework 4.7.2	SessionPromptRequest/PromptAsync [Fixture=text-plain-512k]	5363	2
-.NET Framework 4.7.2	SessionPromptRequest/SerializeRequest [Fixture=all-set]	1886	2
+.NET Framework 4.7.2	SessionPromptRequest/SerializeRequest [Fixture=all-set]	1998	2
 .NET Framework 4.7.2	SessionPromptRequest/SerializeRequest [Fixture=newlines-2m]	33636600	2
 .NET Framework 4.7.2	SessionPromptRequest/SerializeRequest [Fixture=newlines-8m]	134552264	2
 .NET Framework 4.7.2	SessionPromptRequest/SerializeRequest [Fixture=plain-2m]	8388472	2
@@ -815,9 +815,9 @@
 .NET Framework 4.7.2	SessionPromptRequest/SerializeRequest [Fixture=text-plain-512k]	2097232	2
 .NET Framework 4.7.2	SharedEventFeed/EightSubscribersAsync [Fixture=idle-x64]	119971	40
 .NET Framework 4.7.2	SharedEventFeed/EightSubscribersAsync [Fixture=mixed-x1024]	1268114	40
-.NET Framework 4.7.2	SharedEventFeed/OneSubscriberAsync [Fixture=idle-x64]	75146	2
-.NET Framework 4.7.2	SharedEventFeed/OneSubscriberAsync [Fixture=mixed-x1024]	887956	2
-.NET Framework 4.7.2	SharedEventFeed/OneTypeSubscriberAsync [Fixture=idle-x64]	75482	2
+.NET Framework 4.7.2	SharedEventFeed/OneSubscriberAsync [Fixture=idle-x64]	76883	2
+.NET Framework 4.7.2	SharedEventFeed/OneSubscriberAsync [Fixture=mixed-x1024]	740886	2
+.NET Framework 4.7.2	SharedEventFeed/OneTypeSubscriberAsync [Fixture=idle-x64]	77363	2
 .NET Framework 4.7.2	SharedEventFeed/OneTypeSubscriberAsync [Fixture=mixed-x1024]	77552	2
 .NET Framework 4.7.2	SmallAnswer/GetAsync [Fixture=inbox-1]	4951	2
 .NET Framework 4.7.2	SmallAnswer/GetAsync [Fixture=jobs-1]	4902	2

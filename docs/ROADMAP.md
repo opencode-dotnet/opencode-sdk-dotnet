@@ -38,8 +38,9 @@ No release work and no larger change is in progress.
 - **Less memory, more speed, and a check for both.** CI compares the memory of the most frequent
   operations with a recorded baseline, a weekly run compares all of them, and every release is measured
   against the one before. The goal: the SDK allocates nothing beyond the object that the application
-  receives. Live events have reached it on .NET 10 and .NET 11. Next are small answers, long lists of messages
-  and the configuration, and from here on their time beside their memory.
+  receives. Live events have reached it on .NET 10 and .NET 11, and small answers and long lists of messages
+  nearly have. What is still large is the configuration, where about a fifth of the memory on .NET 10 is the
+  SDK's own. From here on, the time of a call is measured beside its memory.
 - **Two products on top of the SDK**, each in its own repository with its own roadmap:
   [opencode-mcp](https://github.com/opencode-dotnet/opencode-mcp), an MCP server (ADR-0030), and
   [opencode-agents-ai](https://github.com/opencode-dotnet/opencode-agents-ai), a provider for
