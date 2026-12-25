@@ -2,11 +2,14 @@ using OpenCode.Sdk.Tools.Generator.Binding.Models;
 
 namespace OpenCode.Sdk.Tools.Generator.Binding;
 
-/// <summary>Adds the readers of the small answers that a waiting program asks for again and again: a list of answers, and a rule for what is inside them.</summary>
+/// <summary>Adds the readers of the small answers that a waiting program asks for again and again: a list of answers, and a rule for what is inside them. The same rule serves the records that a large answer holds many times.</summary>
 internal static class AnswerReaderPolicy
 {
     private static readonly string[] Answers =
         ["ExperimentalJobListResponse", "ServerInfoResponse", "SessionActiveResponse", "SessionInboxListResponse", "SessionResponse"];
+
+    /// <summary>A configuration names the price of each model as one record or a list, so without a reader the serializer starts again for every model.</summary>
+    private static readonly string[] Records = ["ConfigModelCost"];
 
     /// <summary>Selects each closed record that the listed answers reach, through members, items and union variants alike.</summary>
     public static EmitPlan Apply(EmitPlan plan)
@@ -20,7 +23,7 @@ internal static class AnswerReaderPolicy
         var visited = new HashSet<string>(StringComparer.Ordinal);
         var waiting = new Queue<string>(plan.Clients.SelectMany(static client => client.Operations).Select(static operation => operation.Envelope)
             .Where(static envelope => envelope?.PayloadType is not null && Answers.Contains(envelope.ResponseTypeName, StringComparer.Ordinal))
-            .Select(static envelope => TypeReferenceNamePolicy.HeldName(envelope!.PayloadType!)).OfType<string>());
+            .Select(static envelope => TypeReferenceNamePolicy.HeldName(envelope!.PayloadType!)).OfType<string>().Concat(Records));
         while (waiting.TryDequeue(out var name))
         {
             if (!visited.Add(name))
