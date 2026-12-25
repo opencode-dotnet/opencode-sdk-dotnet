@@ -86,6 +86,27 @@ public sealed class ProgressWindowReuseTests
         await Assert.That(scenario.Tokens[1]).IsNotEqualTo(scenario.Tokens[0]);
     }
 
+#if NET
+    [Test]
+    public async Task A_Handler_Behind_An_HttpClient_Should_Not_Get_The_Token_Of_A_Reused_Window()
+    {
+        using var scenario = new Scenario(throughHttpClient: true);
+        using var caller = new CancellationTokenSource();
+        _ = await scenario.CallAsync();
+        _ = await scenario.CallAsync();
+        await Assert.That(scenario.ReadTokens[^1]).IsEqualTo(scenario.ReadTokens[0]).Because("both calls ran under one window");
+
+        var next = scenario.HoldCallAsync(caller.Token);
+        await caller.CancelOnWorkerAsync();
+        await Assert.That(next.WaitAsync(HangGuard.Bound)).Throws<OperationCanceledException>();
+
+        await Assert.That(scenario.ReadTokens[0].IsCancellationRequested).IsTrue().Because("the third call ran under it too");
+        await Assert.That(scenario.Tokens[2].IsCancellationRequested).IsTrue();
+        await Assert.That(scenario.Tokens[0].IsCancellationRequested).IsFalse().Because("a handler may keep what it got");
+        await Assert.That(scenario.Tokens).DoesNotContain(scenario.ReadTokens[0]);
+    }
+#endif
+
     private sealed class Scenario : HttpMessageHandler
     {
         private readonly HttpMessageInvoker _transport;
@@ -93,9 +114,9 @@ public sealed class ProgressWindowReuseTests
         private readonly SemaphoreSlim _released = new(0);
         private bool _holds;
 
-        public Scenario(bool callersHandler = false)
+        public Scenario(bool callersHandler = false, bool throughHttpClient = false)
         {
-            _transport = new HttpMessageInvoker(this, disposeHandler: false);
+            _transport = throughHttpClient ? new HttpClient(this, disposeHandler: false) : new HttpMessageInvoker(this, disposeHandler: false);
             _pipeline = new Pipeline(_transport, ownsHttpClient: false,
                 new OpenCodeClientOptions { Endpoint = PipelineFactory.Endpoint, NetworkTimeout = Window },
                 time: Time, httpHandler: callersHandler ? this : null);
@@ -104,6 +125,9 @@ public sealed class ProgressWindowReuseTests
         public ManualTimeProvider Time { get; } = new();
 
         public List<CancellationToken> Tokens { get; } = [];
+
+        /// <summary>Gets the tokens that the answers' streams were read under.</summary>
+        public List<CancellationToken> ReadTokens { get; } = [];
 
         public Task<TestResponse> CallAsync(CancellationToken cancellationToken = default) =>
             _pipeline.ExecuteAsync("test.operation", HttpMethod.Get, "/api/info", new RecordingResponseAdapter(), options: null, cancellationToken);
@@ -130,7 +154,7 @@ public sealed class ProgressWindowReuseTests
                 await _released.WaitAsync(cancellationToken).ConfigureAwait(false);
             }
 
-            return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("{}") };
+            return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StreamContent(new ObservedStream(ReadTokens)) };
         }
 
         protected override void Dispose(bool disposing)
@@ -144,5 +168,22 @@ public sealed class ProgressWindowReuseTests
 
             base.Dispose(disposing);
         }
+    }
+
+    private sealed class ObservedStream(List<CancellationToken> tokens) : MemoryStream("{}"u8.ToArray())
+    {
+#if NET
+        public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
+        {
+            tokens.Add(cancellationToken);
+            return base.ReadAsync(buffer, cancellationToken);
+        }
+#else
+        public override Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken)
+        {
+            tokens.Add(cancellationToken);
+            return base.ReadAsync(buffer, offset, count, cancellationToken);
+        }
+#endif
     }
 }

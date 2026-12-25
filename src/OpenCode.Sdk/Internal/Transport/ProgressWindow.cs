@@ -45,7 +45,27 @@ internal sealed class ProgressWindow : IDisposable
         ArgumentNullException.ThrowIfNull(time);
 
         _time = time;
-        _timer = time.CreateTimer(static state => (state as ProgressWindow)?.OnTimer(), this, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
+
+#if NET
+        // The window can go on to other calls, so its timer must not keep the execution context of the one that made it. Downlevel it
+        // serves one, and suppressing the flow would copy the context for each.
+        if (ExecutionContext.IsFlowSuppressed())
+        {
+            _timer = CreateTimer();
+        }
+        else
+        {
+            using (ExecutionContext.SuppressFlow())
+            {
+                _timer = CreateTimer();
+            }
+        }
+#else
+        _timer = CreateTimer();
+#endif
+
+        ITimer CreateTimer() =>
+            time.CreateTimer(static state => (state as ProgressWindow)?.OnTimer(), this, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
     }
 
     /// <summary>Links a new or cleared window to an exchange; it is armed by the first <see cref="Restart()"/>.</summary>
@@ -120,6 +140,10 @@ internal sealed class ProgressWindow : IDisposable
     {
         _callerLink.Dispose();
         _lifetimeLink.Dispose();
+
+        // A disposed registration still refers to the source it was on, which belongs to the caller.
+        _callerLink = default;
+        _lifetimeLink = default;
     }
 #endif
 

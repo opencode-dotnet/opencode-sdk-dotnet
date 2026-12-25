@@ -42,7 +42,10 @@ internal sealed class ResponseBufferingPolicy : PipelinePolicy, IDisposable
     private readonly bool _reusesWindow;
     private ProgressWindow? _idleWindow;
 
-    /// <summary>Creates the policy. Only the SDK's own transport reuses the window: it keeps no token after a call, a caller's handler may.</summary>
+    /// <summary>
+    /// Creates the policy. Over a caller's handler the window is not reused, because the handler gets its token and may keep it. A
+    /// handler behind an <see cref="HttpClient"/> never gets it, and an answer's stream has it only for the time of one read.
+    /// </summary>
     public ResponseBufferingPolicy(ArrayPool<byte> pool, TimeProvider time, bool reusesWindow)
     {
         ArgumentNullException.ThrowIfNull(pool);

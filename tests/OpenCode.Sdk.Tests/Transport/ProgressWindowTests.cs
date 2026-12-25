@@ -13,6 +13,9 @@ namespace OpenCode.Sdk.Tests.Transport;
 public sealed class ProgressWindowTests
 {
     private static readonly TimeSpan Window = TimeSpan.FromSeconds(10);
+#if NET
+    private static readonly AsyncLocal<string?> Ambient = new();
+#endif
 
     [Test]
     public async Task OnTimer_Should_Declare_A_Reasoned_Best_Effort_Cancellation_Suppression()
@@ -99,6 +102,22 @@ public sealed class ProgressWindowTests
 
 #if NET
     [Test]
+    public async Task A_Window_Should_Not_Keep_The_Context_Of_The_Call_That_Made_It()
+    {
+        using var window = await Task.Run(static () =>
+        {
+            Ambient.Value = "the first call";
+            return new ProgressWindow(new RealClock());
+        });
+        var seen = new TaskCompletionSource<string?>(TaskCreationOptions.RunContinuationsAsynchronously);
+        window.Begin(TimeSpan.FromMilliseconds(20), CancellationToken.None, CancellationToken.None);
+        using var registration = window.Token.UnsafeRegister(_ => seen.TrySetResult(Ambient.Value), state: null);
+        window.Restart();
+
+        await Assert.That(await seen.Task.WaitAsync(HangGuard.Bound)).IsNull();
+    }
+
+    [Test]
     public async Task A_Callback_Queued_Before_A_Reset_Should_Not_Reach_The_Next_Exchange()
     {
         var clock = new HandFiredClock();
@@ -168,6 +187,11 @@ public sealed class ProgressWindowTests
 
         await Assert.That(served).IsFalse();
     }
+
+#if NET
+    /// <summary>The system's own timers, which capture the execution context.</summary>
+    private sealed class RealClock : TimeProvider;
+#endif
 
     /// <summary>A clock whose one timer runs only when the test fires it, and reports what it was last armed for.</summary>
     private sealed class HandFiredClock : TimeProvider
