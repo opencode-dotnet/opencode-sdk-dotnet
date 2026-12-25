@@ -19,6 +19,7 @@ public sealed class ExperimentalPartsTests
     [Test]
     [Arguments("experimental.space.updated", false, "/api/experimental/tuition", "experimental.tuition.list", "OPENCODE001", DisplayName = "the name says it, without any operation")]
     [Arguments("experimental.space.updated", true, "/api/experimental/tuition", "experimental.tuition.list", "OPENCODE001", DisplayName = "the name says it, and a durable event stays experimental")]
+    [Arguments("experimental.reloaded", false, "/api/experimental/tuition", "experimental.tuition.list", "OPENCODE001", DisplayName = "the name says it, and it has no family")]
     [Arguments("persistent-pty.added", false, "/api/experimental/pty", "experimental.persistentPty.list", "OPENCODE002", DisplayName = "the family's own id, through another spelling")]
     [Arguments("feature-flag.updated", false, "/api/experimental/flags", "experimental.featureFlags.list", "OPENCODE001", DisplayName = "a plural family")]
     [Arguments("session.asset.added", false, "/api/experimental/session/asset", "experimental.session.asset", "OPENCODE001", DisplayName = "an operation that carries the family's whole name")]

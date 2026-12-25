@@ -32,7 +32,7 @@ internal sealed record ExperimentalParts(IReadOnlyDictionary<string, string> Eve
         var events = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var (type, isDurable) in document.Schemas.Values.OfType<ObjectNode>().Select(Event).OfType<(string, bool)>().Distinct())
         {
-            var family = Levels(type)[^2];
+            var family = Levels(type).SkipLast(1).LastOrDefault() ?? string.Empty;
             if (!type.StartsWith(Prefix, StringComparison.Ordinal) && (isDurable || stable.Contains(family) || !families.Contains(family)))
             {
                 continue;
