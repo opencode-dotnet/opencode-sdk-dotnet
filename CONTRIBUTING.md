@@ -58,7 +58,7 @@ You need:
   the `net10.0` tests (the .NET 10 SDK carries it);
 - [Bun](https://bun.sh/), at the version that the `packageManager` field of
   `external/opencode/package.json` names, first on `PATH`;
-- [ripgrep 15.1.0](https://github.com/BurntSushi/ripgrep/releases/tag/15.1.0), first on `PATH`;
+- [ripgrep 16.0.0](https://github.com/BurntSushi/ripgrep/releases/tag/16.0.0), first on `PATH`;
 - Git.
 
 Bun and ripgrep are there because the tests start a real opencode server from the

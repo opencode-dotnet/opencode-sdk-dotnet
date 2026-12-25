@@ -25,8 +25,9 @@ optional-and-nullable property uses `WhenWritingDefault` instead, because its ab
 wrapper's `default` rather than CLR null. Optional collections remain nullable
 rather than normalizing absence to empty. Generated collections are shallow `init`-only
 `IReadOnlyList<T>` / `IReadOnlyDictionary<string, T>` surfaces: the SDK does not copy or wrap
-caller-supplied collections, and callers own later mutation. The open-model `AdditionalProperties`
-bag is the exception to the collection rules; its ownership and absent-bag representation live in
+caller-supplied collections, and callers own later mutation. The exceptions to
+the collection rules, an open JSON object that the SDK returns and the open-model
+`AdditionalProperties` bag, live in
 [Generated model shape](../architecture/protocol-and-generation.md#generated-model-shape).
 
 Union discriminator checks remain because they select the concrete C# type; unknown tags retain
@@ -49,8 +50,8 @@ string enums: ADR-0035.
   declared media types remain fail-closed generation inputs, and runtime media dispatch returns only
   when one status can select among several materializers. SSE keeps its protocol-specific media and
   UTF-8 framing rules.
-- Concrete immutable collection types remain a pre-freeze benchmark/design question. Until that
-  evidence exists, public collection surfaces stay `IReadOnly*` without claiming deep immutability.
+- Public collection surfaces are `IReadOnly*` and do not claim deep immutability. The exceptions stand in
+  [Generated model shape](../architecture/protocol-and-generation.md#generated-model-shape).
 
 Evidence: internal research, 2026-08-17, "Where does SDK runtime validation stop?" and the
 questions after it on curation, evidence, and null materialization.

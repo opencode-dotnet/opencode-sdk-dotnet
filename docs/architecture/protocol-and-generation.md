@@ -74,8 +74,9 @@ evidence and may contain superseded positions.
 - The accepted snapshot is produced by the `refresh-spec` synchronizer (ADR-0020): prepare
   resolves a moving reference once to a full SHA and writes only scratch artifacts with a
   receipt; verify compares the accepted document, statistics, checkout, ordered patch set, and
-  watched sources with the committed receipt observationally. Apply is a human act over one
-  reviewed receipt: it completes validation and prepares every payload before changing any
+  watched sources with the committed receipt observationally. Apply is a separate, deliberate act
+  over one reviewed receipt: whoever leads the repository's work reviews that exact receipt and
+  applies it. Apply completes validation and prepares every payload before changing any
   accepted artifact, then installs `spec/openapi.json`, renders the identity in `spec/SNAPSHOT.md`,
   re-pins `spec/source-watch.json` hashes, moves the submodule checkout, and writes
   `spec/receipt.json`. It never stages, commits, or pushes. A validation refusal leaves the
@@ -325,8 +326,9 @@ reported upstream rather than repaired from private implementation knowledge (AD
 - Optional collections remain nullable. Generated collection properties expose shallow
   `IReadOnlyList<T>` or `IReadOnlyDictionary<string, T>` references without defensive copies,
   read-only wrappers, empty normalization, or recursive child validation. Callers retain ownership
-  of supplied collections (ADR-0004, ADR-0014). The open-model `AdditionalProperties` view above is
-  the one exception: it copies on init and answers an empty view for an absent bag.
+  of supplied collections (ADR-0004, ADR-0014). Two exceptions stand above: an open
+  JSON object that the SDK returns, and the open-model `AdditionalProperties` view, which copies on init and
+  answers an empty view for an absent bag.
 - A model with a secret member overrides `ToString()` and prints that member as `[REDACTED]` (empty
   when absent), every other member in the compiler's own shape. The floor is upstream's HTTP
   recorder field list with its matching rule; reasoned `redactedMembers` rows add or lift a mask;

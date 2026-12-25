@@ -21,19 +21,19 @@ runs:
       run: |
         $ErrorActionPreference = "Stop"
         $PSNativeCommandUseErrorActionPreference = $true
-        $version = "15.1.0"
+        $version = "16.0.0"
         switch ("${{ runner.os }}-${{ runner.arch }}") {
           "Windows-X64" {
             $archive = "ripgrep-$version-x86_64-pc-windows-msvc.zip"
-            $sha256 = "124510b94b6baa3380d051fdf4650eaa80a302c876d611e9dba0b2e18d87493a"
+            $sha256 = "f418ae83e63046a94a7b5f3a44bf3a169f66e689164856ecee02547131c73931"
           }
           "Linux-X64" {
             $archive = "ripgrep-$version-x86_64-unknown-linux-musl.tar.gz"
-            $sha256 = "1c9297be4a084eea7ecaedf93eb03d058d6faae29bbc57ecdaf5063921491599"
+            $sha256 = "54268ab4643c00a290a29b0086066d64b3f56236dd805ec64629a86f9bd29fd0"
           }
           "macOS-ARM64" {
             $archive = "ripgrep-$version-aarch64-apple-darwin.tar.gz"
-            $sha256 = "378e973289176ca0c6054054ee7f631a065874a352bf43f0fa60ef079b6ba715"
+            $sha256 = "5a145656d5067144001bfce6648767fd3254599aa736f1ffdb7fb907760b8ca1"
           }
           default { throw "Unsupported ripgrep runner: ${{ runner.os }}-${{ runner.arch }}" }
         }
