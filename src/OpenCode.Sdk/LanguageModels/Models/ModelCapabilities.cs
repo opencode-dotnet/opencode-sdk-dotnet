@@ -15,7 +15,7 @@ public sealed record ModelCapabilities
     public required bool Tools { get; init; }
 
     /// <summary>
-    /// Gets the freeform value.
+    /// Formats of freeform tool input that the selected API offers. Unset or empty means that tools take JSON only.
     /// </summary>
     [JsonPropertyName("freeform")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -34,7 +34,7 @@ public sealed record ModelCapabilities
     public required IReadOnlyList<string> Output { get; init; }
 
     /// <summary>
-    /// Gets the temperature value.
+    /// Whether the model accepts a sampling temperature. Unset means that it is unknown.
     /// </summary>
     [JsonPropertyName("temperature")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

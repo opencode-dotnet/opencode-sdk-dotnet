@@ -47,7 +47,7 @@ public sealed record ArtifactInfo
     public required string Url { get; init; }
 
     /// <summary>
-    /// Gets the visibility value.
+    /// Who can open the artifact. Unset for an artifact that was published before its provider declared an audience.
     /// </summary>
     [JsonPropertyName("visibility")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

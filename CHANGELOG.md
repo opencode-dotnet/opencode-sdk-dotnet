@@ -97,6 +97,9 @@ Nightly builds of `master` are on
   shells, agents and forms say what the value means, such as `SessionStructuredError.RetryAfterMs`.
 - About 100 more members carry opencode's own description, most of them settings, such as `ConfigInfo.DefaultAgent`,
   the experimental switches and the media requests. opencode writes these texts, and its OpenAPI document loses them.
+- 34 more descriptions say what a name does not: that `ModelPromotion.Factor` 0.5 is half price, that `ProviderTls` takes
+  PEM text and not a path, which files `ArtifactContent.Files` leaves out, and for which protocol each switch of
+  `ModelCompatibility` counts.
 
 ## [2.2.2] - 2026-12-23
 

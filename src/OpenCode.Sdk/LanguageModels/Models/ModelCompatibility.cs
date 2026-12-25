@@ -9,91 +9,91 @@ namespace OpenCode.Sdk.Models;
 public sealed record ModelCompatibility
 {
     /// <summary>
-    /// Gets the reasoning field value.
+    /// OpenAI Chat: the field of an assistant message that carries reasoning. Unset uses the field that was streamed, otherwise <c>reasoning_content</c>.
     /// </summary>
     [JsonPropertyName("reasoningField")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public ModelReasoningField? ReasoningField { get; init; }
 
     /// <summary>
-    /// Gets the require reasoning value.
+    /// OpenAI Chat: send the reasoning field on every earlier assistant message, even when it is empty.
     /// </summary>
     [JsonPropertyName("requireReasoning")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? RequireReasoning { get; init; }
 
     /// <summary>
-    /// Gets the max tokens field value.
+    /// OpenAI Chat: the body field for the limit of output tokens. Unset detects it from the provider.
     /// </summary>
     [JsonPropertyName("maxTokensField")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public ModelMaxTokensField? MaxTokensField { get; init; }
 
     /// <summary>
-    /// Gets the require finish reason value.
+    /// OpenAI Chat: fail a stream that ends without <c>finish_reason</c>. Unset means true.
     /// </summary>
     [JsonPropertyName("requireFinishReason")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? RequireFinishReason { get; init; }
 
     /// <summary>
-    /// Gets the require assistant after tool value.
+    /// OpenAI Chat: insert an assistant message between a tool result and the next user message.
     /// </summary>
     [JsonPropertyName("requireAssistantAfterTool")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? RequireAssistantAfterTool { get; init; }
 
     /// <summary>
-    /// Gets the supports prompt cache key value.
+    /// OpenAI Chat, OpenAI Responses and Mistral: whether the endpoint accepts <c>prompt_cache_key</c>.
     /// </summary>
     [JsonPropertyName("supportsPromptCacheKey")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? SupportsPromptCacheKey { get; init; }
 
     /// <summary>
-    /// Gets the stream usage value.
+    /// OpenAI Chat: request the token usage in the stream with <c>stream_options.include_usage</c>. Unset means true.
     /// </summary>
     [JsonPropertyName("streamUsage")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? StreamUsage { get; init; }
 
     /// <summary>
-    /// Gets the cache format value.
+    /// The syntax of prompt-cache markers that the endpoint accepts, instead of the default of the route. Both formats send <c>cache_control</c>; <c>alibaba</c> leaves the tool definitions without one.
     /// </summary>
     [JsonPropertyName("cacheFormat")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public ModelCacheFormat? CacheFormat { get; init; }
 
     /// <summary>
-    /// Gets the require signature value.
+    /// Anthropic Messages: drop earlier thinking blocks without a signature instead of sending them with an empty one. Unset detects it from the provider.
     /// </summary>
     [JsonPropertyName("requireSignature")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? RequireSignature { get; init; }
 
     /// <summary>
-    /// Gets the supports thinking block binding value.
+    /// Anthropic Messages and Bedrock Converse: whether the model supports Anthropic&apos;s controls for a thinking prefix that does not match. Set, it overrides the detection by model ID.
     /// </summary>
     [JsonPropertyName("supportsThinkingBlockBinding")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? SupportsThinkingBlockBinding { get; init; }
 
     /// <summary>
-    /// Gets the supports effort updates value.
+    /// Anthropic Messages and OpenAI Responses: whether the effort can change with each message. Set, it overrides the detection by model ID.
     /// </summary>
     [JsonPropertyName("supportsEffortUpdates")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? SupportsEffortUpdates { get; init; }
 
     /// <summary>
-    /// Gets the supports system updates value.
+    /// Anthropic Messages: whether the model accepts system messages in the middle of a conversation. Set, it overrides the detection by model ID.
     /// </summary>
     [JsonPropertyName("supportsSystemUpdates")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? SupportsSystemUpdates { get; init; }
 
     /// <summary>
-    /// Gets the media input value.
+    /// System One: where the decision host reads media. Unset takes the default of the route.
     /// </summary>
     [JsonPropertyName("mediaInput")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

@@ -39,7 +39,7 @@ public sealed record ConfigProvider
     public string? Package { get; init; }
 
     /// <summary>
-    /// Gets the compatibility value.
+    /// Defaults for every model of this provider. A model&apos;s own compatibility overrides single fields.
     /// </summary>
     [JsonPropertyName("compatibility")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

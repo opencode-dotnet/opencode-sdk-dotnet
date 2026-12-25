@@ -9,13 +9,13 @@ namespace OpenCode.Sdk.Models;
 public sealed record ModelPromotion
 {
     /// <summary>
-    /// Gets the factor value.
+    /// The price now as a share of the regular price: 0.5 is half price, 0 is free.
     /// </summary>
     [JsonPropertyName("factor")]
     public required double Factor { get; init; }
 
     /// <summary>
-    /// Gets the until value.
+    /// The first UTC day, as YYYY-MM-DD, at the regular price again.
     /// </summary>
     [JsonPropertyName("until")]
     public required string Until { get; init; }

@@ -4,7 +4,7 @@ using System.Text.Json.Serialization;
 
 namespace OpenCode.Sdk.Models;
 /// <summary>
-/// Represents a provider cache value.
+/// Settings of the prompt cache. Ttl is sent to the provider as given; each provider accepts its own values.
 /// </summary>
 public sealed record ProviderCache
 {

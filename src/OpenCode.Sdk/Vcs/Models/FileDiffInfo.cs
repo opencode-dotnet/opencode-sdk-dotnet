@@ -39,7 +39,7 @@ public sealed record FileDiffInfo
     public required FileDiffInfoStatus Status { get; init; }
 
     /// <summary>
-    /// Gets the more value.
+    /// True on the entry that a folder listing adds for itself, because it stopped before it showed or checked every entry.
     /// </summary>
     [JsonPropertyName("more")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

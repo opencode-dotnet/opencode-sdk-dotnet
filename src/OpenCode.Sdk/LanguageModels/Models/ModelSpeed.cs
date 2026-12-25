@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record ModelSpeed
 {
     /// <summary>
-    /// Gets the base value.
+    /// The model of the same provider that runs at the standard speed.
     /// </summary>
     [JsonPropertyName("base")]
     public required string Base { get; init; }

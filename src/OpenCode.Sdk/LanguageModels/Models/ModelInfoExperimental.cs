@@ -23,7 +23,7 @@ public sealed record ModelInfoExperimental
     public ModelPromotion? Promotion { get; init; }
 
     /// <summary>
-    /// Gets the default variant value.
+    /// The provider&apos;s default effort, when it is one of the variants of this model.
     /// </summary>
     [JsonPropertyName("defaultVariant")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
