@@ -25,7 +25,7 @@ internal sealed class SessionConversation(OpenCodeClient client, ILogger<Session
     public bool Running => _executing || _sending > 0;
     /// <summary>Gets whether Working shows: as in upstream's desktop app, it steps aside for a compaction that runs in the current turn.</summary>
     public bool ShowWorking => Running
-        && _lines.FindLast(static line => line is { Author: "you", Pending: false } or { Compaction.State: CompactionState.Running })
+        && _lines.FindLast(static line => line is { Author: "you", Pending: false, Waiting: false } or { Compaction.State: CompactionState.Running })
             is not { Compaction: not null };
     /// <summary>Gets whether a compaction waits for its start. The server keeps one per session; the row shows at the press, before its answer.</summary>
     public bool CompactionQueued => _waitingCompaction is not null;
@@ -271,7 +271,7 @@ internal sealed class SessionConversation(OpenCodeClient client, ILogger<Session
         // The server takes a first prompt only after loading the session's location, which can take seconds, so the
         // line shows at once under the id HQ mints; the call, the echo or a stored copy confirms it.
         var promptId = $"msg_{Guid.NewGuid():N}";
-        _lines.Add(new ConversationLine("you", text, promptId, Pending: true));
+        _lines.Add(new ConversationLine("you", text, promptId, Pending: true, Waiting: !optimisticBusy));
         _ = _outbox.Add(promptId);
         _sending++;
         Changed?.Invoke(this, EventArgs.Empty);
@@ -338,7 +338,7 @@ internal sealed class SessionConversation(OpenCodeClient client, ILogger<Session
             case SessionInboxCancelled cancelled:
                 return StopWaiting(cancelled.Data.InboxId) || TakeBack(cancelled.Data.InboxId);
             case SessionInboxDelivered delivered:
-                return StopWaiting(delivered.Data.InboxId);
+                return StopWaiting(delivered.Data.InboxId) || Deliver(delivered.Data.InboxId);
             case SessionInboxEnqueued { Data: { Item: SessionInboxItemCompaction, InboxId: var waiting } }:
                 (_waitingCompaction, _proposedCompaction) = (waiting, null);
                 return true;
@@ -353,7 +353,7 @@ internal sealed class SessionConversation(OpenCodeClient client, ILogger<Session
                     return false;
                 }
 
-                _lines.Add(new ConversationLine("you", user.Payload.Text, enqueued.Data.InboxId));
+                _lines.Add(new ConversationLine("you", user.Payload.Text, enqueued.Data.InboxId, Waiting: _executing));
                 _ = _outbox.Add(enqueued.Data.InboxId);
                 return true;
             case SessionTextDelta { Data: var delta }:
@@ -448,6 +448,19 @@ internal sealed class SessionConversation(OpenCodeClient client, ILogger<Session
         return index >= 0;
     }
 
+    /// <summary>Puts a message at the end when the agent takes it, as upstream's client does. One that the history holds stays in its place.</summary>
+    private bool Deliver(string promptId)
+    {
+        if (!_outbox.Contains(promptId) || _lines.Find(line => line.PromptId == promptId) is not { } taken)
+        {
+            return false;
+        }
+
+        _ = TakeBack(promptId);
+        _lines.Add(taken with { Pending = false, Waiting = false });
+        return true;
+    }
+
     private bool TakeBack(string promptId)
     {
         _ = _outbox.Remove(promptId);
@@ -523,6 +536,8 @@ internal sealed class SessionConversation(OpenCodeClient client, ILogger<Session
         var stored = new List<ConversationLine>();
         var live = new Dictionary<(string AssistantMessageId, long Ordinal), int>();
         SessionMessageAssistantRetry? retry = null;
+        // Read before the history: a message that the agent takes in between is then in both, and not in neither.
+        var inbox = await client.Sessions.GetSessionClient(SessionId).ListInboxAsync(cancellationToken: cancellationToken);
         await foreach (var message in client.Sessions.GetSessionClient(SessionId).EnumerateMessagesAsync(
             new SessionMessageListRequest { Order = ListOrder.Ascending }, cancellationToken: cancellationToken))
         {
@@ -564,7 +579,6 @@ internal sealed class SessionConversation(OpenCodeClient client, ILogger<Session
             }
         }
 
-        var inbox = await client.Sessions.GetSessionClient(SessionId).ListInboxAsync(cancellationToken: cancellationToken);
         var active = await client.Sessions.GetActiveAsync(cancellationToken: cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
         // Merged only after every await, because a send can finish meanwhile: a prompt HQ sent keeps its line, in its
@@ -573,6 +587,12 @@ internal sealed class SessionConversation(OpenCodeClient client, ILogger<Session
         _lines.Clear();
         _lines.AddRange(stored);
         _lines.AddRange(sent);
+        foreach (var item in inbox.Inbox.OfType<SessionInboxUser>().Where(item => !_lines.Exists(line => line.PromptId == item.Id)))
+        {
+            _lines.Add(new ConversationLine("you", item.Payload.Text, item.Id, Waiting: true));
+            _ = _outbox.Add(item.Id);
+        }
+
         _live.Clear();
         foreach (var (key, index) in live)
         {

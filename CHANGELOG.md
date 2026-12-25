@@ -93,6 +93,8 @@ Nightly builds of `master` are on
   that it had read, so a prompt could go to a model that you had not chosen.
 - HQ's conversation shows a session's compactions: queued, running, done with the summary, or failed with the reason.
   Until now a compaction that failed left no trace on the page, and leaving the page could cancel the request.
+- You can send a message in HQ while a turn runs. It waits below the conversation, also after a reload, until the agent
+  takes it at its next step.
 - HQ's conversation shows what the agent does: one line for each tool call with its state, its name and its simple
   arguments, the calls that a script makes, and the error of a call that failed.
 - HQ's conversation keeps the reason of a failed turn, also after a reload, and says why the server tries again and
