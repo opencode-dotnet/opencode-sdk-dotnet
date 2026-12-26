@@ -421,10 +421,10 @@ static async Task ServeAsync(string joinString, IFileProvider provider, Func<str
 ```
 
 Later starts use `OpenCodeMachine.ConnectAsync(new MachinePairing(secret), options)`. **The join string and the pairing
-are secrets:** whoever has one can connect in the machine's place. When `JoinAsync` fails after the server has taken the
-join string, the string is spent: ask for a new one, made with `Replace = true`. `Completion` fails when the connection ends without
-you. The SDK does not connect again by itself, and the server never says why it closed, also not for a machine that was
-removed.
+are secrets:** whoever has one can connect in the machine's place. When `JoinAsync` fails, the join string can be
+spent already. When it is refused again, ask for a new one, made with `Replace = true`. `Completion` fails when the
+connection ends without you. The SDK does not connect again by itself, and the server never says why it closed, also not
+for a machine that was removed.
 
 `MachineFiles.From` takes any `IFileProvider`, such as `PhysicalFileProvider`, and only reads. For another store, or to
 let the agent change files, derive from `MachineFiles`. Three methods read, and five more change something. Each of those

@@ -103,7 +103,7 @@ Two separate API vintages shape the downlevel legs, and conflating them would mi
   should carry one. It compiles the SDK's WebSocket core (`Internal/Terminal/` and what that needs) from the
   same source files, because the core is internal and the two packages must not depend on each other's exact
   version. A change to one of these files, listed in its project file, builds and tests both packages.
-  CI packs and validates it, but no workflow publishes it before its last security review.
+  CI packs and validates it, but no workflow publishes it yet.
 - The names above are assembly and namespace names. The published package ids are
   `OpenCodeDotNet.Sdk`, `OpenCodeDotNet.Sdk.Extensions` and `OpenCodeDotNet.Sdk.Machines`, because nuget.org reserves the
   `OpenCode.` prefix for an unrelated owner. Each packable project states its own `PackageId`, and
