@@ -7,8 +7,6 @@ internal sealed class EmptyingFiles : MachineFiles, IDisposable
 {
     public const string Slow = "/slow";
 
-    private static readonly TimeSpan HangGuard = TimeSpan.FromSeconds(30);
-
     public string Content { get; private set; } = "old";
 
     /// <summary>Gets a message once the slow write has begun.</summary>
@@ -17,6 +15,7 @@ internal sealed class EmptyingFiles : MachineFiles, IDisposable
     /// <summary>Gets a message once the machine has canceled the changes. It goes on closing after <see cref="Release"/>.</summary>
     public Channel<bool> Canceled { get; } = Channel.CreateUnbounded<bool>();
 
+    /// <summary>Gets what lets the machine go on closing. A test sets it in any case.</summary>
     public ManualResetEventSlim Release { get; } = new();
 
     public override ValueTask<MachineFileInfo?> GetInfoAsync(string path, CancellationToken cancellationToken) => new((MachineFileInfo?)null);
@@ -34,7 +33,7 @@ internal sealed class EmptyingFiles : MachineFiles, IDisposable
             using var registration = cancellationToken.Register(() =>
             {
                 _ = Canceled.Writer.TryWrite(true);
-                _ = Release.Wait(HangGuard, CancellationToken.None);
+                _ = Release.Wait(Timeout.Infinite, CancellationToken.None);
             });
             _ = Entered.Writer.TryWrite(true);
             _ = await hanging;

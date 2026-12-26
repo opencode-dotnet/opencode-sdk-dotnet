@@ -287,9 +287,17 @@ public sealed class OpenCodeMachineTests
         _ = await files.Entered.Reader.ReadAsync(CancellationToken.None).AsTask().WaitAsync(HangGuard);
 
         var closing = machine.DisposeAsync().AsTask();
-        _ = await files.Canceled.Reader.ReadAsync(CancellationToken.None).AsTask().WaitAsync(HangGuard);
-        var answer = await server.CallAsync("write", "/b.txt", new KeyValuePair<string, JsonNode?>("bytes", Text));
-        files.Release.Set();
+        JsonObject answer;
+        try
+        {
+            _ = await files.Canceled.Reader.ReadAsync(CancellationToken.None).AsTask().WaitAsync(HangGuard);
+            answer = await server.CallAsync("write", "/b.txt", new KeyValuePair<string, JsonNode?>("bytes", Text));
+        }
+        finally
+        {
+            files.Release.Set();
+        }
+
         await closing.WaitAsync(HangGuard);
 
         await Assert.That(answer["error"]!["kind"]!.GetValue<string>()).IsEqualTo("failed");
