@@ -37,7 +37,7 @@ internal sealed class BrowserTunnelForwarder : IDisposable
         if (!_stopped.IsCancellationRequested)
         {
             _stop.Cancel();
-            _listener.Stop();
+            Close();
             _stop.Dispose();
         }
     }
@@ -59,8 +59,11 @@ internal sealed class BrowserTunnelForwarder : IDisposable
             }
         }
 
-        _listener.Stop();
+        Close();
     }
+
+    /// <summary>The caller and the loop can both be here at once. <c>TcpListener.Stop</c> cannot: it makes a new socket, which a second stop closes under the first one.</summary>
+    private void Close() => _listener.Server.Close();
 
     private async Task ForwardAsync(TcpClient client)
     {
