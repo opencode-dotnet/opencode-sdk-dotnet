@@ -2678,6 +2678,20 @@
       ]
     },
     {
+      "path": "packages/core/src/machine/x25519.ts",
+      "sha256": "7ba61778dbb97c7aa625097d4c61b3419feb6e862f57ae9cd0c9567234b46c0b",
+      "behaviors": [
+        {
+          "owner": "opencode-sdk-dotnet",
+          "behavior": "The link's keys are raw 32-byte X25519 keys, and a peer key that gives the all-zero secret is refused: no shared secret, no link. The SDK has its own X25519 and refuses the same keys.",
+          "anchor": {
+            "type": "contains",
+            "text": "export const sharedSecret = (privateKey: Uint8Array, peerPublicKey: Uint8Array): Uint8Array | undefined => {"
+          }
+        }
+      ]
+    },
+    {
       "path": "packages/core/src/machine/link.ts",
       "sha256": "1a7093284065eb7fbea2db6c557c6c0bda9713bd7e3825345906cff8e7f4436f",
       "behaviors": [
@@ -2887,6 +2901,14 @@
           "anchor": {
             "type": "contains",
             "text": "Schema.Struct({ ...fs, call: Schema.Literals([\"stat\", \"list\", \"remove\", \"mkdir\"]), path: Schema.String }),"
+          }
+        },
+        {
+          "owner": "opencode-sdk-dotnet",
+          "behavior": "The home still accepts protocol 3, the only one that the SDK's machine link speaks.",
+          "anchor": {
+            "type": "contains",
+            "text": "export const PROTOCOL_MIN = 3"
           }
         }
       ]

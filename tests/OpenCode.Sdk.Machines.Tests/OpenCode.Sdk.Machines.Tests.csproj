@@ -35,6 +35,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Link/Fixtures/*.json" LogicalName="OpenCode.Sdk.Machines.Tests.Fixtures.Link.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Cryptography/Fixtures/*.json" LogicalName="OpenCode.Sdk.Machines.Tests.Fixtures.Cryptography.%(Filename)%(Extension)" />
   </ItemGroup>
 
   <!-- Implicit usings apply only on net6.0+; the net472 leg needs these globally too. -->

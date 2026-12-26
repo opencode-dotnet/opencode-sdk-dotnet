@@ -1,12 +1,12 @@
 using System.Security.Cryptography;
-using Org.BouncyCastle.Math.EC.Rfc7748;
+using OpenCode.Sdk.Machines.Internal.Cryptography;
 
 namespace OpenCode.Sdk.Machines.Internal.Link;
 
 /// <summary>An X25519 key pair made for one connection.</summary>
 internal sealed class LinkKeyPair : IDisposable
 {
-    public const int KeySize = 32;
+    public const int KeySize = X25519.KeySize;
 
     private readonly byte[] _privateKey;
 
@@ -15,7 +15,7 @@ internal sealed class LinkKeyPair : IDisposable
     {
         _privateKey = privateKey;
         PublicKey = new byte[KeySize];
-        X25519.ScalarMultBase(privateKey, 0, PublicKey, 0);
+        X25519.ComputePublicKey(privateKey, PublicKey);
     }
 
     public byte[] PublicKey { get; }
@@ -25,7 +25,8 @@ internal sealed class LinkKeyPair : IDisposable
     public byte[] Agree(byte[] publicKey)
     {
         var secret = new byte[KeySize];
-        return X25519.CalculateAgreement(_privateKey, 0, publicKey, 0, secret, 0)
+        X25519.Agree(_privateKey, publicKey, secret);
+        return !CryptographicOperations.FixedTimeEquals(secret, new byte[KeySize])
             ? secret
             : throw new CryptographicException("The peer's key gives no shared secret.");
     }
