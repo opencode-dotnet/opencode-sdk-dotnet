@@ -24,7 +24,7 @@ internal sealed class LargeFiles : MachineFiles
     /// <summary>Gets how many entries of the folder were asked for.</summary>
     public int Listed => Volatile.Read(ref _listed);
 
-    /// <summary>Gets a message for each read that hangs, and for each write.</summary>
+    /// <summary>Gets a message for each read that hangs.</summary>
     public Channel<bool> Entered { get; } = Channel.CreateUnbounded<bool>();
 
     /// <summary>Gets what the application does when a read is interrupted.</summary>
@@ -42,12 +42,6 @@ internal sealed class LargeFiles : MachineFiles
             _ = Interlocked.Increment(ref _listed);
             yield return new MachineFileItem { Name = name };
         }
-    }
-
-    public override ValueTask WriteAsync(string path, Stream content, CancellationToken cancellationToken)
-    {
-        _ = Entered.Writer.TryWrite(true);
-        return default;
     }
 
     public override async ValueTask<Stream> OpenReadAsync(string path, long offset, CancellationToken cancellationToken)

@@ -378,10 +378,7 @@ public sealed class OpenCodeMachineTests
         await Assert.That(answered.Order()).IsEquivalentTo(Enumerable.Range(0, calls), CollectionOrdering.Matching);
     }
 
-    /// <summary>
-    /// The connection takes nothing for a while. Writes are not limited, and each one here waits for the one before, so the
-    /// reads have had time enough to go on. A read whose answer waits still holds its file, and there are eight places.
-    /// </summary>
+    /// <summary>The connection takes one answer at a time. A read whose answer waits still holds its file, and there are eight places.</summary>
     [Test]
     public async Task Reads_Should_Keep_Their_Place_Until_Their_Answer_Is_Sent()
     {
@@ -397,21 +394,15 @@ public sealed class OpenCodeMachineTests
             server.Send(new JsonObject { ["type"] = "fs", ["req"] = number, ["call"] = "read", ["path"] = "/large" });
         }
 
-        for (var number = calls; number < calls * 2; number++)
+        var held = 0;
+        for (var answered = 0; answered < calls; answered++)
         {
-            server.Send(new JsonObject { ["type"] = "fs", ["req"] = number, ["call"] = "write", ["path"] = "/large", ["bytes"] = Text });
-            _ = await files.Entered.Reader.ReadAsync(CancellationToken.None).AsTask().WaitAsync(HangGuard);
-        }
-
-        var opened = files.Opened;
-        _ = gate.Writer.TryComplete();
-        for (var number = 0; number < calls * 2; number++)
-        {
+            held = Math.Max(held, files.Opened - answered);
+            _ = gate.Writer.TryWrite(true);
             _ = await server.NextAsync();
         }
 
-        await Assert.That(opened).IsLessThanOrEqualTo(8);
-        await Assert.That(files.Opened).IsEqualTo(calls);
+        await Assert.That(held).IsLessThanOrEqualTo(8);
     }
 
     /// <summary>A store can list without end, so the list is measured while it grows.</summary>

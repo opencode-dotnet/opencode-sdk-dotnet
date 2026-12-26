@@ -26,6 +26,7 @@ internal sealed class MachinePeer : ITerminalWebSocket
     private readonly LinkFrameReader _reader;
     private readonly LinkFrameWriter _writer;
     private ArraySegment<byte> _rest = new([]);
+    private bool _isWithinMessage;
 
     private MachinePeer(RecordedLink recorded, LinkKeys keys)
     {
@@ -50,7 +51,7 @@ internal sealed class MachinePeer : ITerminalWebSocket
 
     public Uri? Link { get; private set; }
 
-    /// <summary>Gets or sets what every send waits for, as on a connection that takes nothing for a while.</summary>
+    /// <summary>Gets or sets what each message of the machine waits for, as on a slow connection.</summary>
     public Channel<bool>? SendGate { get; set; }
 
     /// <summary>Gets how often the machine has opened a connection.</summary>
@@ -179,12 +180,14 @@ internal sealed class MachinePeer : ITerminalWebSocket
 
     private async Task TakeAsync(ArraySegment<byte> buffer, CancellationToken cancellationToken)
     {
-        if (SendGate is not null)
+        if (SendGate is not null && !_isWithinMessage)
         {
-            _ = await SendGate.Reader.WaitToReadAsync(cancellationToken);
+            _ = await SendGate.Reader.ReadAsync(cancellationToken);
         }
 
-        if (_reader.Read(buffer) is { } message)
+        var read = _reader.Read(buffer);
+        _isWithinMessage = read is null;
+        if (read is { } message)
         {
             _ = _fromMachine.Writer.TryWrite(JsonNode.Parse(message.AsSpan())!.AsObject());
         }
