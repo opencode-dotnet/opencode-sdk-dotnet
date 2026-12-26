@@ -17,7 +17,7 @@ internal static class SuppressionLedger
         var all = suppressions.ToList();
         var text = new StringBuilder()
             .Append("Suppression ledger: every channel that lowers, silences or switches off a diagnostic, counted.\n")
-            .Append("A change that adds, removes or alters a suppression updates this file in the same commit.\n\n");
+            .Append("A change that adds, removes or alters a suppression updates this file in the same pull request.\n\n");
         foreach (var total in all.GroupBy(static suppression => Name(suppression.Channel), StringComparer.Ordinal).OrderBy(static group => group.Key, StringComparer.Ordinal))
         {
             text.Append(total.Key).Append(": ").Append(total.Count()).Append('\n');

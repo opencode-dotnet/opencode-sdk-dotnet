@@ -1,7 +1,7 @@
 Suppression ledger: every channel that lowers, silences or switches off a diagnostic, counted.
-A change that adds, removes or alters a suppression updates this file in the same commit.
+A change that adds, removes or alters a suppression updates this file in the same pull request.
 
-build-switch: 13
+build-switch: 14
 editorconfig: 155
 globalconfig: 1
 no-warn: 12
@@ -16,6 +16,7 @@ build-switch Directory.Build.props AnalysisMode = All
 build-switch Directory.Build.props CodeAnalysisTreatWarningsAsErrors = true
 build-switch Directory.Build.props EnableNETAnalyzers = true
 build-switch Directory.Build.props EnforceCodeStyleInBuild = true
+build-switch Directory.Build.props MSBuildTreatWarningsAsErrors = true
 build-switch Directory.Build.props Nullable = enable
 build-switch Directory.Build.props RunAnalyzersDuringBuild = true
 build-switch Directory.Build.props RunAnalyzersDuringLiveAnalysis = true

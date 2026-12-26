@@ -52,6 +52,7 @@ public sealed class SuppressionScanTests
     }
 
     [Test]
+    [Arguments("MSBuildTreatWarningsAsErrors", "false", "project")]
     [Arguments("IsAotCompatible", "true", "project")]
     [Arguments("IsAotCompatible", "false", "project")]
     [Arguments("IsTrimmable", "true", "project")]
@@ -329,6 +330,51 @@ public sealed class SuppressionScanTests
 
         // Diagnostic membership and multiplicity matter, not report enumeration order.
         await Assert.That(lines).IsEquivalentTo([$"build-switch {Workflow} [command line] RunAnalyzers = false"], CollectionOrdering.Any);
+    }
+
+    /// <summary>The forms in which <c>dotnet build</c> takes a property, each tried with it, and two that only look like one.</summary>
+    [Test]
+    [Arguments("-p:Configuration=Release,RunAnalyzers=false", 1)]
+    [Arguments("\"-p:Configuration=Release;RunAnalyzers=false\" -m:4", 1)]
+    [Arguments("\"-p:RunAnalyzers=false\" \"-p:Configuration=Release\"", 1)]
+    [Arguments("'-p:RunAnalyzers=false'", 1)]
+    [Arguments("/property:RunAnalyzers=false", 1)]
+    [Arguments("--p:RunAnalyzers=false", 1)]
+    [Arguments("-p RunAnalyzers=false", 1)]
+    [Arguments("--property RunAnalyzers=false", 1)]
+    [Arguments("--property=RunAnalyzers=false", 1)]
+    [Arguments("-P:RunAnalyzers=false", 1)]
+    [Arguments("-p:RunAnalyzers=\"false\" -m:4", 1)]
+    [Arguments("--no-p:RunAnalyzers=false", 0)]
+    [Arguments("&& mkdir -p RunAnalyzers", 0)]
+    public async Task Scan_Should_Read_Each_Form_Of_A_Property_On_A_Command_Line(string options, int count)
+    {
+        var lines = await new SuppressionScenario()
+            .WithFile(Workflow, $"      - run: dotnet build {options}", "        name: 'it''s built'")
+            .LedgerLinesAsync();
+
+        await Assert.That(lines).IsEquivalentTo(Enumerable.Repeat($"build-switch {Workflow} [command line] RunAnalyzers = false", count), CollectionOrdering.Matching);
+    }
+
+    [Test]
+    public async Task Scan_Should_Count_A_Suppression_Under_An_Alias_From_Around_An_Inactive_Region()
+    {
+        var lines = await new SuppressionScenario()
+            .WithFile(Source, "using Quiet = System.Diagnostics.CodeAnalysis.SuppressMessageAttribute;", "#if NEVER_DEFINED", "[Quiet(\"Design\", \"CA1002\")]", "#endif", Type)
+            .LedgerLinesAsync();
+
+        await Assert.That(lines).IsEquivalentTo([$"suppress-message {Source} CA1002"], CollectionOrdering.Matching);
+    }
+
+    [Test]
+    public async Task Scan_Should_Refuse_A_Global_Alias_Of_A_Suppression_Attribute()
+    {
+        var scenario = new SuppressionScenario()
+            .WithFile(Source, "global using Quiet = System.Diagnostics.CodeAnalysis.SuppressMessageAttribute;");
+
+        var exception = await Assert.That(async () => _ = await scenario.ScanAsync()).Throws<InvalidOperationException>();
+
+        await Assert.That(exception!.Message).Contains($"{Source}:1").And.Contains("Quiet");
     }
 
     [Test]

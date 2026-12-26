@@ -29,6 +29,7 @@ public sealed class SnippetCompileGuardTests
     [Arguments("README.md", "Console.Write(typeof(Microsoft.Extensions.DependencyModel.DependencyContext));", "CS0234: The type or namespace name 'DependencyModel' does not exist in the namespace 'Microsoft.Extensions' (are you missing an assembly reference?)")]
     [Arguments("docs/guide/example.md", "using var local = new OpenCodeClient(new OpenCodeClientOptions());", "")]
     [Arguments("docs/guide/example.md", "OpenCodeClient.Missing();", MissingMember)]
+    [Arguments("docs/guide/deeper/example.md", "OpenCodeClient.Missing();", MissingMember)]
     [Arguments("README.md", "await session.GetAsync();", "")]
     [Arguments("README.md", "await session.Missing();", "CS1061: 'SessionClient' does not contain a definition for 'Missing' and no accessible extension method 'Missing' accepting a first argument of type 'SessionClient' could be found (are you missing a using directive or an assembly reference?)")]
     [Arguments("README.md", "var session = string.Empty; Console.Write(session.Length);", "")]

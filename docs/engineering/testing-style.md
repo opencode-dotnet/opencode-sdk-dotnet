@@ -194,7 +194,7 @@ unsupported OpenAPI constructs and prove the exact required/null-representation 
   posture (`quality-gates.md`).
 - **No giant shared `TestBase`.** Shared behavior lives in scenario bases and small
   single-responsibility helpers; a base class accumulating unrelated conveniences is
-  split like any other class (§1 red flags apply to test code).
+  split like any other class (the red flags of `coding-style.md` §1 apply to test code).
 - **If mocking hurts, fix the seam, not the test.** A painful mock setup means the
   production boundary is wrong — redesign the seam instead of layering test helpers
   over it.

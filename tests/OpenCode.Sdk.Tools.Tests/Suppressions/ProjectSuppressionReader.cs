@@ -18,7 +18,7 @@ internal static partial class ProjectSuppressionReader
 
     private static readonly string[] BuildSwitches =
     [
-        "TreatWarningsAsErrors", "CodeAnalysisTreatWarningsAsErrors", "WarningsAsErrors", "EnableNETAnalyzers",
+        "TreatWarningsAsErrors", "MSBuildTreatWarningsAsErrors", "CodeAnalysisTreatWarningsAsErrors", "WarningsAsErrors", "EnableNETAnalyzers",
         "EnforceCodeStyleInBuild", "WarningLevel", "Nullable", "CodeAnalysisRuleSet",
         "IsAotCompatible", "IsTrimmable", "EnableTrimAnalyzer", "EnableAotAnalyzer", "EnableSingleFileAnalyzer",
     ];
@@ -69,12 +69,15 @@ internal static partial class ProjectSuppressionReader
     ];
 
     /// <summary>
-    /// The build-property assignments on a workflow or script's command lines (<c>-p:</c>,
-    /// <c>/p:</c> and <c>--property:</c>) that set a warning list or switch the analyzer wall.
+    /// The build-property assignments on a workflow or script's command lines that set a warning list or switch the
+    /// analyzer wall. <c>dotnet</c> takes <c>p</c> and <c>property</c> in any case, after one or two hyphens or a slash, with
+    /// the assignments after a colon, an equals sign or a space, and with the whole option in quotes. A semicolon or comma
+    /// begins the next assignment only when a name and an equals sign follow it; otherwise it belongs to the value.
     /// </summary>
     public static IReadOnlyList<Suppression> CommandLine(string origin, string text) =>
     [
         .. CommandLineProperty().Matches(text)
+            .SelectMany(static option => Assignment().Matches(option.Groups["assignments"].Value))
             .SelectMany(match => Property(origin, match.Groups["name"].Value, match.Groups["value"].Value.Trim('"', '\''), "command line")),
     ];
 
@@ -126,6 +129,12 @@ internal static partial class ProjectSuppressionReader
 
     private static bool Is(string actual, string expected) => string.Equals(actual, expected, StringComparison.OrdinalIgnoreCase);
 
-    [GeneratedRegex(@"(?:^|\s)(?:-p:|/p:|--property:|-property:)(?<name>[A-Za-z]+)=(?<value>""[^""]*""|'[^']*'|\S+)", RegexOptions.Multiline, Timeout.Infinite)]
+    [GeneratedRegex(
+        """(?<quote>["'])(?:--?|/)(?:p|property)(?:[:=]|[ \t]+)(?<assignments>(?:(?!\k<quote>).)*)\k<quote>|(?:^|\s)(?:--?|/)(?:p|property)(?:[:=]|[ \t]+)(?<assignments>(?:(?<=[=;,])"[^"\r\n]*"|(?<=[=;,])'[^'\r\n]*'|[^\s"'])+)""",
+        RegexOptions.IgnoreCase | RegexOptions.Multiline,
+        Timeout.Infinite)]
     private static partial Regex CommandLineProperty();
+
+    [GeneratedRegex("""(?:^|[;,])\s*(?<name>\w+)\s*=(?<value>.*?)(?=[;,]\s*\w+\s*=|$)""", RegexOptions.None, Timeout.Infinite)]
+    private static partial Regex Assignment();
 }
