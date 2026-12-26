@@ -379,8 +379,8 @@ public sealed class OpenCodeMachineTests
     }
 
     /// <summary>
-    /// The connection takes nothing for a while. The write came last and is not limited, so by then every read before it had
-    /// its turn. A read whose answer waits still holds its file, and there are eight places.
+    /// The connection takes nothing for a while. Writes are not limited, and each one here waits for the one before, so the
+    /// reads have had time enough to go on. A read whose answer waits still holds its file, and there are eight places.
     /// </summary>
     [Test]
     public async Task Reads_Should_Keep_Their_Place_Until_Their_Answer_Is_Sent()
@@ -397,16 +397,20 @@ public sealed class OpenCodeMachineTests
             server.Send(new JsonObject { ["type"] = "fs", ["req"] = number, ["call"] = "read", ["path"] = "/large" });
         }
 
-        server.Send(new JsonObject { ["type"] = "fs", ["req"] = calls, ["call"] = "write", ["path"] = "/large", ["bytes"] = Text });
-        _ = await files.Entered.Reader.ReadAsync(CancellationToken.None).AsTask().WaitAsync(HangGuard);
-        await Assert.That(files.Opened).IsLessThanOrEqualTo(8);
+        for (var number = calls; number < calls * 2; number++)
+        {
+            server.Send(new JsonObject { ["type"] = "fs", ["req"] = number, ["call"] = "write", ["path"] = "/large", ["bytes"] = Text });
+            _ = await files.Entered.Reader.ReadAsync(CancellationToken.None).AsTask().WaitAsync(HangGuard);
+        }
 
+        var opened = files.Opened;
         _ = gate.Writer.TryComplete();
-        for (var number = 0; number <= calls; number++)
+        for (var number = 0; number < calls * 2; number++)
         {
             _ = await server.NextAsync();
         }
 
+        await Assert.That(opened).IsLessThanOrEqualTo(8);
         await Assert.That(files.Opened).IsEqualTo(calls);
     }
 
