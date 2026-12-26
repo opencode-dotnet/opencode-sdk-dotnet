@@ -60,13 +60,14 @@ internal sealed class MachineConnector
     /// </summary>
     private async Task<OpenCodeMachine> JoinAsync(Uri address, CancellationToken cancellationToken)
     {
-        var hasSentProof = false;
+        var mayBePaired = false;
         try
         {
-            return await ConnectAsync(address, () => hasSentProof = true, cancellationToken).ConfigureAwait(false);
+            return await ConnectAsync(address, () => mayBePaired = true, cancellationToken).ConfigureAwait(false);
         }
-        catch (OpenCodeTransportException) when (_isJoin && hasSentProof)
+        catch (OpenCodeTransportException) when (_isJoin && mayBePaired)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             return await ConnectAsync(address, static () => { }, cancellationToken).ConfigureAwait(false);
         }
     }

@@ -422,7 +422,7 @@ static async Task ServeAsync(string joinString, IFileProvider provider, Func<str
 
 Later starts use `OpenCodeMachine.ConnectAsync(new MachinePairing(secret), options)`. **The join string and the pairing
 are secrets:** whoever has one can connect in the machine's place. When `JoinAsync` fails after the server has taken the
-join string, the string is spent: ask for a new one. `Completion` fails when the connection ends without
+join string, the string is spent: ask for a new one, made with `Replace = true`. `Completion` fails when the connection ends without
 you. The SDK does not connect again by itself, and the server never says why it closed, also not for a machine that was
 removed.
 
@@ -513,9 +513,9 @@ sealed class FolderFiles(string root) : MachineFiles
 `DisposeAsync` during a change leaves what your method leaves when it is canceled. The class above would leave half a file,
 because it writes to the final place directly.
 
-A large copy between the server and your application needs `WriteAsync`, `AppendAsync`, `MoveAsync` and `DeleteAsync`
-together. `WriteAsync` alone is enough for what the agent writes itself. **From one machine to another the agent cannot
-copy or move a file when one of them is an application:** at the pin (`v2.6.7`), opencode connects the two machines
+A large copy to your application needs `WriteAsync`, `AppendAsync`, `MoveAsync` and `DeleteAsync` together; a copy from it
+only reads. `WriteAsync` alone is enough for what the agent writes itself. **The agent's tools that copy and move a file
+do not work between your application and another machine:** at the pin (`v2.6.7`), opencode connects the two machines
 directly for that. This package refuses such a connection, and the agent gets an error.
 
 ### Machine files

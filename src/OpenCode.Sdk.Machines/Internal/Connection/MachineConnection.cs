@@ -230,8 +230,13 @@ internal sealed class MachineConnection : IAsyncDisposable
         }
     }
 
-    private Task<ArraySegment<byte>> RespondAsync(MachineRequest request, CancellationToken cancellationToken) =>
-        request.Type is "fs" ? _files.RespondAsync(request, cancellationToken) : OtherRequestPolicy.RefuseAsync(request);
+    /// <summary>No file call starts once the machine closes: a store can change a file before it looks at its token.</summary>
+    private Task<ArraySegment<byte>> RespondAsync(MachineRequest request, CancellationToken cancellationToken) => request.Type switch
+    {
+        not "fs" => OtherRequestPolicy.RefuseAsync(request),
+        _ when _closing => MachineReply.FileErrorAsync(request.Request!.Value, "failed", "The machine is closing."),
+        _ => _files.RespondAsync(request, cancellationToken),
+    };
 
     private async Task SendAsync(ArraySegment<byte> message)
     {

@@ -140,8 +140,6 @@ internal sealed class FileCallResponder(MachineFiles files)
 
     private async Task<ArraySegment<byte>> ChangeAsync(long id, MachineRequest request, CancellationToken cancellationToken)
     {
-        // A store can change something before it looks at the token, such as a file that it opens for writing.
-        cancellationToken.ThrowIfCancellationRequested();
         using var content = new MemoryStream(request.Content, writable: false);
         switch (request.Call)
         {

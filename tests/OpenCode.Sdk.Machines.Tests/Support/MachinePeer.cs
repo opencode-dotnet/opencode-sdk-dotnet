@@ -84,7 +84,7 @@ internal sealed class MachinePeer : ITerminalWebSocket
         var serverKey = _recorded.Output("home_identity");
         var pairing = new MachinePairing(serverKey, new MachineIdentity(_recorded.Input("worker_seed")), [new Uri(address)]);
         var connector = new MachineConnector(pairing, isPaired ? null : _recorded.Input("secret"), new MachineOptions { Files = files },
-            createHandshake: () => (Connections > 1 && next is not null ? next : this)._recorded.CreateHandshake(serverKey), open: async (link, token) =>
+            createHandshake: () => (Connections > 1 && next is not null ? next : this)._recorded.CreateHandshake(serverKey, isPaired), open: async (link, token) =>
             {
                 Link = link;
                 if (++Connections > 1 && next is not null)
