@@ -5,8 +5,8 @@ namespace OpenCode.Sdk.Tests.Support;
 /// <summary>
 /// A read-only stream that hands out a payload in chunks, each only when the test releases it,
 /// and reports every read it is asked for, so a test decides when the exchange progresses. The read
-/// after the last chunk ends the stream at once. A pending read honours its token, unless the stream
-/// ignores it as a downlevel socket read does.
+/// after the last chunk ends the stream at once. A pending read honours its token, and closing the stream
+/// ends it with 0, as a pipe does; a stream that ignores its token stands for a read that outlives both.
 /// </summary>
 internal sealed class GatedStream : Stream
 {
@@ -60,23 +60,14 @@ internal sealed class GatedStream : Stream
     /// <summary>Lets the pending read, or the next one, return its chunk.</summary>
     public void Release() => _ = _released.Writer.TryWrite(true);
 
-    /// <summary>
-    /// Hands out every chunk: for each, waits for the read that asks for it, runs
-    /// <paramref name="beforeChunk"/>, and releases it.
-    /// </summary>
-    /// <param name="beforeChunk">What happens while the read waits, such as moving a clock.</param>
-    /// <param name="hangGuard">Bounds each wait for a read; it decides nothing else.</param>
-    /// <returns>A task that completes once the last chunk is released.</returns>
-    public async Task DeliverAsync(Action beforeChunk, TimeSpan hangGuard)
+    protected override void Dispose(bool disposing)
     {
-        ArgumentNullException.ThrowIfNull(beforeChunk);
-
-        for (var chunk = 0; chunk < _chunkCount; chunk++)
+        if (!_ignoresToken)
         {
-            await WaitForReadAsync(hangGuard);
-            beforeChunk();
-            Release();
+            _ = _released.Writer.TryComplete();
         }
+
+        base.Dispose(disposing);
     }
 
     public override Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken) =>
@@ -108,7 +99,12 @@ internal sealed class GatedStream : Stream
         }
 
         _ = _requested.Writer.TryWrite(buffer.Length);
-        _ = await _released.Reader.ReadAsync(_ignoresToken ? CancellationToken.None : cancellationToken);
+        if (!await _released.Reader.WaitToReadAsync(_ignoresToken ? CancellationToken.None : cancellationToken))
+        {
+            return 0;
+        }
+
+        _ = _released.Reader.TryRead(out _);
 
         // The last chunk carries the remainder, so the whole payload goes out in exactly the
         // chunks asked for.
