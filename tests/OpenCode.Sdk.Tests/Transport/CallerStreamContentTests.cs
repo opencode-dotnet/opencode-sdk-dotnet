@@ -119,7 +119,7 @@ public sealed class CallerStreamContentTests
         using var pipeline = PipelineFactory.Create(httpClient, networkTimeout: window, time: time);
         using var source = new GatedStream([.. Enumerable.Range(0, 12).Select(static value => (byte)value)], chunkCount: 12);
 
-        var delivering = source.DeliverAsync(() => time.Advance(window - TimeSpan.FromTicks(1)), HangGuard.Bound);
+        var delivering = DeliverChunksAsync();
         _ = await pipeline.ExecuteAsync(OperationId,
             HttpMethod.Post, "/api/experimental/fs/write?path=a.txt", source, new RecordingResponseAdapter(), options: null,
             cancellationToken);
@@ -127,6 +127,16 @@ public sealed class CallerStreamContentTests
 
         await Assert.That(handler.Requests.Single().BodyBytes!.Count).IsEqualTo(12);
         await Assert.That(time.GetUtcNow() - started).IsGreaterThan(TimeSpan.FromTicks(window.Ticks * 3));
+
+        async Task DeliverChunksAsync()
+        {
+            for (var chunk = 0; chunk < 12; chunk++)
+            {
+                await source.WaitForReadAsync(HangGuard.Bound);
+                time.Advance(window - TimeSpan.FromTicks(1));
+                source.Release();
+            }
+        }
     }
 
     [Test]
