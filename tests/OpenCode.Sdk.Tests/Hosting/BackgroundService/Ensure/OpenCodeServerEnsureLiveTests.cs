@@ -1,6 +1,8 @@
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Json.Nodes;
 using OpenCode.Sdk.Internal;
+using OpenCode.Sdk.Models;
 using OpenCode.Sdk.Tests.Harness;
 using OpenCode.Sdk.Tests.Hosting.BackgroundService.Support;
 using OpenCode.Sdk.Tests.Support;
@@ -14,7 +16,8 @@ namespace OpenCode.Sdk.Tests.Hosting.BackgroundService.Ensure;
 /// default <c>opencode serve --service</c> command resolved through the forwarding shim (test a),
 /// elected by ten concurrent callers (test b), recovered from an unresponsive registered daemon
 /// after three timeouts (test c), and replacing a version-mismatched one (test d) — and, on the
-/// distributed-build consumer leg, the published CLI started on its release channel. Each test owns
+/// distributed-build consumer leg, the published CLI started on its release channel. One more follows
+/// an event subscription over a stop and a new start of the service. Each test owns
 /// its own <see cref="EnsureServiceContext"/>; none touches the maintainer's real daemon.
 /// </summary>
 /// <remarks>
@@ -322,6 +325,61 @@ public sealed class OpenCodeServerEnsureLiveTests(PinnedManagedServiceFixture se
         await Assert.That(context.RegistrationFile).Satisfies(path => !_fileSystem.File.Exists(path));
         await Assert.That(await ProcessObservation.ObserveExitWithinAsync(processId, ExitBound, cancellationToken)).IsTrue()
             .Because("the stopped daemon must leave the process table, reaped by the host that spawned it");
+    }
+
+    /// <summary>
+    /// What an application sees when opencode is updated while it runs: the service leaves, a new one takes
+    /// the same port with the saved password, and the subscription from before goes on.
+    /// </summary>
+    [Test]
+    [Timeout(180_000)]
+    public async Task SubscribeAsync_Should_Go_On_When_The_Service_Stops_And_Another_Starts_At_Its_Address(CancellationToken cancellationToken)
+    {
+        var context = Context;
+        await using var first = await context.EnsureAsync(EnsureOptions(context), cancellationToken);
+        using var client = first.CreateClient();
+        using var bound = SessionEventProbe.Barrier(cancellationToken);
+        await using var events = client.Events.SubscribeAsync(cancellationToken: bound.Token).GetAsyncEnumerator(bound.Token);
+        await ReadUntilAsync(events, static item => item is EventServerConnected);
+        await using var states = client.Events.WatchConnectionAsync(bound.Token).GetAsyncEnumerator(bound.Token);
+        await ReadUntilAsync(states, static state => state.Status is EventConnectionStatus.Connected);
+
+        await OpenCodeServer.StopAsync(
+            new OpenCodeServerStopOptions { RegistrationFilePath = context.RegistrationFile },
+            cancellationToken);
+        await ReadUntilAsync(states, static state => state.Status is EventConnectionStatus.Reconnecting);
+
+        await using var second = await context.EnsureAsync(EnsureOptions(context), cancellationToken);
+        await Assert.That(second.ProcessId).IsNotEqualTo(first.ProcessId);
+        await Assert.That(second.Endpoint).IsEqualTo(first.Endpoint);
+        await ReadUntilAsync(states, static state => state.Status is EventConnectionStatus.Connected);
+
+        var created = await client.Sessions.CreateSessionAsync(
+            new SessionCreateRequest { Location = new LocationPublicRef { Directory = context.RunRoot } }, cancellationToken: cancellationToken);
+        await ReadUntilAsync(events, item =>
+            item is SessionCreated observed && string.Equals(observed.Data.SessionId, created.Session.Id, StringComparison.Ordinal));
+    }
+
+    /// <summary>Reads on until an item matches; when the bound ends first, the failure names what was awaited.</summary>
+    private static async Task ReadUntilAsync<T>(
+        IAsyncEnumerator<T> source, Predicate<T> match, [CallerArgumentExpression(nameof(match))] string? awaited = null)
+    {
+        try
+        {
+            while (await source.MoveNextAsync())
+            {
+                if (match(source.Current))
+                {
+                    return;
+                }
+            }
+        }
+        catch (OperationCanceledException exception)
+        {
+            throw new TimeoutException($"Still waiting for {awaited}.", exception);
+        }
+
+        throw new InvalidOperationException($"The stream ended before {awaited}.");
     }
 
     /// <summary>The Ensure options every direct caller uses: the isolated registration file by path
