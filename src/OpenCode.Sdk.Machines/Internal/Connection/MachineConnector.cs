@@ -17,6 +17,8 @@ internal sealed class MachineConnector
     private readonly TimeProvider _time;
     private readonly Func<LinkHandshake> _createHandshake;
     private readonly Func<Uri, CancellationToken, Task<ITerminalWebSocket>> _open;
+    private readonly bool _isJoin;
+    private bool _hasSentProof;
 
     /// <summary>Initializes the way to one server. Only a test gives a clock, a handshake with fixed keys or a socket.</summary>
     public MachineConnector(MachinePairing pairing, byte[]? secret, MachineOptions options, TimeProvider? time = null,
@@ -24,6 +26,7 @@ internal sealed class MachineConnector
     {
         _pairing = pairing;
         _options = options;
+        _isJoin = secret is not null;
 #pragma warning disable RS0030 // The machine's composition root chooses the system clock only when no internal provider was supplied.
         _time = time ?? TimeProvider.System;
 #pragma warning restore RS0030
@@ -38,7 +41,7 @@ internal sealed class MachineConnector
         {
             try
             {
-                return await ConnectAsync(address, cancellationToken).ConfigureAwait(false);
+                return await JoinAsync(address, cancellationToken).ConfigureAwait(false);
             }
             catch (OpenCodeTransportException exception)
             {
@@ -49,6 +52,24 @@ internal sealed class MachineConnector
         throw failures.Count is 1
             ? failures[0]
             : new OpenCodeTransportException("The machine could not connect to any address of the opencode server.", new AggregateException(failures));
+    }
+
+    /// <summary>
+    /// Connects, and once more when a join fails after the machine has proved itself. The server pairs the machine before it
+    /// answers, so a lost answer spends the join string, and the server then lets the same key in again. A refusal looks
+    /// the same from here: a wrong join string costs one more connection.
+    /// </summary>
+    private async Task<OpenCodeMachine> JoinAsync(Uri address, CancellationToken cancellationToken)
+    {
+        _hasSentProof = false;
+        try
+        {
+            return await ConnectAsync(address, cancellationToken).ConfigureAwait(false);
+        }
+        catch (OpenCodeTransportException) when (_isJoin && _hasSentProof)
+        {
+            return await ConnectAsync(address, cancellationToken).ConfigureAwait(false);
+        }
     }
 
     private async Task<OpenCodeMachine> ConnectAsync(Uri address, CancellationToken cancellationToken)
@@ -99,7 +120,9 @@ internal sealed class MachineConnector
         try
         {
             await SendAsync(socket, handshake.Start(), cancellationToken).ConfigureAwait(false);
-            await SendAsync(socket, handshake.Answer(await ReceiveAsync(socket, cancellationToken).ConfigureAwait(false)), cancellationToken).ConfigureAwait(false);
+            var proof = handshake.Answer(await ReceiveAsync(socket, cancellationToken).ConfigureAwait(false));
+            _hasSentProof = true;
+            await SendAsync(socket, proof, cancellationToken).ConfigureAwait(false);
             return handshake.Complete(await ReceiveAsync(socket, cancellationToken).ConfigureAwait(false));
         }
         catch (Exception exception) when (exception is WebSocketException or IOException or InvalidOperationException)

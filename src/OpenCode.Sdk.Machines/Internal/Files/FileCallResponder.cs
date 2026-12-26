@@ -10,6 +10,9 @@ internal sealed class FileCallResponder(MachineFiles files)
     /// <summary>The most that one answer can carry as base64, with room for the rest of the message.</summary>
     private const long MaxReadSize = (LinkFrame.MaxMessageSize - 4_096) / 4 * 3;
 
+    /// <summary>What an entry of a list takes beside its name.</summary>
+    private const int ListItemSize = 26;
+
     /// <summary>Whether the call changes something, so that the end of the connection must not interrupt it.</summary>
     public static bool IsChange(MachineRequest request) => request.Call is not ("stat" or "list" or "read");
 
@@ -56,8 +59,16 @@ internal sealed class FileCallResponder(MachineFiles files)
         }
 
         var items = new List<MachineFileItem>();
+        var size = 0L;
         await foreach (var item in files.ListAsync(path, cancellationToken).ConfigureAwait(false))
         {
+            // Measured here already, because a store can list without end.
+            size += item.Name.Length + ListItemSize;
+            if (size > LinkFrame.MaxMessageSize)
+            {
+                return await MachineReply.FileErrorAsync(id, "failed", "The folder has too many entries to send.").ConfigureAwait(false);
+            }
+
             items.Add(item);
         }
 
@@ -129,6 +140,8 @@ internal sealed class FileCallResponder(MachineFiles files)
 
     private async Task<ArraySegment<byte>> ChangeAsync(long id, MachineRequest request, CancellationToken cancellationToken)
     {
+        // A store can change something before it looks at the token, such as a file that it opens for writing.
+        cancellationToken.ThrowIfCancellationRequested();
         using var content = new MemoryStream(request.Content, writable: false);
         switch (request.Call)
         {

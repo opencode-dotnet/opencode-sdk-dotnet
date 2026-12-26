@@ -19,7 +19,7 @@ internal sealed class MachineConnection : IAsyncDisposable
     /// <summary>What a call counts at least, so that very many small ones reach the limit too.</summary>
     private const int MinHeld = 64 * 1024;
 
-    /// <summary>How many reads run at once, because each one can hold a file of its own.</summary>
+    /// <summary>How many reads run or wait to be sent at once, because each one can hold a file of its own.</summary>
     private const int MaxReads = 8;
 
     private readonly TerminalSocketCore<byte[]> _core;
@@ -101,6 +101,8 @@ internal sealed class MachineConnection : IAsyncDisposable
             failure = ExceptionDispatchInfo.Capture(exception);
         }
 
+        // Who ended it is known now. A change can go on for long, and the application may close the machine meanwhile.
+        var closedByApplication = _closing;
         try
         {
             await EndAsync().ConfigureAwait(false);
@@ -112,7 +114,7 @@ internal sealed class MachineConnection : IAsyncDisposable
         }
 
         // The application closed the machine: what that interrupted is not a failure.
-        if (!_closing)
+        if (!closedByApplication)
         {
             failure?.Throw();
             throw new OpenCodeTransportException("The opencode machine link ended.");
@@ -187,9 +189,17 @@ internal sealed class MachineConnection : IAsyncDisposable
     /// <summary>Answers one request. It never fails: without a connection there is nobody left to tell.</summary>
     private async Task AnswerAsync(MachineRequest request, int size)
     {
+        var isRead = request.Type is "fs" && !FileCallResponder.IsChange(request);
+        var hasPlace = false;
         try
         {
-            var answer = await RespondAsync(request).ConfigureAwait(false);
+            if (isRead)
+            {
+                await _reads.WaitAsync(_ended.Token).ConfigureAwait(false);
+                hasPlace = true;
+            }
+
+            var answer = await RespondAsync(request, isRead).ConfigureAwait(false);
             if (answer.Count > LinkFrame.MaxMessageSize)
             {
                 answer = await MachineReply.FileErrorAsync(request.Request!.Value, "failed", "The answer is too large to send.").ConfigureAwait(false);
@@ -209,33 +219,20 @@ internal sealed class MachineConnection : IAsyncDisposable
         }
         finally
         {
+            // Not before the answer is sent: until then it holds the file.
+            if (hasPlace)
+            {
+                _ = _reads.Release();
+            }
+
             _ = Interlocked.Add(ref _held, -size);
         }
     }
 
-    private async Task<ArraySegment<byte>> RespondAsync(MachineRequest request)
-    {
-        if (request.Type is not "fs")
-        {
-            return await OtherRequestPolicy.RefuseAsync(request).ConfigureAwait(false);
-        }
-
-        // The end of the connection interrupts what only reads. A change goes on until the application closes the machine.
-        if (FileCallResponder.IsChange(request))
-        {
-            return await _files.RespondAsync(request, _closed.Token).ConfigureAwait(false);
-        }
-
-        await _reads.WaitAsync(_ended.Token).ConfigureAwait(false);
-        try
-        {
-            return await _files.RespondAsync(request, _ended.Token).ConfigureAwait(false);
-        }
-        finally
-        {
-            _ = _reads.Release();
-        }
-    }
+    /// <summary>The end of the connection interrupts what only reads. A change goes on until the application closes the machine.</summary>
+    private Task<ArraySegment<byte>> RespondAsync(MachineRequest request, bool isRead) => request.Type is "fs"
+        ? _files.RespondAsync(request, isRead ? _ended.Token : _closed.Token)
+        : OtherRequestPolicy.RefuseAsync(request);
 
     private async Task SendAsync(ArraySegment<byte> message)
     {

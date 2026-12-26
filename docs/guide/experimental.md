@@ -421,7 +421,8 @@ static async Task ServeAsync(string joinString, IFileProvider provider, Func<str
 ```
 
 Later starts use `OpenCodeMachine.ConnectAsync(new MachinePairing(secret), options)`. **The join string and the pairing
-are secrets:** whoever has one can connect in the machine's place. `Completion` fails when the connection ends without
+are secrets:** whoever has one can connect in the machine's place. When `JoinAsync` fails after the server has taken the
+join string, the string is spent: ask for a new one. `Completion` fails when the connection ends without
 you. The SDK does not connect again by itself, and the server never says why it closed, also not for a machine that was
 removed.
 
@@ -505,15 +506,17 @@ sealed class FolderFiles(string root) : MachineFiles
 | The connection broke | Your store |
 |---|---|
 | before a write had arrived completely | Unchanged. Your method was not called |
-| after it had arrived, before the answer was out | Changed, but the agent saw an error |
+| after it had arrived, before the answer was out | What your method left, usually the change. The agent saw an error either way |
 | during the copy of a large file to the machine | The target is unchanged. A file `.opencode-copy-….tmp` beside it can stay |
 | while opencode stored a generated video | Half a video: opencode writes it in pieces to its final place |
 
 `DisposeAsync` during a change leaves what your method leaves when it is canceled. The class above would leave half a file,
 because it writes to the final place directly.
 
-A large copy needs `WriteAsync`, `AppendAsync`, `MoveAsync` and `DeleteAsync` together. `WriteAsync` alone is enough for
-what the agent writes itself.
+A large copy between the server and your application needs `WriteAsync`, `AppendAsync`, `MoveAsync` and `DeleteAsync`
+together. `WriteAsync` alone is enough for what the agent writes itself. **From one machine to another the agent cannot
+copy or move a file when one of them is an application:** at the pin (`v2.6.7`), opencode connects the two machines
+directly for that. This package refuses such a connection, and the agent gets an error.
 
 ### Machine files
 
