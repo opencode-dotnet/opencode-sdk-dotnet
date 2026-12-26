@@ -111,7 +111,7 @@ for a pile of static steps.
 ## 3. Signature hygiene
 
 - **No tuple returns** across class boundaries — a result worth returning is worth a
-  named record. Tuples are tolerated only inside a method body.
+  named record. Inside one class, a method body or a private method may use a tuple.
 - **No concrete collection parameters** (`List<T>`, `Dictionary<K,V>`) on non-private
   members — accept `IReadOnlyList<T>` / `IReadOnlyDictionary<K,V>` /
   `IEnumerable<T>` or a domain type. Generated wire models expose shallow `IReadOnly*`
@@ -159,7 +159,8 @@ for a pile of static steps.
   by OS cohesion, not by consumer count, including the OS helpers used only by the launcher.
 - **A test project mirrors the layout of the project under test**: the folder path of a
   SUT predicts the folder path of its tests (`testing-style.md` owns the rule).
-- File = type (MA0048) is mechanical everywhere; folder = namespace (IDE0130) is
+- File = type (MA0048) is mechanical everywhere except in the tools' entry file, whose name is the
+  tool's name (`.editorconfig` has the reason); folder = namespace (IDE0130) is
   mechanical in every project except the SDK, whose namespace-policy test replaces it, and
   `OpenCodeServiceCollectionExtensions.cs` in Extensions, whose DI extension methods declare
   `Microsoft.Extensions.DependencyInjection` so consumers get `AddOpenCode` without an extra using.

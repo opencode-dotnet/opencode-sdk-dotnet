@@ -17,7 +17,7 @@ internal sealed partial class SnippetCompileGuard(IFileSystem fileSystem, Snippe
         IEnumerable<string> pages = [fileSystem.Path.Combine(root, "README.md")];
         if (fileSystem.Directory.Exists(guide))
         {
-            pages = pages.Concat(fileSystem.Directory.EnumerateFiles(guide, "*.md", SearchOption.TopDirectoryOnly));
+            pages = pages.Concat(fileSystem.Directory.EnumerateFiles(guide, "*.md", SearchOption.AllDirectories));
         }
 
         var violations = new List<string>();

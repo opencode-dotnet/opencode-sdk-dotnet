@@ -134,7 +134,10 @@ internal sealed class CloneDetector(IFileSystem fileSystem, IProcessRunner proce
         return _fileSystem.Path.Combine(workDirectory, scope.Name, SarifReportFileName);
     }
 
-    /// <summary>Uses the detector's own content fingerprints from the same scan, rather than reproducing its hash algorithm.</summary>
+    /// <summary>
+    /// The baseline entries that accept more clones than the scan found. Uses the detector's own content fingerprints from the
+    /// same scan, rather than reproducing its hash algorithm.
+    /// </summary>
     private async Task<IReadOnlyList<string>> StaleFingerprintsAsync(string root, string baseline, string output, CancellationToken cancellationToken)
     {
         using var accepted = JsonDocument.Parse(await _fileSystem.File.ReadAllTextAsync(_fileSystem.Path.Combine(root, baseline), cancellationToken).ConfigureAwait(false));
@@ -142,9 +145,11 @@ internal sealed class CloneDetector(IFileSystem fileSystem, IProcessRunner proce
         var current = reported.RootElement.GetProperty("runs").EnumerateArray()
             .SelectMany(static run => run.GetProperty("results").EnumerateArray())
             .Select(static result => result.GetProperty("partialFingerprints").GetProperty("jscpdCloneHash/v1").GetString()!)
-            .ToHashSet(StringComparer.Ordinal);
+            .CountBy(static fingerprint => fingerprint, StringComparer.Ordinal)
+            .ToDictionary(StringComparer.Ordinal);
         return [.. accepted.RootElement.GetProperty("fingerprints").EnumerateObject()
-            .Select(static entry => entry.Name).Except(current, StringComparer.Ordinal).Order(StringComparer.Ordinal)];
+            .Where(entry => entry.Value.GetInt32() > current.GetValueOrDefault(entry.Name))
+            .Select(static entry => entry.Name).Order(StringComparer.Ordinal)];
     }
 
     /// <summary>

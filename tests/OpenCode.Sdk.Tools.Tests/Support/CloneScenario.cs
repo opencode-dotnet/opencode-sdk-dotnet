@@ -311,7 +311,7 @@ internal sealed class CloneScenario
 
     private Task WriteBaselineAsync(string scope, IReadOnlyList<string> fingerprints) =>
         WriteAsync(CloneScopes.All.Single(candidate => candidate.Name == scope).Baseline!,
-            JsonSerializer.Serialize(new { version = 1, fingerprints = fingerprints.ToDictionary(static fingerprint => fingerprint, static _ => 1, StringComparer.Ordinal) }));
+            JsonSerializer.Serialize(new { version = 1, fingerprints = fingerprints.CountBy(static fingerprint => fingerprint, StringComparer.Ordinal).ToDictionary(StringComparer.Ordinal) }));
 
     /// <summary>
     /// One duplicate as jscpd reports it: two fragments named relative to the scanned path (with the

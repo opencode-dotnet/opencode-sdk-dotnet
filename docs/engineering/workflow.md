@@ -43,8 +43,8 @@ HTTP API", and rest no decision on it.
 All repository-authored artifacts are written in English.
 
 Everything temporary - prototypes, scratch scripts, generated probes, and working notes - lives
-under the fully gitignored root `.scratchpad/` directory. Nothing permanent references it. Keep its
-minimal `Directory.Build.props` stub as an empty project that disables central package management, so
+under the fully gitignored root `.scratchpad/` directory. Nothing permanent references it. Give it a
+minimal `Directory.Build.props` stub, an empty project that disables central package management, so
 scratch projects do not inherit the repository's strict build infrastructure. Validated outcomes
 move into code or canonical documentation.
 

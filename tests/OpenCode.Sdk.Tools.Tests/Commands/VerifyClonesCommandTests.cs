@@ -44,6 +44,21 @@ public sealed class VerifyClonesCommandTests
         await Assert.That(scenario.Runner.Invocations.Count).IsEqualTo(12);
     }
 
+    /// <summary>A baseline can accept the same clone in several places. When one of them goes, its place must not stay open.</summary>
+    [Test]
+    public async Task Execute_Should_Fail_When_The_Baseline_Accepts_A_Clone_More_Often_Than_It_Is_Found()
+    {
+        var scenario = await new CloneScenario()
+            .WithBaseline("tests", CloneScenario.KnownFingerprint, CloneScenario.KnownFingerprint)
+            .WithPassingRuns()
+            .BuildAsync();
+
+        var result = await RunAsync(scenario, Command);
+
+        await Assert.That(result.ExitCode).IsEqualTo(1);
+        await Assert.That(result.Output).Contains("stale baseline fingerprint: " + CloneScenario.KnownFingerprint);
+    }
+
     [Test]
     public async Task Execute_Should_Keep_A_Refusal_Unwrapped_And_Restore_The_Console_Width()
     {

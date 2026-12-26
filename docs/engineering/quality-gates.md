@@ -70,8 +70,8 @@ this policy.
 
 ## Completion gate
 
-"Builds" and "works" are different claims. A change is complete when the CI its pull request
-triggers is green: the lint job and the three operating-system legs run every step of the full gate
+"Builds" and "works" are different claims. A change is complete when the CI of its merge commit on
+`master` is green: the lint job and the three operating-system legs run every step of the full gate
 listed below. Which changes skip those jobs, and what a merge requires, are in `workflow.md`.
 
 A merge-group run may reuse the latest successful `ci.yml` pull-request run and its latest
@@ -91,9 +91,7 @@ reuse job, means the normal path-selected CI runs. `Changes` must still succeed;
 `CI result` accepts only a merge group with all four heavy jobs skipped.
 
 `CliHomeGuardTests` flags new `DOTNET_CLI_HOME` string literals in tracked C# test sources
-for isolation review. Windows CI and the distributed-build consumer leg compare a fingerprint
-of the registry type and unexpanded user `Path` before and after the tests, including on failure.
-The check reports drift without logging or restoring the value.
+for isolation review.
 
 Before a pull request opens, run the local check from the repository root. It catches failures
 before they cost a CI run. A current handoff may add scope-specific checks but cannot weaken it.
@@ -448,12 +446,14 @@ even after failure.
 `tests/OpenCode.Sdk.Performance.Tests/allocation-baseline.txt`: one line per runtime and case, with the
 bytes and the tolerance in percent (never less than 16 bytes). Its numbers come from CI's machines.
 `check-allocations` fails a case above its tolerance, and also one clearly below it, so that a saving
-is recorded and cannot be lost again. A measured case without a line fails, and so does an expected
-case that was not measured. Time is never judged in CI. Three checks use it or stand beside it:
+is recorded and cannot be lost again. A measured case without a line fails. Time is never judged in CI.
+Three checks use it or stand beside it:
 
 - **On each change** the `benchmark-sdk` legs measure the eighteen frequent operations that `ci.yml`
-  names, with `--job short`, because a Dry run's single call counts the warm-up.
-- **Weekly** `weekly-allocations.yml` measures every SDK case. A red run opens an issue, or adds a
+  names, with `--job short`, because a Dry run's single call counts the warm-up. They compare only the
+  number of cases (`--expect-cases`), so one case that takes another's place does not show there.
+- **Weekly** `weekly-allocations.yml` measures every SDK case and compares the names: a recorded case
+  that was not measured fails. A red run opens an issue, or adds a
   comment to the one that is still open.
 - **Before each release** the full suite runs for the release commit and for the release before it, on
   one machine, and the comparison of allocation and time is read before the release is published.

@@ -177,7 +177,7 @@ A suppression silences a gate, so it is rare, visible and counted:
 - **It names the rule and its reason,** and the reason is true for the code beside it.
 - **It has the maintainer's approval.** A new suppression is called out in the pull request body.
 - **One channel per rule per file.** The channels are:
-  - `[SlopwatchSuppress]` and `slopwatch-ignore`;
+  - `[SlopwatchSuppress]`, `slopwatch-ignore` and the Slopwatch baseline;
   - `#pragma warning disable`;
   - `[SuppressMessage]`;
   - `.editorconfig` severities, `.globalconfig` and `<NoWarn>`.

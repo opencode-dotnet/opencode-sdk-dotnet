@@ -45,7 +45,7 @@ internal static partial class CSharpSuppressionReader
                 .Select(_ => new Suppression(SuppressionChannel.GeneratedCodeHeader, origin, string.Empty, EveryRule, string.Empty)));
         }
 
-        ReadCode(origin, root, result, includeGeneratedMarkers);
+        ReadCode(origin, root, result, includeGeneratedMarkers, new Dictionary<string, string>(StringComparer.Ordinal));
         result.AddRange(HeaderDirectives(text)
             .SelectMany(match => ProjectSuppressionReader.Property(origin, match.Groups["name"].Value, match.Groups["value"].Value, string.Empty)));
         return result;
@@ -59,9 +59,10 @@ internal static partial class CSharpSuppressionReader
             .Select(match => new Suppression(
                 SuppressionChannel.SlopwatchIgnore, origin, string.Empty, DiagnosticId.Normalize(match.Groups["rule"].Value), string.Empty));
 
-    private static void ReadCode(string origin, CompilationUnitSyntax root, List<Suppression> result, bool includeGeneratedMarkers)
+    private static void ReadCode(string origin, CompilationUnitSyntax root, List<Suppression> result, bool includeGeneratedMarkers,
+        IReadOnlyDictionary<string, string> outerAliases)
     {
-        var aliases = AttributeAliases(root);
+        var aliases = AttributeAliases(origin, root, outerAliases);
         foreach (var node in root.DescendantNodes(descendIntoTrivia: true))
         {
             switch (node)
@@ -87,7 +88,7 @@ internal static partial class CSharpSuppressionReader
         {
             if (trivia.IsKind(SyntaxKind.DisabledTextTrivia))
             {
-                ReadCode(origin, CSharpSyntaxTree.ParseText(trivia.ToFullString()).GetCompilationUnitRoot(), result, includeGeneratedMarkers);
+                ReadCode(origin, CSharpSyntaxTree.ParseText(trivia.ToFullString()).GetCompilationUnitRoot(), result, includeGeneratedMarkers, aliases);
             }
             else if (IsComment(trivia))
             {
@@ -96,26 +97,36 @@ internal static partial class CSharpSuppressionReader
         }
     }
 
-    private static Dictionary<string, string> AttributeAliases(CompilationUnitSyntax root) =>
-        root.DescendantNodes()
-            .OfType<UsingDirectiveSyntax>()
-            .Where(static directive => directive.Alias is not null && directive.NamespaceOrType is NameSyntax)
-            .GroupBy(static directive => directive.Alias!.Name.Identifier.ValueText, StringComparer.Ordinal)
-            .ToDictionary(static group => group.Key, static group => SimpleName((NameSyntax)group.First().NamespaceOrType), StringComparer.Ordinal);
+    /// <summary>The aliases a region can use: its own, and those of the code around it. A global one reaches other files, so it is refused.</summary>
+    private static Dictionary<string, string> AttributeAliases(string origin, CompilationUnitSyntax root, IReadOnlyDictionary<string, string> outer)
+    {
+        var aliases = outer.ToDictionary(static alias => alias.Key, static alias => alias.Value, StringComparer.Ordinal);
+        foreach (var directive in root.DescendantNodes().OfType<UsingDirectiveSyntax>())
+        {
+            if (directive is not { Alias: { } alias, NamespaceOrType: NameSyntax target })
+            {
+                continue;
+            }
+
+            var name = AttributeName(SimpleName(target));
+            if (directive.GlobalKeyword.IsKind(SyntaxKind.GlobalKeyword) && name is SuppressMessage or UnconditionalSuppressMessage or SlopwatchSuppress or GeneratedCode)
+            {
+                throw Refusal(origin, directive, "gives a suppression attribute another name in every file; use the attribute's own name");
+            }
+
+            aliases[alias.Name.Identifier.ValueText] = name;
+        }
+
+        return aliases;
+    }
+
+    private static string AttributeName(string name) =>
+        name.EndsWith(nameof(Attribute), StringComparison.Ordinal) ? name[..^nameof(Attribute).Length] : name;
 
     private static Suppression? Read(string origin, AttributeSyntax attribute, Dictionary<string, string> aliases)
     {
-        var name = SimpleName(attribute.Name);
-        if (aliases.TryGetValue(name, out var aliased))
-        {
-            name = aliased;
-        }
-
-        if (name.EndsWith(nameof(Attribute), StringComparison.Ordinal))
-        {
-            name = name[..^nameof(Attribute).Length];
-        }
-
+        var written = SimpleName(attribute.Name);
+        var name = aliases.TryGetValue(written, out var aliased) ? aliased : AttributeName(written);
         if (name == GeneratedCode)
         {
             return new Suppression(SuppressionChannel.GeneratedCodeAttribute, origin, string.Empty, EveryRule, string.Empty);
@@ -162,10 +173,10 @@ internal static partial class CSharpSuppressionReader
         _ => string.Empty,
     };
 
-    private static InvalidOperationException Refusal(string origin, AttributeSyntax attribute, string reason) =>
+    private static InvalidOperationException Refusal(string origin, CSharpSyntaxNode node, string reason) =>
         new(string.Create(
             CultureInfo.InvariantCulture,
-            $"{origin}:{attribute.GetLocation().GetLineSpan().StartLinePosition.Line + 1}: [{attribute}] {reason}."));
+            $"{origin}:{node.GetLocation().GetLineSpan().StartLinePosition.Line + 1}: [{node}] {reason}."));
 
     private static void AddPragma(List<Suppression> result, string origin, IEnumerable<string> codes)
     {
