@@ -36,8 +36,10 @@ public sealed class WindowsExitWatchTests
             return;
         }
 
+        // 259 is also STILL_ACTIVE, and Windows does not keep it for every real child: 225 of 6,000 whose threads ended with them got another code
+        // (#1117). So the kernel's answer is given for it.
         var child = Spawn("exit-code", code.ToString(CultureInfo.InvariantCulture));
-        using var watch = WindowsExitWatch.Start(child.Process);
+        using var watch = WindowsExitWatch.Start(child.Process, code is 259 ? new RecordingKernel { ReportedCode = 259 } : ExitWaitKernel.Instance);
 
         var exit = await watch.Exited.WaitAsync(Bound, cancellationToken);
 
@@ -397,6 +399,9 @@ public sealed class WindowsExitWatchTests
 
         public bool FailRead { get; init; }
 
+        /// <summary>Gets the code that every read reports; null reads the child's own.</summary>
+        public uint? ReportedCode { get; init; }
+
         /// <summary>Gets whether the unregistration reports failure, after unregistering for real so no callback outlives the test.</summary>
         public bool FailUnregister { get; init; }
 
@@ -429,10 +434,14 @@ public sealed class WindowsExitWatchTests
             return ExitWaitKernel.Instance.Unregister(registration) && !FailUnregister;
         }
 
-        public bool TryReadExitCode(SafeProcessHandle process, out uint exitCode) =>
-            FailRead
+        public bool TryReadExitCode(SafeProcessHandle process, out uint exitCode)
+        {
+            var read = FailRead
                 ? throw new InvalidOperationException("The test's injected read failure.")
                 : ExitWaitKernel.Instance.TryReadExitCode(process, out exitCode);
+            exitCode = ReportedCode ?? exitCode;
+            return read;
+        }
     }
 
     /// <summary>The shipped exit watch, recorded so a test can follow a watch the launcher started.</summary>
