@@ -55,16 +55,10 @@ internal sealed class EnvelopeClassifier
 
     private static OpenApiSchema? ChaseReference(IOpenApiSchema schema, string location, IngestionErrorCollector errors)
     {
-        var visited = new HashSet<IOpenApiSchema>(ReferenceEqualityComparer.Instance);
+        // This ends: SpecReader has refused a document with a reference cycle.
         var current = schema;
         while (current is OpenApiSchemaReference reference)
         {
-            if (!visited.Add(current))
-            {
-                errors.Add(location, "response envelope schema contains a reference cycle");
-                return null;
-            }
-
             if (reference.Target is null)
             {
                 errors.Add(location, $"response envelope reference target '{reference.Reference.Id ?? "<missing>"}' could not be resolved");

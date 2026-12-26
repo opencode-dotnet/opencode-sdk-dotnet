@@ -1,6 +1,7 @@
 using OpenCode.Sdk.Tools.Generator.Ingestion.Models;
 using OpenCode.Sdk.Tools.Tests.Generator.Ingestion.Support;
 using OpenCode.Sdk.Tools.Tests.Support;
+using TUnit.Assertions.Enums;
 
 namespace OpenCode.Sdk.Tools.Tests.Generator.Ingestion.Projection;
 
@@ -85,15 +86,21 @@ public sealed class EnvelopeClassifierTests
     }
 
     [Test]
-    public async Task Classify_Should_Return_Bare_For_Unrecognized_Json_Shape()
+    public async Task Classify_Should_Return_Bare_For_A_Text_And_For_An_Envelope_With_One_More_Key()
     {
-        var host = new OperationProjectionTestHost();
-        var scenario = SpecScenario.Define(spec => spec.WithOperation("test.bare", configure: operation => operation
-            .Response(200, "application/json", schema => schema.Type("string"))));
+        var scenario = SpecScenario.Define(spec => spec
+            .WithOperation("test.text", path: "/api/text", configure: operation => operation
+                .Response(200, "application/json", schema => schema.Type("string")))
+            .WithOperation("test.superset", path: "/api/superset", configure: operation => operation
+                .Response(200, "application/json", schema => schema
+                    .Type("object")
+                    .Property("data", property => property.Type("string"))
+                    .Property("extra", property => property.Type("string")))));
 
-        var result = await host.ProjectAsync(scenario);
+        var result = await new OperationProjectionTestHost().ProjectAsync(scenario);
 
-        await Assert.That(result.Operations[0].Responses[0].EnvelopeShape).IsEqualTo(SpecEnvelopeShape.Bare);
+        await Assert.That(result.Operations.Select(static operation => operation.Responses[0].EnvelopeShape))
+            .IsEquivalentTo([SpecEnvelopeShape.Bare, SpecEnvelopeShape.Bare], CollectionOrdering.Matching);
     }
 
     [Test]
@@ -105,37 +112,6 @@ public sealed class EnvelopeClassifierTests
         var result = await host.ProjectAsync(scenario);
 
         await Assert.That(result.Operations[0].Responses[0].EnvelopeShape).IsEqualTo(SpecEnvelopeShape.None);
-    }
-
-    [Test]
-    public async Task Classify_Should_Not_Recognize_Envelope_Superset()
-    {
-        var host = new OperationProjectionTestHost();
-        var scenario = SpecScenario.Define(spec => spec.WithOperation("test.superset", configure: operation => operation
-            .Response(200, "application/json", schema => schema
-                .Type("object")
-                .Property("data", property => property.Type("string"))
-                .Property("extra", property => property.Type("string")))));
-
-        var result = await host.ProjectAsync(scenario);
-
-        await Assert.That(result.Operations[0].Responses[0].EnvelopeShape).IsEqualTo(SpecEnvelopeShape.Bare);
-    }
-
-    [Test]
-    public async Task Classify_Should_Refuse_Reference_Cycle()
-    {
-        var host = new OperationProjectionTestHost();
-        var scenario = SpecScenario.Define(spec => spec
-            .WithSchema("First", schema => schema.Ref("Second"))
-            .WithSchema("Second", schema => schema.Ref("First"))
-            .WithOperation("test.cycle", configure: operation => operation
-                .Response(200, "application/json", schema => schema.Ref("First"))));
-
-        var ex = await host.ProjectExpectingRefusalAsync(scenario);
-
-        await Assert.That(ex.Message).Contains("reference cycle");
-        await Assert.That(ex.Message).Contains("responses/200");
     }
 
     [Test]

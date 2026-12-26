@@ -56,6 +56,40 @@ public sealed class SpecReaderTests
         await Assert.That(ex.Message).Contains("madeUpKey");
     }
 
+    /// <summary>The library only warns about this and about a cycle, so the generator has to refuse both here.</summary>
+    [Test]
+    public async Task LoadAsync_Should_Refuse_A_Reference_That_Leads_Nowhere()
+    {
+        var ex = await LoadExpectingRefusalAsync(SpecScenario.Define(spec => spec.WithSchema("Alias", schema => schema.Ref("Missing"))));
+
+        await Assert.That(ex.Message).Contains("#/components/schemas/Missing");
+    }
+
+    /// <summary>Everything that follows references relies on this: it would follow a cycle for ever.</summary>
+    [Test]
+    public async Task LoadAsync_Should_Refuse_A_Reference_Cycle()
+    {
+        var ex = await LoadExpectingRefusalAsync(SpecScenario.Define(spec => spec
+            .WithSchema("First", schema => schema.Ref("Second"))
+            .WithSchema("Second", schema => schema.Ref("First"))));
+
+        await Assert.That(ex.Message).Contains("#/components/schemas/First");
+        await Assert.That(ex.Message).Contains("Circular reference");
+    }
+
+    [Test]
+    public async Task LoadAsync_Should_Refuse_A_File_That_Cannot_Be_Opened()
+    {
+        var context = SpecScenario.Define(_ => { }).Build();
+        await using var held = context.FileSystem.File.Open(context.SpecPath, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+
+        var ex = await Assert
+            .That(async () => _ = await new SpecReader(context.FileSystem).LoadAsync(context.SpecPath, new IngestionErrorCollector(), CancellationToken.None))
+            .Throws<IngestionException>();
+
+        await Assert.That(ex!.Message).Contains("the reader failed — IOException");
+    }
+
     [Test]
     public async Task LoadAsync_Should_Refuse_When_Json_Is_Malformed()
     {
