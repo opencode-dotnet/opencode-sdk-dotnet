@@ -277,10 +277,14 @@ public sealed class SessionClientLiveTests(SimulatedDriveServerFixture server)
                 _ => "echo \"$" + variable + "\"",
             };
 
-            _ = await session.SetEnvironmentAsync(new SessionEnvironmentRequest
+            var variables = new Dictionary<string, string>(StringComparer.Ordinal) { [variable] = marker };
+            if (Environment.GetEnvironmentVariable("SystemRoot") is { } systemRoot)
             {
-                Variables = new Dictionary<string, string>(StringComparer.Ordinal) { [variable] = marker },
-            }, cancellationToken: cancellationToken);
+                // The request replaces every variable. Without this one PowerShell cannot start on some Windows machines.
+                variables["SystemRoot"] = systemRoot;
+            }
+
+            _ = await session.SetEnvironmentAsync(new SessionEnvironmentRequest { Variables = variables }, cancellationToken: cancellationToken);
             var shellMessages = await RunShellCommandAsync(session, messageId, command, cancellationToken);
             OwnShellRemoval(client, cleanup, shellMessages.Where(message => !discovery.Exists(owned => owned.ShellId == message.ShellId)), "environment shell removal");
             var shells = shellMessages.Where(message => message.Id == messageId).ToList();
