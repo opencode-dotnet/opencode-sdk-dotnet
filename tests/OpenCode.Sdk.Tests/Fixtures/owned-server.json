@@ -1,5 +1,6 @@
 {
   "plugins": [
+    "-opencode.provider.claude-agent",
     "-opencode.provider.lmstudio",
     "-opencode.provider.ollama",
     "-opencode.provider.vllm"

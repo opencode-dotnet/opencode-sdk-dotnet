@@ -58,7 +58,7 @@ public sealed class ProviderCredentialVariablesTests
     /// <summary>
     /// The names each kind of read takes at the pin: the catalog's, an env method a plugin
     /// declares, a key an auth helper takes, a direct read, a credential switch, and what the
-    /// Google auth library and the Azure CLI read whether or not the source spells it.
+    /// Google auth library, the Azure CLI and the Claude program read whether or not the source spells it.
     /// </summary>
     [Test]
     public async Task FromPinnedSourceAsync_Should_Name_Every_Kind_Of_Credential_The_Pin_Reads(CancellationToken cancellationToken)
@@ -77,6 +77,7 @@ public sealed class ProviderCredentialVariablesTests
                      "GOOGLE_VERTEX_API_KEY", "MODAL_PROXY_TOKEN", "AICORE_SERVICE_KEY",
                      "GOOGLE_VERTEX_PROJECT", "GOOGLE_CLOUD_PROJECT", "GCP_PROJECT", "GCLOUD_PROJECT",
                      "GOOGLE_APPLICATION_CREDENTIALS", "CLOUDSDK_CONFIG", "AZURE_CONFIG_DIR",
+                     "CLAUDE_CONFIG_DIR", "CLAUDE_CODE_OAUTH_TOKEN", "ANTHROPIC_AUTH_TOKEN",
                  })
         {
             await Assert.That(credentials.Names).Contains(name);
@@ -286,7 +287,8 @@ public sealed class ProviderCredentialVariablesTests
 
         var credentials = await ProviderCredentialVariables.FromPinnedSourceAsync(fileSystem, cancellationToken);
 
-        string[] expected = ["GOOGLE_APPLICATION_CREDENTIALS", "CLOUDSDK_CONFIG", "AZURE_CONFIG_DIR"];
+        string[] expected = ["GOOGLE_APPLICATION_CREDENTIALS", "CLOUDSDK_CONFIG", "AZURE_CONFIG_DIR",
+            "CLAUDE_CONFIG_DIR", "CLAUDE_CODE_OAUTH_TOKEN", "ANTHROPIC_AUTH_TOKEN"];
         await Assert.That(credentials.Unavailable).IsNull();
         // Dictionary/set membership is the contract; enumeration order is not.
         await Assert.That(credentials.Names).IsEquivalentTo(expected, CollectionOrdering.Any);

@@ -286,6 +286,11 @@ true; the fixture hands the boundary to the child process it starts.
   Simulation uses its own seed and rejects unregistered destinations through its simulated network.
   Retire the exclusions when the pinned server no longer probes local services with catalog fetching
   disabled, after verifying that behavior without the exclusions.
+- **No test server starts the developer's Claude program.** opencode's Claude Agent provider starts
+  `claude` from the `PATH` with the server's whole environment, outside any simulated network, once
+  the server has a Claude connection or a configuration that enables the provider. Both seeds
+  therefore remove `opencode.provider.claude-agent`, and the scrub below removes the variables that
+  lead to a Claude login.
 - **Machine-wide configuration is refused.** The server loads the system directory and the
   platform-managed sources last, above the map's own configuration. No variable moves these
   sources. On Windows the Bun host reads `<system drive>\ProgramData\opencode` on the drive of
@@ -311,9 +316,10 @@ true; the fixture hands the boundary to the child process it starts.
   switch the pinned checkout names (`ProviderCredentialVariables`: each provider's `env` names in
   the bundled model catalog; every variable name the pinned provider and plugin sources spell or
   read, `type: "env"` methods and direct reads such as the Vertex project switches included, minus
-  the terminal, shell and proxy names they also read; and the three an auth tool reads whether or
-  not the source spells them: `GOOGLE_APPLICATION_CREDENTIALS` and `CLOUDSDK_CONFIG` for the Google
-  auth library, `AZURE_CONFIG_DIR` for the Azure CLI), the whole `AWS_*` chain, and the git
+  the terminal, shell and proxy names they also read; and the names a provider's own tool reads
+  whether or not the source spells them: `GOOGLE_APPLICATION_CREDENTIALS` and `CLOUDSDK_CONFIG` for
+  the Google auth library, `AZURE_CONFIG_DIR` for the Azure CLI, and `CLAUDE_CONFIG_DIR`,
+  `CLAUDE_CODE_OAUTH_TOKEN` and `ANTHROPIC_AUTH_TOKEN` for the Claude program), the whole `AWS_*` chain, and the git
   variables that address another repository (`GIT_DIR`, `GIT_WORK_TREE`, `GIT_INDEX_FILE`,
   `GIT_CEILING_DIRECTORIES`), and when a proxy variable is set it names loopback in `NO_PROXY`, so
   neither the test clients nor the bun server route `127.0.0.1` through the proxy. It prints the
