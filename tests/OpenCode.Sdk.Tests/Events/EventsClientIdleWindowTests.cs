@@ -120,6 +120,7 @@ public sealed class EventsClientIdleWindowTests
     public async Task Bytes_Before_Server_Connected_Should_Leave_The_Connect_Bound_In_Charge()
     {
         using var first = new LiveEventBody(ScriptedEventServer.Heartbeat);
+        var firstHeartbeatRead = first.NextEmptyRead;
         using var server = new ScriptedEventServer(
             number => number is 1 ? ScriptedEventServer.Stream(first) : ScriptedEventServer.StreamOf(ConnectedFrame),
             eventStreamIdleTimeout: TimeSpan.FromSeconds(1));
@@ -128,8 +129,12 @@ public sealed class EventsClientIdleWindowTests
         var next = PendingNext(events);
         await server.Time.WaitForArmedAsync(ConnectBound, HangGuard.Bound);
         await server.WaitForRequestAsync(1, HangGuard.Bound);
+        await firstHeartbeatRead.WaitAsync(HangGuard.Bound);
         server.Time.Advance(TimeSpan.FromSeconds(1.5));
+        var secondHeartbeatRead = first.NextEmptyRead;
         first.Append(ScriptedEventServer.Heartbeat);
+        await secondHeartbeatRead.WaitAsync(HangGuard.Bound);
+        await Assert.That(server.Time.ArmedIn(ConnectBound)).IsEqualTo(0);
         server.Time.Advance(ConnectBound - TimeSpan.FromSeconds(1.5) - OneTick);
         await Assert.That(next.IsCompleted).IsFalse();
         await Assert.That(server.RequestCount).IsEqualTo(1);
