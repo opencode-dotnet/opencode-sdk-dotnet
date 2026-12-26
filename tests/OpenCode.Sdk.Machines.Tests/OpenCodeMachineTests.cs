@@ -222,9 +222,14 @@ public sealed class OpenCodeMachineTests
         await machine.Completion.WaitAsync(HangGuard);
     }
 
-    /// <summary>An application joins again when this ends, and the server may then ask for the same path.</summary>
+    /// <summary>
+    /// An application joins again when this ends, and the server may then ask for the same path. When it closes the machine
+    /// while the change still runs, the server had gone before, and that stays the reason.
+    /// </summary>
     [Test]
-    public async Task Completion_Should_Wait_For_A_Change_That_The_End_Of_The_Connection_Does_Not_Interrupt()
+    [Arguments(false, "write /b.txt new")]
+    [Arguments(true)]
+    public async Task Completion_Should_Wait_For_A_Change_That_The_End_Of_The_Connection_Does_Not_Interrupt(bool closes, params string[] changes)
     {
         var release = Channel.CreateUnbounded<bool>();
         var files = new RecordingFiles { Gate = release };
@@ -236,10 +241,17 @@ public sealed class OpenCodeMachineTests
         _ = await server.Disposed.Reader.ReadAsync(CancellationToken.None).AsTask().WaitAsync(HangGuard);
 
         await Assert.That(machine.Completion.IsCompleted).IsFalse();
-        _ = release.Writer.TryWrite(true);
+        if (closes)
+        {
+            await machine.DisposeAsync().AsTask().WaitAsync(HangGuard);
+        }
+        else
+        {
+            _ = release.Writer.TryWrite(true);
+        }
 
-        _ = await Assert.That(machine.Completion.WaitAsync(HangGuard)).Throws<OpenCodeTransportException>();
-        await Assert.That(files.Changes).IsEquivalentTo(["write /b.txt new"], CollectionOrdering.Matching);
+        _ = await Assert.That(machine.Completion.WaitAsync(HangGuard)).Throws<OpenCodeTransportException>().WithMessageContaining("1008", StringComparison.Ordinal);
+        await Assert.That(files.Changes).IsEquivalentTo(changes, CollectionOrdering.Matching);
     }
 
     [Test]
@@ -256,23 +268,6 @@ public sealed class OpenCodeMachineTests
         // It ends only after the write, which nothing but its token could end.
         await Assert.That(machine.Completion.IsCompleted).IsTrue();
         await Assert.That(files.Changes).IsEmpty();
-    }
-
-    /// <summary>The server had gone before the application closed the machine, which only a running change delayed.</summary>
-    [Test]
-    public async Task Completion_Should_Fail_When_The_Application_Closes_After_The_Server()
-    {
-        var files = new RecordingFiles { Gate = Channel.CreateUnbounded<bool>() };
-        using var server = await MachinePeer.CreateAsync();
-        var machine = await server.JoinAsync(files);
-        server.Send(new JsonObject { ["type"] = "fs", ["req"] = 7, ["call"] = "write", ["path"] = "/b.txt", ["bytes"] = Text });
-        _ = await files.Entered.Reader.ReadAsync(CancellationToken.None).AsTask().WaitAsync(HangGuard);
-        server.Close();
-        _ = await server.Disposed.Reader.ReadAsync(CancellationToken.None).AsTask().WaitAsync(HangGuard);
-
-        await machine.DisposeAsync().AsTask().WaitAsync(HangGuard);
-
-        _ = await Assert.That(machine.Completion.WaitAsync(HangGuard)).Throws<OpenCodeTransportException>().WithMessageContaining("1008", StringComparison.Ordinal);
     }
 
     /// <summary>A store that opens its file for writing empties it before it looks at its token, as <c>File.Create</c> does.</summary>
@@ -370,10 +365,7 @@ public sealed class OpenCodeMachineTests
         using var server = await MachinePeer.CreateAsync();
         await using var machine = await server.JoinAsync(new LargeFiles());
         _ = await server.NextAsync();
-        for (var number = 0; number < calls; number++)
-        {
-            server.Send(new JsonObject { ["type"] = "fs", ["req"] = number, ["call"] = "read", ["path"] = "/large" });
-        }
+        SendReads(server, calls);
 
         var answered = new List<int>();
         for (var number = 0; number < calls; number++)
@@ -397,10 +389,7 @@ public sealed class OpenCodeMachineTests
         _ = await server.NextAsync();
         var gate = Channel.CreateUnbounded<bool>();
         server.SendGate = gate;
-        for (var number = 0; number < calls; number++)
-        {
-            server.Send(new JsonObject { ["type"] = "fs", ["req"] = number, ["call"] = "read", ["path"] = "/large" });
-        }
+        SendReads(server, calls);
 
         var held = 0;
         for (var answered = 0; answered < calls; answered++)
@@ -448,10 +437,7 @@ public sealed class OpenCodeMachineTests
     {
         using var server = await MachinePeer.CreateAsync();
         await using var machine = await server.JoinAsync(new LargeFiles { Hangs = true });
-        for (var number = 0; number <= 5_120; number++)
-        {
-            server.Send(new JsonObject { ["type"] = "fs", ["req"] = number, ["call"] = "read", ["path"] = "/large" });
-        }
+        SendReads(server, 5_121);
 
         _ = await Assert.That(machine.Completion.WaitAsync(HangGuard)).Throws<OpenCodeTransportException>().WithMessageContaining("more at once", StringComparison.Ordinal);
     }
@@ -486,5 +472,13 @@ public sealed class OpenCodeMachineTests
 
         await Assert.That(answer["error"]!["kind"]!.GetValue<string>()).IsEqualTo("failed");
         await Assert.That(machine.Completion.IsCompleted).IsFalse();
+    }
+
+    private static void SendReads(MachinePeer server, int count)
+    {
+        for (var number = 0; number < count; number++)
+        {
+            server.Send(new JsonObject { ["type"] = "fs", ["req"] = number, ["call"] = "read", ["path"] = "/large" });
+        }
     }
 }
