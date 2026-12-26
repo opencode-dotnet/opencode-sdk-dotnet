@@ -43,7 +43,7 @@ public sealed class EventSourceRunnerTests
         using var httpClient = new HttpClient(handler);
         using var pipeline = PipelineFactory.Create(httpClient);
         using var stop = new CancellationTokenSource();
-        using var attempt = new StreamAttempt(TimeProvider.System, EventStreamSteps.IdleWindow, stop.Token);
+        using var attempt = new StreamAttempt(new ManualTimeProvider(), EventStreamSteps.IdleWindow, stop.Token);
         await using var events = new EventAttemptSource(pipeline).OpenAsync(attempt, attempt.Token).GetAsyncEnumerator(CancellationToken.None);
         await Assert.That(await events.MoveNextAsync()).IsTrue();
         var reading = body.NextEmptyRead;
@@ -74,7 +74,7 @@ public sealed class EventSourceRunnerTests
         using var httpClient = new HttpClient(handler);
         using var pipeline = PipelineFactory.Create(httpClient);
         var reading = body.NextEmptyRead;
-        var running = new EventSourceRunner(new EventAttemptSource(pipeline), TimeProvider.System, EventStreamSteps.IdleWindow)
+        var running = new EventSourceRunner(new EventAttemptSource(pipeline), scenario.Time, EventStreamSteps.IdleWindow)
             .RunAsync(scenario.Feed, scenario.Feed.GetCurrentSource()!);
         await reading.WaitAsync(HangGuard.Bound);
 
