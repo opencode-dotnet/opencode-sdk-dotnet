@@ -68,7 +68,7 @@ internal sealed class MachineRequest
     private static MachineRequest ReadFileCall(JsonElement root)
     {
         var call = root.GetProperty("call").GetString();
-        var range = root.TryGetProperty("range", out var value) && value.ValueKind is JsonValueKind.Object ? value : (JsonElement?)null;
+        var range = root.TryGetProperty("range", out var value) ? value : (JsonElement?)null;
         return new MachineRequest
         {
             Type = "fs",

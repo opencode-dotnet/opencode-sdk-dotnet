@@ -17,6 +17,7 @@ internal sealed class MachineConnector
     private readonly TimeProvider _time;
     private readonly Func<LinkHandshake> _createHandshake;
     private readonly Func<Uri, CancellationToken, Task<ITerminalWebSocket>> _open;
+    private readonly bool _isJoin;
 
     /// <summary>Initializes the way to one server. Only a test gives a clock, a handshake with fixed keys or a socket.</summary>
     public MachineConnector(MachinePairing pairing, byte[]? secret, MachineOptions options, TimeProvider? time = null,
@@ -24,6 +25,7 @@ internal sealed class MachineConnector
     {
         _pairing = pairing;
         _options = options;
+        _isJoin = secret is not null;
 #pragma warning disable RS0030 // The machine's composition root chooses the system clock only when no internal provider was supplied.
         _time = time ?? TimeProvider.System;
 #pragma warning restore RS0030
@@ -38,7 +40,7 @@ internal sealed class MachineConnector
         {
             try
             {
-                return await ConnectAsync(address, cancellationToken).ConfigureAwait(false);
+                return await JoinAsync(address, cancellationToken).ConfigureAwait(false);
             }
             catch (OpenCodeTransportException exception)
             {
@@ -51,7 +53,26 @@ internal sealed class MachineConnector
             : new OpenCodeTransportException("The machine could not connect to any address of the opencode server.", new AggregateException(failures));
     }
 
-    private async Task<OpenCodeMachine> ConnectAsync(Uri address, CancellationToken cancellationToken)
+    /// <summary>
+    /// Connects, and once more when a join fails after the machine has proved itself. The server pairs the machine before it
+    /// answers, so a lost answer spends the join string, and the server then lets the same key in again. A refusal looks
+    /// the same from here: a wrong join string costs one more connection.
+    /// </summary>
+    private async Task<OpenCodeMachine> JoinAsync(Uri address, CancellationToken cancellationToken)
+    {
+        var mayBePaired = false;
+        try
+        {
+            return await ConnectAsync(address, () => mayBePaired = true, cancellationToken).ConfigureAwait(false);
+        }
+        catch (OpenCodeTransportException) when (_isJoin && mayBePaired)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            return await ConnectAsync(address, static () => { }, cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    private async Task<OpenCodeMachine> ConnectAsync(Uri address, Action onProof, CancellationToken cancellationToken)
     {
         using var deadline = TimedCancellation.Create(AttemptTimeout, _time);
         using var attempt = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, deadline.Token);
@@ -59,7 +80,7 @@ internal sealed class MachineConnector
         try
         {
             socket = await _open(LinkUri(address), attempt.Token).ConfigureAwait(false);
-            var session = await ShakeHandsAsync(socket, attempt.Token).ConfigureAwait(false);
+            var session = await ShakeHandsAsync(socket, onProof, attempt.Token).ConfigureAwait(false);
             var machine = new OpenCodeMachine(socket, session, _options, _pairing, _time);
             socket = null;
             return machine;
@@ -93,13 +114,15 @@ internal sealed class MachineConnector
         }
     }
 
-    private async Task<LinkSession> ShakeHandsAsync(ITerminalWebSocket socket, CancellationToken cancellationToken)
+    private async Task<LinkSession> ShakeHandsAsync(ITerminalWebSocket socket, Action onProof, CancellationToken cancellationToken)
     {
         using var handshake = _createHandshake();
         try
         {
             await SendAsync(socket, handshake.Start(), cancellationToken).ConfigureAwait(false);
-            await SendAsync(socket, handshake.Answer(await ReceiveAsync(socket, cancellationToken).ConfigureAwait(false)), cancellationToken).ConfigureAwait(false);
+            var proof = handshake.Answer(await ReceiveAsync(socket, cancellationToken).ConfigureAwait(false));
+            onProof();
+            await SendAsync(socket, proof, cancellationToken).ConfigureAwait(false);
             return handshake.Complete(await ReceiveAsync(socket, cancellationToken).ConfigureAwait(false));
         }
         catch (Exception exception) when (exception is WebSocketException or IOException or InvalidOperationException)

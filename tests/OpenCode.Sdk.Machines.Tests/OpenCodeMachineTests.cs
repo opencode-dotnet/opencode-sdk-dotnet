@@ -1,6 +1,7 @@
 using System.Text.Json.Nodes;
 using System.Threading.Channels;
 using OpenCode.Sdk.Internal;
+using OpenCode.Sdk.Machines.Internal.Link;
 using OpenCode.Sdk.Machines.Tests.Support;
 using TUnit.Assertions.Enums;
 
@@ -63,6 +64,31 @@ public sealed class OpenCodeMachineTests
 
         var canceled = await Assert.That(joining.WaitAsync(HangGuard)).Throws<OperationCanceledException>();
         await Assert.That(canceled!.CancellationToken == caller.Token).IsTrue();
+    }
+
+    /// <summary>
+    /// The server pairs the machine before its last message, so a loss there spends the join string. It lets the same key
+    /// in again (upstream <c>machine-link.test.ts</c>, "whose welcome was lost after pairing"). A paired machine loses nothing.
+    /// </summary>
+    [Test]
+    [Arguments(false, 2)]
+    [Arguments(true, 1)]
+    public async Task JoinAsync_Should_Come_Back_Once_When_The_Welcome_Was_Lost(bool isPaired, int connections)
+    {
+        using var lost = await MachinePeer.CreateAsync(stallsAt: "welcome");
+        using var again = await MachinePeer.CreateAsync();
+
+        if (isPaired)
+        {
+            _ = await Assert.That(async () => _ = await lost.JoinAsync(new RecordingFiles(), isPaired: true, next: again)).Throws<OpenCodeTransportException>();
+        }
+        else
+        {
+            await using var machine = await lost.JoinAsync(new RecordingFiles(), next: again);
+            await Assert.That(machine.Name).IsEqualTo("gpu");
+        }
+
+        await Assert.That(lost.Connections).IsEqualTo(connections);
     }
 
     [Test]
@@ -196,9 +222,14 @@ public sealed class OpenCodeMachineTests
         await machine.Completion.WaitAsync(HangGuard);
     }
 
-    /// <summary>An application joins again when this ends, and the server may then ask for the same path.</summary>
+    /// <summary>
+    /// An application joins again when this ends, and the server may then ask for the same path. When it closes the machine
+    /// while the change still runs, the server had gone before, and that stays the reason.
+    /// </summary>
     [Test]
-    public async Task Completion_Should_Wait_For_A_Change_That_The_End_Of_The_Connection_Does_Not_Interrupt()
+    [Arguments(false, "write /b.txt new")]
+    [Arguments(true)]
+    public async Task Completion_Should_Wait_For_A_Change_That_The_End_Of_The_Connection_Does_Not_Interrupt(bool closes, params string[] changes)
     {
         var release = Channel.CreateUnbounded<bool>();
         var files = new RecordingFiles { Gate = release };
@@ -210,10 +241,17 @@ public sealed class OpenCodeMachineTests
         _ = await server.Disposed.Reader.ReadAsync(CancellationToken.None).AsTask().WaitAsync(HangGuard);
 
         await Assert.That(machine.Completion.IsCompleted).IsFalse();
-        _ = release.Writer.TryWrite(true);
+        if (closes)
+        {
+            await machine.DisposeAsync().AsTask().WaitAsync(HangGuard);
+        }
+        else
+        {
+            _ = release.Writer.TryWrite(true);
+        }
 
-        _ = await Assert.That(machine.Completion.WaitAsync(HangGuard)).Throws<OpenCodeTransportException>();
-        await Assert.That(files.Changes).IsEquivalentTo(["write /b.txt new"], CollectionOrdering.Matching);
+        _ = await Assert.That(machine.Completion.WaitAsync(HangGuard)).Throws<OpenCodeTransportException>().WithMessageContaining("1008", StringComparison.Ordinal);
+        await Assert.That(files.Changes).IsEquivalentTo(changes, CollectionOrdering.Matching);
     }
 
     [Test]
@@ -230,6 +268,35 @@ public sealed class OpenCodeMachineTests
         // It ends only after the write, which nothing but its token could end.
         await Assert.That(machine.Completion.IsCompleted).IsTrue();
         await Assert.That(files.Changes).IsEmpty();
+    }
+
+    /// <summary>A store that opens its file for writing empties it before it looks at its token, as <c>File.Create</c> does.</summary>
+    [Test]
+    public async Task DisposeAsync_Should_Start_No_Change()
+    {
+        using var files = new EmptyingFiles();
+        using var server = await MachinePeer.CreateAsync();
+        var machine = await server.JoinAsync(files);
+        _ = await server.NextAsync();
+        server.Send(new JsonObject { ["type"] = "fs", ["req"] = 1, ["call"] = "write", ["path"] = EmptyingFiles.Slow, ["bytes"] = Text });
+        _ = await files.Entered.Reader.ReadAsync(CancellationToken.None).AsTask().WaitAsync(HangGuard);
+
+        var closing = machine.DisposeAsync().AsTask();
+        JsonObject answer;
+        try
+        {
+            _ = await files.Canceled.Reader.ReadAsync(CancellationToken.None).AsTask().WaitAsync(HangGuard);
+            answer = await server.CallAsync("write", "/b.txt", new KeyValuePair<string, JsonNode?>("bytes", Text));
+        }
+        finally
+        {
+            files.Release.Set();
+        }
+
+        await closing.WaitAsync(HangGuard);
+
+        await Assert.That(answer["error"]!["kind"]!.GetValue<string>()).IsEqualTo("failed");
+        await Assert.That(files.Content).IsEqualTo("old");
     }
 
     /// <summary>The first piece of a write arrives, then the connection breaks or a frame is not authentic.</summary>
@@ -276,6 +343,8 @@ public sealed class OpenCodeMachineTests
     [Arguments("""{"type":"start"}""")]
     [Arguments("""{"type":"stdin","id":"p1"}""")]
     [Arguments("""{"type":"fs","req":3,"call":"read","path":"/","range":{"offset":-1,"length":1}}""")]
+    [Arguments("""{"type":"fs","req":3,"call":"read","path":"/docs/note.txt","range":null}""")]
+    [Arguments("""{"type":"fs","req":3,"call":"read","path":"/docs/note.txt","range":[]}""")]
     [Arguments("""{"type":"fs","req":3,"call":"write","path":"/b.txt","bytes":"%"}""")]
     public async Task A_Message_Outside_The_Protocol_Should_End_The_Machine(string message)
     {
@@ -296,10 +365,7 @@ public sealed class OpenCodeMachineTests
         using var server = await MachinePeer.CreateAsync();
         await using var machine = await server.JoinAsync(new LargeFiles());
         _ = await server.NextAsync();
-        for (var number = 0; number < calls; number++)
-        {
-            server.Send(new JsonObject { ["type"] = "fs", ["req"] = number, ["call"] = "read", ["path"] = "/large" });
-        }
+        SendReads(server, calls);
 
         var answered = new List<int>();
         for (var number = 0; number < calls; number++)
@@ -310,6 +376,45 @@ public sealed class OpenCodeMachineTests
         }
 
         await Assert.That(answered.Order()).IsEquivalentTo(Enumerable.Range(0, calls), CollectionOrdering.Matching);
+    }
+
+    /// <summary>The connection takes one answer at a time. A read whose answer waits still holds its file, and there are eight places.</summary>
+    [Test]
+    public async Task Reads_Should_Keep_Their_Place_Until_Their_Answer_Is_Sent()
+    {
+        const int calls = 64;
+        var files = new LargeFiles();
+        using var server = await MachinePeer.CreateAsync();
+        await using var machine = await server.JoinAsync(files);
+        _ = await server.NextAsync();
+        var gate = Channel.CreateUnbounded<bool>();
+        server.SendGate = gate;
+        SendReads(server, calls);
+
+        var held = 0;
+        for (var answered = 0; answered < calls; answered++)
+        {
+            held = Math.Max(held, files.Opened - answered);
+            _ = gate.Writer.TryWrite(true);
+            _ = await server.NextAsync();
+        }
+
+        await Assert.That(held).IsLessThanOrEqualTo(8);
+    }
+
+    /// <summary>A store can list without end, so the list is measured while it grows.</summary>
+    [Test]
+    public async Task A_List_That_Is_Too_Long_Should_Not_Be_Collected()
+    {
+        var files = new LargeFiles();
+        using var server = await MachinePeer.CreateAsync();
+        await using var machine = await server.JoinAsync(files);
+        _ = await server.NextAsync();
+
+        var answer = await server.CallAsync("list", LargeFiles.Folder);
+
+        await Assert.That(answer["error"]!["kind"]!.GetValue<string>()).IsEqualTo("failed");
+        await Assert.That(files.Listed).IsLessThanOrEqualTo(LinkFrame.MaxMessageSize / LargeFiles.NameLength);
     }
 
     /// <summary>A send can fail in a way that the socket's core does not know. The machine must still end, and let its owner go.</summary>
@@ -332,10 +437,7 @@ public sealed class OpenCodeMachineTests
     {
         using var server = await MachinePeer.CreateAsync();
         await using var machine = await server.JoinAsync(new LargeFiles { Hangs = true });
-        for (var number = 0; number <= 5_120; number++)
-        {
-            server.Send(new JsonObject { ["type"] = "fs", ["req"] = number, ["call"] = "read", ["path"] = "/large" });
-        }
+        SendReads(server, 5_121);
 
         _ = await Assert.That(machine.Completion.WaitAsync(HangGuard)).Throws<OpenCodeTransportException>().WithMessageContaining("more at once", StringComparison.Ordinal);
     }
@@ -370,5 +472,13 @@ public sealed class OpenCodeMachineTests
 
         await Assert.That(answer["error"]!["kind"]!.GetValue<string>()).IsEqualTo("failed");
         await Assert.That(machine.Completion.IsCompleted).IsFalse();
+    }
+
+    private static void SendReads(MachinePeer server, int count)
+    {
+        for (var number = 0; number < count; number++)
+        {
+            server.Send(new JsonObject { ["type"] = "fs", ["req"] = number, ["call"] = "read", ["path"] = "/large" });
+        }
     }
 }

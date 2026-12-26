@@ -27,8 +27,8 @@ No release work and no larger change is in progress.
 
 1. `experimental.machine.link`, the last WebSocket connection: an application joins an opencode server as a
    machine and lends its own files to every session, such as documents from a database, without a server
-   password. It completes the coverage. The door is written; its package, `OpenCodeDotNet.Sdk.Machines`, waits
-   for a last security review before it is published. Whether a machine also runs commands is not decided.
+   password. It completes the coverage. The door is written and its security review is done; its package,
+   `OpenCodeDotNet.Sdk.Machines`, is not published yet. Whether a machine also runs commands is not decided.
 
 ## Alongside
 

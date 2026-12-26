@@ -26,6 +26,7 @@ internal sealed class MachinePeer : ITerminalWebSocket
     private readonly LinkFrameReader _reader;
     private readonly LinkFrameWriter _writer;
     private ArraySegment<byte> _rest = new([]);
+    private bool _isWithinMessage;
 
     private MachinePeer(RecordedLink recorded, LinkKeys keys)
     {
@@ -50,6 +51,12 @@ internal sealed class MachinePeer : ITerminalWebSocket
 
     public Uri? Link { get; private set; }
 
+    /// <summary>Gets or sets what each message of the machine waits for, as on a slow connection.</summary>
+    public Channel<bool>? SendGate { get; set; }
+
+    /// <summary>Gets how often the machine has opened a connection.</summary>
+    public int Connections { get; private set; }
+
     public static async Task<MachinePeer> CreateAsync(string? stallsAt = null)
     {
         var keys = new LinkKeys(await RecordedLink.LoadComputedAsync("server_key"), await RecordedLink.LoadComputedAsync("machine_key"));
@@ -59,18 +66,32 @@ internal sealed class MachinePeer : ITerminalWebSocket
     /// <summary>Gets a message once the server has left the machine waiting where <see cref="StallsAt"/> says.</summary>
     public Channel<bool> Stalled { get; } = Channel.CreateUnbounded<bool>();
 
-    /// <summary>Gets where the server stops to answer: in the "upgrade", in the "handshake", or never.</summary>
+    /// <summary>
+    /// Gets where the server stops to answer: in the "upgrade", in the "handshake", or never. At the "welcome" it takes the
+    /// machine's proof and then closes.
+    /// </summary>
     public string? StallsAt { get; init; }
 
-    /// <summary>Joins as the recorded machine.</summary>
-    public async Task<OpenCodeMachine> JoinAsync(MachineFiles files, string address = "https://server.test", CancellationToken cancellationToken = default)
+    /// <summary>Joins as the recorded machine, or connects again without the join string's secret.</summary>
+    /// <param name="files">The machine's files.</param>
+    /// <param name="address">The server's address.</param>
+    /// <param name="isPaired">Whether the machine has joined before.</param>
+    /// <param name="next">The same server as the machine meets it on a second connection.</param>
+    /// <param name="cancellationToken">Cancels the attempt.</param>
+    public async Task<OpenCodeMachine> JoinAsync(MachineFiles files, string address = "https://server.test", bool isPaired = false,
+        MachinePeer? next = null, CancellationToken cancellationToken = default)
     {
         var serverKey = _recorded.Output("home_identity");
         var pairing = new MachinePairing(serverKey, new MachineIdentity(_recorded.Input("worker_seed")), [new Uri(address)]);
-        var connector = new MachineConnector(pairing, _recorded.Input("secret"), new MachineOptions { Files = files },
-            createHandshake: () => _recorded.CreateHandshake(serverKey), open: async (link, token) =>
+        var connector = new MachineConnector(pairing, isPaired ? null : _recorded.Input("secret"), new MachineOptions { Files = files },
+            createHandshake: () => (Connections > 1 && next is not null ? next : this)._recorded.CreateHandshake(serverKey, isPaired), open: async (link, token) =>
             {
                 Link = link;
+                if (++Connections > 1 && next is not null)
+                {
+                    return next;
+                }
+
                 if (StallsAt is "upgrade")
                 {
                     _ = Stalled.Writer.TryWrite(true);
@@ -141,16 +162,35 @@ internal sealed class MachinePeer : ITerminalWebSocket
         {
             _ = Stalled.Writer.TryWrite(true);
         }
+        else if (_handshake.Count is 1 && StallsAt is "welcome")
+        {
+            Close();
+        }
         else if (_handshake.Count > 0)
         {
             SendRaw(_handshake.Dequeue());
         }
-        else if (_reader.Read(buffer) is { } message)
+        else
         {
-            _ = _fromMachine.Writer.TryWrite(JsonNode.Parse(message.AsSpan())!.AsObject());
+            return TakeAsync(buffer, cancellationToken);
         }
 
         return Task.CompletedTask;
+    }
+
+    private async Task TakeAsync(ArraySegment<byte> buffer, CancellationToken cancellationToken)
+    {
+        if (SendGate is not null && !_isWithinMessage)
+        {
+            _ = await SendGate.Reader.ReadAsync(cancellationToken);
+        }
+
+        var read = _reader.Read(buffer);
+        _isWithinMessage = read is null;
+        if (read is { } message)
+        {
+            _ = _fromMachine.Writer.TryWrite(JsonNode.Parse(message.AsSpan())!.AsObject());
+        }
     }
 
     public Task CloseOutputAsync(CancellationToken cancellationToken) => Task.CompletedTask;
