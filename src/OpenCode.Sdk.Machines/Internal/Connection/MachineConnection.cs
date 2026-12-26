@@ -199,7 +199,8 @@ internal sealed class MachineConnection : IAsyncDisposable
                 hasPlace = true;
             }
 
-            var answer = await RespondAsync(request, isRead).ConfigureAwait(false);
+            // The end of the connection interrupts what only reads. A change goes on until the application closes the machine.
+            var answer = await RespondAsync(request, isRead ? _ended.Token : _closed.Token).ConfigureAwait(false);
             if (answer.Count > LinkFrame.MaxMessageSize)
             {
                 answer = await MachineReply.FileErrorAsync(request.Request!.Value, "failed", "The answer is too large to send.").ConfigureAwait(false);
@@ -229,10 +230,8 @@ internal sealed class MachineConnection : IAsyncDisposable
         }
     }
 
-    /// <summary>The end of the connection interrupts what only reads. A change goes on until the application closes the machine.</summary>
-    private Task<ArraySegment<byte>> RespondAsync(MachineRequest request, bool isRead) => request.Type is "fs"
-        ? _files.RespondAsync(request, isRead ? _ended.Token : _closed.Token)
-        : OtherRequestPolicy.RefuseAsync(request);
+    private Task<ArraySegment<byte>> RespondAsync(MachineRequest request, CancellationToken cancellationToken) =>
+        request.Type is "fs" ? _files.RespondAsync(request, cancellationToken) : OtherRequestPolicy.RefuseAsync(request);
 
     private async Task SendAsync(ArraySegment<byte> message)
     {

@@ -77,15 +77,14 @@ public sealed class OpenCodeMachineTests
     {
         using var lost = await MachinePeer.CreateAsync(stallsAt: "welcome");
         using var again = await MachinePeer.CreateAsync();
-        var joining = lost.JoinAsync(new RecordingFiles(), isPaired: isPaired, next: again);
 
         if (isPaired)
         {
-            _ = await Assert.That(joining.WaitAsync(HangGuard)).Throws<OpenCodeTransportException>();
+            _ = await Assert.That(async () => _ = await lost.JoinAsync(new RecordingFiles(), isPaired: true, next: again)).Throws<OpenCodeTransportException>();
         }
         else
         {
-            await using var machine = await joining.WaitAsync(HangGuard);
+            await using var machine = await lost.JoinAsync(new RecordingFiles(), next: again);
             await Assert.That(machine.Name).IsEqualTo("gpu");
         }
 

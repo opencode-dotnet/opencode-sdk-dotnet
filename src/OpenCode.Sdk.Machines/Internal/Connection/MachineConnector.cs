@@ -18,7 +18,6 @@ internal sealed class MachineConnector
     private readonly Func<LinkHandshake> _createHandshake;
     private readonly Func<Uri, CancellationToken, Task<ITerminalWebSocket>> _open;
     private readonly bool _isJoin;
-    private bool _hasSentProof;
 
     /// <summary>Initializes the way to one server. Only a test gives a clock, a handshake with fixed keys or a socket.</summary>
     public MachineConnector(MachinePairing pairing, byte[]? secret, MachineOptions options, TimeProvider? time = null,
@@ -61,18 +60,18 @@ internal sealed class MachineConnector
     /// </summary>
     private async Task<OpenCodeMachine> JoinAsync(Uri address, CancellationToken cancellationToken)
     {
-        _hasSentProof = false;
+        var hasSentProof = false;
         try
         {
-            return await ConnectAsync(address, cancellationToken).ConfigureAwait(false);
+            return await ConnectAsync(address, () => hasSentProof = true, cancellationToken).ConfigureAwait(false);
         }
-        catch (OpenCodeTransportException) when (_isJoin && _hasSentProof)
+        catch (OpenCodeTransportException) when (_isJoin && hasSentProof)
         {
-            return await ConnectAsync(address, cancellationToken).ConfigureAwait(false);
+            return await ConnectAsync(address, static () => { }, cancellationToken).ConfigureAwait(false);
         }
     }
 
-    private async Task<OpenCodeMachine> ConnectAsync(Uri address, CancellationToken cancellationToken)
+    private async Task<OpenCodeMachine> ConnectAsync(Uri address, Action onProof, CancellationToken cancellationToken)
     {
         using var deadline = TimedCancellation.Create(AttemptTimeout, _time);
         using var attempt = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, deadline.Token);
@@ -80,7 +79,7 @@ internal sealed class MachineConnector
         try
         {
             socket = await _open(LinkUri(address), attempt.Token).ConfigureAwait(false);
-            var session = await ShakeHandsAsync(socket, attempt.Token).ConfigureAwait(false);
+            var session = await ShakeHandsAsync(socket, onProof, attempt.Token).ConfigureAwait(false);
             var machine = new OpenCodeMachine(socket, session, _options, _pairing, _time);
             socket = null;
             return machine;
@@ -114,14 +113,14 @@ internal sealed class MachineConnector
         }
     }
 
-    private async Task<LinkSession> ShakeHandsAsync(ITerminalWebSocket socket, CancellationToken cancellationToken)
+    private async Task<LinkSession> ShakeHandsAsync(ITerminalWebSocket socket, Action onProof, CancellationToken cancellationToken)
     {
         using var handshake = _createHandshake();
         try
         {
             await SendAsync(socket, handshake.Start(), cancellationToken).ConfigureAwait(false);
             var proof = handshake.Answer(await ReceiveAsync(socket, cancellationToken).ConfigureAwait(false));
-            _hasSentProof = true;
+            onProof();
             await SendAsync(socket, proof, cancellationToken).ConfigureAwait(false);
             return handshake.Complete(await ReceiveAsync(socket, cancellationToken).ConfigureAwait(false));
         }

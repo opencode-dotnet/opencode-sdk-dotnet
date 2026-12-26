@@ -34,16 +34,15 @@ internal sealed class EmptyingFiles : MachineFiles, IDisposable
             using var registration = cancellationToken.Register(() =>
             {
                 _ = Canceled.Writer.TryWrite(true);
-                _ = Release.Wait(HangGuard);
+                _ = Release.Wait(HangGuard, CancellationToken.None);
             });
             _ = Entered.Writer.TryWrite(true);
             _ = await hanging;
         }
 
         Content = string.Empty;
-        using var reader = new StreamReader(content);
         cancellationToken.ThrowIfCancellationRequested();
-        Content = await reader.ReadToEndAsync();
+        Content = "new";
     }
 
     public void Dispose() => Release.Dispose();

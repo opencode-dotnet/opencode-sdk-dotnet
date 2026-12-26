@@ -30,7 +30,7 @@ internal sealed class LargeFiles : MachineFiles
     /// <summary>Gets what the application does when a read is interrupted.</summary>
     public Action? Interrupted { get; init; }
 
-    public override ValueTask<MachineFileInfo?> GetInfoAsync(string path, CancellationToken cancellationToken) => 
+    public override ValueTask<MachineFileInfo?> GetInfoAsync(string path, CancellationToken cancellationToken) =>
         new(path is Folder ? new MachineFileInfo { IsDirectory = true } : new MachineFileInfo { Size = Size });
 
     public override async IAsyncEnumerable<MachineFileItem> ListAsync(string path, [EnumeratorCancellation] CancellationToken cancellationToken)
