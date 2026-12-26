@@ -297,7 +297,7 @@ public sealed class InheritedEnvironmentTests
         await Assert.That(seed.RootElement.EnumerateObject().Select(static entry => entry.Name).ToArray())
             .IsEquivalentTo(["plugins"], CollectionOrdering.Matching);
         var plugins = seed.RootElement.GetProperty("plugins").EnumerateArray().Select(static item => item.GetString()).ToArray();
-        string?[] expected = ["-opencode.provider.lmstudio", "-opencode.provider.ollama", "-opencode.provider.vllm"];
+        string?[] expected = ["-opencode.provider.claude-agent", "-opencode.provider.lmstudio", "-opencode.provider.ollama", "-opencode.provider.vllm"];
         await Assert.That(plugins).IsEquivalentTo(expected, CollectionOrdering.Matching);
     }
 

@@ -4,7 +4,7 @@ using System.Text.Json.Serialization.Metadata;
 
 namespace OpenCode.Sdk.Tests.Harness;
 
-/// <summary>Seeds owned servers without probing local model services, including when adding the RPC plugin.</summary>
+/// <summary>Seeds owned servers without probing local model services or starting the developer's Claude program, including when adding the RPC plugin.</summary>
 internal sealed class ServerConfigSeed
 {
     private static readonly JsonSerializerOptions NodeValueOptions = new()

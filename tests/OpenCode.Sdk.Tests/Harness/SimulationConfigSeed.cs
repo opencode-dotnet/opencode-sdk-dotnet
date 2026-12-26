@@ -84,6 +84,7 @@ internal sealed partial class SimulationConfigSeed
                 ProviderIdentifier = ProviderId,
                 ModelIdentifier = ModelId,
             },
+            Plugins = ["-opencode.provider.claude-agent"],
             Providers = new Dictionary<string, ProviderConfiguration>(StringComparer.Ordinal)
             {
                 [ProviderId] = new ProviderConfiguration
@@ -121,6 +122,8 @@ internal sealed partial class SimulationConfigSeed
         public required ExperimentalConfiguration Experimental { get; init; }
 
         public required ModelSelectionConfiguration Model { get; init; }
+
+        public required IReadOnlyList<string> Plugins { get; init; }
 
         public required IReadOnlyDictionary<string, ProviderConfiguration> Providers { get; init; }
 

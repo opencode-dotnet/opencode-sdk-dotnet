@@ -36,9 +36,10 @@ internal static class ProviderCredentialVariables
     /// Google auth library takes a service account key file and the gcloud configuration directory
     /// that holds the developer's application default credentials, and the Azure CLI, which the
     /// Azure provider runs with the server's whole environment, takes the directory that holds the
-    /// developer's <c>az login</c> session.
+    /// developer's <c>az login</c> session. The Claude program takes its login folder or a token.
     /// </summary>
-    private static readonly string[] LibraryReads = ["GOOGLE_APPLICATION_CREDENTIALS", "CLOUDSDK_CONFIG", "AZURE_CONFIG_DIR"];
+    private static readonly string[] LibraryReads = ["GOOGLE_APPLICATION_CREDENTIALS", "CLOUDSDK_CONFIG", "AZURE_CONFIG_DIR",
+        "CLAUDE_CONFIG_DIR", "CLAUDE_CODE_OAUTH_TOKEN", "ANTHROPIC_AUTH_TOKEN"];
 
     /// <summary>
     /// What the scanned sources read that is not provider configuration: the terminal and shell a

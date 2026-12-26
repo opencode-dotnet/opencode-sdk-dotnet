@@ -70,7 +70,7 @@ public sealed class PluginsClientLiveTests(PinnedOpenCodeServerFixture server)
     {
         await Assert.That(plugins.Select(static plugin => plugin.Id).ToArray()).Contains("opencode.agent");
         await Assert.That(IdsWhere(plugins, static plugin => plugin.Id is
-            "opencode.provider.lmstudio" or "opencode.provider.ollama" or "opencode.provider.vllm")).IsEmpty();
+            "opencode.provider.claude-agent" or "opencode.provider.lmstudio" or "opencode.provider.ollama" or "opencode.provider.vllm")).IsEmpty();
         await Assert.That(IdsWhere(
             plugins,
             static plugin => plugin.Source is not PluginSourceBuiltin &&
