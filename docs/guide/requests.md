@@ -561,6 +561,11 @@ How the server evaluates, as upstream implements it at the pin:
 - `Reject` also rejects other pending requests in the same session with the same `Source?.MessageId`.
   Two missing message IDs match. Requests from a different message remain pending.
 
+### Session environment
+
+`SetEnvironmentAsync` replaces all variables of the session. Variables that you leave out are gone. On
+Windows include `SystemRoot`, or PowerShell may not start.
+
 ### Worktree paths
 
 `WorktreeCreateRequest.Directory` is the **parent** directory and `Name` the child: the server
