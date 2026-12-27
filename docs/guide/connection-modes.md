@@ -1,6 +1,6 @@
 # 🔌 Connection modes
 
-Date: 2026-12-22
+Date: 2026-12-27
 
 There are three ways to get a client bound to a running opencode server: **let the SDK start one**,
 **point it at one you already have**, or **discover the background service the opencode CLI runs
@@ -247,6 +247,54 @@ await using var boundedServer = await OpenCodeServer.StartAsync(cancellationToke
 > generated `OPENCODE_PASSWORD` entry *after* yours, so a stray value in your dictionary cannot
 > take over the child's authentication.
 
+### Giving the server a configuration
+
+Your application can bring a configuration for its server, such as an agent of its own, without a file. Put it as
+JSON into `OPENCODE_CONFIG_CONTENT`; `ConfigInfo` is its type:
+
+```csharp
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using OpenCode.Sdk;
+using OpenCode.Sdk.Models;
+
+[JsonSerializable(typeof(ConfigInfo))]
+internal sealed partial class ServerJson : JsonSerializerContext;
+
+internal static class ReviewServer
+{
+    private static readonly ConfigInfo Configuration = new()
+    {
+        Agents = new Dictionary<string, ConfigAgent>(StringComparer.Ordinal)
+        {
+            ["reviewer"] = new()
+            {
+                Description = "Reviews code without the edit tool",
+                Permissions = [new PermissionRule { Action = "edit", Resource = "*", Effect = PermissionEffect.Deny }],
+            },
+        },
+    };
+
+    public static Task<OpenCodeServer> StartAsync(CancellationToken cancellationToken) =>
+        OpenCodeServer.StartAsync(new OpenCodeServerOptions
+        {
+            Environment = new Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                ["OPENCODE_CONFIG_CONTENT"] = JsonSerializer.Serialize(Configuration, ServerJson.Default.ConfigInfo),
+            },
+        }, cancellationToken);
+}
+```
+
+The context makes this work under native AOT too. On .NET 10 and earlier and on .NET Framework it needs
+[one step more](requests.md#-models-in-your-own-json).
+
+- The server adds this to the configuration it finds. Where both set the same thing, yours wins over the user's and
+  the project's files, but not over what an administrator set for the machine.
+- The server replaces `{env:NAME}` and `{file:path}` in the text with a variable or the content of a file.
+- **A mistake does not fail the start.** The server logs it and leaves out what it cannot read.
+  `client.Config.GetConfigAsync()` shows what it loaded.
+
 ### How the command is resolved
 
 `Command[0]` is resolved **before** anything is spawned, following the same rules a shell does.
@@ -333,7 +381,7 @@ if that file exists. Provider keys inherited through the environment still work.
 
 Even after redirecting all four roots, a private launch still inherits:
 
-- `OPENCODE_CONFIG` and `OPENCODE_CONFIG_CONTENT`, if set; `OPENCODE_CONFIG_DIR` also overrides
+- `OPENCODE_CONFIG` and [`OPENCODE_CONFIG_CONTENT`](#giving-the-server-a-configuration), if set; `OPENCODE_CONFIG_DIR` also overrides
   the redirected global config directory.
 - The system config directory, which XDG redirection does not move. On Windows the
   Bun-built CLI reads `<system drive>\ProgramData\opencode`; `%ProgramData%` does not move it.
