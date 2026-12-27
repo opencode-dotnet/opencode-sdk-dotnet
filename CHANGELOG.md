@@ -26,7 +26,8 @@ Nightly builds of `master` are on
   or any other model into its own `JsonSerializerContext`, also under native AOT. Until now 483 of the 1,044 models
   failed there: the source generator warned, a list of a union did not compile, and an `Optional<T>` member was written
   as `{"IsSet":true,...}` without an error. The [guide](docs/guide/requests.md#-models-in-your-own-json) shows it, and
-  says what to know before you store them.
+  says what to know before you store them. An application can also
+  [give its server a configuration](docs/guide/connection-modes.md#giving-the-server-a-configuration) this way.
 
 ### 🔧 Changes
 
