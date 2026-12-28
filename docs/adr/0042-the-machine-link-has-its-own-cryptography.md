@@ -11,7 +11,8 @@ carries a library of 5 MB and its security notices for a feature that is off by 
 the larger half: Project Wycheproof's vectors and the RFCs' examples, opencode's recorded connection byte for byte, random cases from another
 implementation, a reading by two independent readers, and the checks that no time depends on a secret
 ([the rule](../architecture/client-runtime.md#machine-link)). It is slower than a library: the start of one connection takes 4 ms instead of
-0.5 on .NET 10 and 11, and 8 instead of 0.7 on .NET Framework (one Windows machine, 2026-12-26). That happens once for each connection. Files do not become slower.
+0.5 on .NET 10 and 11, and 8 instead of 0.7 on .NET Framework (one Windows machine, 2026-12-26). That happens once for each connection. Files do not become slower: the modern targets keep .NET's AES-GCM, and on .NET Framework ours is
+faster than the library's.
 
 **What it is not.** It is internal, holds only what the link needs, and is not offered as a cryptography library.
 

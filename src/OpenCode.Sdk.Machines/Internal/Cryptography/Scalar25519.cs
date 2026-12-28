@@ -65,9 +65,10 @@ internal static class Scalar25519
     private static void Reduce(Span<byte> result, Span<long> limbs)
     {
         // Limb i counts 2^256 times limb i - 32, and 2^256 = 16 * 2^252 = -16 c modulo L. So the upper limbs go, from the
-        // top, by subtracting 16 c of each. c has 16 bytes. Four more places take the carry until it is at most 1, so no
-        // limb grows on the way, and 32-bit factors are enough (see Field25519.Multiply). Both are signed, because .NET
-        // multiplies a signed and an unsigned one in that helper too.
+        // top, by subtracting 16 c of each. c has 16 bytes. Four more places take the carry. The first step finds large limbs
+        // there and hands on up to 3,316, from the second one on it is at most 1. So every limb stays below 2^21, and 32-bit
+        // factors are enough (see Field25519.Multiply). Both are signed, because .NET multiplies a signed and an unsigned one
+        // in that helper too.
         for (var i = WideSize - 1; i >= Size; i--)
         {
             var factor = 16 * (int)limbs[i];

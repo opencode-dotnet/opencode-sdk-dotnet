@@ -45,8 +45,10 @@ internal sealed class Ghash(ReadOnlySpan<byte> key)
 
     public void Wipe()
     {
-        _keyHigh = 0;
-        _keyLow = 0;
+        Volatile.Write(ref _keyHigh, 0);
+        Volatile.Write(ref _keyLow, 0);
+        Volatile.Write(ref _high, 0);
+        Volatile.Write(ref _low, 0);
     }
 
     /// <summary>Adds a block and multiplies by the key, modulo x^128 + x^7 + x^2 + x + 1. GCM writes the bits of a number in reverse.</summary>

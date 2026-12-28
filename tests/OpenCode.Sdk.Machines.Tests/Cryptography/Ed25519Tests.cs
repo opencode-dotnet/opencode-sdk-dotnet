@@ -41,7 +41,8 @@ public sealed class Ed25519Tests
     {
         using var fixture = await CryptographyFixture.LoadAsync(name);
 
-        var wrong = fixture.RootElement.GetProperty("ed25519").EnumerateArray().Where(static item =>
+        var cases = fixture.RootElement.GetProperty("ed25519").EnumerateArray().ToArray();
+        var wrong = cases.Where(static item =>
         {
             var publicKey = Ed25519.ComputePublicKey(item.Bytes("seed"));
             var signature = Ed25519.Sign(item.Bytes("seed"), publicKey, item.Bytes("message"));
@@ -49,6 +50,7 @@ public sealed class Ed25519Tests
                 || !Ed25519.Verify(publicKey, item.Bytes("message"), signature);
         }).Select(static item => item.Text("seed"));
 
+        await Assert.That(cases).IsNotEmpty();
         await Assert.That(wrong).IsEmpty();
     }
 }

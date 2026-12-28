@@ -13,15 +13,19 @@ internal sealed class LinkCipher : IDisposable
     /// <summary>Upstream's interval: at most 64 GiB under one key.</summary>
     public const int DefaultRekeyInterval = 1 << 20;
 
+    /// <summary>The last counter, which Noise keeps for making the next key. No message may use it.</summary>
+    private const ulong RekeyCounter = ulong.MaxValue;
+
     private readonly int _rekeyInterval;
     private AesGcmKey _key;
     private ulong _counter;
     private volatile bool _ended;
 
-    /// <summary>Initializes the direction. The key is copied, and the caller wipes its own.</summary>
-    public LinkCipher(byte[] key, int rekeyInterval = DefaultRekeyInterval)
+    /// <summary>Initializes the direction. The key is copied, and the caller wipes its own. Only a test gives another interval or counter.</summary>
+    public LinkCipher(byte[] key, int rekeyInterval = DefaultRekeyInterval, ulong counter = 0)
     {
         _key = new AesGcmKey(key);
+        _counter = counter;
         _rekeyInterval = rekeyInterval;
     }
 
@@ -57,7 +61,7 @@ internal sealed class LinkCipher : IDisposable
 
     private void ThrowIfEnded()
     {
-        if (_ended)
+        if (_ended || _counter is RekeyCounter)
         {
             throw new OpenCodeTransportException("The opencode machine link has ended.");
         }
@@ -76,7 +80,7 @@ internal sealed class LinkCipher : IDisposable
     private void Rekey()
     {
         var output = new byte[AesGcmKey.KeySize + AesGcmKey.TagSize];
-        _key.Encrypt(ulong.MaxValue, [], new ArraySegment<byte>(new byte[AesGcmKey.KeySize]), new ArraySegment<byte>(output));
+        _key.Encrypt(RekeyCounter, [], new ArraySegment<byte>(new byte[AesGcmKey.KeySize]), new ArraySegment<byte>(output));
         _key.Dispose();
         var key = output.AsSpan(0, AesGcmKey.KeySize).ToArray();
         _key = new AesGcmKey(key);

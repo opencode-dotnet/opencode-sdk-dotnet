@@ -64,7 +64,8 @@ const aesGcm = cases.map((index) => {
   const key = random(32)
   const nonce = random(12)
   const associatedData = random(index % 40)
-  const plaintext = random((index * 7) % 150)
+  // Every hundredth text needs more than one round of the 4,096 bytes of key stream that our code makes at once.
+  const plaintext = random(index % 100 === 99 ? 9_000 + (index % 16) : (index * 7) % 150)
   const cipher = createCipheriv("aes-256-gcm", key, nonce)
   cipher.setAAD(associatedData)
   const sealed = Buffer.concat([cipher.update(plaintext), cipher.final(), cipher.getAuthTag()])

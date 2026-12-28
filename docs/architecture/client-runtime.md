@@ -619,17 +619,20 @@ connecting side of upstream's `core/src/machine/link.ts` and answers the message
 - **Cryptography.** X25519 and Ed25519 are our own on every target, and AES-GCM on those without `AesGcm` (ADR-0042). A
   peer key that gives the secret zero is refused, as upstream refuses it (`x25519.ts`). The check of a signature is stricter than
   upstream's: canonical encodings only, and no key of small order.
-- **The rule for `Internal/Cryptography/`.** A secret decides no branch, no index and no address, so there is no lookup
-  table. Choices are made with masks. Factors have 32 bits, both signed or both unsigned, and constants are multiplied by shifts, because a 32-bit process
-  multiplies two 64-bit numbers in a runtime helper whose time depends on them. Temporary secrets are wiped with
-  `Secret.Wipe`. The checks of public data (`Ed25519.Verify`, decoding a point) may branch.
-- **What a change there needs besides the tests,** and so does a new major version of .NET. Neither runs in CI, because
+- **The rule for `Internal/Cryptography/`.** A secret decides no branch, no index and no address, so there is no lookup table.
+  Choices are made with masks. Factors have 32 bits, both signed or both unsigned, and constants are multiplied by shifts,
+  because a 32-bit process multiplies two 64-bit numbers in a runtime helper whose time depends on them. The checks of public
+  data (`Ed25519.Verify`, decoding a point) may branch. When an operation ends, and when it refuses a text, its temporary secrets are
+  wiped with `Secret.Wipe`; an exception that no caller can cause does not wipe, and managed code cannot reach a copy in a register.
+- **The last message number,** 2^64 - 1, belongs to the change of the key. `LinkCipher` refuses it for a message, as upstream's
+  `noise.ts` does.
+- **What a change there needs besides the tests,** and so does a new major version of .NET. None of it runs in CI, because
   shared machines are too noisy and each compiler version writes other code. (1) List every conditional jump of these methods in
-  the machine code, from `DOTNET_JitDisasm` on each modern target and from a disassembler for a native build: each must be a loop
-  counter, a bounds check or a check of the runtime. In a 32-bit process, look also for calls of the 64-bit multiplication helper. (2) Time X25519,
-  signing, and AES-GCM with one fixed secret and with random ones, in mixed order and through the same buffer, at least
-  20,000 times: Welch's t between the two groups stays below 4.5, and a control with a deliberate branch goes far above it. (3) Compare 100,000 fresh random
-  cases (`tools/oracles/link-cryptography.ts`).
+  the machine code: from `DOTNET_JitDisasm` on each modern target, where the files for the old targets are compiled for it without their
+  `#if`, and from a disassembler for a native build. Each must be a loop counter, a bounds check or a check of the runtime. In a
+  32-bit process, look also for calls of the 64-bit multiplication helper. (2) Time X25519, signing, and AES-GCM with one fixed secret and with random
+  ones, in mixed order and through the same buffer, at least 20,000 times: Welch's t between the two groups stays below 4.5, and a
+  control with a deliberate branch goes far above it. (3) Compare 100,000 fresh random cases (`tools/oracles/link-cryptography.ts`).
 - **Addresses.** Those of the join string, in their order, as WebSocket only. An address can be the server's, or the link
   itself, as upstream's CLI writes it. Upstream's Iroh is not offered (maintainer's decision, 2026-12-23).
 - **Sending and receiving.** One loop receives. Each call answers for itself, one whole message at a time. The first frame

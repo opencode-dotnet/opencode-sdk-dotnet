@@ -1,5 +1,6 @@
 #if !NET
 using System.Buffers.Binary;
+using System.Diagnostics;
 using System.Security.Cryptography;
 
 namespace OpenCode.Sdk.Machines.Internal.Cryptography;
@@ -52,7 +53,11 @@ internal sealed class AesGcmDownlevel : IDisposable
         var ciphertext = sealedBytes[..^TagSize];
         Span<byte> tag = stackalloc byte[TagSize];
         ComputeTag(nonce, associatedData, ciphertext, tag);
-        if (!CryptographicOperations.FixedTimeEquals(tag, sealedBytes[^TagSize..]))
+        var isGenuine = CryptographicOperations.FixedTimeEquals(tag, sealedBytes[^TagSize..]);
+
+        // For a forged text this is the tag that would have been right.
+        Secret.Wipe(tag);
+        if (!isGenuine)
         {
             throw new CryptographicException("The ciphertext could not be authenticated.");
         }
@@ -107,6 +112,8 @@ internal sealed class AesGcmDownlevel : IDisposable
 
     private static void WriteCounter(ReadOnlySpan<byte> nonce, uint counter, Span<byte> block)
     {
+        Debug.Assert(nonce.Length is NonceSize, "Another length would leave a part of the last nonce, or lose a part of this one.");
+
         nonce.CopyTo(block);
         BinaryPrimitives.WriteUInt32BigEndian(block[NonceSize..], counter);
     }

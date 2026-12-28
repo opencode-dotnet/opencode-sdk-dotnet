@@ -24,4 +24,18 @@ public sealed class LinkCipherTests
         await Assert.That(string.Join(' ', messages)).IsEqualTo(
             "85D8B17E30E7A861AFFF826A66F9E619EC 8B128DCFD2F24F5878F32AFF5EB2785D9D 76E3DF98AC840A26F7523D7D2BFD65FB6A");
     }
+
+    /// <summary>A message under the last counter would share its blocks with the making of the next key.</summary>
+    [Test]
+    public async Task Messages_Should_Not_Use_The_Counter_Of_The_Next_Key()
+    {
+        using var sending = new LinkCipher(new byte[AesGcmKey.KeySize], counter: ulong.MaxValue - 1);
+        using var receiving = new LinkCipher(new byte[AesGcmKey.KeySize], counter: ulong.MaxValue - 1);
+        var frame = new byte[AesGcmKey.TagSize];
+        _ = sending.Encrypt([], new ArraySegment<byte>([]), frame);
+        _ = receiving.Decrypt([], new ArraySegment<byte>(frame), []);
+
+        _ = await Assert.That(() => sending.Encrypt([], new ArraySegment<byte>([]), frame)).Throws<OpenCodeTransportException>();
+        _ = await Assert.That(() => receiving.Decrypt([], new ArraySegment<byte>(frame), [])).Throws<OpenCodeTransportException>();
+    }
 }

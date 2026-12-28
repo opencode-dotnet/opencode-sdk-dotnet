@@ -16,7 +16,7 @@ public sealed class X25519Tests
         var cases = fixture.RootElement.GetProperty("testGroups").EnumerateArray()
             .SelectMany(static group => group.GetProperty("tests").EnumerateArray()).ToArray();
 
-        var wrong = cases.Where(static item => !Agree(item, "private", "public").SequenceEqual(item.Bytes("shared")))
+        var wrong = cases.Where(static item => !IsRight(Agree(item, "private", "public"), item.Bytes("shared")))
             .Select(static item => $"{item.GetProperty("tcId")} {item.Text("comment")}");
 
         await Assert.That(cases.Length).IsEqualTo(518);
@@ -28,10 +28,11 @@ public sealed class X25519Tests
     {
         using var fixture = await CryptographyFixture.LoadAsync("Cryptography.random-cases.json");
 
-        var wrong = fixture.RootElement.GetProperty("x25519").EnumerateArray()
-            .Where(static item => !Agree(item, "privateKey", "publicKey").SequenceEqual(item.Bytes("secret")))
+        var cases = fixture.RootElement.GetProperty("x25519").EnumerateArray().ToArray();
+        var wrong = cases.Where(static item => !IsRight(Agree(item, "privateKey", "publicKey"), item.Bytes("secret")))
             .Select(static item => item.Text("privateKey"));
 
+        await Assert.That(cases).IsNotEmpty();
         await Assert.That(wrong).IsEmpty();
     }
 
@@ -53,7 +54,11 @@ public sealed class X25519Tests
         await Assert.That(Convert.ToHexString(key)).IsEqualTo("684CF59BA83309552800EF566F2F4D3C1C3887C49360E3875F2EB94D99532C51");
     }
 
-    private static byte[] Agree(JsonElement item, string privateKey, string publicKey)
+    private static bool IsRight(byte[]? secret, byte[] expected) =>
+        expected.All(static value => value is 0) ? secret is null : secret?.SequenceEqual(expected) is true;
+
+    /// <summary>Gives null when the link refuses the key.</summary>
+    private static byte[]? Agree(JsonElement item, string privateKey, string publicKey)
     {
         using var pair = new LinkKeyPair(item.Bytes(privateKey));
         try
@@ -62,7 +67,7 @@ public sealed class X25519Tests
         }
         catch (CryptographicException)
         {
-            return new byte[X25519.KeySize];
+            return null;
         }
     }
 }
