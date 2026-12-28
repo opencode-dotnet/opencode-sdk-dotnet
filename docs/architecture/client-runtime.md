@@ -628,10 +628,12 @@ connecting side of upstream's `core/src/machine/link.ts` and answers the message
   `noise.ts` does.
 - **What a change there needs besides the tests,** and so does a new major version of .NET. None of it runs in CI, because
   shared machines are too noisy and each compiler version writes other code. (1) List every conditional jump of these methods in
-  the machine code: from `DOTNET_JitDisasm` on each modern target, where the files for the old targets are compiled for it without their
-  `#if`, and from a disassembler for a native build. Each must be a loop counter, a bounds check or a check of the runtime. In a
-  32-bit process, look also for calls of the 64-bit multiplication helper. (2) Time X25519, signing, and AES-GCM with one fixed secret and with random
-  ones, in mixed order and through the same buffer, at least 20,000 times: Welch's t between the two groups stays below 4.5, and a
+  the machine code: from `DOTNET_JitDisasm` on each modern target, where the files for the old targets are compiled for it without
+  their `#if`; from a disassembler for a native build; and on .NET Framework, which prints no listing, by decoding each method
+  from memory after `RuntimeHelpers.PrepareMethod`, in a 64-bit and a 32-bit process. Each must be a loop counter, a bounds check
+  or a check of the runtime. In a 32-bit process, look also for calls of the 64-bit multiplication helper. (2) Time X25519,
+  signing, and AES-GCM with one fixed secret and with random ones, in mixed order and through the same buffer, at least 20,000
+  times: Welch's t between the two groups stays below 4.5, and a
   control with a deliberate branch goes far above it. (3) Compare 100,000 fresh random cases (`tools/oracles/link-cryptography.ts`).
 - **Addresses.** Those of the join string, in their order, as WebSocket only. An address can be the server's, or the link
   itself, as upstream's CLI writes it. Upstream's Iroh is not offered (maintainer's decision, 2026-12-23).
