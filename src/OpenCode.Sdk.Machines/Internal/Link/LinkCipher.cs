@@ -1,5 +1,5 @@
 using System.Diagnostics;
-using System.Security.Cryptography;
+using OpenCode.Sdk.Machines.Internal.Cryptography;
 
 namespace OpenCode.Sdk.Machines.Internal.Link;
 
@@ -84,7 +84,7 @@ internal sealed class LinkCipher : IDisposable
         _key.Dispose();
         var key = output.AsSpan(0, AesGcmKey.KeySize).ToArray();
         _key = new AesGcmKey(key);
-        CryptographicOperations.ZeroMemory(key);
-        CryptographicOperations.ZeroMemory(output);
+        Secret.Wipe(key);
+        Secret.Wipe(output);
     }
 }

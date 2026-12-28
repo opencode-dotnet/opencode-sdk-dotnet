@@ -1,6 +1,5 @@
 using System.Buffers.Text;
 using System.Diagnostics.CodeAnalysis;
-using System.Security.Cryptography;
 using System.Text.Json;
 
 namespace OpenCode.Sdk.Machines.Internal.Link;
@@ -59,7 +58,7 @@ internal sealed class JoinInvitation
         }
         finally
         {
-            CryptographicOperations.ZeroMemory(json);
+            Cryptography.Secret.Wipe(json);
         }
 
         return invitation is not null;

@@ -31,5 +31,5 @@ internal sealed class LinkKeyPair : IDisposable
             : throw new CryptographicException("The peer's key gives no shared secret.");
     }
 
-    public void Dispose() => CryptographicOperations.ZeroMemory(_privateKey);
+    public void Dispose() => Secret.Wipe(_privateKey);
 }

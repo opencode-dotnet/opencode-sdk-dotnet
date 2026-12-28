@@ -1,4 +1,5 @@
 using System.Security.Cryptography;
+using OpenCode.Sdk.Machines.Internal.Cryptography;
 
 namespace OpenCode.Sdk.Machines.Internal.Link;
 
@@ -24,8 +25,8 @@ internal static class LinkHash
         var first = Authenticate(temporary, [1]);
         byte[] block = [.. first, 2];
         var second = Authenticate(temporary, block);
-        CryptographicOperations.ZeroMemory(temporary);
-        CryptographicOperations.ZeroMemory(block);
+        Secret.Wipe(temporary);
+        Secret.Wipe(block);
         return new LinkKeys(first, second);
     }
 
