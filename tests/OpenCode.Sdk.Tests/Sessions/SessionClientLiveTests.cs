@@ -268,7 +268,7 @@ public sealed class SessionClientLiveTests(SimulatedDriveServerFixture server)
             await Assert.That(discovery).Count().IsEqualTo(1);
             var resolved = await client.Shells.GetShellClient(discovery[0].ShellId).GetAsync(cancellationToken: cancellationToken);
             // core/src/shell.ts:267,286 exposes the resolved executable, not merely an available shell.
-            // shell/select.ts:179-188 reuses that default; setting session variables does not select a shell.
+            // shell/select.ts:204-215 reuses that default; setting session variables does not select a shell.
             var shellName = new RealFileSystem().Path.GetFileNameWithoutExtension(resolved.Shell.Shell).ToLowerInvariant();
             var command = shellName switch
             {

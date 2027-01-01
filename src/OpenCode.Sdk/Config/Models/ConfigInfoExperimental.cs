@@ -87,6 +87,13 @@ public sealed record ConfigInfoExperimental
     public bool? ModelSpeeds { get; init; }
 
     /// <summary>
+    /// Send mid-conversation tool additions, removals and replacements in place on models that support them, keeping the prompt cache intact. Defaults to on in local and dev builds and off in releases.
+    /// </summary>
+    [JsonPropertyName("tool_updates")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? ToolUpdates { get; init; }
+
+    /// <summary>
     /// Enable the full Code Mode work in progress. Defaults to on in local and dev builds and off in releases.
     /// </summary>
     [JsonPropertyName("full_codemode")]
@@ -94,25 +101,11 @@ public sealed record ConfigInfoExperimental
     public bool? FullCodemode { get; init; }
 
     /// <summary>
-    /// Let subagent work join before it reports: mark a shell persistent to keep it running after its session reports. Defaults to on in local and dev builds and off in releases.
-    /// </summary>
-    [JsonPropertyName("subagent_join")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public bool? SubagentJoin { get; init; }
-
-    /// <summary>
     /// Keep Code Mode top-level declarations alive across execute calls within a session, persisted to SQLite with lazy unloading of cold bindings. Requires full_codemode. Defaults to on in local and dev builds and off in releases.
     /// </summary>
     [JsonPropertyName("codemode_repl")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? CodemodeRepl { get; init; }
-
-    /// <summary>
-    /// Give the shell tool in Code Mode a `timeout` (default 10 minutes, max 2 hours) that stops the command and returns its output so far with `timedOut: true`, instead of letting it run until it exits. Defaults to on in local and dev builds and off in releases.
-    /// </summary>
-    [JsonPropertyName("codemode_shell_timeout")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public bool? CodemodeShellTimeout { get; init; }
 
     /// <summary>
     /// Let Code Mode scripts start subagents with agent() and make single model calls with llm(), each optionally returning a value checked against a schema, so one script can fan work out, verify it and combine the results. Defaults to on in local and dev builds and off in releases.
@@ -143,32 +136,11 @@ public sealed record ConfigInfoExperimental
     public bool? ProjectOverlay { get; init; }
 
     /// <summary>
-    /// Let Code Mode scripts call the OpenCode HTTP API with fetch(&quot;opencode:///api/...&quot;), in-process and already signed in, with calls checked as the equivalent opencode api shell command. On by default in local and dev builds and unavailable in releases.
-    /// </summary>
-    [JsonPropertyName("opencode_api")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public bool? OpencodeApi { get; init; }
-
-    /// <summary>
-    /// List a session&apos;s subagents, with their session IDs, and its running background jobs in its compaction checkpoints, so the agent can still continue or account for them after compacting. Defaults to on in local and dev builds and off in releases.
-    /// </summary>
-    [JsonPropertyName("compaction_jobs")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public bool? CompactionJobs { get; init; }
-
-    /// <summary>
     /// Build an SQLite full-text index of session titles and message text in the background, and enable the opencode.session.search and opencode.session.read tools. The index covers every session in the database and starts while any loaded location enables it; SQLite keeps it current from then on, also after this is turned off. Defaults to on in local and dev builds and off in releases.
     /// </summary>
     [JsonPropertyName("sqlite_fts")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? SqliteFts { get; init; }
-
-    /// <summary>
-    /// Connect named LiteLLM gateways separately, each with its own browser sign-in and model catalog. Defaults to on in local and dev builds and off in releases.
-    /// </summary>
-    [JsonPropertyName("litellm_gateways")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public bool? LitellmGateways { get; init; }
 
     /// <summary>
     /// Offer Portkey in /connect and load the models a Portkey API key can use from its Model Catalog, with limits, capabilities and prices from models.dev. Defaults to on in local and dev builds and off in releases.
@@ -206,18 +178,18 @@ public sealed record ConfigInfoExperimental
     public bool? McpApps { get; init; }
 
     /// <summary>
-    /// Start desktop sessions without choosing a project, each in its own persistent working directory. Defaults to on in local and dev builds and off in releases.
-    /// </summary>
-    [JsonPropertyName("no_project")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public bool? NoProject { get; init; }
-
-    /// <summary>
     /// In the desktop and web app sidebar, select several sessions or tabs with shift-click and cmd/ctrl-click and act on them together: archive, delete, pin, mute, mark read, regenerate titles and close tabs. Defaults to on in local and dev builds and off in releases.
     /// </summary>
     [JsonPropertyName("sidebar_multi_select")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? SidebarMultiSelect { get; init; }
+
+    /// <summary>
+    /// Turn /btw into side threads: each question forks the session&apos;s current context into a thread you can follow up in, that can read, search and browse, blocks edit tools (shell follows the session&apos;s rules), can hand work to the main session, and stays listed under its session. Defaults to on in local and dev builds and off in releases.
+    /// </summary>
+    [JsonPropertyName("side_threads")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? SideThreads { get; init; }
 
     /// <summary>
     /// Gets the video generate value.

@@ -215,7 +215,7 @@ public sealed class ProviderCredentialVariablesTests
     /// <summary>
     /// The scan sees a literal index and a member read; an index computed at run time names
     /// nothing it can see. Bedrock walks the AWS chain and the gateways use literal URL variables
-    /// (LiteLLM walks a list). The other gateway and discovery reads walk the provider's configured
+    /// (LiteLLM walks a list). The reads in gateway.ts and discovery.ts walk the provider's configured
     /// env list, which the isolated test documents do not supply. Check each file, index and count.
     /// </summary>
     [Test]
@@ -242,13 +242,11 @@ public sealed class ProviderCredentialVariablesTests
         [
             "amazon-bedrock.ts: process.env[name]",
             .. Enumerable.Repeat("bifrost.ts: process.env[baseURLEnv]", 3),
-            "bifrost.ts: process.env[name]",
             "discovery.ts: process.env[name]",
+            "gateway.ts: process.env[name]",
             .. Enumerable.Repeat("kong.ts: process.env[baseURLEnv]", 3),
-            "kong.ts: process.env[name]",
-            .. Enumerable.Repeat("litellm.ts: process.env[name]", 2),
+            "litellm.ts: process.env[name]",
             .. Enumerable.Repeat("portkey.ts: process.env[baseURLEnv]", 2),
-            "portkey.ts: process.env[name]",
         ];
         computed.Sort(StringComparer.Ordinal);
         await Assert.That(computed).IsEquivalentTo(expected, CollectionOrdering.Matching).Because(string.Join(", ", computed));

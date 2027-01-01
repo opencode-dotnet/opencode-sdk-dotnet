@@ -9,7 +9,7 @@ namespace OpenCode.Sdk.Models;
 public sealed record SessionForkRequest
 {
     /// <summary>
-    /// The first message that the fork leaves out. Unset copies the whole session.
+    /// The first message that the fork leaves out. Unset copies the whole session, or up to a revert that is staged.
     /// </summary>
     [JsonPropertyName("before")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]

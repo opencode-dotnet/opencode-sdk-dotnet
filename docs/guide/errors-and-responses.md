@@ -433,7 +433,7 @@ extensions .COM, .EXE, .BAT, .CMD. Pass the executable's full path in
 OpenCodeServerOptions.Command, or install the CLI package @opencode/cli.
 ```
 
-Those two suggestions are the two real fixes: install the pinned CLI (`npm install -g @opencode/cli@2.6.7`), or
+Those two suggestions are the two real fixes: install the pinned CLI (`npm install -g @opencode/cli@2.7.0`), or
 stop depending on the search and name the file — `Command = ["/opt/opencode/bin/opencode", "serve"]`.
 The [resolution rules](connection-modes.md#how-the-command-is-resolved) say exactly what was tried.
 

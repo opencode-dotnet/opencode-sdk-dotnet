@@ -1875,6 +1875,270 @@
         }
       }
     },
+    "/api/experimental/session/{sessionID}/side": {
+      "post": {
+        "tags": ["session"],
+        "operationId": "experimental.session.side.create",
+        "parameters": [
+          {
+            "name": "sessionID",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/Session.ID"
+            },
+            "required": true
+          }
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Session.Info"
+                    }
+                  },
+                  "required": ["data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "InvalidRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidRequestErrorEncoded"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedErrorEncoded"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "SessionNotFoundError | LocationNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/SessionNotFoundErrorEncoded"
+                    },
+                    {
+                      "$ref": "#/components/schemas/LocationNotFoundErrorEncoded"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "description": "Fork the session's current context into a /btw side thread, titled and prompted with the question. The thread blocks edit tools (shell follows the session's rules), can hand work to the session, and is listed only with its session's side threads. Returns once the question is queued. Experimental: may change without compatibility guarantees.",
+        "summary": "Ask a side question",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "question": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": ["question"],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": true
+        }
+      },
+      "get": {
+        "tags": ["session"],
+        "operationId": "experimental.session.side.list",
+        "parameters": [
+          {
+            "name": "sessionID",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/Session.ID"
+            },
+            "required": true
+          }
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Session.Info"
+                      }
+                    }
+                  },
+                  "required": ["data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "InvalidRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidRequestErrorEncoded"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedErrorEncoded"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "SessionNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionNotFoundErrorEncoded"
+                }
+              }
+            }
+          }
+        },
+        "description": "List the session's /btw side threads, newest first. Experimental: may change without compatibility guarantees.",
+        "summary": "List side threads"
+      }
+    },
+    "/api/experimental/session/{sessionID}/side/metadata": {
+      "get": {
+        "tags": ["session"],
+        "operationId": "experimental.session.side.metadata",
+        "parameters": [
+          {
+            "name": "sessionID",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/Session.ID"
+            },
+            "required": true
+          }
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "mainSessionID": {
+                              "$ref": "#/components/schemas/Session.ID"
+                            },
+                            "agent": {
+                              "anyOf": [
+                                {
+                                  "$ref": "#/components/schemas/Agent.ID"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "model": {
+                              "anyOf": [
+                                {
+                                  "$ref": "#/components/schemas/Model.Ref"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": ["mainSessionID"],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": ["data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "InvalidRequestError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidRequestErrorEncoded"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedErrorEncoded"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "SessionNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionNotFoundErrorEncoded"
+                }
+              }
+            }
+          }
+        },
+        "description": "Return the main session and current selection of a /btw thread, or null for an ordinary session or fork. Experimental: may change without compatibility guarantees.",
+        "summary": "Get side thread metadata"
+      }
+    },
     "/api/session/{sessionID}/agent": {
       "post": {
         "tags": ["session"],
@@ -17278,78 +17542,6 @@
         "summary": "Reset revisions"
       }
     },
-    "/api/experimental/location/scratch": {
-      "post": {
-        "tags": ["experimental"],
-        "operationId": "experimental.location.scratch",
-        "parameters": [],
-        "security": [],
-        "responses": {
-          "200": {
-            "description": "Location.PublicRef",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Location.PublicRef"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "InvalidRequestError",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/InvalidRequestErrorEncoded"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "UnauthorizedError",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UnauthorizedErrorEncoded"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "ForbiddenError",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ForbiddenErrorEncoded"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "LocationNotFoundError",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/LocationNotFoundErrorEncoded"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "ServiceUnavailableError",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ServiceUnavailableErrorEncoded"
-                }
-              }
-            }
-          }
-        },
-        "description": "Experimental: may change without compatibility guarantees. Create a persistent working directory for a session without a project.",
-        "summary": "Create a scratch location"
-      }
-    },
     "/api/shell": {
       "get": {
         "tags": ["shell"],
@@ -20420,7 +20612,7 @@
             "$ref": "#/components/schemas/Automation.Trigger.Event"
           }
         ],
-        "description": "When it runs: { type: \"at\", at: \"in 20 minutes\" | \"2026-10-27T09:00\" }, { type: \"every\", every: \"1 hour\" } or { type: \"cron\", cron: \"0 9 * * 1-5\" }, each with an optional tz. Or { type: \"event\", server, event, args? } for a connected MCP server advertising push delivery."
+        "description": "When it runs: { type: \"at\", at: \"in 20 minutes\" | \"2026-10-27T09:00\" }, { type: \"every\", every: \"1 hour\" } or { type: \"cron\", cron: \"0 9 * * 1-5\" }, each with an optional tz. Or { type: \"event\", server, event, args? } for an event from a connected MCP server."
       },
       "Automation.Trigger.At": {
         "type": "object",
@@ -21762,21 +21954,17 @@
                 "type": "boolean",
                 "description": "Offer a model's faster and slower service tiers (fast, flex…) as speeds of that model: one entry in the model picker with a speed selector, instead of a separate entry per tier such as gpt-5.5-fast."
               },
+              "tool_updates": {
+                "type": "boolean",
+                "description": "Send mid-conversation tool additions, removals and replacements in place on models that support them, keeping the prompt cache intact. Defaults to on in local and dev builds and off in releases."
+              },
               "full_codemode": {
                 "type": "boolean",
                 "description": "Enable the full Code Mode work in progress. Defaults to on in local and dev builds and off in releases."
               },
-              "subagent_join": {
-                "type": "boolean",
-                "description": "Let subagent work join before it reports: mark a shell persistent to keep it running after its session reports. Defaults to on in local and dev builds and off in releases."
-              },
               "codemode_repl": {
                 "type": "boolean",
                 "description": "Keep Code Mode top-level declarations alive across execute calls within a session, persisted to SQLite with lazy unloading of cold bindings. Requires full_codemode. Defaults to on in local and dev builds and off in releases."
-              },
-              "codemode_shell_timeout": {
-                "type": "boolean",
-                "description": "Give the shell tool in Code Mode a `timeout` (default 10 minutes, max 2 hours) that stops the command and returns its output so far with `timedOut: true`, instead of letting it run until it exits. Defaults to on in local and dev builds and off in releases."
               },
               "codemode_agents": {
                 "type": "boolean",
@@ -21794,21 +21982,9 @@
                 "type": "boolean",
                 "description": "Load a personal config dir for each project from ~/.config/opencode/project/<project-id>/, read like an extra .opencode dir that ranks above the repo's own. Defaults to on in local and dev builds and off in releases."
               },
-              "opencode_api": {
-                "type": "boolean",
-                "description": "Let Code Mode scripts call the OpenCode HTTP API with fetch(\"opencode:///api/...\"), in-process and already signed in, with calls checked as the equivalent opencode api shell command. On by default in local and dev builds and unavailable in releases."
-              },
-              "compaction_jobs": {
-                "type": "boolean",
-                "description": "List a session's subagents, with their session IDs, and its running background jobs in its compaction checkpoints, so the agent can still continue or account for them after compacting. Defaults to on in local and dev builds and off in releases."
-              },
               "sqlite_fts": {
                 "type": "boolean",
                 "description": "Build an SQLite full-text index of session titles and message text in the background, and enable the opencode.session.search and opencode.session.read tools. The index covers every session in the database and starts while any loaded location enables it; SQLite keeps it current from then on, also after this is turned off. Defaults to on in local and dev builds and off in releases."
-              },
-              "litellm_gateways": {
-                "type": "boolean",
-                "description": "Connect named LiteLLM gateways separately, each with its own browser sign-in and model catalog. Defaults to on in local and dev builds and off in releases."
               },
               "portkey": {
                 "type": "boolean",
@@ -21830,13 +22006,13 @@
                 "type": "boolean",
                 "description": "Show MCP Apps (the io.modelcontextprotocol/ui extension) in the desktop app: the interactive view an MCP server attaches to a tool draws in a sandboxed frame under the call, and can call that server's tools with the session's permissions. Tools the server shows only to its app are hidden from the model. Defaults to on in local and dev builds and off in releases."
               },
-              "no_project": {
-                "type": "boolean",
-                "description": "Start desktop sessions without choosing a project, each in its own persistent working directory. Defaults to on in local and dev builds and off in releases."
-              },
               "sidebar_multi_select": {
                 "type": "boolean",
                 "description": "In the desktop and web app sidebar, select several sessions or tabs with shift-click and cmd/ctrl-click and act on them together: archive, delete, pin, mute, mark read, regenerate titles and close tabs. Defaults to on in local and dev builds and off in releases."
+              },
+              "side_threads": {
+                "type": "boolean",
+                "description": "Turn /btw into side threads: each question forks the session's current context into a thread you can follow up in, that can read, search and browse, blocks edit tools (shell follows the session's rules), can hand work to the main session, and stays listed under its session. Defaults to on in local and dev builds and off in releases."
               },
               "video_generate": {
                 "anyOf": [
@@ -22573,7 +22749,7 @@
                 "type": "string"
               }
             ],
-            "description": "Idle time between keep-alive requests (default: \"auto\"). \"auto\" uses 90% of the model's cache.ttl, or 4 minutes when it has none."
+            "description": "Idle time between keep-alive requests (default: \"auto\"). \"auto\" warms models with explicit prompt caching at 90% of cache.ttl (or 4 minutes when unset) and skips other models."
           },
           "duration": {
             "type": "string"
@@ -26813,6 +26989,12 @@
           "supportsSystemUpdates": {
             "type": "boolean"
           },
+          "supportsToolUpdates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Model.ToolUpdate"
+            }
+          },
           "mediaInput": {
             "$ref": "#/components/schemas/Model.MediaInput"
           }
@@ -27098,6 +27280,10 @@
         },
         "required": ["base", "id", "faster"],
         "additionalProperties": false
+      },
+      "Model.ToolUpdate": {
+        "type": "string",
+        "enum": ["add", "remove", "replace"]
       },
       "Model.Type": {
         "anyOf": [
@@ -33059,15 +33245,8 @@
             "type": "string"
           },
           "expiresAt": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "string",
-                "enum": ["Infinity", "-Infinity", "NaN"]
-              }
-            ]
+            "type": "number",
+            "description": "When the token expires, in Unix seconds."
           }
         },
         "required": ["type", "url", "token", "expiresAt"],

@@ -29,10 +29,9 @@ public sealed record VoiceWebSocketTransport : IVoiceTransport
     public required string Token { get; init; }
 
     /// <summary>
-    /// Gets the expires at value.
+    /// When the token expires, in Unix seconds.
     /// </summary>
     [JsonPropertyName("expiresAt")]
-    [JsonNumberHandling(JsonNumberHandling.AllowNamedFloatingPointLiterals)]
     public required double ExpiresAt { get; init; }
 
     /// <summary>

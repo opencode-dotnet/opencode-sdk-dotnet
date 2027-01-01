@@ -521,7 +521,7 @@ namespace OpenCode.Sdk
         public virtual System.Threading.Tasks.Task<OpenCode.Sdk.ExperimentalAutomationCreateResponse> CreateAutomationAsync(OpenCode.Sdk.Models.ExperimentalAutomationCreateRequest request, OpenCode.Sdk.OpenCodeRequestOptions? requestOptions = null, System.Threading.CancellationToken cancellationToken = default) { }
         public virtual System.Threading.Tasks.Task<OpenCode.Sdk.ExperimentalBlobCreateResponse> CreateBlobAsync(System.IO.Stream content, OpenCode.Sdk.ExperimentalBlobCreateRequest? request = null, OpenCode.Sdk.OpenCodeRequestOptions? requestOptions = null, System.Threading.CancellationToken cancellationToken = default) { }
         public virtual System.Threading.Tasks.Task<OpenCode.Sdk.ExperimentalMachineFileTicketResponse> CreateMachineFileTicketAsync(OpenCode.Sdk.ExperimentalMachineFileTicketRequest request, OpenCode.Sdk.OpenCodeRequestOptions? requestOptions = null, System.Threading.CancellationToken cancellationToken = default) { }
-        public virtual System.Threading.Tasks.Task<OpenCode.Sdk.ExperimentalLocationScratchResponse> CreateScratchLocationAsync(OpenCode.Sdk.OpenCodeRequestOptions? requestOptions = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<OpenCode.Sdk.ExperimentalSessionSideCreateResponse> CreateSessionSideAsync(string sessionId, OpenCode.Sdk.Models.ExperimentalSessionSideCreateRequest request, OpenCode.Sdk.OpenCodeRequestOptions? requestOptions = null, System.Threading.CancellationToken cancellationToken = default) { }
         public virtual System.Threading.Tasks.Task<OpenCode.Sdk.ExperimentalGenerateVideoCreateResponse> CreateVideoGenerationAsync(OpenCode.Sdk.Models.ExperimentalGenerateVideoCreateRequest request, OpenCode.Sdk.OpenCodeRequestOptions? requestOptions = null, System.Threading.CancellationToken cancellationToken = default) { }
         public virtual System.Threading.Tasks.Task<OpenCode.Sdk.ExperimentalVoiceSessionResponse> CreateVoiceSessionAsync(OpenCode.Sdk.Models.ExperimentalVoiceSessionRequest request, OpenCode.Sdk.OpenCodeRequestOptions? requestOptions = null, System.Threading.CancellationToken cancellationToken = default) { }
         public virtual System.Threading.Tasks.Task<OpenCode.Sdk.ExperimentalArtifactsDeleteResponse> DeleteArtifactAsync(string artifactId, OpenCode.Sdk.ExperimentalArtifactsDeleteRequest? request = null, OpenCode.Sdk.OpenCodeRequestOptions? requestOptions = null, System.Threading.CancellationToken cancellationToken = default) { }
@@ -543,6 +543,7 @@ namespace OpenCode.Sdk
         public virtual System.Threading.Tasks.Task<OpenCode.Sdk.ExperimentalSessionContextRawResponse> GetSessionContextRawAsync(string sessionId, OpenCode.Sdk.ExperimentalSessionContextRawRequest? request = null, OpenCode.Sdk.OpenCodeRequestOptions? requestOptions = null, System.Threading.CancellationToken cancellationToken = default) { }
         public virtual System.Threading.Tasks.Task<OpenCode.Sdk.ExperimentalSessionContextUsageResponse> GetSessionContextUsageAsync(string sessionId, OpenCode.Sdk.ExperimentalSessionContextUsageRequest? request = null, OpenCode.Sdk.OpenCodeRequestOptions? requestOptions = null, System.Threading.CancellationToken cancellationToken = default) { }
         public virtual System.Threading.Tasks.Task<OpenCode.Sdk.ExperimentalSessionExportResponse> GetSessionExportAsync(string sessionId, OpenCode.Sdk.ExperimentalSessionExportRequest? request = null, OpenCode.Sdk.OpenCodeRequestOptions? requestOptions = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<OpenCode.Sdk.ExperimentalSessionSideMetadataResponse> GetSessionSideMetadataAsync(string sessionId, OpenCode.Sdk.OpenCodeRequestOptions? requestOptions = null, System.Threading.CancellationToken cancellationToken = default) { }
         public virtual System.Threading.Tasks.Task<OpenCode.Sdk.ExperimentalSessionStatsResponse> GetSessionStatsAsync(OpenCode.Sdk.ExperimentalSessionStatsRequest? request = null, OpenCode.Sdk.OpenCodeRequestOptions? requestOptions = null, System.Threading.CancellationToken cancellationToken = default) { }
         public virtual System.Threading.Tasks.Task<OpenCode.Sdk.ExperimentalSkillFileResponse> GetSkillFileAsync(string skillId, OpenCode.Sdk.ExperimentalSkillFileRequest request, OpenCode.Sdk.OpenCodeRequestOptions? requestOptions = null, System.Threading.CancellationToken cancellationToken = default) { }
         public virtual System.Threading.Tasks.Task<OpenCode.Sdk.ExperimentalUsageLimitsResponse> GetUsageLimitsAsync(OpenCode.Sdk.ExperimentalUsageLimitsRequest? request = null, OpenCode.Sdk.OpenCodeRequestOptions? requestOptions = null, System.Threading.CancellationToken cancellationToken = default) { }
@@ -557,6 +558,7 @@ namespace OpenCode.Sdk
         public virtual System.Threading.Tasks.Task<OpenCode.Sdk.ExperimentalMachineListResponse> ListMachinesAsync(OpenCode.Sdk.OpenCodeRequestOptions? requestOptions = null, System.Threading.CancellationToken cancellationToken = default) { }
         public virtual System.Threading.Tasks.Task<OpenCode.Sdk.ExperimentalSessionAssetResponse> ListSessionAssetsAsync(string sessionId, OpenCode.Sdk.ExperimentalSessionAssetRequest? request = null, OpenCode.Sdk.OpenCodeRequestOptions? requestOptions = null, System.Threading.CancellationToken cancellationToken = default) { }
         public virtual System.Threading.Tasks.Task<OpenCode.Sdk.ExperimentalSessionInstructionsEntryListResponse> ListSessionInstructionsEntriesAsync(string sessionId, OpenCode.Sdk.OpenCodeRequestOptions? requestOptions = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<OpenCode.Sdk.ExperimentalSessionSideListResponse> ListSessionSidesAsync(string sessionId, OpenCode.Sdk.OpenCodeRequestOptions? requestOptions = null, System.Threading.CancellationToken cancellationToken = default) { }
         public virtual System.Threading.Tasks.Task<OpenCode.Sdk.ExperimentalVoiceModelsResponse> ListVoiceModelsAsync(OpenCode.Sdk.OpenCodeRequestOptions? requestOptions = null, System.Threading.CancellationToken cancellationToken = default) { }
         public virtual System.Threading.Tasks.Task<OpenCode.Sdk.ExperimentalAutomationPauseResponse> PauseAutomationAsync(string automationId, OpenCode.Sdk.OpenCodeRequestOptions? requestOptions = null, System.Threading.CancellationToken cancellationToken = default) { }
         public virtual System.Threading.Tasks.Task<OpenCode.Sdk.ExperimentalMachineFileReadResponse> ReadMachineFileAsync(OpenCode.Sdk.ExperimentalMachineFileReadRequest request, OpenCode.Sdk.OpenCodeRequestOptions? requestOptions = null, System.Threading.CancellationToken cancellationToken = default) { }
@@ -743,14 +745,6 @@ namespace OpenCode.Sdk
     {
         public ExperimentalJobListResponse() { }
         public required System.Collections.Generic.IReadOnlyList<OpenCode.Sdk.Models.IJobInfo> Jobs { get; init; }
-        protected override bool PrintMembers(System.Text.StringBuilder builder) { }
-    }
-    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
-        "erimental.md#opencode001")]
-    public sealed class ExperimentalLocationScratchResponse : OpenCode.Sdk.OpenCodeResponse, System.IEquatable<OpenCode.Sdk.ExperimentalLocationScratchResponse>
-    {
-        public ExperimentalLocationScratchResponse() { }
-        public required OpenCode.Sdk.Models.LocationPublicRef LocationScratch { get; init; }
         protected override bool PrintMembers(System.Text.StringBuilder builder) { }
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
@@ -1094,6 +1088,30 @@ namespace OpenCode.Sdk
         public ExperimentalSessionLogRequest() { }
         public long? After { get; init; }
         public bool? Follow { get; init; }
+    }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
+    public sealed class ExperimentalSessionSideCreateResponse : OpenCode.Sdk.OpenCodeResponse, System.IEquatable<OpenCode.Sdk.ExperimentalSessionSideCreateResponse>
+    {
+        public ExperimentalSessionSideCreateResponse() { }
+        public required OpenCode.Sdk.Models.SessionInfo SessionSide { get; init; }
+        protected override bool PrintMembers(System.Text.StringBuilder builder) { }
+    }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
+    public sealed class ExperimentalSessionSideListResponse : OpenCode.Sdk.OpenCodeResponse, System.IEquatable<OpenCode.Sdk.ExperimentalSessionSideListResponse>
+    {
+        public ExperimentalSessionSideListResponse() { }
+        public required System.Collections.Generic.IReadOnlyList<OpenCode.Sdk.Models.SessionInfo> SessionSides { get; init; }
+        protected override bool PrintMembers(System.Text.StringBuilder builder) { }
+    }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
+    public sealed class ExperimentalSessionSideMetadataResponse : OpenCode.Sdk.OpenCodeResponse, System.IEquatable<OpenCode.Sdk.ExperimentalSessionSideMetadataResponse>
+    {
+        public ExperimentalSessionSideMetadataResponse() { }
+        public required OpenCode.Sdk.Models.ExperimentalSessionSideMetadata? SessionSideMetadata { get; init; }
+        protected override bool PrintMembers(System.Text.StringBuilder builder) { }
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
@@ -4184,14 +4202,8 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("codemode_repl")]
         public bool? CodemodeRepl { get; init; }
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-        [System.Text.Json.Serialization.JsonPropertyName("codemode_shell_timeout")]
-        public bool? CodemodeShellTimeout { get; init; }
-        [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.Text.Json.Serialization.JsonPropertyName("codemode_vm")]
         public bool? CodemodeVm { get; init; }
-        [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-        [System.Text.Json.Serialization.JsonPropertyName("compaction_jobs")]
-        public bool? CompactionJobs { get; init; }
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.Text.Json.Serialization.JsonPropertyName("console_watches")]
         public bool? ConsoleWatches { get; init; }
@@ -4204,9 +4216,6 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.Text.Json.Serialization.JsonPropertyName("image_generate")]
         public OpenCode.Sdk.Models.ConfigInfoExperimentalImageGenerate? ImageGenerate { get; init; }
-        [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-        [System.Text.Json.Serialization.JsonPropertyName("litellm_gateways")]
-        public bool? LitellmGateways { get; init; }
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.Text.Json.Serialization.JsonPropertyName("location_idle_timeout")]
         public OpenCode.Sdk.Models.ConfigInfoExperimentalLocationIdleTimeout? LocationIdleTimeout { get; init; }
@@ -4228,12 +4237,6 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.Text.Json.Serialization.JsonPropertyName("model_speeds")]
         public bool? ModelSpeeds { get; init; }
-        [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-        [System.Text.Json.Serialization.JsonPropertyName("no_project")]
-        public bool? NoProject { get; init; }
-        [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-        [System.Text.Json.Serialization.JsonPropertyName("opencode_api")]
-        public bool? OpencodeApi { get; init; }
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.Text.Json.Serialization.JsonPropertyName("part_rows")]
         public bool? PartRows { get; init; }
@@ -4259,6 +4262,9 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("session_tools")]
         public bool? SessionTools { get; init; }
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        [System.Text.Json.Serialization.JsonPropertyName("side_threads")]
+        public bool? SideThreads { get; init; }
+        [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.Text.Json.Serialization.JsonPropertyName("sidebar_multi_select")]
         public bool? SidebarMultiSelect { get; init; }
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
@@ -4268,11 +4274,11 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonPropertyName("subagent_depth")]
         public long? SubagentDepth { get; init; }
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-        [System.Text.Json.Serialization.JsonPropertyName("subagent_join")]
-        public bool? SubagentJoin { get; init; }
-        [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.Text.Json.Serialization.JsonPropertyName("todo")]
         public bool? Todo { get; init; }
+        [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        [System.Text.Json.Serialization.JsonPropertyName("tool_updates")]
+        public bool? ToolUpdates { get; init; }
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.Text.Json.Serialization.JsonPropertyName("video_generate")]
         public OpenCode.Sdk.Models.ConfigInfoExperimentalVideoGenerate? VideoGenerate { get; init; }
@@ -6475,6 +6481,28 @@ namespace OpenCode.Sdk.Models
         public ExperimentalSessionInstructionsEntryPutRequest() { }
         [System.Text.Json.Serialization.JsonPropertyName("value")]
         public required System.Text.Json.JsonElement Value { get; init; }
+    }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
+    public sealed class ExperimentalSessionSideCreateRequest : System.IEquatable<OpenCode.Sdk.Models.ExperimentalSessionSideCreateRequest>
+    {
+        public ExperimentalSessionSideCreateRequest() { }
+        [System.Text.Json.Serialization.JsonPropertyName("question")]
+        public required string Question { get; init; }
+    }
+    [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
+        "erimental.md#opencode001")]
+    public sealed class ExperimentalSessionSideMetadata : System.IEquatable<OpenCode.Sdk.Models.ExperimentalSessionSideMetadata>
+    {
+        public ExperimentalSessionSideMetadata() { }
+        [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        [System.Text.Json.Serialization.JsonPropertyName("agent")]
+        public string? Agent { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("mainSessionID")]
+        public required string MainSessionId { get; init; }
+        [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        [System.Text.Json.Serialization.JsonPropertyName("model")]
+        public OpenCode.Sdk.Models.ModelRef? Model { get; init; }
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OPENCODE001", UrlFormat="https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/exp" +
         "erimental.md#opencode001")]
@@ -9951,6 +9979,9 @@ namespace OpenCode.Sdk.Models
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         [System.Text.Json.Serialization.JsonPropertyName("supportsThinkingBlockBinding")]
         public bool? SupportsThinkingBlockBinding { get; init; }
+        [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        [System.Text.Json.Serialization.JsonPropertyName("supportsToolUpdates")]
+        public System.Collections.Generic.IReadOnlyList<OpenCode.Sdk.Models.ModelToolUpdate>? SupportsToolUpdates { get; init; }
     }
     public sealed class ModelCost : System.IEquatable<OpenCode.Sdk.Models.ModelCost>
     {
@@ -10288,6 +10319,30 @@ namespace OpenCode.Sdk.Models
         public required bool Faster { get; init; }
         [System.Text.Json.Serialization.JsonPropertyName("id")]
         public required string Id { get; init; }
+    }
+    [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
+    public readonly struct ModelToolUpdate : System.IEquatable<OpenCode.Sdk.Models.ModelToolUpdate>
+    {
+        public ModelToolUpdate(string value) { }
+        public bool IsKnown { get; }
+        public string Value { get; }
+        public static OpenCode.Sdk.Models.ModelToolUpdate Add { get; }
+        public static OpenCode.Sdk.Models.ModelToolUpdate Remove { get; }
+        public static OpenCode.Sdk.Models.ModelToolUpdate Replace { get; }
+        public bool Equals(OpenCode.Sdk.Models.ModelToolUpdate other) { }
+        public override bool Equals(object? obj) { }
+        public override int GetHashCode() { }
+        public override string ToString() { }
+        public static OpenCode.Sdk.Models.ModelToolUpdate FromString(string value) { }
+        public static OpenCode.Sdk.Models.ModelToolUpdate op_Implicit(string value) { }
+        public static bool operator !=(OpenCode.Sdk.Models.ModelToolUpdate left, OpenCode.Sdk.Models.ModelToolUpdate right) { }
+        public static bool operator ==(OpenCode.Sdk.Models.ModelToolUpdate left, OpenCode.Sdk.Models.ModelToolUpdate right) { }
+        public static class Values
+        {
+            public const string Add = "add";
+            public const string Remove = "remove";
+            public const string Replace = "replace";
+        }
     }
     [System.Text.Json.Serialization.JsonConverter(typeof(OpenCode.Sdk.OpenCodeJsonConverter))]
     public readonly struct ModelType : System.IEquatable<OpenCode.Sdk.Models.ModelType>
@@ -18601,7 +18656,6 @@ namespace OpenCode.Sdk.Models
     public sealed class VoiceWebSocketTransport : OpenCode.Sdk.Models.IVoiceTransport, System.IEquatable<OpenCode.Sdk.Models.VoiceWebSocketTransport>
     {
         public VoiceWebSocketTransport() { }
-        [System.Text.Json.Serialization.JsonNumberHandling(System.Text.Json.Serialization.JsonNumberHandling.AllowNamedFloatingPointLiterals)]
         [System.Text.Json.Serialization.JsonPropertyName("expiresAt")]
         public required double ExpiresAt { get; init; }
         [System.Text.Json.Serialization.JsonPropertyName("token")]

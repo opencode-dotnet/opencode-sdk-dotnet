@@ -20,7 +20,7 @@ In a console project for .NET 10 or .NET 11:
 
 ```bash
 dotnet add package OpenCodeDotNet.Sdk
-npm install -g @opencode/cli@2.6.7
+npm install -g @opencode/cli@2.7.0
 ```
 
 > **The package id is not the namespace.** You install `OpenCodeDotNet.Sdk` and you write
@@ -308,14 +308,19 @@ if (model is not null)
   await client.Plugins.WaitForPluginsAsync();
   ```
 
+  When no plugin has loaded after about five seconds, this wait and `WaitForDefaultAsync` throw an
+  `OpenCodeException`, because a catalog read now would be incomplete; opencode's own commands stop
+  there too. The server itself is fine, only slow: call the wait again, or read the catalog without
+  waiting and accept that it can be empty.
+
   Experimental generation and voice use the global config's location, not the request's;
   a default-model wait on one location does not establish their activation.
   Usage limits, web search queries and voice still return `ServiceUnavailableError` for upstream
   failures. Before anything model-related, call
   `WaitForDefaultAsync`: it first runs the same wait as `WaitForPluginsAsync`, like opencode's CLI
   one-shot commands, listing the location's plugins until non-empty, waiting 25 ms after each empty
-  answer for about five seconds, then reads the default model once. A failed plugin list is ignored
-  and ends the wait early. Every failure of the default read propagates, including
+  answer for about five seconds, then reads the default model once. When the list is still empty, it
+  fails before that read. A failed plugin list is ignored and ends the wait early. Every failure of the default read propagates, including
   `ServiceUnavailableError`, with no further attempt. A non-empty plugin
   list is not a completion barrier: a catalog can still grow after the method returns. On a mocking
   instance built through the protected constructor, it skips the poll and reads once. The bound is

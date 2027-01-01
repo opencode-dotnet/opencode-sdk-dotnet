@@ -32,7 +32,7 @@ upstream's behaviour. Each one is listed, with its reason, in the section it con
   these settings when other code changes them, when the default proxy changes and with it the
   `ServicePoint`, or when a call falls into the moment in which an idle one is dropped.
   - Recorded divergence: upstream's client leaves fetch's default `redirect: "follow"`
-    (`packages/client/src/promise/generated/client.ts:370-382` at the pin), and the SDK-owned handler follows no
+    (`packages/client/src/promise/generated/client.ts:443-475` at the pin), and the SDK-owned handler follows no
     redirect (`CreateOwnedHttpHandler` in `src/OpenCode.Sdk/Internal/Transport/TransportPolicy.cs`). Reason: .NET's redirect handling removes `Authorization` on every redirect, a
     same-origin one included (observed on .NET 11 with `SocketsHttpHandler`), while upstream's
     reference runtime keeps it on a same-origin redirect and removes it only across origins
@@ -175,7 +175,7 @@ resolves the message's network window from those carried traits.
 - Later steps replace a name: (1) SDK `User-Agent`; (2) client-wide headers; (3) SDK `Authorization`
   from credentials, `x-opencode-directory` from merged location, and operation-declared headers;
   (4) per-call headers. This follows upstream's `prepare` merge
-  (`packages/client/src/promise/generated/client.ts:363-369` at the pin).
+  (`packages/client/src/promise/generated/client.ts:449-455` at the pin).
 - Construction refuses `Authorization` with a non-null `Password` (not `Username` alone), and
   `x-opencode-directory` with a non-null `Location`, with an `ArgumentException` naming both
   members. Names compare ordinally, case-insensitively. Without those conflicting members both
@@ -411,7 +411,7 @@ resolves the message's network window from those carried traits.
   `PersistentPtyUnknownFrame`, which carries a control `type` this SDK does not know together with
   its raw body instead of failing the read, because the socket is an experimental surface that may
   grow kinds. The one exception is `keepalive`, which the server sends on an idle connection
-  (`packages/server/src/handlers/persistent-pty.ts:332`): the receiver drops it before the queue,
+  (`packages/server/src/handlers/persistent-pty.ts:324`): the receiver drops it before the queue,
   before and after `attached`, as upstream's clients ignore it. A body that is not a JSON object
   carrying a string `type`, and a known frame whose members cannot be read, are both protocol
   failures, reported apart because they mean different things.
@@ -645,10 +645,11 @@ connecting side of upstream's `core/src/machine/link.ts` and answers the message
 - A one-shot call may select per-call `NoThrow`, returning the same typed error data on its response
   spine. There is no client-level error-behavior switch (ADR-0007). Streams, cursor traversals,
   both waits, the session cost total and the typed RPC call refuse it at the call.
-- `Plugins.WaitForPluginsAsync` follows the CLI's one-shot wait (`plugin-startup.ts:6-13`): it
+- `Plugins.WaitForPluginsAsync` follows the CLI's one-shot wait (`plugin-startup.ts:18-33`): it
   lists the location's plugins until non-empty, waiting 25 ms after each empty answer for about five
   seconds. The schedule limit is checked after each answer, not a deadline that interrupts
-  requests. A failed plugin list is ignored and ends the wait early; a non-empty plugin list is not
+  requests. A list that is still empty then fails the wait with an `OpenCodeException`, as it fails
+  the CLI's commands that print a catalog. A failed plugin list is ignored and ends the wait early; a non-empty plugin list is not
   a completion barrier: a catalog can still grow after the method returns. `LanguageModels.WaitForDefaultAsync` runs the same wait and then reads the default model
   once. Every failure of the default read propagates, including `ServiceUnavailableError`, with no
   further attempt. Both skip the poll on a mocking instance (the protected constructor); the
@@ -909,7 +910,7 @@ connecting side of upstream's `core/src/machine/link.ts` and answers the message
   extension over the generated `RpcClient.CallAsync`, so a mocking `RpcClient` drives it. The
   input is serialized with the method's input metadata, null included: a null input sends
   `"input": null`, as upstream's `JSON.stringify` keeps a null input
-  (`packages/client/src/promise/generated/client.ts:3003`, `:376-381`). A typed call has no
+  (`packages/client/src/promise/generated/client.ts:2982`, `:460-467`). A typed call has no
   omitted input; upstream omits only an `undefined` input, which a typed .NET call cannot
   express. `location` is the operation's `location[directory]` query, upstream's
   `options.location`; `OpenCodeRequestOptions.Location` stays the header channel. `NoThrow` is
@@ -933,7 +934,7 @@ connecting side of upstream's `core/src/machine/link.ts` and answers the message
   nothing upstream accepts, so it is not a divergence (the lead's ruling, 2026-11-15). Every other failure propagates unchanged, as the same instance:
   other declared errors, an error body that did not parse, transport failures and
   cancellation. Upstream's facade tests only the body's `_tag`
-  (`packages/client/src/promise/generated/types.ts:3254-3264`); the raw door reads tags by
+  (`packages/client/src/promise/generated/types.ts:3923-3933`); the raw door reads tags by
   status ([Error channels](#error-channels)), so an RPC-tagged body on another declared status
   arrives as `UnknownOpenCodeError` and propagates as an `OpenCodeApiException`.
 - `client.Events.SubscribeAsync(rpcEvent, cancellationToken)` is one more subscription on the
@@ -1027,8 +1028,7 @@ connecting side of upstream's `core/src/machine/link.ts` and answers the message
     (`packages/cli/src/run/noninteractive.ts:167-186,534-539`); for an assistant message with
     `finish` and `tokens` whose step end it did not emit, it reports the message's `cost`, or 0 when
     the message has none (`noninteractive.ts:663-669`). The TUI uses catalog prices, for example,
-    to display model prices (`packages/tui/src/component/model-options.tsx:58-63,83-101`), compare
-    input prices across a model's speeds (`packages/tui/src/context/local.tsx:573-589`), omit free
+    to display model prices (`packages/tui/src/component/model-options.tsx:58-63,83-101`), omit free
     models from local usage-limit reporting and estimate a prospective full-context request against
     a remaining budget (`packages/tui/src/util/usage-limits.ts:40-46,65-71`). It does not reprice
     completed work. The SDK returns the server's cost as it is: a reported 0 stays 0, and an
@@ -1218,8 +1218,8 @@ collection closes: the final snapshot holds what the server wrote until it ended
 most one second, after the ladder.
 
 The readiness wait ends at the first stdout line, at the caller's cancellation, at the readiness
-timeout when the caller set one (by default there is none, as upstream's standalone start sets none,
-`packages/cli/src/services/standalone.ts:49`), or when the child shows it never will be ready: the
+timeout (60 seconds unless the caller sets another, as in upstream's standalone start,
+`packages/cli/src/services/standalone.ts:52`), or when the child shows it never will be ready: the
 root's exit, observed by the exit watch rather than by end-of-stream, or stdout reaching end-of-stream
 while the server keeps running, which upstream also fails at once. The output is then drained once,
 for at most one second — a descendant holding stdout open costs that second and no more — and a
@@ -1325,8 +1325,8 @@ The launcher's recorded divergences from upstream on Linux and macOS (ADR-0031, 
 | Signal end | Fails `exited` with `KilledBySignal`, carrying the signal's name | Completes `Exited` with the signal as a value: its name and its number | A task that never faults is the idiomatic form, and the number is a superset. |
 | Stderr | Discards it | Drains it into a bounded tail for startup diagnostics, and honours `OPENCODE_PRINT_LOGS=1` by handing over the host's stderr | A superset of upstream's behaviour. |
 | Signals to the owner | Closes the scope on `SIGINT` and `SIGTERM` | Installs no process-wide signal handler | A library does not take over its host's signal handling; the host ends the server through `DisposeAsync`. |
-| Readiness bound | Awaits the readiness line with no timeout | Waits until the caller's token fires by default; an optional `ReadinessTimeout` bounds the wait | A superset: a caller can ask for a failed start instead of an indefinite wait, and the default is upstream's behaviour. |
-| Children at exit | A synchronous exit hook sends `SIGKILL` to the group of every detached child still running | Installs no process-exit hook | The hook covers a process's own detached children, and the SDK's only child is the server. When its stdin lease (`src/OpenCode.Sdk/Hosting/Launcher/Internal/OwnedServerProcess.cs:13`) ends, the server exits normally, and its own exit hook sends `SIGKILL` to the detached tool groups it still tracks (`packages/util/src/cross-spawn-spawner.ts:415-419` at the pin), so nothing the hook exists for is left to the SDK. |
+| Readiness bound | Waits 60 seconds for the readiness line, or the finite time its caller sets | Waits `ReadinessTimeout`, 60 seconds by default; `Timeout.InfiniteTimeSpan` waits until the caller's token fires | A superset: the default is upstream's, and a host that bounds the start with its own token can switch the second bound off. |
+| Children at exit | A synchronous exit hook sends `SIGKILL` to the group of every detached child still running | Installs no process-exit hook | The hook covers a process's own detached children, and the SDK's only child is the server. When its stdin lease (`src/OpenCode.Sdk/Hosting/Launcher/Internal/OwnedServerProcess.cs:13`) ends, the server exits normally, and its own exit hook sends `SIGKILL` to the detached tool groups it still tracks (`packages/util/src/cross-spawn-spawner.ts:42-53` at the pin), so nothing the hook exists for is left to the SDK. |
 | Waiting for the group | Waits for the root's own output pipes to close | Waits for the root's exit, then probes the group until it is empty | No dependency on who holds the pipes. Three consequences at the edges: a same-group member that ignores `SIGTERM` but holds none of the root's pipes is ended by `SIGKILL`, where upstream leaves it running; a detached descendant that holds the root's stdout does not delay the close beyond a collector's one-second drain, where upstream waits the full grace and then sends `SIGKILL` to the group; a root that exits with code 0 while its stdout is still open leaves the group untouched, where upstream sends `SIGTERM` to it within its one-second output deadline. |
 
 The launcher's recorded divergences from upstream on Windows (ADR-0031, ADR-0032):
@@ -1344,7 +1344,7 @@ The launcher's recorded divergences from upstream on Windows (ADR-0031, ADR-0032
 | Tree kill | Runs `taskkill` through `cmd.exe` and `PATH`, and leaves a run that hangs | Runs it from System32 with no handle of the host's, and ends a run its bound overtakes | No substituted executable, and nothing outlives disposal. |
 | Forced-exit wait | Waits on the root's exit alone after the second rung | Bounds it at 10 seconds | Disposal never hangs on a process the kernel cannot end. |
 | Signals to the owner | Closes the scope on `SIGINT` and `SIGTERM` | Installs no process-wide handler | A library does not take over its host's signal handling; the host ends the server through `DisposeAsync`. |
-| Readiness bound | Awaits the readiness line with no timeout | Waits until the caller's token fires by default; an optional `ReadinessTimeout` bounds the wait | A superset: a caller can ask for a failed start instead of an indefinite wait, and the default is upstream's behaviour. |
+| Readiness bound | Waits 60 seconds for the readiness line, or the finite time its caller sets | Waits `ReadinessTimeout`, 60 seconds by default; `Timeout.InfiniteTimeSpan` waits until the caller's token fires | A superset: the default is upstream's, and a host that bounds the start with its own token can switch the second bound off. |
 | Batch-shim arguments | Spawns through cross-spawn 7.0.6, the version its lockfile pins (`bun.lock:2813`, used at `packages/util/src/cross-spawn-spawner.ts:30`), which runs a `.cmd` or `.bat` target as `cmd.exe /d /s /c`, quotes each argument and caret-escapes its own metacharacter set (CR and LF are not in it), and escapes a second time only when the resolved path matches `node_modules/.bin/*.cmd` (cross-spawn `lib/util/escape.js:4-44`, `lib/parse.js:40-59`) | Refuses a leading argument that carries `&`, `^`, `%`, `!`, `"`, the pipe character, the less-than or greater-than sign, CR or LF (`src/OpenCode.Sdk/Hosting/Internal/BatchCommandLine.cs:23-25`, `:77-79`) | `%VAR%` and `!VAR!` expansion cannot be escaped reliably on a `cmd.exe` command line: whether an escape survives depends on percent and delayed expansion and on how many times the target re-parses its arguments, which the launcher cannot know for an arbitrary batch file (BatBadBut: CVE-2024-24576, CVE-2024-27980). |
 
 The forced-exit wait observes the directly owned process. A whole-tree kill is asynchronous: the

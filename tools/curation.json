@@ -7,9 +7,9 @@
       "reason": "The OpenAPI property has no description, and upstream declares the order in which a new subagent session takes its model.",
       "sources": [
         { "location": "packages/server/src/handlers/session.ts:156", "excerpt": "                model: ctx.payload.model," },
-        { "location": "packages/core/src/tool/plugin/subagent.ts:151", "excerpt": "                parent.model?.variant === \"persistent\"" },
-        { "location": "packages/core/src/tool/plugin/subagent.ts:154", "excerpt": "              const model = override ?? agent.model ?? inherited" },
-        { "location": "packages/core/src/tool/plugin/codemode-agents.ts:403", "excerpt": "          input.model === undefined ? (info.model ?? parent.model) : yield* resolveModelRef(models, input.model)" }
+        { "location": "packages/core/src/tool/plugin/subagent.ts:155", "excerpt": "                parent.model?.variant === \"persistent\"" },
+        { "location": "packages/core/src/tool/plugin/subagent.ts:158", "excerpt": "              const model = override ?? agent.model ?? inherited" },
+        { "location": "packages/core/src/tool/plugin/codemode-agents.ts:401", "excerpt": "          input.model === undefined ? (info.model ?? parent.model) : yield* resolveModelRef(models, input.model)" }
       ]
     },
     {
@@ -126,7 +126,7 @@
       "summary": "A user message to send; the agent starts unless Resume is false. The call returns once the message is queued, not when the agent finishes, and an archived session is unarchived.",
       "reason": "Carry the route's own description, which upstream projects onto the operation rather than its request body.",
       "sources": [
-        { "location": "packages/protocol/src/groups/session.ts:410", "excerpt": "Returns once the message is queued, not when the agent finishes" }
+        { "location": "packages/protocol/src/groups/session.ts:463", "excerpt": "Returns once the message is queued, not when the agent finishes" }
       ]
     },
     {
@@ -135,7 +135,7 @@
       "summary": "An optional message identifier starting with msg_. Sending the same ID again returns the original item instead of adding a second one, so retries are safe; reusing it in another session or for another kind of item fails with 409.",
       "reason": "Upstream describes the retry behaviour but not the identifier prefix its schema declares; carry both.",
       "sources": [
-        { "location": "packages/protocol/src/groups/session.ts:387", "excerpt": "Sending the same ID again returns the original item instead of adding a second one, so retries are safe." },
+        { "location": "packages/protocol/src/groups/session.ts:440", "excerpt": "Sending the same ID again returns the original item instead of adding a second one, so retries are safe." },
         { "location": "packages/schema/src/session-message.ts:21", "excerpt": "export const ID = Schema.String.check(Schema.isStartingWith(\"msg_\")).pipe(" }
       ]
     },
@@ -165,7 +165,7 @@
       "summary": "The input delivery mode; the pinned values are steer and queue.",
       "reason": "Retain the declared modes without inferring a default or boundary-ordering policy.",
       "sources": [
-        { "location": "packages/protocol/src/groups/session.ts:395", "excerpt": "          delivery: SessionInbox.Delivery.pipe(Schema.optional)," },
+        { "location": "packages/protocol/src/groups/session.ts:448", "excerpt": "          delivery: SessionInbox.Delivery.pipe(Schema.optional)," },
         { "location": "packages/schema/src/session-inbox.ts:11", "excerpt": "export const Delivery = Schema.Literals([\"steer\", \"queue\"]).annotate({" }
       ]
     },
@@ -324,11 +324,11 @@
       "reason": "The projection omits the declared documentation for this setting.",
       "sources": [
         {
-          "location": "packages/ai/src/schema/options.ts:62",
+          "location": "packages/ai/src/schema/options.ts:61",
           "excerpt": "/** Milliseconds for an HTTP timeout, or `false` to disable it. */"
         },
         {
-          "location": "packages/ai/src/schema/options.ts:88",
+          "location": "packages/ai/src/schema/options.ts:87",
           "excerpt": "  /** The whole request, from send until the response completes. Unbounded when unset. */"
         }
       ]
@@ -341,11 +341,11 @@
       "reason": "The projection omits the declared documentation for this setting.",
       "sources": [
         {
-          "location": "packages/ai/src/schema/options.ts:62",
+          "location": "packages/ai/src/schema/options.ts:61",
           "excerpt": "/** Milliseconds for an HTTP timeout, or `false` to disable it. */"
         },
         {
-          "location": "packages/ai/src/schema/options.ts:88",
+          "location": "packages/ai/src/schema/options.ts:87",
           "excerpt": "  /** The whole request, from send until the response completes. Unbounded when unset. */"
         }
       ]
@@ -358,19 +358,19 @@
       "reason": "The projection omits the declared documentation for this setting.",
       "sources": [
         {
-          "location": "packages/ai/src/schema/options.ts:62",
+          "location": "packages/ai/src/schema/options.ts:61",
           "excerpt": "/** Milliseconds for an HTTP timeout, or `false` to disable it. */"
         },
         {
-          "location": "packages/core/src/provider.ts:85",
-          "excerpt": "export const DEFAULT_TIMEOUT_MS = 300_000"
+          "location": "packages/core/src/provider.ts:89",
+          "excerpt": "const DEFAULT_TIMEOUT_MS = 300_000"
         },
         {
-          "location": "packages/core/src/provider.ts:91",
-          "excerpt": "export const LONG_HEADER_TIMEOUT_MS = 600_000"
+          "location": "packages/core/src/provider.ts:95",
+          "excerpt": "const LONG_HEADER_TIMEOUT_MS = 600_000"
         },
         {
-          "location": "packages/core/src/provider.ts:115",
+          "location": "packages/core/src/provider.ts:118",
           "excerpt": "      (longHeaderFamilies.some((prefix) => family?.startsWith(prefix)) ? LONG_HEADER_TIMEOUT_MS : DEFAULT_TIMEOUT_MS),"
         }
       ]
@@ -383,19 +383,19 @@
       "reason": "The projection omits the declared documentation for this setting.",
       "sources": [
         {
-          "location": "packages/ai/src/schema/options.ts:62",
+          "location": "packages/ai/src/schema/options.ts:61",
           "excerpt": "/** Milliseconds for an HTTP timeout, or `false` to disable it. */"
         },
         {
-          "location": "packages/core/src/provider.ts:85",
-          "excerpt": "export const DEFAULT_TIMEOUT_MS = 300_000"
+          "location": "packages/core/src/provider.ts:89",
+          "excerpt": "const DEFAULT_TIMEOUT_MS = 300_000"
         },
         {
-          "location": "packages/core/src/provider.ts:91",
-          "excerpt": "export const LONG_HEADER_TIMEOUT_MS = 600_000"
+          "location": "packages/core/src/provider.ts:95",
+          "excerpt": "const LONG_HEADER_TIMEOUT_MS = 600_000"
         },
         {
-          "location": "packages/core/src/provider.ts:115",
+          "location": "packages/core/src/provider.ts:118",
           "excerpt": "      (longHeaderFamilies.some((prefix) => family?.startsWith(prefix)) ? LONG_HEADER_TIMEOUT_MS : DEFAULT_TIMEOUT_MS),"
         }
       ]
@@ -408,19 +408,19 @@
       "reason": "The projection omits the declared documentation for this setting.",
       "sources": [
         {
-          "location": "packages/ai/src/schema/options.ts:62",
+          "location": "packages/ai/src/schema/options.ts:61",
           "excerpt": "/** Milliseconds for an HTTP timeout, or `false` to disable it. */"
         },
         {
-          "location": "packages/ai/src/schema/options.ts:95",
+          "location": "packages/ai/src/schema/options.ts:94",
           "excerpt": "  /** Between streamed response chunks once headers have arrived. */"
         },
         {
-          "location": "packages/core/src/provider.ts:99",
-          "excerpt": "export const DEFAULT_CHUNK_TIMEOUT_MS = 900_000"
+          "location": "packages/core/src/provider.ts:103",
+          "excerpt": "const DEFAULT_CHUNK_TIMEOUT_MS = 900_000"
         },
         {
-          "location": "packages/core/src/model-resolver.ts:142",
+          "location": "packages/core/src/model-resolver.ts:133",
           "excerpt": "  /** Milliseconds without streamed data before a WebSocket exchange fails; `false` disables the limit. */"
         }
       ]
@@ -433,19 +433,19 @@
       "reason": "The projection omits the declared documentation for this setting.",
       "sources": [
         {
-          "location": "packages/ai/src/schema/options.ts:62",
+          "location": "packages/ai/src/schema/options.ts:61",
           "excerpt": "/** Milliseconds for an HTTP timeout, or `false` to disable it. */"
         },
         {
-          "location": "packages/ai/src/schema/options.ts:95",
+          "location": "packages/ai/src/schema/options.ts:94",
           "excerpt": "  /** Between streamed response chunks once headers have arrived. */"
         },
         {
-          "location": "packages/core/src/provider.ts:99",
-          "excerpt": "export const DEFAULT_CHUNK_TIMEOUT_MS = 900_000"
+          "location": "packages/core/src/provider.ts:103",
+          "excerpt": "const DEFAULT_CHUNK_TIMEOUT_MS = 900_000"
         },
         {
-          "location": "packages/core/src/model-resolver.ts:142",
+          "location": "packages/core/src/model-resolver.ts:133",
           "excerpt": "  /** Milliseconds without streamed data before a WebSocket exchange fails; `false` disables the limit. */"
         }
       ]
@@ -458,11 +458,11 @@
       "reason": "The projection omits the declared documentation for this setting.",
       "sources": [
         {
-          "location": "packages/ai/src/schema/options.ts:62",
+          "location": "packages/ai/src/schema/options.ts:61",
           "excerpt": "/** Milliseconds for an HTTP timeout, or `false` to disable it. */"
         },
         {
-          "location": "packages/ai/src/schema/options.ts:88",
+          "location": "packages/ai/src/schema/options.ts:87",
           "excerpt": "  /** The whole request, from send until the response completes. Unbounded when unset. */"
         }
       ]
@@ -475,11 +475,11 @@
       "reason": "The projection omits the declared documentation for this setting.",
       "sources": [
         {
-          "location": "packages/ai/src/schema/options.ts:62",
+          "location": "packages/ai/src/schema/options.ts:61",
           "excerpt": "/** Milliseconds for an HTTP timeout, or `false` to disable it. */"
         },
         {
-          "location": "packages/ai/src/schema/options.ts:88",
+          "location": "packages/ai/src/schema/options.ts:87",
           "excerpt": "  /** The whole request, from send until the response completes. Unbounded when unset. */"
         }
       ]
@@ -492,19 +492,19 @@
       "reason": "The projection omits the declared documentation for this setting.",
       "sources": [
         {
-          "location": "packages/ai/src/schema/options.ts:62",
+          "location": "packages/ai/src/schema/options.ts:61",
           "excerpt": "/** Milliseconds for an HTTP timeout, or `false` to disable it. */"
         },
         {
-          "location": "packages/core/src/provider.ts:85",
-          "excerpt": "export const DEFAULT_TIMEOUT_MS = 300_000"
+          "location": "packages/core/src/provider.ts:89",
+          "excerpt": "const DEFAULT_TIMEOUT_MS = 300_000"
         },
         {
-          "location": "packages/core/src/provider.ts:91",
-          "excerpt": "export const LONG_HEADER_TIMEOUT_MS = 600_000"
+          "location": "packages/core/src/provider.ts:95",
+          "excerpt": "const LONG_HEADER_TIMEOUT_MS = 600_000"
         },
         {
-          "location": "packages/core/src/provider.ts:115",
+          "location": "packages/core/src/provider.ts:118",
           "excerpt": "      (longHeaderFamilies.some((prefix) => family?.startsWith(prefix)) ? LONG_HEADER_TIMEOUT_MS : DEFAULT_TIMEOUT_MS),"
         }
       ]
@@ -517,19 +517,19 @@
       "reason": "The projection omits the declared documentation for this setting.",
       "sources": [
         {
-          "location": "packages/ai/src/schema/options.ts:62",
+          "location": "packages/ai/src/schema/options.ts:61",
           "excerpt": "/** Milliseconds for an HTTP timeout, or `false` to disable it. */"
         },
         {
-          "location": "packages/core/src/provider.ts:85",
-          "excerpt": "export const DEFAULT_TIMEOUT_MS = 300_000"
+          "location": "packages/core/src/provider.ts:89",
+          "excerpt": "const DEFAULT_TIMEOUT_MS = 300_000"
         },
         {
-          "location": "packages/core/src/provider.ts:91",
-          "excerpt": "export const LONG_HEADER_TIMEOUT_MS = 600_000"
+          "location": "packages/core/src/provider.ts:95",
+          "excerpt": "const LONG_HEADER_TIMEOUT_MS = 600_000"
         },
         {
-          "location": "packages/core/src/provider.ts:115",
+          "location": "packages/core/src/provider.ts:118",
           "excerpt": "      (longHeaderFamilies.some((prefix) => family?.startsWith(prefix)) ? LONG_HEADER_TIMEOUT_MS : DEFAULT_TIMEOUT_MS),"
         }
       ]
@@ -542,19 +542,19 @@
       "reason": "The projection omits the declared documentation for this setting.",
       "sources": [
         {
-          "location": "packages/ai/src/schema/options.ts:62",
+          "location": "packages/ai/src/schema/options.ts:61",
           "excerpt": "/** Milliseconds for an HTTP timeout, or `false` to disable it. */"
         },
         {
-          "location": "packages/ai/src/schema/options.ts:95",
+          "location": "packages/ai/src/schema/options.ts:94",
           "excerpt": "  /** Between streamed response chunks once headers have arrived. */"
         },
         {
-          "location": "packages/core/src/provider.ts:99",
-          "excerpt": "export const DEFAULT_CHUNK_TIMEOUT_MS = 900_000"
+          "location": "packages/core/src/provider.ts:103",
+          "excerpt": "const DEFAULT_CHUNK_TIMEOUT_MS = 900_000"
         },
         {
-          "location": "packages/core/src/model-resolver.ts:142",
+          "location": "packages/core/src/model-resolver.ts:133",
           "excerpt": "  /** Milliseconds without streamed data before a WebSocket exchange fails; `false` disables the limit. */"
         }
       ]
@@ -567,19 +567,19 @@
       "reason": "The projection omits the declared documentation for this setting.",
       "sources": [
         {
-          "location": "packages/ai/src/schema/options.ts:62",
+          "location": "packages/ai/src/schema/options.ts:61",
           "excerpt": "/** Milliseconds for an HTTP timeout, or `false` to disable it. */"
         },
         {
-          "location": "packages/ai/src/schema/options.ts:95",
+          "location": "packages/ai/src/schema/options.ts:94",
           "excerpt": "  /** Between streamed response chunks once headers have arrived. */"
         },
         {
-          "location": "packages/core/src/provider.ts:99",
-          "excerpt": "export const DEFAULT_CHUNK_TIMEOUT_MS = 900_000"
+          "location": "packages/core/src/provider.ts:103",
+          "excerpt": "const DEFAULT_CHUNK_TIMEOUT_MS = 900_000"
         },
         {
-          "location": "packages/core/src/model-resolver.ts:142",
+          "location": "packages/core/src/model-resolver.ts:133",
           "excerpt": "  /** Milliseconds without streamed data before a WebSocket exchange fails; `false` disables the limit. */"
         }
       ]
@@ -729,7 +729,7 @@
       "summary": "Idle time in milliseconds since the Unix epoch.",
       "reason": "The named schema codec declares the encoded timestamp unit.",
       "sources": [
-        { "location": "packages/protocol/src/groups/session.ts:999", "excerpt": "payload: Schema.Struct({ idle: DateTimeUtcFromMillis })," },
+        { "location": "packages/protocol/src/groups/session.ts:1052", "excerpt": "payload: Schema.Struct({ idle: DateTimeUtcFromMillis })," },
         { "location": "packages/schema/src/schema.ts:36", "excerpt": "export const DateTimeUtcFromMillis = Schema.Finite.pipe(" },
         { "location": "packages/schema/src/schema.ts:39", "excerpt": "encode: SchemaGetter.transform((value) => DateTime.toEpochMillis(value))," }
       ]
@@ -2150,7 +2150,7 @@
           "excerpt": "  HttpApiGroup.make(\"server.session\")"
         },
         {
-          "location": "packages/protocol/src/groups/session.ts:382",
+          "location": "packages/protocol/src/groups/session.ts:435",
           "excerpt": "      HttpApiEndpoint.post(\"session.prompt\", \"/api/session/:sessionID/prompt\", {"
         },
         {
@@ -2175,7 +2175,7 @@
           "excerpt": "  HttpApiGroup.make(\"server.session\")"
         },
         {
-          "location": "packages/protocol/src/groups/session.ts:382",
+          "location": "packages/protocol/src/groups/session.ts:435",
           "excerpt": "      HttpApiEndpoint.post(\"session.prompt\", \"/api/session/:sessionID/prompt\", {"
         },
         {
@@ -2362,9 +2362,9 @@
       "summary": "The stored blob's size in bytes.",
       "reason": "Upstream documents this member in its server source, which the OpenAPI projection does not carry.",
       "sources": [
-        { "location": "packages/core/src/session/blob.ts:313", "excerpt": "/** Adds each kept ref's blob size and dimensions to files decoded from {@link keepRefs} or {@link keepInboxRefs}. */" },
-        { "location": "packages/core/src/session/blob.ts:321", "excerpt": "      bytes: blob.bytes," },
-        { "location": "packages/core/src/session/blob.ts:405", "excerpt": "  if (!pending.has(bytes.hash)) pending.set(bytes.hash, bytes)" }
+        { "location": "packages/core/src/session/blob.ts:334", "excerpt": "/** Adds each kept ref's blob size and dimensions to files decoded from {@link keepRefs} or {@link keepInboxRefs}. */" },
+        { "location": "packages/core/src/session/blob.ts:342", "excerpt": "      bytes: blob.bytes," },
+        { "location": "packages/core/src/session/blob.ts:419", "excerpt": "  if (!pending.has(bytes.hash)) pending.set(bytes.hash, bytes)" }
       ]
     },
     {
@@ -2373,8 +2373,8 @@
       "summary": "The stored blob's width; width and height are present only when the stored blob records them.",
       "reason": "Upstream documents this member in its server source, which the OpenAPI projection does not carry.",
       "sources": [
-        { "location": "packages/core/src/session/blob.ts:313", "excerpt": "/** Adds each kept ref's blob size and dimensions to files decoded from {@link keepRefs} or {@link keepInboxRefs}. */" },
-        { "location": "packages/core/src/session/blob.ts:322", "excerpt": "      ...(blob.width === null ? {} : { width: blob.width })," }
+        { "location": "packages/core/src/session/blob.ts:334", "excerpt": "/** Adds each kept ref's blob size and dimensions to files decoded from {@link keepRefs} or {@link keepInboxRefs}. */" },
+        { "location": "packages/core/src/session/blob.ts:343", "excerpt": "      ...(blob.width === null ? {} : { width: blob.width })," }
       ]
     },
     {
@@ -2383,8 +2383,8 @@
       "summary": "The stored blob's height; width and height are present only when the stored blob records them.",
       "reason": "Upstream documents this member in its server source, which the OpenAPI projection does not carry.",
       "sources": [
-        { "location": "packages/core/src/session/blob.ts:313", "excerpt": "/** Adds each kept ref's blob size and dimensions to files decoded from {@link keepRefs} or {@link keepInboxRefs}. */" },
-        { "location": "packages/core/src/session/blob.ts:323", "excerpt": "      ...(blob.height === null ? {} : { height: blob.height })," }
+        { "location": "packages/core/src/session/blob.ts:334", "excerpt": "/** Adds each kept ref's blob size and dimensions to files decoded from {@link keepRefs} or {@link keepInboxRefs}. */" },
+        { "location": "packages/core/src/session/blob.ts:344", "excerpt": "      ...(blob.height === null ? {} : { height: blob.height })," }
       ]
     },
     {
@@ -2741,7 +2741,7 @@
       "reason": "Upstream documents this declaration in its schema source, which the OpenAPI projection does not carry.",
       "sources": [
         {
-          "location": "packages/schema/src/model-compatibility.ts:27",
+          "location": "packages/schema/src/model-compatibility.ts:30",
           "excerpt": "  /** OpenAI Chat: assistant-message field that carries reasoning. Unset uses the streamed field, else `reasoning_content`. */"
         }
       ]
@@ -2753,7 +2753,7 @@
       "reason": "Upstream documents this declaration in its schema source, which the OpenAPI projection does not carry.",
       "sources": [
         {
-          "location": "packages/schema/src/model-compatibility.ts:29",
+          "location": "packages/schema/src/model-compatibility.ts:32",
           "excerpt": "  /** OpenAI Chat: send the reasoning field on every prior assistant message, even when empty. */"
         }
       ]
@@ -2765,7 +2765,7 @@
       "reason": "Upstream documents this declaration in its schema source, which the OpenAPI projection does not carry.",
       "sources": [
         {
-          "location": "packages/schema/src/model-compatibility.ts:31",
+          "location": "packages/schema/src/model-compatibility.ts:34",
           "excerpt": "  /** OpenAI Chat: body field for the output token limit. Unset detects it from the provider. */"
         }
       ]
@@ -2777,7 +2777,7 @@
       "reason": "Upstream documents this declaration in its schema source, which the OpenAPI projection does not carry.",
       "sources": [
         {
-          "location": "packages/schema/src/model-compatibility.ts:33",
+          "location": "packages/schema/src/model-compatibility.ts:36",
           "excerpt": "  /** OpenAI Chat: fail a stream that ends without `finish_reason`. Defaults to true. */"
         }
       ]
@@ -2789,7 +2789,7 @@
       "reason": "Upstream documents this declaration in its schema source, which the OpenAPI projection does not carry.",
       "sources": [
         {
-          "location": "packages/schema/src/model-compatibility.ts:35",
+          "location": "packages/schema/src/model-compatibility.ts:38",
           "excerpt": "  /** OpenAI Chat: insert an assistant message between a tool result and the next user message. */"
         }
       ]
@@ -2801,7 +2801,7 @@
       "reason": "Upstream documents this declaration in its schema source, which the OpenAPI projection does not carry.",
       "sources": [
         {
-          "location": "packages/schema/src/model-compatibility.ts:37",
+          "location": "packages/schema/src/model-compatibility.ts:40",
           "excerpt": "  /** OpenAI Chat, OpenAI Responses and Mistral: whether the endpoint accepts `prompt_cache_key`. */"
         }
       ]
@@ -2813,7 +2813,7 @@
       "reason": "Upstream documents this declaration in its schema source, which the OpenAPI projection does not carry.",
       "sources": [
         {
-          "location": "packages/schema/src/model-compatibility.ts:39",
+          "location": "packages/schema/src/model-compatibility.ts:42",
           "excerpt": "  /** OpenAI Chat: request usage in the stream with `stream_options.include_usage`. Defaults to true. */"
         }
       ]
@@ -2825,7 +2825,7 @@
       "reason": "Upstream documents this declaration in its schema source, which the OpenAPI projection does not carry.",
       "sources": [
         {
-          "location": "packages/schema/src/model-compatibility.ts:41",
+          "location": "packages/schema/src/model-compatibility.ts:44",
           "excerpt": "  /** Prompt-cache marker syntax the endpoint accepts. Overrides the route default; both send `cache_control`, and `alibaba` skips tool definitions. */"
         }
       ]
@@ -2837,7 +2837,7 @@
       "reason": "Upstream documents this declaration in its schema source, which the OpenAPI projection does not carry.",
       "sources": [
         {
-          "location": "packages/schema/src/model-compatibility.ts:43",
+          "location": "packages/schema/src/model-compatibility.ts:46",
           "excerpt": "  /** Anthropic Messages: drop prior thinking blocks without a signature instead of sending them with an empty one. Unset detects from the provider. */"
         }
       ]
@@ -2849,7 +2849,7 @@
       "reason": "Upstream documents this declaration in its schema source, which the OpenAPI projection does not carry.",
       "sources": [
         {
-          "location": "packages/schema/src/model-compatibility.ts:45",
+          "location": "packages/schema/src/model-compatibility.ts:48",
           "excerpt": "  /** Anthropic Messages and Bedrock Converse: supports Anthropic's thinking-prefix mismatch controls. Overrides model-ID detection. */"
         }
       ]
@@ -2861,7 +2861,7 @@
       "reason": "Upstream documents this declaration in its schema source, which the OpenAPI projection does not carry.",
       "sources": [
         {
-          "location": "packages/schema/src/model-compatibility.ts:47",
+          "location": "packages/schema/src/model-compatibility.ts:50",
           "excerpt": "  /** Anthropic Messages and OpenAI Responses: supports per-message effort updates. Overrides model-ID detection. */"
         }
       ]
@@ -2873,8 +2873,20 @@
       "reason": "Upstream documents this declaration in its schema source, which the OpenAPI projection does not carry.",
       "sources": [
         {
-          "location": "packages/schema/src/model-compatibility.ts:49",
+          "location": "packages/schema/src/model-compatibility.ts:52",
           "excerpt": "  /** Anthropic Messages: accepts system messages mid-conversation. Overrides model-ID detection. */"
+        }
+      ]
+    },
+    {
+      "type": "ModelCompatibility",
+      "member": "SupportsToolUpdates",
+      "summary": "Changes of the tools during a conversation that the endpoint accepts in place, without breaking the prompt cache.",
+      "reason": "Upstream documents this declaration in its schema source, which the OpenAPI projection does not carry.",
+      "sources": [
+        {
+          "location": "packages/schema/src/model-compatibility.ts:54",
+          "excerpt": "  /** Mid-conversation tool changes the endpoint accepts in place without breaking the prompt cache. */"
         }
       ]
     },
@@ -2885,7 +2897,7 @@
       "reason": "Upstream documents this declaration in its schema source, which the OpenAPI projection does not carry.",
       "sources": [
         {
-          "location": "packages/schema/src/model-compatibility.ts:51",
+          "location": "packages/schema/src/model-compatibility.ts:56",
           "excerpt": "  /** System One: where the decision host reads media. Unset keeps the route default. */"
         }
       ]
@@ -3003,7 +3015,7 @@
       "reason": "Upstream describes the member nowhere; the cited line sets it.",
       "sources": [
         {
-          "location": "packages/core/src/bus.ts:550",
+          "location": "packages/core/src/bus.ts:592",
           "excerpt": "              ...(options?.metadata ? { metadata: options.metadata } : {}),"
         }
       ]
@@ -3015,7 +3027,7 @@
       "reason": "Upstream describes the member nowhere; the cited line sets it from the clock.",
       "sources": [
         {
-          "location": "packages/core/src/bus.ts:549",
+          "location": "packages/core/src/bus.ts:591",
           "excerpt": "              created: yield* Clock.currentTimeMillis,"
         }
       ]
@@ -3027,15 +3039,15 @@
       "reason": "Upstream describes the member nowhere; the cited lines show both ways to be unset: a global event, and a publisher that names no location and has none.",
       "sources": [
         {
-          "location": "packages/core/src/bus.ts:541",
+          "location": "packages/core/src/bus.ts:583",
           "excerpt": "            const location = options?.global"
         },
         {
-          "location": "packages/core/src/bus.ts:543",
+          "location": "packages/core/src/bus.ts:585",
           "excerpt": "              : (options?.location ??"
         },
         {
-          "location": "packages/core/src/bus.ts:546",
+          "location": "packages/core/src/bus.ts:588",
           "excerpt": "                  : undefined))"
         }
       ]
@@ -3124,8 +3136,8 @@
       "summary": "What the session's own requests have cost so far, in US dollars. A child session counts its own, and a fork starts at zero.",
       "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
       "sources": [
-        { "location": "packages/core/src/session/projector.ts:97", "excerpt": "    cost: sql`${SessionTable.cost} + ${value.cost}`," },
-        { "location": "packages/core/src/session/projector.ts:202", "excerpt": "      cost: 0," }
+        { "location": "packages/core/src/session/projector.ts:99", "excerpt": "    cost: sql`${SessionTable.cost} + ${value.cost}`," },
+        { "location": "packages/core/src/session/projector.ts:207", "excerpt": "      cost: 0," }
       ]
     },
     {
@@ -3134,7 +3146,7 @@
       "summary": "Tokens of all requests of the session so far. This is not the size of its context.",
       "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
       "sources": [
-        { "location": "packages/core/src/session/projector.ts:98", "excerpt": "    tokens_input: sql`${SessionTable.tokens_input} + ${value.tokens.input}`," }
+        { "location": "packages/core/src/session/projector.ts:100", "excerpt": "    tokens_input: sql`${SessionTable.tokens_input} + ${value.tokens.input}`," }
       ]
     },
     {
@@ -3143,8 +3155,8 @@
       "summary": "The session that this one is a child of, such as the one whose agent started it. Unset for a fork: `Fork` names its original.",
       "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
       "sources": [
-        { "location": "packages/core/src/tool/plugin/subagent.ts:159", "excerpt": "                    parentID: context.sessionID," },
-        { "location": "packages/core/src/session/projector.ts:188", "excerpt": "      parent_id: null," }
+        { "location": "packages/core/src/tool/plugin/subagent.ts:163", "excerpt": "                    parentID: context.sessionID," },
+        { "location": "packages/core/src/session/projector.ts:193", "excerpt": "      parent_id: null," }
       ]
     },
     {
@@ -3153,8 +3165,8 @@
       "summary": "The session that this one is a copy of, and the message at which the copy ends. Unset when it is no fork.",
       "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
       "sources": [
-        { "location": "packages/core/src/session/projector.ts:189", "excerpt": "      fork_session_id: event.data.parentID," },
-        { "location": "packages/core/src/session/projector.ts:190", "excerpt": "      fork_boundary: event.data.boundary," }
+        { "location": "packages/core/src/session/projector.ts:194", "excerpt": "      fork_session_id: event.data.parentID," },
+        { "location": "packages/core/src/session/projector.ts:195", "excerpt": "      fork_boundary: event.data.boundary," }
       ]
     },
     {
@@ -3163,8 +3175,8 @@
       "summary": "Folder of the session relative to the folder of its project, with forward slashes on every system. Unset at the folder of the project.",
       "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
       "sources": [
-        { "location": "packages/core/src/session.ts:345", "excerpt": "              subpath: RelativePath.make(path.relative(project.directory, location.directory).replaceAll(\"\\\\\", \"/\"))," },
-        { "location": "packages/core/src/session/info.ts:48", "excerpt": "    subpath: row.path ? RelativePath.make(row.path) : undefined," }
+        { "location": "packages/core/src/session.ts:423", "excerpt": "              subpath: RelativePath.make(path.relative(project.directory, location.directory).replaceAll(\"\\\\\", \"/\"))," },
+        { "location": "packages/core/src/session/info.ts:49", "excerpt": "    subpath: row.path ? RelativePath.make(row.path) : undefined," }
       ]
     },
     {
@@ -3173,8 +3185,8 @@
       "summary": "The revert that is staged and that a commit or a clear will end. Unset when none is.",
       "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
       "sources": [
-        { "location": "packages/core/src/session/projector.ts:1192", "excerpt": "      return setSession(db, event.data.sessionID, { revert: event.data.revert, time_updated: event.created })" },
-        { "location": "packages/core/src/session/projector.ts:1195", "excerpt": "      return setSession(db, event.data.sessionID, { revert: null, time_updated: event.created })" }
+        { "location": "packages/core/src/session/projector.ts:1238", "excerpt": "      return setSession(db, event.data.sessionID, { revert: event.data.revert, time_updated: event.created })" },
+        { "location": "packages/core/src/session/projector.ts:1241", "excerpt": "      return setSession(db, event.data.sessionID, { revert: null, time_updated: event.created })" }
       ]
     },
     {
@@ -3183,7 +3195,7 @@
       "summary": "The session that was copied.",
       "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
       "sources": [
-        { "location": "packages/core/src/session/projector.ts:189", "excerpt": "      fork_session_id: event.data.parentID," }
+        { "location": "packages/core/src/session/projector.ts:194", "excerpt": "      fork_session_id: event.data.parentID," }
       ]
     },
     {
@@ -3192,7 +3204,7 @@
       "summary": "The first message of the original session that the fork does not have.",
       "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
       "sources": [
-        { "location": "packages/core/src/session/projector.ts:174", "excerpt": "          ? lt(SessionMessageTable.seq, boundary.seq)" }
+        { "location": "packages/core/src/session/projector.ts:179", "excerpt": "          ? lt(SessionMessageTable.seq, boundary.seq)" }
       ]
     },
     {
@@ -3201,16 +3213,16 @@
       "summary": "The last message of the original session that the fork may have.",
       "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
       "sources": [
-        { "location": "packages/core/src/session/projector.ts:175", "excerpt": "          : lte(SessionMessageTable.seq, boundary.seq)," }
+        { "location": "packages/core/src/session/projector.ts:180", "excerpt": "          : lte(SessionMessageTable.seq, boundary.seq)," }
       ]
     },
     {
       "type": "SessionForkRequest",
       "member": "Before",
-      "summary": "The first message that the fork leaves out. Unset copies the whole session.",
+      "summary": "The first message that the fork leaves out. Unset copies the whole session, or up to a revert that is staged.",
       "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
       "sources": [
-        { "location": "packages/core/src/session.ts:418", "excerpt": "            boundary: { type: input.before ? \"before\" : \"through\", messageID: boundary.id }," }
+        { "location": "packages/core/src/session.ts:338", "excerpt": "      const before = input.before ?? parent.revert?.messageID" }
       ]
     },
     {
@@ -3219,7 +3231,7 @@
       "summary": "The message that the revert goes back to. A commit deletes this message too, with all that follow it.",
       "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
       "sources": [
-        { "location": "packages/core/src/session/projector.ts:1210", "excerpt": "            and(eq(SessionMessageTable.session_id, event.data.sessionID), gte(SessionMessageTable.seq, boundary.seq))," }
+        { "location": "packages/core/src/session/projector.ts:1256", "excerpt": "            and(eq(SessionMessageTable.session_id, event.data.sessionID), gte(SessionMessageTable.seq, boundary.seq))," }
       ]
     },
     {
@@ -3249,7 +3261,7 @@
       "summary": "The message to go back to. A commit deletes this message too, with all that follow it.",
       "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
       "sources": [
-        { "location": "packages/core/src/session/projector.ts:1210", "excerpt": "            and(eq(SessionMessageTable.session_id, event.data.sessionID), gte(SessionMessageTable.seq, boundary.seq))," }
+        { "location": "packages/core/src/session/projector.ts:1256", "excerpt": "            and(eq(SessionMessageTable.session_id, event.data.sessionID), gte(SessionMessageTable.seq, boundary.seq))," }
       ]
     },
     {
@@ -3288,7 +3300,7 @@
       "summary": "Files that changed between the two states, relative to the folder of the project. Another program may have changed them too. Unset when the server takes no snapshots.",
       "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
       "sources": [
-        { "location": "packages/core/src/session/runner/step.ts:385", "excerpt": "                    .files({ from: startSnapshot, to: snapshot })" },
+        { "location": "packages/core/src/session/runner/step.ts:402", "excerpt": "                    .files({ from: startSnapshot, to: snapshot })" },
         { "location": "packages/core/src/snapshot.ts:53", "excerpt": "   * List project-relative paths changed between two captured trees without" }
       ]
     },
@@ -3316,7 +3328,7 @@
       "summary": "True when the provider ran the tool itself, such as its own web search, and opencode did not.",
       "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
       "sources": [
-        { "location": "packages/core/src/session/runner/publish-stream-event.ts:556", "excerpt": "        const executed = event.providerExecuted === true || tool.providerExecuted" }
+        { "location": "packages/core/src/session/runner/publish-stream-event.ts:558", "excerpt": "        const executed = event.providerExecuted === true || tool.providerExecuted" }
       ]
     },
     {
@@ -3408,8 +3420,8 @@
       "summary": "What the project allows from then on when the user answers \"always\". Unset or empty saves nothing.",
       "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
       "sources": [
-        { "location": "packages/core/src/permission.ts:429", "excerpt": "          if (input.reply === \"always\" && existing.request.save?.length) {" },
-        { "location": "packages/core/src/permission.ts:433", "excerpt": "              resources: existing.request.save," }
+        { "location": "packages/core/src/permission.ts:513", "excerpt": "          if (input.reply === \"always\" && existing.request.save?.length) {" },
+        { "location": "packages/core/src/permission.ts:518", "excerpt": "                resources: existing.request.save," }
       ]
     },
     {
@@ -3418,8 +3430,8 @@
       "summary": "The last position in the log of the session that the report counts.",
       "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
       "sources": [
-        { "location": "packages/core/src/session/context-usage.ts:836", "excerpt": "    .select({ maxSeq: sql<number | null>`max(${SessionMessageTable.seq})` })" },
-        { "location": "packages/core/src/session/context-usage.ts:933", "excerpt": "    throughSeq: nonNeg(maxRow?.maxSeq)," }
+        { "location": "packages/core/src/session/context-usage.ts:818", "excerpt": "    .select({ maxSeq: sql<number | null>`max(${SessionMessageTable.seq})` })" },
+        { "location": "packages/core/src/session/context-usage.ts:915", "excerpt": "    throughSeq: nonNeg(maxRow?.maxSeq)," }
       ]
     },
     {
@@ -3428,7 +3440,7 @@
       "summary": "Tokens in all buckets together, an estimate. `Window.Measured` is what the provider counted.",
       "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
       "sources": [
-        { "location": "packages/core/src/session/context-usage.ts:782", "excerpt": "    estimatedTotal: built.reduce((s, b) => s + b.tokens, 0)," }
+        { "location": "packages/core/src/session/context-usage.ts:764", "excerpt": "    estimatedTotal: built.reduce((s, b) => s + b.tokens, 0)," }
       ]
     },
     {
@@ -3437,8 +3449,8 @@
       "summary": "The answers of the model since the last compaction, the newest 200 at most.",
       "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
       "sources": [
-        { "location": "packages/core/src/session/context-usage.ts:784", "excerpt": "    steps: steps.slice(-200)," },
-        { "location": "packages/core/src/session/context-usage.ts:884", "excerpt": "    const where = bound === undefined ? and(byS, hi) : and(byS, gte(SessionMessageTable.seq, bound), hi)" }
+        { "location": "packages/core/src/session/context-usage.ts:766", "excerpt": "    steps: steps.slice(-200)," },
+        { "location": "packages/core/src/session/context-usage.ts:866", "excerpt": "    const where = bound === undefined ? and(byS, hi) : and(byS, gte(SessionMessageTable.seq, bound), hi)" }
       ]
     },
     {
@@ -3447,8 +3459,8 @@
       "summary": "Input tokens of the last answer as the provider counted them, with those from its cache. Zero before the first answer.",
       "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
       "sources": [
-        { "location": "packages/core/src/session/context-usage.ts:956", "excerpt": "    measured: attr.lastStep?.prompt ?? 0," },
-        { "location": "packages/core/src/session/compaction.ts:1053", "excerpt": "  tokens.input + tokens.cache.read + tokens.cache.write" }
+        { "location": "packages/core/src/session/context-usage.ts:938", "excerpt": "    measured: attr.lastStep?.prompt ?? 0," },
+        { "location": "packages/core/src/session/compaction.ts:1060", "excerpt": "  tokens.input + tokens.cache.read + tokens.cache.write" }
       ]
     },
     {
@@ -3457,7 +3469,7 @@
       "summary": "The most input tokens that the model takes. Zero when the server does not know it.",
       "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
       "sources": [
-        { "location": "packages/core/src/session/context-usage.ts:794", "excerpt": "  if (!info || limit <= 0) return { limit: 0 }" }
+        { "location": "packages/core/src/session/context-usage.ts:776", "excerpt": "  if (!info || limit <= 0) return { limit: 0 }" }
       ]
     },
     {
@@ -3466,8 +3478,8 @@
       "summary": "Number of input tokens at which an automatic compaction would begin. It is here even when the configuration switches automatic compaction off. Unset when the server does not know the limit of the model.",
       "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
       "sources": [
-        { "location": "packages/core/src/session/context-usage.ts:803", "excerpt": "  const compactionTrigger = Math.max(0, Math.min(limit, Math.round(ceiling)))" },
-        { "location": "packages/core/src/session/context-usage.ts:794", "excerpt": "  if (!info || limit <= 0) return { limit: 0 }" },
+        { "location": "packages/core/src/session/context-usage.ts:785", "excerpt": "  const compactionTrigger = Math.max(0, Math.min(limit, Math.round(ceiling)))" },
+        { "location": "packages/core/src/session/context-usage.ts:776", "excerpt": "  if (!info || limit <= 0) return { limit: 0 }" },
         { "location": "packages/core/src/session/compaction.ts:312", "excerpt": "      if (trigger.reason !== \"manual\" && !settings.auto) return { status: \"skipped\" }" }
       ]
     },
@@ -3477,7 +3489,7 @@
       "summary": "Tokens between `CompactionTrigger` and `Limit`.",
       "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
       "sources": [
-        { "location": "packages/core/src/session/context-usage.ts:804", "excerpt": "  return { limit, compactionTrigger, reserve: Math.max(0, limit - compactionTrigger) }" }
+        { "location": "packages/core/src/session/context-usage.ts:786", "excerpt": "  return { limit, compactionTrigger, reserve: Math.max(0, limit - compactionTrigger) }" }
       ]
     },
     {
@@ -3486,7 +3498,7 @@
       "summary": "Output tokens of the last answer, without those for reasoning.",
       "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
       "sources": [
-        { "location": "packages/core/src/session/context-usage.ts:958", "excerpt": "    lastOutput: attr.lastStep?.output ?? 0," },
+        { "location": "packages/core/src/session/context-usage.ts:940", "excerpt": "    lastOutput: attr.lastStep?.output ?? 0," },
         { "location": "packages/core/src/session/usage.ts:13", "excerpt": "  output: safe(usage && Usage.visibleOutputTokens(usage))," }
       ]
     },
@@ -3496,8 +3508,8 @@
       "summary": "The sums since the last compaction, not since the start of the session.",
       "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
       "sources": [
-        { "location": "packages/core/src/session/context-usage.ts:786", "excerpt": "    cache: { last, session: { input: totIn, cacheRead: totCr, cacheWrite: totCw }, misses }," },
-        { "location": "packages/core/src/session/context-usage.ts:884", "excerpt": "    const where = bound === undefined ? and(byS, hi) : and(byS, gte(SessionMessageTable.seq, bound), hi)" }
+        { "location": "packages/core/src/session/context-usage.ts:768", "excerpt": "    cache: { last, session: { input: totIn, cacheRead: totCr, cacheWrite: totCw }, misses }," },
+        { "location": "packages/core/src/session/context-usage.ts:866", "excerpt": "    const where = bound === undefined ? and(byS, hi) : and(byS, gte(SessionMessageTable.seq, bound), hi)" }
       ]
     },
     {
@@ -3506,7 +3518,7 @@
       "summary": "Answers since the last compaction for which less than half of the input came from the cache. The first one, and the first after a change of model, do not count.",
       "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
       "sources": [
-        { "location": "packages/core/src/session/context-usage.ts:743", "excerpt": "    if (steps.length > 1 && !modelChanged && ev.prompt > 0 && ev.cacheRead / ev.prompt < 0.5) misses += 1" }
+        { "location": "packages/core/src/session/context-usage.ts:725", "excerpt": "    if (steps.length > 1 && !modelChanged && ev.prompt > 0 && ev.cacheRead / ev.prompt < 0.5) misses += 1" }
       ]
     },
     {
@@ -3515,7 +3527,7 @@
       "summary": "Input tokens that the provider neither read from its cache nor wrote to it.",
       "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
       "sources": [
-        { "location": "packages/core/src/session/context-usage.ts:365", "excerpt": "          input: nonNeg(t.input)," },
+        { "location": "packages/core/src/session/context-usage.ts:347", "excerpt": "          input: nonNeg(t.input)," },
         { "location": "packages/core/src/session/usage.ts:12", "excerpt": "  input: safe(usage?.nonCachedInputTokens)," }
       ]
     },
@@ -3525,7 +3537,7 @@
       "summary": "An estimate from the number of characters.",
       "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
       "sources": [
-        { "location": "packages/core/src/session/context-usage.ts:261", "excerpt": "    const tokens = estimateTokens(text.length, 3.5)" }
+        { "location": "packages/core/src/session/context-usage.ts:260", "excerpt": "    const tokens = estimateTokens(text.length, 3.5)" }
       ]
     },
     {
@@ -3534,8 +3546,8 @@
       "summary": "Number of items in the bucket. `Items` holds only the largest of them.",
       "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
       "sources": [
-        { "location": "packages/core/src/session/context-usage.ts:759", "excerpt": "      count: b.count," },
-        { "location": "packages/core/src/session/context-usage.ts:764", "excerpt": "        .slice(0, topItems)" }
+        { "location": "packages/core/src/session/context-usage.ts:741", "excerpt": "      count: b.count," },
+        { "location": "packages/core/src/session/context-usage.ts:746", "excerpt": "        .slice(0, topItems)" }
       ]
     },
     {
@@ -3544,8 +3556,8 @@
       "summary": "The largest items, 12 when the request does not say how many. `Count` has the number of all.",
       "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
       "sources": [
-        { "location": "packages/core/src/session/context-usage.ts:764", "excerpt": "        .slice(0, topItems)" },
-        { "location": "packages/core/src/session/context-usage.ts:947", "excerpt": "  const attr = attributeEpoch(p.items, p.prompt, input.topItems ?? 12)" }
+        { "location": "packages/core/src/session/context-usage.ts:746", "excerpt": "        .slice(0, topItems)" },
+        { "location": "packages/core/src/session/context-usage.ts:929", "excerpt": "  const attr = attributeEpoch(p.items, p.prompt, input.topItems ?? 12)" }
       ]
     },
     {
@@ -3554,7 +3566,7 @@
       "summary": "Tokens of what the model wrote to call tools in code. Only the `codemode` bucket has it.",
       "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
       "sources": [
-        { "location": "packages/core/src/session/context-usage.ts:760", "excerpt": "      ...(id === \"codemode\" && b.inTok > 0 ? { inTok: b.inTok } : {})," }
+        { "location": "packages/core/src/session/context-usage.ts:742", "excerpt": "      ...(id === \"codemode\" && b.inTok > 0 ? { inTok: b.inTok } : {})," }
       ]
     },
     {
@@ -3563,7 +3575,7 @@
       "summary": "Tokens of what came back from tools called in code. Only the `codemode` bucket has it.",
       "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
       "sources": [
-        { "location": "packages/core/src/session/context-usage.ts:761", "excerpt": "      ...(id === \"codemode\" && b.outTok > 0 ? { outTok: b.outTok } : {})," }
+        { "location": "packages/core/src/session/context-usage.ts:743", "excerpt": "      ...(id === \"codemode\" && b.outTok > 0 ? { outTok: b.outTok } : {})," }
       ]
     },
     {
@@ -3572,7 +3584,7 @@
       "summary": "Tokens of what the model wrote to call this tool in code. Only the `codemode` bucket has it.",
       "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
       "sources": [
-        { "location": "packages/core/src/session/context-usage.ts:768", "excerpt": "            ...(id === \"codemode\" && inTok > 0 ? { inTok } : {})," }
+        { "location": "packages/core/src/session/context-usage.ts:750", "excerpt": "            ...(id === \"codemode\" && inTok > 0 ? { inTok } : {})," }
       ]
     },
     {
@@ -3581,7 +3593,7 @@
       "summary": "Tokens of what came back from this tool called in code. Only the `codemode` bucket has it.",
       "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
       "sources": [
-        { "location": "packages/core/src/session/context-usage.ts:769", "excerpt": "            ...(id === \"codemode\" && outTok > 0 ? { outTok } : {})," }
+        { "location": "packages/core/src/session/context-usage.ts:751", "excerpt": "            ...(id === \"codemode\" && outTok > 0 ? { outTok } : {})," }
       ]
     },
     {
@@ -3590,8 +3602,8 @@
       "summary": "All input tokens of the answer, with those from the cache.",
       "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
       "sources": [
-        { "location": "packages/core/src/session/context-usage.ts:357", "excerpt": "      const prompt = nonNeg(SessionCompaction.promptTokens(t))" },
-        { "location": "packages/core/src/session/compaction.ts:1053", "excerpt": "  tokens.input + tokens.cache.read + tokens.cache.write" }
+        { "location": "packages/core/src/session/context-usage.ts:339", "excerpt": "      const prompt = nonNeg(SessionCompaction.promptTokens(t))" },
+        { "location": "packages/core/src/session/compaction.ts:1060", "excerpt": "  tokens.input + tokens.cache.read + tokens.cache.write" }
       ]
     },
     {
@@ -3600,7 +3612,7 @@
       "summary": "Input tokens that the provider neither read from its cache nor wrote to it.",
       "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
       "sources": [
-        { "location": "packages/core/src/session/context-usage.ts:365", "excerpt": "          input: nonNeg(t.input)," },
+        { "location": "packages/core/src/session/context-usage.ts:347", "excerpt": "          input: nonNeg(t.input)," },
         { "location": "packages/core/src/session/usage.ts:12", "excerpt": "  input: safe(usage?.nonCachedInputTokens)," }
       ]
     },
@@ -3610,8 +3622,8 @@
       "summary": "Change of `Prompt` from the answer before, and negative when the context became smaller. The first answer, and the first after a change of model, has its whole `Prompt` here.",
       "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
       "sources": [
-        { "location": "packages/core/src/session/context-usage.ts:700", "excerpt": "    const delta = isFirst ? ev.prompt : ev.prompt - prevPrompt!" },
-        { "location": "packages/core/src/session/context-usage.ts:699", "excerpt": "    const isFirst = prevPrompt === undefined || modelChanged" }
+        { "location": "packages/core/src/session/context-usage.ts:682", "excerpt": "    const delta = isFirst ? ev.prompt : ev.prompt - prevPrompt!" },
+        { "location": "packages/core/src/session/context-usage.ts:681", "excerpt": "    const isFirst = prevPrompt === undefined || modelChanged" }
       ]
     },
     {
@@ -3620,7 +3632,7 @@
       "summary": "The bucket that grew most since the answer before.",
       "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
       "sources": [
-        { "location": "packages/core/src/session/context-usage.ts:730", "excerpt": "    for (const [cat, tok] of pending) if (tok > best) [primary, best] = [cat, tok]" }
+        { "location": "packages/core/src/session/context-usage.ts:712", "excerpt": "    for (const [cat, tok] of pending) if (tok > best) [primary, best] = [cat, tok]" }
       ]
     },
     {
@@ -3629,8 +3641,8 @@
       "summary": "Input tokens of the last answer as the provider counted them. Zero before the first answer. The tokens of `Parts` are estimates.",
       "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
       "sources": [
-        { "location": "packages/core/src/session/context-usage.ts:938", "excerpt": "    measuredPrompt: lastStep?.prompt ?? 0," },
-        { "location": "packages/core/src/session/context-usage.ts:1030", "excerpt": "    measuredPrompt: p.measuredPrompt," }
+        { "location": "packages/core/src/session/context-usage.ts:920", "excerpt": "    measuredPrompt: lastStep?.prompt ?? 0," },
+        { "location": "packages/core/src/session/context-usage.ts:1012", "excerpt": "    measuredPrompt: p.measuredPrompt," }
       ]
     },
     {
@@ -3639,7 +3651,7 @@
       "summary": "Tokens of all parts before this one.",
       "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
       "sources": [
-        { "location": "packages/core/src/session/context-usage.ts:988", "excerpt": "    offsetTokens += tokens" }
+        { "location": "packages/core/src/session/context-usage.ts:970", "excerpt": "    offsetTokens += tokens" }
       ]
     },
     {
@@ -3801,7 +3813,7 @@
       "summary": "The ID that opencode sends to the provider. `Id` is the name that opencode uses, and the two can differ.",
       "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
       "sources": [
-        { "location": "packages/core/src/model-resolver.ts:263", "excerpt": "    try: () => module.model(resolved.modelID ?? resolved.id, settings)," }
+        { "location": "packages/core/src/model-resolver.ts:413", "excerpt": "    try: () => module.model(resolved.modelID ?? resolved.id, settings)," }
       ]
     },
     {
@@ -3810,8 +3822,8 @@
       "summary": "The most input tokens, when the model limits them on their own. The smaller of this and `Context` counts. Unset or zero means that only `Context` counts.",
       "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
       "sources": [
-        { "location": "packages/core/src/session/compaction.ts:1262", "excerpt": "  limit.input && limit.context ? Math.min(limit.input, limit.context) : limit.input || limit.context" },
-        { "location": "packages/core/src/session/compaction.ts:1258", "excerpt": " * falls back to the context window. The context window also holds the reply, so an input limit above it, as some" }
+        { "location": "packages/core/src/session/compaction.ts:1301", "excerpt": "  limit.input && limit.context ? Math.min(limit.input, limit.context) : limit.input || limit.context" },
+        { "location": "packages/core/src/session/compaction.ts:1297", "excerpt": " * falls back to the context window. The context window also holds the reply, so an input limit above it, as some" }
       ]
     },
     {
@@ -3820,7 +3832,7 @@
       "summary": "Position in the output of the oldest byte that the server still has. It grows when old output is dropped.",
       "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
       "sources": [
-        { "location": "packages/process-daemon/src/service.rs:2048", "excerpt": "        self.head = self.tail.saturating_sub(self.bytes.len() as u64);" }
+        { "location": "packages/process-daemon/src/service.rs:2184", "excerpt": "        self.head = self.tail.saturating_sub(self.bytes.len() as u64);" }
       ]
     },
     {
@@ -3829,7 +3841,7 @@
       "summary": "Position in the output after the newest byte. A connection can resume from here.",
       "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
       "sources": [
-        { "location": "packages/process-daemon/src/service.rs:2039", "excerpt": "        self.tail = self.tail.saturating_add(bytes.len() as u64);" }
+        { "location": "packages/process-daemon/src/service.rs:2172", "excerpt": "        self.tail = self.tail.saturating_add(bytes.len() as u64);" }
       ]
     },
     {
@@ -3838,18 +3850,19 @@
       "summary": "ID of the project that the folder belonged to before. A project with this ID need not exist.",
       "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
       "sources": [
-        { "location": "packages/core/src/project.ts:260", "excerpt": "              previous: project.previous ?? (item.projectID === dirID ? ID.global : dirID)," }
+        { "location": "packages/core/src/project.ts:465", "excerpt": "              previous: resolvedPrevious," }
       ]
     },
     {
       "type": "WorktreeResolvedData",
       "member": "Adopted",
-      "summary": "IDs of projects without version control, in this folder or below it, which became part of this project. Unset when there are none.",
+      "summary": "IDs of other projects that became part of this project: those without version control in this folder or below it, and earlier IDs of this repository. Unset when there are none.",
       "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
       "sources": [
-        { "location": "packages/core/src/project.ts:261", "excerpt": "              ...(adopted.length ? { adopted: adopted.map((candidate) => candidate.id) } : {})," },
-        { "location": "packages/core/src/project.ts:237", "excerpt": "                isNull(ProjectTable.vcs)," },
-        { "location": "packages/core/src/project.ts:238", "excerpt": "                gte(ProjectTable.worktree, directory)," }
+        { "location": "packages/core/src/project.ts:466", "excerpt": "              ...(adoptedIDs.length ? { adopted: adoptedIDs } : {})," },
+        { "location": "packages/core/src/project.ts:421", "excerpt": "                isNull(ProjectTable.vcs)," },
+        { "location": "packages/core/src/project.ts:422", "excerpt": "                gte(ProjectTable.worktree, directory)," },
+        { "location": "packages/core/src/project.ts:457", "excerpt": "              ...(legacyRow && dirRow && dirID !== item.projectID ? [dirID] : [])," }
       ]
     },
     {
@@ -3896,7 +3909,7 @@
       "summary": "US dollars for a million input tokens that do not come from the cache.",
       "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
       "sources": [
-        { "location": "packages/core/src/config/plugin/provider.ts:284", "excerpt": "        input: cost.input," },
+        { "location": "packages/core/src/config/plugin/provider.ts:335", "excerpt": "        input: cost.input," },
         { "location": "packages/schema/src/model.ts:113", "excerpt": "  input: Money.USDPerMillionTokens," }
       ]
     },
@@ -3906,7 +3919,7 @@
       "summary": "US dollars for a million output tokens, with those for reasoning.",
       "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
       "sources": [
-        { "location": "packages/core/src/config/plugin/provider.ts:285", "excerpt": "        output: cost.output," },
+        { "location": "packages/core/src/config/plugin/provider.ts:336", "excerpt": "        output: cost.output," },
         { "location": "packages/schema/src/model.ts:114", "excerpt": "  output: Money.USDPerMillionTokens," }
       ]
     },
@@ -3916,7 +3929,7 @@
       "summary": "US dollars for a million input tokens that the provider reads from its cache. Unset means zero.",
       "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
       "sources": [
-        { "location": "packages/core/src/config/plugin/provider.ts:287", "excerpt": "          read: cost.cache?.read ?? Money.USDPerMillionTokens.zero," }
+        { "location": "packages/core/src/config/plugin/provider.ts:338", "excerpt": "          read: cost.cache?.read ?? Money.USDPerMillionTokens.zero," }
       ]
     },
     {
@@ -3925,7 +3938,7 @@
       "summary": "US dollars for a million input tokens that the provider writes to its cache. Unset means zero.",
       "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
       "sources": [
-        { "location": "packages/core/src/config/plugin/provider.ts:288", "excerpt": "          write: cost.cache?.write ?? Money.USDPerMillionTokens.zero," }
+        { "location": "packages/core/src/config/plugin/provider.ts:339", "excerpt": "          write: cost.cache?.write ?? Money.USDPerMillionTokens.zero," }
       ]
     },
     {
@@ -3943,8 +3956,8 @@
       "summary": "The context window in tokens, for input and output together. Zero when it is unknown.",
       "reason": "opencode says it in a comment, which the OpenAPI projection does not carry.",
       "sources": [
-        { "location": "packages/core/src/session/compaction.ts:1257", "excerpt": " * The largest prompt the model takes, or 0 when unknown. Unknown limits are reported as 0, and an unknown input limit" },
-        { "location": "packages/core/src/session/compaction.ts:1258", "excerpt": " * falls back to the context window. The context window also holds the reply, so an input limit above it, as some" }
+        { "location": "packages/core/src/session/compaction.ts:1296", "excerpt": " * The largest prompt the model takes, or 0 when unknown. Unknown limits are reported as 0, and an unknown input limit" },
+        { "location": "packages/core/src/session/compaction.ts:1297", "excerpt": " * falls back to the context window. The context window also holds the reply, so an input limit above it, as some" }
       ]
     },
     {
@@ -4055,7 +4068,7 @@
       "summary": "The changes in unified diff format. Empty for a binary file.",
       "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
       "sources": [
-        { "location": "packages/core/src/git.ts:1060", "excerpt": "            patch: stat?.binary ? \"\" : (patches.get(entry.file) ?? VcsPatch.emptyPatch(entry.file))," }
+        { "location": "packages/core/src/git.ts:1058", "excerpt": "            patch: stat?.binary ? \"\" : (patches.get(entry.file) ?? VcsPatch.emptyPatch(entry.file))," }
       ]
     },
     {
@@ -4073,7 +4086,7 @@
       "summary": "When the project was last used, in milliseconds since the Unix epoch. Using it does not change `Updated`.",
       "reason": "opencode says it in a comment, which the OpenAPI projection does not carry.",
       "sources": [
-        { "location": "packages/core/src/project.ts:319", "excerpt": "        // Activity is not a metadata edit, so keep time_updated out of the implicit bump." }
+        { "location": "packages/core/src/project.ts:534", "excerpt": "        // Activity is not a metadata edit, so keep time_updated out of the implicit bump." }
       ]
     },
     {
@@ -4082,7 +4095,7 @@
       "summary": "True when the removal works only with `Force`, because changes would be lost or cannot be checked.",
       "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
       "sources": [
-        { "location": "packages/core/src/git.ts:1395", "excerpt": "        forceRequired: operation === \"remove\" && /contains modified or untracked files|is dirty/i.test(message)," },
+        { "location": "packages/core/src/git.ts:1397", "excerpt": "        forceRequired: operation === \"remove\" && /contains modified or untracked files|is dirty/i.test(message)," },
         { "location": "packages/core/src/worktree.ts:277", "excerpt": "      // for changes nor remove it: like a dirty worktree, only a forced removal deletes the folder and its row." }
       ]
     },
@@ -4119,8 +4132,8 @@
       "summary": "What the session has cost so far, in US dollars. It is the new total and not the last change.",
       "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
       "sources": [
-        { "location": "packages/core/src/session/projector.ts:132", "excerpt": "    cost: Money.USD.make(row.cost)," },
-        { "location": "packages/core/src/session/projector.ts:97", "excerpt": "    cost: sql`${SessionTable.cost} + ${value.cost}`," }
+        { "location": "packages/core/src/session/projector.ts:134", "excerpt": "    cost: Money.USD.make(row.cost)," },
+        { "location": "packages/core/src/session/projector.ts:99", "excerpt": "    cost: sql`${SessionTable.cost} + ${value.cost}`," }
       ]
     },
     {
@@ -4129,8 +4142,8 @@
       "summary": "Tokens of all requests of the session so far. It is the new total and not the last change.",
       "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
       "sources": [
-        { "location": "packages/core/src/session/projector.ts:134", "excerpt": "      input: row.input," },
-        { "location": "packages/core/src/session/projector.ts:98", "excerpt": "    tokens_input: sql`${SessionTable.tokens_input} + ${value.tokens.input}`," }
+        { "location": "packages/core/src/session/projector.ts:136", "excerpt": "      input: row.input," },
+        { "location": "packages/core/src/session/projector.ts:100", "excerpt": "    tokens_input: sql`${SessionTable.tokens_input} + ${value.tokens.input}`," }
       ]
     },
     {
@@ -4168,7 +4181,7 @@
       "summary": "What the step cost, in US dollars. Unset when the provider did not finish its answer: the cost is then not known.",
       "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
       "sources": [
-        { "location": "packages/core/src/session/runner/step.ts:388", "excerpt": "          const usage = record.finish ? SessionUsage.record(record.finish.usage, input.model.cost) : undefined" }
+        { "location": "packages/core/src/session/runner/step.ts:405", "excerpt": "          const usage = record.finish ? SessionUsage.record(record.finish.usage, input.model.cost) : undefined" }
       ]
     },
     {
@@ -4177,7 +4190,7 @@
       "summary": "Tokens of the step. Unset when the provider did not finish its answer: the number is then not known.",
       "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
       "sources": [
-        { "location": "packages/core/src/session/runner/step.ts:388", "excerpt": "          const usage = record.finish ? SessionUsage.record(record.finish.usage, input.model.cost) : undefined" }
+        { "location": "packages/core/src/session/runner/step.ts:405", "excerpt": "          const usage = record.finish ? SessionUsage.record(record.finish.usage, input.model.cost) : undefined" }
       ]
     },
     {
@@ -4196,7 +4209,7 @@
       "summary": "The state of the project's files after this step. Unset when the server takes no snapshots.",
       "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
       "sources": [
-        { "location": "packages/core/src/session/runner/step.ts:379", "excerpt": "          const snapshot = yield* snapshots.capture()" },
+        { "location": "packages/core/src/session/runner/step.ts:396", "excerpt": "          const snapshot = yield* snapshots.capture()" },
         { "location": "packages/core/src/snapshot.ts:47", "excerpt": "   * tree. Returns `undefined` when snapshots are disabled, unsupported, or the" }
       ]
     },
@@ -4206,7 +4219,7 @@
       "summary": "Files that changed during the step, relative to the folder of the project. Another program may have changed them too. Unset when the server takes no snapshots.",
       "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
       "sources": [
-        { "location": "packages/core/src/session/runner/step.ts:385", "excerpt": "                    .files({ from: startSnapshot, to: snapshot })" },
+        { "location": "packages/core/src/session/runner/step.ts:402", "excerpt": "                    .files({ from: startSnapshot, to: snapshot })" },
         { "location": "packages/core/src/snapshot.ts:53", "excerpt": "   * List project-relative paths changed between two captured trees without" }
       ]
     },
@@ -4216,7 +4229,7 @@
       "summary": "The state of the project's files after this step. Unset when the server takes no snapshots.",
       "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
       "sources": [
-        { "location": "packages/core/src/session/runner/step.ts:390", "excerpt": "          if (record.failure) yield* publisher.publishStepFailure({ ...usage, snapshot, files })" },
+        { "location": "packages/core/src/session/runner/step.ts:407", "excerpt": "          if (record.failure) yield* publisher.publishStepFailure({ ...usage, snapshot, files })" },
         { "location": "packages/core/src/snapshot.ts:47", "excerpt": "   * tree. Returns `undefined` when snapshots are disabled, unsupported, or the" }
       ]
     },
@@ -4226,7 +4239,7 @@
       "summary": "Files that changed during the step, relative to the folder of the project. Another program may have changed them too. Unset when the server takes no snapshots.",
       "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
       "sources": [
-        { "location": "packages/core/src/session/runner/step.ts:390", "excerpt": "          if (record.failure) yield* publisher.publishStepFailure({ ...usage, snapshot, files })" },
+        { "location": "packages/core/src/session/runner/step.ts:407", "excerpt": "          if (record.failure) yield* publisher.publishStepFailure({ ...usage, snapshot, files })" },
         { "location": "packages/core/src/snapshot.ts:53", "excerpt": "   * List project-relative paths changed between two captured trees without" }
       ]
     },
@@ -4245,7 +4258,7 @@
       "summary": "What this step cost, in US dollars.",
       "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
       "sources": [
-        { "location": "packages/core/src/session/runner/step.ts:388", "excerpt": "          const usage = record.finish ? SessionUsage.record(record.finish.usage, input.model.cost) : undefined" },
+        { "location": "packages/core/src/session/runner/step.ts:405", "excerpt": "          const usage = record.finish ? SessionUsage.record(record.finish.usage, input.model.cost) : undefined" },
         { "location": "packages/schema/src/session-event.ts:381", "excerpt": "      cost: Money.USD," }
       ]
     },
@@ -4264,7 +4277,7 @@
       "summary": "The message that the revert went back to. This message is deleted too, with all that followed it.",
       "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
       "sources": [
-        { "location": "packages/core/src/session/projector.ts:1210", "excerpt": "            and(eq(SessionMessageTable.session_id, event.data.sessionID), gte(SessionMessageTable.seq, boundary.seq))," }
+        { "location": "packages/core/src/session/projector.ts:1256", "excerpt": "            and(eq(SessionMessageTable.session_id, event.data.sessionID), gte(SessionMessageTable.seq, boundary.seq))," }
       ]
     },
     {
@@ -4331,8 +4344,8 @@
       "summary": "What the project allows from then on when the answer is \"always\". Unset or empty saves nothing, and \"always\" then counts for this request only.",
       "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
       "sources": [
-        { "location": "packages/core/src/permission.ts:429", "excerpt": "          if (input.reply === \"always\" && existing.request.save?.length) {" },
-        { "location": "packages/core/src/permission.ts:433", "excerpt": "              resources: existing.request.save," }
+        { "location": "packages/core/src/permission.ts:513", "excerpt": "          if (input.reply === \"always\" && existing.request.save?.length) {" },
+        { "location": "packages/core/src/permission.ts:518", "excerpt": "                resources: existing.request.save," }
       ]
     },
     {
@@ -4341,8 +4354,8 @@
       "summary": "What the project allows from then on when the answer is \"always\". Unset or empty saves nothing, and \"always\" then counts for this request only.",
       "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
       "sources": [
-        { "location": "packages/core/src/permission.ts:429", "excerpt": "          if (input.reply === \"always\" && existing.request.save?.length) {" },
-        { "location": "packages/core/src/permission.ts:433", "excerpt": "              resources: existing.request.save," }
+        { "location": "packages/core/src/permission.ts:513", "excerpt": "          if (input.reply === \"always\" && existing.request.save?.length) {" },
+        { "location": "packages/core/src/permission.ts:518", "excerpt": "                resources: existing.request.save," }
       ]
     },
     {
@@ -4379,7 +4392,7 @@
       "summary": "True when the provider ran the tool itself, such as its own web search, and opencode did not.",
       "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
       "sources": [
-        { "location": "packages/core/src/session/runner/publish-stream-event.ts:556", "excerpt": "        const executed = event.providerExecuted === true || tool.providerExecuted" }
+        { "location": "packages/core/src/session/runner/publish-stream-event.ts:558", "excerpt": "        const executed = event.providerExecuted === true || tool.providerExecuted" }
       ]
     },
     {
@@ -4388,7 +4401,7 @@
       "summary": "True when the provider ran the tool itself, such as its own web search, and opencode did not.",
       "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
       "sources": [
-        { "location": "packages/core/src/session/runner/publish-stream-event.ts:556", "excerpt": "        const executed = event.providerExecuted === true || tool.providerExecuted" }
+        { "location": "packages/core/src/session/runner/publish-stream-event.ts:558", "excerpt": "        const executed = event.providerExecuted === true || tool.providerExecuted" }
       ]
     },
     {
@@ -4397,8 +4410,8 @@
       "summary": "What the request cost, in US dollars. `SessionInfo.Cost` has it already.",
       "reason": "opencode does not describe the member, and its name alone leads to a wrong reading. The cited code says what it is.",
       "sources": [
-        { "location": "packages/core/src/session/generate.ts:106", "excerpt": "    yield* bus.publish(SessionEvent.UsageRecorded, { sessionID: session.id, source: \"generate\", ...usage })" },
-        { "location": "packages/core/src/session/projector.ts:1096", "excerpt": "      return applyUsage(db, event.data.sessionID, event.data)" }
+        { "location": "packages/core/src/session/generate.ts:123", "excerpt": "    yield* bus.publish(SessionEvent.UsageRecorded, { sessionID: session.id, source: \"generate\", ...usage })" },
+        { "location": "packages/core/src/session/projector.ts:1141", "excerpt": "      return applyUsage(db, event.data.sessionID, event.data)" }
       ]
     }
   ],
@@ -5087,11 +5100,6 @@
       "reason": "Upstream's summary is Transcribe audio: the operation's own verb is transcribe, with the audio it reads as its object."
     },
     {
-      "operationId": "experimental.location.scratch",
-      "methodName": "CreateScratchLocationAsync",
-      "reason": "Upstream's summary is Create a scratch location: the call creates and returns a new location, so the verb and the location subject name it."
-    },
-    {
       "operationId": "experimental.session.asset",
       "methodName": "ListSessionAssetsAsync",
       "reason": "Upstream's summary is List session assets, and the response pages its data array with cursor.next, as ListArtifactsAsync does."
@@ -5652,6 +5660,11 @@
       "reason": "Each value says how one instruction changed: its new content hash, or removed."
     },
     {
+      "schema": "op:experimental.session.side.metadata#/responses/200/content/application~1json/schema/properties/data/anyOf/mainSessionID",
+      "dotnetName": "ExperimentalSessionSideMetadata",
+      "reason": "The answer about one side thread: its main session and its current agent and model. The mechanical name takes the first member, MainSessionId, for the whole object."
+    },
+    {
       "schema": "Provider.CacheWarming#/anyOf/1",
       "dotnetName": "ProviderCacheWarmingSettings",
       "reason": "The object arm of a provider's or model's cache.warming, beside the boolean switch: the keep-alive interval and duration that override the top-level warming."
@@ -5734,7 +5747,7 @@
       "model": "PtyTicketConnectToken",
       "property": "ticket",
       "redact": true,
-      "reason": "PtyTicket.ConnectToken (packages/schema/src/pty-ticket.ts:6-9) is the token shape pty.connect.token, experimental.persistentPty.connectToken and experimental.mcp.client.token share. Each mints a single-use ticket scoped to its own connect, which \"authorizes the connection without the usual credentials\" (packages/protocol/src/groups/pty.ts:147, packages/protocol/src/groups/persistent-pty.ts:146, packages/protocol/src/groups/mcp.ts:194); the tickets are not interchangeable. The three handlers share a ticket service. A ticket is consumed once on a matching target, directory and workspace. Ordinary PTY supplies a location (packages/server/src/handlers/pty.ts:102-106, 116-126), persistent PTY omits it (packages/server/src/handlers/persistent-pty.ts:228, 239), and MCP uses a client target (packages/server/src/handlers/mcp.ts:129-133, 143-152). Each ticket is a credential until used, so the printed form masks it and expires_in stays visible."
+      "reason": "PtyTicket.ConnectToken (packages/schema/src/pty-ticket.ts:6-9) is the token shape pty.connect.token, experimental.persistentPty.connectToken and experimental.mcp.client.token share. Each mints a single-use ticket scoped to its own connect, which \"authorizes the connection without the usual credentials\" (packages/protocol/src/groups/pty.ts:147, packages/protocol/src/groups/persistent-pty.ts:146, packages/protocol/src/groups/mcp.ts:194); the tickets are not interchangeable. The three handlers share a ticket service. A ticket is consumed once on a matching target, directory and workspace. Ordinary PTY supplies a location (packages/server/src/handlers/pty.ts:102-106, 116-126), persistent PTY omits it (packages/server/src/handlers/persistent-pty.ts:225, 236), and MCP uses a client target (packages/server/src/handlers/mcp.ts:129-133, 143-152). Each ticket is a credential until used, so the printed form masks it and expires_in stays visible."
     },
     {
       "model": "PersistentPtyHandoff",
@@ -5848,13 +5861,13 @@
       "model": "ProviderTls",
       "property": "cert",
       "redact": true,
-      "reason": "Upstream declares a PEM client certificate (packages/schema/src/provider.ts:84), but the unchecked string receives the file's trimmed text through config substitution (packages/core/src/config/variable.ts:47-76, 80-91), so a PEM bundle that also holds the private key would print it; masked defensively, as the headers rows mask whatever the user configured."
+      "reason": "Upstream declares a PEM client certificate (packages/schema/src/provider.ts:84), but the unchecked string receives the file's trimmed text through config substitution (packages/core/src/config/variable.ts:44-53, 55-111), so a PEM bundle that also holds the private key would print it; masked defensively, as the headers rows mask whatever the user configured."
     },
     {
       "model": "ProviderTls",
       "property": "key",
       "redact": true,
-      "reason": "Upstream's mutual-TLS client certificate carries its PEM private key here (packages/schema/src/provider.ts:82-85); config substitution puts a {file:} or {env:} reference's text into the value (packages/core/src/config/variable.ts:27-31, 47-76, 80-91); the secretLookingNames row for 'key' otherwise clears this wire name, subject to model-specific overrides, so this one is decided here."
+      "reason": "Upstream's mutual-TLS client certificate carries its PEM private key here (packages/schema/src/provider.ts:82-85); config substitution puts a {file:} or {env:} reference's text into the value (packages/core/src/config/variable.ts:27-31, 44-53, 55-111); the secretLookingNames row for 'key' otherwise clears this wire name, subject to model-specific overrides, so this one is decided here."
     },
     {
       "model": "ProviderTls",
@@ -5925,10 +5938,6 @@
       "reason": "A base64 uncompressed P-256 public key that a phone or the server shares for push encryption (packages/core/src/push/list.ts:192-226), never private key material."
     },
     {
-      "property": "opencode_api",
-      "reason": "A boolean experimental feature flag (packages/schema/src/config/flag.ts:36-37), never a credential."
-    },
-    {
       "property": "auth_server_metadata_url",
       "reason": "The OAuth authorization server's metadata URL, a public discovery document address."
     },
@@ -5962,11 +5971,11 @@
     },
     {
       "property": "offsetTokens",
-      "reason": "A token count: the running total of the tokens of the parts before this one in the raw session context (packages/core/src/session/context-usage.ts:984-988), never a credential."
+      "reason": "A token count: the running total of the tokens of the parts before this one in the raw session context (packages/core/src/session/context-usage.ts:966-970), never a credential."
     },
     {
       "property": "portkey",
-      "reason": "A boolean experimental feature flag (packages/schema/src/config/flag.ts:43-44) that offers the Portkey gateway in /connect, never a credential. At this pin its only use is ConfigInfoExperimental.portkey; every use is rechecked on each refresh, and a new use, or one that carries a key or other value, ends this clearance."
+      "reason": "A boolean experimental feature flag (packages/schema/src/config/flag.ts:36-37) that offers the Portkey gateway in /connect, never a credential. At this pin its only use is ConfigInfoExperimental.portkey; every use is rechecked on each refresh, and a new use, or one that carries a key or other value, ends this clearance."
     },
     {
       "property": "auth",

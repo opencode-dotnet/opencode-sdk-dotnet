@@ -65,7 +65,8 @@ cursor. The manual snippets below drop it on continuation; the SDK's automatic w
 ### Scoping a session listing
 
 An unfiltered session listing spans every session in the profile's session store, across projects
-and directories, including children, forks, and archived sessions. Upstream returns 50 by default,
+and directories, including children, forks, and archived sessions. Only the experimental side threads of a
+session are left out; `client.Experimental.ListSessionSidesAsync` lists those. Upstream returns 50 by default,
 ordered by most recently **updated** first, not most recently created. `Archived = true` lists only
 archived sessions; `Archived = false` excludes them. Omit it to include both.
 
@@ -240,7 +241,7 @@ a paged UI, `Cursor.Previous`, or treating a failed page as data.
 Use the message walk above to select a `boundaryMessageId`, then choose a fork or an in-place revert:
 
 1. **Fork without changing the source.** `Before` copies messages strictly before the named message;
-   omit it to copy through the newest. Unfinished messages are skipped, and copies get new ids.
+   omit it to copy through the newest, or up to the boundary of a revert that is staged. Unfinished messages are skipped, and copies get new ids.
 
    ```csharp
    var fork = await session.ForkAsync(new SessionForkRequest { Before = boundaryMessageId }).ConfigureAwait(false);
@@ -248,7 +249,7 @@ Use the message walk above to select a `boundaryMessageId`, then choose a fork o
    ```
 
    A fork is not a child: its `ParentId` is null, and `Fork.SessionId` identifies the source.
-   Deleting the source leaves its forks.
+   Deleting the source leaves its forks, but deletes its side threads.
 
 2. **Revert in place.** Stage restores files changed by assistant turns after the boundary, unless
    `Files = false`, and deletes no message:

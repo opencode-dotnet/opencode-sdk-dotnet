@@ -21,7 +21,7 @@ In a console project for .NET 10 or .NET 11 ([other targets](#-versions-and-limi
 ```bash
 dotnet add package OpenCodeDotNet.Sdk
 dotnet add package OpenCodeDotNet.Sdk.Extensions   # dependency injection, optional
-npm install -g @opencode/cli@2.6.7                 # the OpenCode CLI, which starts the server
+npm install -g @opencode/cli@2.7.0                 # the OpenCode CLI, which starts the server
 ```
 
 - **This version of the OpenCode CLI is the one the SDK is built and tested against.** Later versions usually

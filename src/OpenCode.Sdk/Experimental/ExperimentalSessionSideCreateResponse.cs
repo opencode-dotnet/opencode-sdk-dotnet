@@ -6,16 +6,16 @@ using OpenCode.Sdk.Models;
 
 namespace OpenCode.Sdk;
 /// <summary>
-/// The response of &apos;experimental.location.scratch&apos; (POST /api/experimental/location/scratch).
+/// The response of &apos;experimental.session.side.create&apos; (POST /api/experimental/session/{sessionID}/side).
 /// </summary>
 [Experimental("OPENCODE001", UrlFormat = "https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/experimental.md#opencode001")]
-public sealed record ExperimentalLocationScratchResponse : OpenCodeResponse
+public sealed record ExperimentalSessionSideCreateResponse : OpenCodeResponse
 {
-    private readonly LocationPublicRef? _locationScratch;
+    private readonly SessionInfo? _sessionSide;
     /// <summary>
-    /// Initializes a success instance of the &apos;ExperimentalLocationScratchResponse&apos; envelope.
+    /// Initializes a success instance of the &apos;ExperimentalSessionSideCreateResponse&apos; envelope.
     /// </summary>
-    public ExperimentalLocationScratchResponse()
+    public ExperimentalSessionSideCreateResponse()
     {
     }
 
@@ -23,19 +23,19 @@ public sealed record ExperimentalLocationScratchResponse : OpenCodeResponse
     /// Initializes an error-path instance; the payload stays unset behind its guard.
     /// </summary>
     [SetsRequiredMembers]
-    internal ExperimentalLocationScratchResponse(int status, IOpenCodeError? error, string? rawBody)
+    internal ExperimentalSessionSideCreateResponse(int status, IOpenCodeError? error, string? rawBody)
     {
         Status = status;
         IsError = true;
         Error = error;
         RawBody = rawBody;
-        LocationScratch = null!;
+        SessionSide = null!;
     }
 
     /// <summary>
-    /// Gets the LocationScratch payload; guarded on the error path.
+    /// Gets the SessionSide payload; guarded on the error path.
     /// </summary>
-    public required LocationPublicRef LocationScratch { get => _locationScratch ?? throw new InvalidOperationException("The response is an error; check IsError before accessing LocationScratch."); init => _locationScratch = value; }
+    public required SessionInfo SessionSide { get => _sessionSide ?? throw new InvalidOperationException("The response is an error; check IsError before accessing SessionSide."); init => _sessionSide = value; }
 
     /// <summary>
     /// Prints the shared metadata and appends the payload only when it is present.
@@ -44,7 +44,7 @@ public sealed record ExperimentalLocationScratchResponse : OpenCodeResponse
     {
         ArgumentNullException.ThrowIfNull(builder);
         var printed = base.PrintMembers(builder);
-        if (_locationScratch is null)
+        if (_sessionSide is null)
         {
             return printed;
         }
@@ -54,7 +54,7 @@ public sealed record ExperimentalLocationScratchResponse : OpenCodeResponse
             _ = builder.Append(", ");
         }
 
-        _ = builder.Append("LocationScratch = ").Append(_locationScratch);
+        _ = builder.Append("SessionSide = ").Append(_sessionSide);
         return true;
     }
 }

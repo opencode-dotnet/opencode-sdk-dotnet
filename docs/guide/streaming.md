@@ -622,7 +622,7 @@ misses nothing. When a later event arrives, its `Durable.Seq` is the newer curso
 >
 > **The distributed `opencode` CLI starts its server without event persistence and exposes no switch
 > for it** — no serve flag, no environment variable, no configuration key. Observed on
-> `@opencode/cli@2.0.15` and confirmed in the CLI source at the pin (`v2.6.7`).
+> `@opencode/cli@2.0.15` and confirmed in the CLI source at the pin (`v2.7.0`).
 > For a session used only with that CLI, `ReadSessionLogAsync` returns one `log.synced`
 > frame and ends when `Follow` is unset or `False`. With `Follow = True` it returns the same
 > marker and then waits without delivering new events, even as the session changes.
