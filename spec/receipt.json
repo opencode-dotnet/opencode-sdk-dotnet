@@ -1852,6 +1852,16 @@
       ]
     },
     {
+      "path": "packages/core/src/machine/x25519.ts",
+      "sha256": "7ba61778dbb97c7aa625097d4c61b3419feb6e862f57ae9cd0c9567234b46c0b",
+      "anchors": [
+        {
+          "text": "export const sharedSecret = (privateKey: Uint8Array, peerPublicKey: Uint8Array): Uint8Array | undefined =\u003E {",
+          "matched": true
+        }
+      ]
+    },
+    {
       "path": "packages/core/src/machine/link.ts",
       "sha256": "1a7093284065eb7fbea2db6c557c6c0bda9713bd7e3825345906cff8e7f4436f",
       "anchors": [
@@ -1993,6 +2003,10 @@
       "anchors": [
         {
           "text": "Schema.Struct({ ...fs, call: Schema.Literals([\u0022stat\u0022, \u0022list\u0022, \u0022remove\u0022, \u0022mkdir\u0022]), path: Schema.String }),",
+          "matched": true
+        },
+        {
+          "text": "export const PROTOCOL_MIN = 3",
           "matched": true
         }
       ]

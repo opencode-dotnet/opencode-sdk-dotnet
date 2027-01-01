@@ -1,5 +1,5 @@
-using System.Security.Cryptography;
 using System.Text;
+using OpenCode.Sdk.Machines.Internal.Cryptography;
 
 namespace OpenCode.Sdk.Machines.Internal.Link;
 
@@ -77,7 +77,7 @@ internal sealed class NoiseInitiator : IDisposable
         _cipher?.Dispose();
         _static.Dispose();
         _ephemeral.Dispose();
-        CryptographicOperations.ZeroMemory(_chainingKey);
+        Secret.Wipe(_chainingKey);
     }
 
     private byte[] Seal(byte[] plaintext)
@@ -101,11 +101,11 @@ internal sealed class NoiseInitiator : IDisposable
     private void MixKey(byte[] input)
     {
         var keys = LinkHash.DeriveKeys(_chainingKey, input);
-        CryptographicOperations.ZeroMemory(input);
-        CryptographicOperations.ZeroMemory(_chainingKey);
+        Secret.Wipe(input);
+        Secret.Wipe(_chainingKey);
         _chainingKey = keys.First;
         _cipher?.Dispose();
         _cipher = new LinkCipher(keys.Second);
-        CryptographicOperations.ZeroMemory(keys.Second);
+        Secret.Wipe(keys.Second);
     }
 }

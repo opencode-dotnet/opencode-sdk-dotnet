@@ -1,12 +1,12 @@
-using Org.BouncyCastle.Math.EC.Rfc8032;
+using OpenCode.Sdk.Machines.Internal.Cryptography;
 
 namespace OpenCode.Sdk.Machines.Internal.Link;
 
 /// <summary>The machine's long-term Ed25519 key, which the server pairs with its name.</summary>
 internal sealed class MachineIdentity
 {
-    public const int KeySize = 32;
-    public const int SignatureSize = 64;
+    public const int KeySize = Ed25519.KeySize;
+    public const int SignatureSize = Ed25519.SignatureSize;
 
     /// <summary>Initializes the identity of a 32-byte seed.</summary>
     public MachineIdentity(byte[] seed)
@@ -18,8 +18,7 @@ internal sealed class MachineIdentity
         }
 
         Seed = seed;
-        PublicKey = new byte[KeySize];
-        Ed25519.GeneratePublicKey(seed, 0, PublicKey, 0);
+        PublicKey = Ed25519.ComputePublicKey(seed);
     }
 
     /// <summary>Gets the private half, a secret.</summary>
@@ -28,12 +27,7 @@ internal sealed class MachineIdentity
     public byte[] PublicKey { get; }
 
     public static bool Verify(byte[] publicKey, byte[] message, byte[] signature) =>
-        Ed25519.Verify(signature, 0, publicKey, 0, message, 0, message.Length);
+        Ed25519.Verify(publicKey, message, signature);
 
-    public byte[] Sign(byte[] message)
-    {
-        var signature = new byte[SignatureSize];
-        Ed25519.Sign(Seed, 0, message, 0, message.Length, signature, 0);
-        return signature;
-    }
+    public byte[] Sign(byte[] message) => Ed25519.Sign(Seed, PublicKey, message);
 }

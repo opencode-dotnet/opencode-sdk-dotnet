@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text;
+using OpenCode.Sdk.Machines.Internal.Cryptography;
 
 namespace OpenCode.Sdk.Machines.Internal.Link;
 
@@ -80,7 +81,7 @@ internal sealed class LinkHandshake : IDisposable
             var signature = _identity.Sign([.. MachineDomain, .. _noise.LocalStatic, .. _noise.Hash]);
             byte[] payload = [.. _identity.PublicKey, .. signature, (byte)(_secret is null ? 0 : 1), .. _secret ?? new byte[LinkKeyPair.KeySize]];
             var third = _noise.WriteThird(payload);
-            CryptographicOperations.ZeroMemory(payload);
+            Secret.Wipe(payload);
             _next = Step.Complete;
             return third;
         }
@@ -114,7 +115,7 @@ internal sealed class LinkHandshake : IDisposable
     {
         _next = Step.None;
         _noise.Dispose();
-        CryptographicOperations.ZeroMemory(_secret);
+        Secret.Wipe(_secret);
     }
 
     /// <summary>Takes the step, and leaves none to take: only a step that succeeds names the next one.</summary>

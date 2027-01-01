@@ -1,16 +1,14 @@
 using System.Buffers.Binary;
 using System.Security.Cryptography;
 #if !NET
-using Org.BouncyCastle.Crypto;
-using Org.BouncyCastle.Crypto.Modes;
-using Org.BouncyCastle.Crypto.Parameters;
+using OpenCode.Sdk.Machines.Internal.Cryptography;
 #endif
 
 namespace OpenCode.Sdk.Machines.Internal.Link;
 
 /// <summary>
 /// One AES-256-GCM key under the Noise nonce layout: four zero bytes, then a 64-bit big-endian counter.
-/// Modern targets use the platform's implementation; the older ones have none and use BouncyCastle's.
+/// Modern targets use the platform's implementation; the older ones have none and use our own.
 /// </summary>
 internal sealed class AesGcmKey : IDisposable
 {
@@ -23,8 +21,7 @@ internal sealed class AesGcmKey : IDisposable
 #if NET
     private readonly AesGcm _aes;
 #else
-    private readonly GcmBlockCipher _aes = new(AesUtilities.CreateEngine());
-    private readonly KeyParameter _key;
+    private readonly AesGcmDownlevel _aes;
 #endif
 
     public AesGcmKey(byte[] key)
@@ -32,7 +29,7 @@ internal sealed class AesGcmKey : IDisposable
 #if NET
         _aes = new AesGcm(key, TagSize);
 #else
-        _key = new KeyParameter(key);
+        _aes = new AesGcmDownlevel(key);
 #endif
     }
 
@@ -43,7 +40,7 @@ internal sealed class AesGcmKey : IDisposable
         var sealedBytes = destination.AsSpan();
         _aes.Encrypt(Nonce(counter), plaintext, sealedBytes[..plaintext.Count], sealedBytes[plaintext.Count..], associatedData);
 #else
-        Transform(encrypt: true, counter, associatedData, plaintext, destination);
+        _aes.Encrypt(Nonce(counter), associatedData, plaintext, destination);
 #endif
     }
 
@@ -55,23 +52,11 @@ internal sealed class AesGcmKey : IDisposable
         var sealedBytes = ciphertext.AsSpan();
         _aes.Decrypt(Nonce(counter), sealedBytes[..^TagSize], sealedBytes[^TagSize..], destination, associatedData);
 #else
-        try
-        {
-            Transform(encrypt: false, counter, associatedData, ciphertext, destination);
-        }
-        catch (InvalidCipherTextException exception)
-        {
-            throw new CryptographicException("The ciphertext could not be authenticated.", exception);
-        }
+        _aes.Decrypt(Nonce(counter), associatedData, ciphertext, destination);
 #endif
     }
 
-    public void Dispose()
-    {
-#if NET
-        _aes.Dispose();
-#endif
-    }
+    public void Dispose() => _aes.Dispose();
 
     private static byte[] Nonce(ulong counter)
     {
@@ -79,13 +64,4 @@ internal sealed class AesGcmKey : IDisposable
         BinaryPrimitives.WriteUInt64BigEndian(nonce.AsSpan(CounterOffset), counter);
         return nonce;
     }
-
-#if !NET
-    private void Transform(bool encrypt, ulong counter, byte[] associatedData, ArraySegment<byte> input, ArraySegment<byte> output)
-    {
-        _aes.Init(encrypt, new AeadParameters(_key, TagSize * 8, Nonce(counter), associatedData));
-        var written = _aes.ProcessBytes(input.Array, input.Offset, input.Count, output.Array, output.Offset);
-        _ = _aes.DoFinal(output.Array, output.Offset + written);
-    }
-#endif
 }

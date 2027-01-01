@@ -1,5 +1,6 @@
 using System.Text.Json;
 using OpenCode.Sdk.Machines.Internal.Link;
+using OpenCode.Sdk.Machines.Tests.Cryptography.Support;
 
 namespace OpenCode.Sdk.Machines.Tests.Link.Support;
 
@@ -22,11 +23,11 @@ internal sealed class RecordedLink : IDisposable
         return computed.Output(name);
     }
 
-    public byte[] Input(string name) => Convert.FromHexString(InputText(name));
+    public byte[] Input(string name) => _document.RootElement.GetProperty("inputs").Bytes(name);
 
-    public string InputText(string name) => Text("inputs", name);
+    public string InputText(string name) => _document.RootElement.GetProperty("inputs").Text(name);
 
-    public byte[] Output(string name) => Convert.FromHexString(Text("outputs", name));
+    public byte[] Output(string name) => _document.RootElement.GetProperty("outputs").Bytes(name);
 
     /// <summary>Creates the machine's side with the recorded keys, for the server the caller names.</summary>
     public LinkHandshake CreateHandshake(byte[] serverKey, bool paired = false) => new(serverKey,
@@ -35,13 +36,5 @@ internal sealed class RecordedLink : IDisposable
 
     public void Dispose() => _document.Dispose();
 
-    private static async Task<RecordedLink> LoadAsync(string name)
-    {
-        var stream = typeof(RecordedLink).Assembly.GetManifestResourceStream("OpenCode.Sdk.Machines.Tests.Fixtures.Link." + name)
-            ?? throw new ArgumentException($"Embedded fixture '{name}' was not found.", nameof(name));
-        using var reader = new StreamReader(stream);
-        return new RecordedLink(JsonDocument.Parse(await reader.ReadToEndAsync()));
-    }
-
-    private string Text(string group, string name) => _document.RootElement.GetProperty(group).GetProperty(name).GetString()!;
+    private static async Task<RecordedLink> LoadAsync(string name) => new(await CryptographyFixture.LoadAsync("Link." + name));
 }

@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
+using OpenCode.Sdk.Machines.Internal.Cryptography;
 
 namespace OpenCode.Sdk.Machines.Internal.Link;
 
@@ -13,8 +14,8 @@ internal sealed class LinkSession : IDisposable
     {
         Send = new LinkCipher(keys.First);
         Receive = new LinkCipher(keys.Second);
-        CryptographicOperations.ZeroMemory(keys.First);
-        CryptographicOperations.ZeroMemory(keys.Second);
+        Secret.Wipe(keys.First);
+        Secret.Wipe(keys.Second);
     }
 
     public LinkCipher Send { get; }

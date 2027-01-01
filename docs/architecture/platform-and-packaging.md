@@ -98,9 +98,9 @@ Two separate API vintages shape the downlevel legs, and conflating them would mi
   (ADR-0001).
 - `OpenCode.Sdk.Extensions` owns dependency-injection registration. DI dependencies do not enter the
   core package.
-- `OpenCode.Sdk.Machines` holds the machine link (`experimental.machine.link`). It is a package of its own
-  because .NET has no Ed25519 on any target: the link needs a cryptography library, and only its users
-  should carry one. It compiles the SDK's WebSocket core (`Internal/Terminal/` and what that needs) from the
+- `OpenCode.Sdk.Machines` holds the machine link (`experimental.machine.link`). Its cryptography is our own
+  (ADR-0042), so it no longer needs to be a package of its own, and it moves into `OpenCode.Sdk` before anything of it is
+  published (maintainer's decision, 2026-12-26). Until then it compiles the SDK's WebSocket core (`Internal/Terminal/` and what that needs) from the
   same source files, because the core is internal and the two packages must not depend on each other's exact
   version. A change to one of these files, listed in its project file, builds and tests both packages.
   CI packs and validates it, but no workflow publishes it yet.
@@ -127,9 +127,7 @@ Two separate API vintages shape the downlevel legs, and conflating them would mi
   test can run either bound on a clock it moves itself. The SDK declares
   `Microsoft.Bcl.TimeProvider` for `net472` and `netstandard2.0`; modern targets use the inbox
   type. `TimeProvider` is not part of the public SDK API.
-- `OpenCode.Sdk.Machines` takes `BouncyCastle.Cryptography` for Ed25519 and X25519 on every target, and for
-  AES-GCM on `net472` and `netstandard2.0`; modern targets use the inbox `AesGcm`. It takes
-  `Microsoft.Extensions.FileProviders.Abstractions` because `IFileProvider` is on its public surface.
+- `OpenCode.Sdk.Machines` takes `Microsoft.Extensions.FileProviders.Abstractions` because `IFileProvider` is on its public surface.
 
 - Declare explicitly every package this repository's source uses directly, that appears on a
   public surface, or that is version-pinned for behavior; trust the transitive graph otherwise.

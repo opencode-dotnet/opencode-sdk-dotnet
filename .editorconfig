@@ -1003,6 +1003,12 @@ dotnet_diagnostic.CA2000.severity = none
 dotnet_diagnostic.CA5350.severity = none
 dotnet_diagnostic.S4790.severity = none
 
+# AesGcmDownlevel builds AES-GCM for the targets without one. The counter mode needs the bare block function, and .NET offers
+# it only under the name ECB: the blocks that go in are one of zeros and then counters, and none repeats under one key, so what
+# makes ECB unsafe, equal blocks that show as equal, cannot happen. Winner: NIST SP 800-38D; CA5358 stays enabled for every other file.
+[src/OpenCode.Sdk.Machines/Internal/Cryptography/AesGcmDownlevel.cs]
+dotnet_diagnostic.CA5358.severity = none
+
 # ServiceFileSystem.CreateExclusive writes a registration copy of a few hundred bytes through a
 # synchronous `using var stream = new FileStream(...)`; FileStream implements IAsyncDisposable, which
 # is what MA0045 reacts to, but the create, the Unix mode, the write, and the close must stay inside

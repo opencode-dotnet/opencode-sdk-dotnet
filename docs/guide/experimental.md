@@ -382,7 +382,7 @@ reads `archive:/2026/report.md` as it reads any other file, and the content come
 folder, a database, or any other store. The connection goes out from your application, is encrypted, and needs no server
 password.
 
-This is in a package of its own, `OpenCodeDotNet.Sdk.Machines`, because it brings a cryptography library.
+This is in a package of its own, `OpenCodeDotNet.Sdk.Machines`.
 **The package is not published yet.** Until then this section describes what is on `master`.
 
 The server needs `"experimental": { "machines": true }` in its own configuration. It is off by default.
