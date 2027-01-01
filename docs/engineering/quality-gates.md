@@ -1,6 +1,6 @@
 # Engineering Quality Gates
 
-Date: 2026-12-21
+Date: 2027-01-02
 
 Canonical quality policy for product code, generated output, repository tooling, tests, analyzers,
 performance evidence, and completion claims.
@@ -466,6 +466,11 @@ gh run download <run-id> --name benchmark-sdk-<leg>-<pull request number> --dir 
 dotnet run --file tools/opencode-tool.cs -- check-allocations .benchmarks/ci/ci-sdk-<leg>-allocations --write
 ```
 
+**A wider tolerance needs a proof.** That a row is red is no reason to widen it. Show first that its number
+moves without a change: measure one commit on several machines. Then record the median of these machines with the
+old tolerance, and widen only when that is not enough. Write here what moves the number and what the row can no
+longer find. Without that proof the red row stands, and its cause is still to be found.
+
 `SharedEventFeed/EightSubscribersAsync` has 11% on .NET 10 and .NET 11. What moves it is the array of each
 subscriber's queue, which grows while the subscriber is slow: at most 133 KB for the eight queues of the large
 fixture and 9 KB for those of the small one. On .NET Framework its 40% switches the row off in practice: a
@@ -476,6 +481,21 @@ with one subscriber guard the event path on every runtime.
 there keeps arrays for each thread: a pool thread that joins during the measurement makes its own nine,
 1.08 MB together, which is 0.5 to 1.1 KB per call. The row guards only that the cost does not grow with
 the answer, which would add at least 256 KB per call; `text-100` guards the fixed cost of a call at 2 to 3%.
+
+**The counter of .NET Framework is not exact.** It gives each thread its memory in blocks of 8 KB and counts
+whole blocks, also the end of a block that no object used. Where two threads allocate in turns or side by side, the
+timing decides how much stays unused, and the number moves without a change. .NET 10 and .NET 11 count exactly.
+Two rows are recorded with that in mind, both on .NET Framework only:
+
+- `SessionLogStream/ReadLogSuspendingAsync [created-2048-x64]` has 10%. Each of its events holds a text of about
+  4 KB, which often does not fit into what is left of a block. One commit gave 458,620 to 502,445 bytes on six
+  machines, and a longer series on another commit up to 521,156 on one machine; with all its work on one thread
+  the row gave the same number twice.
+  The row can no longer find an increase of up to 71 KB (1.1 KB per event) or a saving of up to 69 KB. The same
+  row on .NET 10 and .NET 11 and its other inputs on .NET Framework keep their 2%.
+- `RpcEvent/ReadTypedAsync [large-x256]` keeps 2% around the median of six machines, which gave 4,370,929 to
+  4,474,600 bytes for one commit. Here the cause is inferred: the SDK's reader and the caller always run on two
+  threads, so the row cannot be measured on one.
 
 The SDK guard selects changes under `src/`, `tools/OpenCode.Sdk.Tools/`, `spec/` and the performance
 project, plus `tools/curation.json`, `tools/generation-profile.txt`, the shared `BenchmarkExitPolicy.cs`,
