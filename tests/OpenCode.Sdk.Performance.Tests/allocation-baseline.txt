@@ -701,7 +701,7 @@
 .NET Framework 4.7.2	RpcEvent/DeserializeData [Fixture=small-x1024]	903775	2
 .NET Framework 4.7.2	RpcEvent/ReadPlainAsync [Fixture=large-x256]	1368989	2
 .NET Framework 4.7.2	RpcEvent/ReadPlainAsync [Fixture=small-x1024]	1018129	2
-.NET Framework 4.7.2	RpcEvent/ReadTypedAsync [Fixture=large-x256]	4457309	2
+.NET Framework 4.7.2	RpcEvent/ReadTypedAsync [Fixture=large-x256]	4421792	2
 .NET Framework 4.7.2	RpcEvent/ReadTypedAsync [Fixture=small-x1024]	1954597	3
 .NET Framework 4.7.2	ServerSentEventReader/CancelPendingReadAsync	4982	2
 .NET Framework 4.7.2	ServerSentEventReader/ReadFirstFrameSuspendingAsync [fixture=large-x64]	1771	2
@@ -778,7 +778,7 @@
 .NET Framework 4.7.2	SessionLogStream/ReadLogAsync [Fixture=synced-x1024]	252114	2
 .NET Framework 4.7.2	SessionLogStream/ReadLogAsync [Fixture=synced-x1]	5697	2
 .NET Framework 4.7.2	SessionLogStream/ReadLogAsync [Fixture=tool-success-16-x64]	388224	2
-.NET Framework 4.7.2	SessionLogStream/ReadLogSuspendingAsync [Fixture=created-2048-x64]	481727	2
+.NET Framework 4.7.2	SessionLogStream/ReadLogSuspendingAsync [Fixture=created-2048-x64]	481727	10
 .NET Framework 4.7.2	SessionLogStream/ReadLogSuspendingAsync [Fixture=mixed-x256]	736331	2
 .NET Framework 4.7.2	SessionLogStream/ReadLogSuspendingAsync [Fixture=synced-x1024]	270317	2
 .NET Framework 4.7.2	SessionLogStream/ReadLogSuspendingAsync [Fixture=synced-x1]	6944	2
