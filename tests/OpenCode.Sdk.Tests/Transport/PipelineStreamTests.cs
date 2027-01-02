@@ -286,8 +286,10 @@ public sealed class PipelineStreamTests
     [Test]
     public async Task SubscribeAsync_Should_Keep_The_First_Typed_Event_After_Two_More_Moves()
     {
+        // On the real clock the connect bound can pass while a slow machine reads the first event, and the
+        // client then reconnects and delivers that event a second time.
         using var scenario = PipelineScenario.Responding(static _ => EventStream(WireBodyData.Frames(
-            ConnectedPayload("aaa"), ConnectedPayload("bbb"), ConnectedPayload("ccc"))));
+            ConnectedPayload("aaa"), ConnectedPayload("bbb"), ConnectedPayload("ccc"))), time: new ManualTimeProvider());
         await using var events = new EventsClient(scenario.Pipeline).SubscribeAsync().GetAsyncEnumerator();
         await Assert.That(await events.MoveNextAsync()).IsTrue();
         await Assert.That(events.Current).IsTypeOf<EventServerConnected>();
