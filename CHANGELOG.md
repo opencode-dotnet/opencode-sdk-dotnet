@@ -38,6 +38,11 @@ session's messages takes about a third less time, and live events allocate much 
 - `ConfigInfoExperimental` adds `SideThreads` and `ToolUpdates`, and `ModelCompatibility` adds
   `SupportsToolUpdates`, a list of `ModelToolUpdate`.
 - What a 2.7.0 server does differently:
+  - **Some permissions changed. If you restrict the agent's tools with permission rules, read
+    [opencode's upgrade notes](https://github.com/anomalyco/opencode/releases/tag/v2.7.0) before you update:**
+    your rules may need an addition.
+  - The tool `webfetch` is gone. The agent reads web pages in Code Mode, with the tool `execute`, and still asks for
+    the permission `webfetch`. An agent that is denied `execute` cannot open a web page directly.
   - A fork without `Before` stops before a revert that is staged. It used to copy the hidden messages, too.
   - A shell command in Code Mode stops after ten minutes when it sets no timeout.
   - `MoveAsync` resolves links in the destination. When your path goes through one, the session and
@@ -48,8 +53,9 @@ session's messages takes about a third less time, and live events allocate much 
     `PermissionNotFoundError`, and the event comes once. A rule with an absolute path also covers a file
     that the request names relative to the session's directory.
   - The ID of a project can change once after the upgrade: on GitHub, GitLab.com, Bitbucket and Azure DevOps,
-    Git remotes that differ only in upper and lower case share one ID now. The server moves
-    sessions and saved permissions; look up an ID that you stored.
+    Git remotes that differ only in upper and lower case share one ID now. On every host, a remote without a user
+    name, such as `git.example.com:team/app.git`, has the same ID as the one with it. The server moves sessions
+    and saved permissions; look up an ID that you stored.
 
 ### ✨ Added
 
