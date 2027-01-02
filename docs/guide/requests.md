@@ -553,7 +553,8 @@ How the server evaluates, as upstream implements it at the pin:
   and denied otherwise.
 - The session's rules come after its agent's rules, so a session rule overrides an agent rule for
   the same match. A `Deny` from those rules wins over any saved grant.
-- A side thread refuses `edit`, and every subagent but `explore`, whatever the rules say.
+- A side thread refuses `edit`, and every subagent but `explore`, whatever the rules say. Its shell
+  commands follow the session's rules, so they can still change files.
 - Managed policy can deny a tool call, require approval even if a rule allows it, or prevent the
   server from saving or using a grant. A required approval is denied when nobody is present.
 - Offer `Always` only when the pending request has a nonempty `Save` list. The server saves a

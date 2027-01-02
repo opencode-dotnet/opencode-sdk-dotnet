@@ -48,7 +48,7 @@ public sealed class ClientMcpLiveTests(SimulatedDriveServerFixture server)
 
         _ = await client.ReloadLocationsAsync(cancellationToken: cancellationToken);
         // Invalidation signals shutdown but does not join borrowed scopes
-        // (location-services.ts:86-107; Effect RcMap.ts:1027). Do not initiate a competing close.
+        // (location-services.ts:193-217; Effect RcMap.ts:1027). Do not initiate a competing close.
         // A reload-removed no-op has no finite oracle: LocationResponse has no per-instance field and location.shutdown is asynchronous to the response.
         // The oracle is the exact close; "detected by a bounded wait" is inconclusive, not a kill.
 #if NET

@@ -59,7 +59,7 @@ the session shows up there.
 
 This program picks a model of OpenCode's own provider that lists zero input and output rates, opens the live
 events before it prompts, and prints the answer as it arrives. After two minutes it stops with an
-`OperationCanceledException`.
+`OperationCanceledException`, and earlier when the server does not start or loads no plugin.
 
 ```csharp
 using OpenCode.Sdk;

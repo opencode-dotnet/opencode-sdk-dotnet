@@ -20,22 +20,24 @@ Nightly builds of `master` are on
 - **Breaking:** `ExperimentalClient.CreateScratchLocationAsync` and `ExperimentalLocationScratchResponse`
   are removed. opencode no longer has the route, and nothing in its API replaces it.
 - **Side threads of a session.** `client.Experimental.CreateSessionSideAsync` asks a question beside a
-  session, in a fork that cannot edit files. `ListSessionSidesAsync` lists these threads, and
-  `GetSessionSideMetadataAsync` names the main session of one. A session listing leaves them out, and
-  deleting the session deletes them. The live event `SessionForked` of one carries `sideThread` in its
-  `Metadata`. They are experimental (`OPENCODE001`).
+  session, in a fork whose edit tools are blocked; shell commands still follow the session's rules, so
+  they can change files. `ListSessionSidesAsync` lists these threads, and `GetSessionSideMetadataAsync`
+  names the main session of one. A session listing leaves them out, and deleting the session deletes them.
+  The live event `SessionForked` of one carries `sideThread` in its `Metadata`. They are experimental
+  (`OPENCODE001`).
 - `ConfigInfoExperimental` adds `SideThreads` and `ToolUpdates`, and `ModelCompatibility` adds
   `SupportsToolUpdates`, a list of `ModelToolUpdate`.
 - What a 2.7.0 server does differently:
   - A fork without `Before` stops before a revert that is staged. It used to copy the hidden messages, too.
   - A shell command in Code Mode stops after ten minutes when it sets no timeout.
-  - A subagent reports once, after its own background work has ended. Until then its job stays `running`,
-    although its session is idle.
-  - When two answers come to one permission request, the second gets a `PermissionNotFoundError`, and the
-    event comes once. A rule with an absolute path also covers a file that the request names relative to
-    the session's directory.
-  - The ID of a project can change once after the upgrade: Git remotes that differ only in upper and lower
-    case share one ID now. The server moves sessions and saved permissions; look up an ID that you stored.
+  - After a successful turn, a subagent reports once, when its own background work has ended. Until then
+    its job stays `running`, although its session is idle.
+  - When two answers come to one permission request at the same time, the second gets a
+    `PermissionNotFoundError`, and the event comes once. A rule with an absolute path also covers a file
+    that the request names relative to the session's directory.
+  - The ID of a project can change once after the upgrade: on GitHub, GitLab.com, Bitbucket and Azure DevOps,
+    Git remotes that differ only in upper and lower case share one ID now. The server moves
+    sessions and saved permissions; look up an ID that you stored.
 
 ### ✨ Added
 

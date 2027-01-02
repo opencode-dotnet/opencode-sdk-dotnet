@@ -55,7 +55,8 @@ stops the process. [Connection modes](connection-modes.md) shows the other ways 
 ## 💬 Your first answer
 
 This program picks a free model of opencode's own provider, sends a prompt and prints the answer while the
-model writes it. It gives up after two minutes with an `OperationCanceledException`.
+model writes it. It gives up after two minutes with an `OperationCanceledException`, and earlier when
+the server does not start or loads no plugin.
 
 ```csharp
 using OpenCode.Sdk;
@@ -309,9 +310,9 @@ if (model is not null)
   ```
 
   When no plugin has loaded after about five seconds, this wait and `WaitForDefaultAsync` throw an
-  `OpenCodeException`, because a catalog read now would be incomplete; opencode's own commands stop
-  there too. The server itself is fine, only slow: call the wait again, or read the catalog without
-  waiting and accept that it can be empty.
+  `OpenCodeException`, because a catalog read now would be incomplete; opencode's own commands that
+  print a catalog stop there too. The server may only be slow: call the wait again, or read the
+  catalog without waiting and accept that it can be empty.
 
   Experimental generation and voice use the global config's location, not the request's;
   a default-model wait on one location does not establish their activation.

@@ -297,9 +297,8 @@ public sealed class OpenCodeServerProcessGroupTests
 
     /// <summary>
     /// The stand-in closes its stdout instead of reporting readiness and keeps running: the close
-    /// itself fails the start, and the root is ended. There is no default readiness bound, so a
-    /// launcher that waited for an exit instead would wait until the test's token cancels the start,
-    /// and the failure would name the cancellation, never the close.
+    /// itself fails the start, and the root is ended. A launcher that waited for an exit instead would
+    /// run into the default readiness bound, and the failure would name that time, never the close.
     /// </summary>
     [Test]
     [Timeout(120_000)]
@@ -334,10 +333,9 @@ public sealed class OpenCodeServerProcessGroupTests
 
     /// <summary>
     /// The root exits before readiness while a detached descendant keeps its stdout open, so no
-    /// end-of-stream comes: the exit itself fails the start, after one bounded drain. The readiness
-    /// wait has no default bound, so a launcher that waited for the end-of-stream instead would wait
-    /// until the test's token cancels the start, and the failure would name the cancellation, never
-    /// the exit.
+    /// end-of-stream comes: the exit itself fails the start, after one bounded drain. A launcher that
+    /// waited for the end-of-stream instead would run into the default readiness bound, and the
+    /// failure would name that time, never the exit.
     /// </summary>
     [Test]
     [Timeout(120_000)]

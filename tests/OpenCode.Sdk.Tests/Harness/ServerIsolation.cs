@@ -64,7 +64,7 @@ internal static class ServerIsolation
             // does not replace (packages/cli/src/server-process.ts:119). Empty is absent at the
             // pin, where the path is taken only when truthy (packages/core/src/config/discovery.ts:65);
             // an owned file instead would hand every server one more config layer and one more
-            // watch target (packages/core/src/config/watch.ts:19). The launcher's environment sets
+            // watch target (packages/core/src/config/watch.ts:25). The launcher's environment sets
             // a variable and cannot remove one, so absence itself is not expressible here.
             ["OPENCODE_CONFIG"] = string.Empty,
             ["OPENCODE_DISABLE_MODELS_FETCH"] = "1",
