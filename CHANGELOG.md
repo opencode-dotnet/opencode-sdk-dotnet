@@ -9,7 +9,7 @@ Nightly builds of `master` are on
 [GitHub Packages](docs/guide/getting-started.md#nightly-builds-github-packages) as nightlies of the next version,
 `{version}-nightly.{yyyyMMdd}.g{shortSha}`.
 
-## [2.3.0] - 2027-01-XX
+## [2.3.0] - 2027-01-03
 
 **`2.3.0` pins opencode `2.7.0`, up from `2.6.7`.** It is a minor release, as opencode's was. Two
 changes are **breaking**: six experimental settings and the scratch location are removed, and code that
@@ -165,8 +165,8 @@ session's messages takes about a third less time, and live events allocate much 
   session. On .NET 10 and .NET 11 the inbox and the job list allocate 616 bytes less: an empty one took 696 bytes and
   now takes 80.
 - The answers that a waiting program asks for again and again allocate little more than what you keep. On .NET 10,
-  reading the server info took 1,120 bytes and takes 384, a session 2,008 and 600, an inbox with one prompt 1,896 and
-  400, a list with one job 2,320 and 768. Creating a session, sending a prompt and the list of changed files gain too.
+  reading the server info took 1,120 bytes and takes 384, a session 2,008 and 600, and an inbox with one prompt 1,896
+  and 400. Creating a session, sending a prompt and the list of changed files gain too.
 
 ### 🐛 Fixes
 
