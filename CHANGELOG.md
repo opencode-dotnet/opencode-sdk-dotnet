@@ -9,6 +9,16 @@ Nightly builds of `master` are on
 [GitHub Packages](docs/guide/getting-started.md#nightly-builds-github-packages) as nightlies of the next version,
 `{version}-nightly.{yyyyMMdd}.g{shortSha}`.
 
+## [2.3.0] - 2027-01-XX
+
+**`2.3.0` pins opencode `2.7.0`, up from `2.6.7`.** It is a minor release, as opencode's was. Two waits
+now end as opencode's do: a server that does not get ready is given up after 60 seconds, and the wait
+for plugins fails when none has loaded after about five. Two more changes are **breaking**: six
+experimental settings and the scratch location are removed, and code that names what opencode calls
+experimental inside a stable answer compiles only after an opt-in. New are side threads of a session,
+the browser tunnel, a socket of your own for terminals, and the SDK's models in your own JSON context.
+Reading a session's messages takes about a third less time, and live events allocate much less memory.
+
 ### 🔌 Protocol changes
 
 - The SDK pins opencode `2.7.0`, where it pinned `2.6.7`. `OpenCodeServer.ResolveAsync`
@@ -2842,6 +2852,7 @@ migration to perform, because no earlier version was ever published.
 - **Pre-1.0 API.** The public surface is locked by a reviewed baseline, but it may still move
   before `1.0.0`. Breaking changes will be called out here with impact and migration path.
 
+[2.3.0]: https://github.com/opencode-dotnet/opencode-sdk-dotnet/releases/tag/v2.3.0
 [2.2.2]: https://github.com/opencode-dotnet/opencode-sdk-dotnet/releases/tag/v2.2.2
 [2.2.1]: https://github.com/opencode-dotnet/opencode-sdk-dotnet/releases/tag/v2.2.1
 [2.2.0]: https://github.com/opencode-dotnet/opencode-sdk-dotnet/releases/tag/v2.2.0

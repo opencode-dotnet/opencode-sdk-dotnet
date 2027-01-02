@@ -419,8 +419,6 @@ Data that does not match your type, or that your metadata reads as null, throws
 
 ## 💾 Models in your own JSON
 
-**Newer than version 2.2.2:** with that version, use a [nightly build](getting-started.md#nightly-builds-github-packages).
-
 The SDK's models work in a source-generated JSON context of your own, also under native AOT and on
 .NET Framework. Put them into your types and name those in the context; there is nothing to register:
 

@@ -165,8 +165,7 @@ are listed with their entry points and guides.
   error such as a 404 comes back in the response. Transport failures still throw, and event streams, `Enumerate*Async`
   and a few helpers refuse the option:
   [the limits](https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/errors-and-responses.md#-ask-for-the-failure-as-data-instead).
-- **WebSocket connections.** Released: terminals, persistent terminals and client-hosted MCP. On `master` and in
-  [nightly builds](https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/master/docs/guide/getting-started.md#nightly-builds-github-packages): the browser tunnel, which is newer than version 2.2.2. Only
+- **WebSocket connections.** Terminals, persistent terminals, client-hosted MCP and the browser tunnel. Only
   from source: the experimental connection for machines.
 - **Native AOT and trimming** on .NET 10 and 11: JSON uses `System.Text.Json` source generation and no reflection.
   `AddOpenCode` then needs its
