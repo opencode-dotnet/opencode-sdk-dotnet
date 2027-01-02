@@ -11,13 +11,13 @@ Nightly builds of `master` are on
 
 ## [2.3.0] - 2027-01-XX
 
-**`2.3.0` pins opencode `2.7.0`, up from `2.6.7`.** It is a minor release, as opencode's was. Two waits
+**`2.3.0` pins opencode `2.7.0`, up from `2.6.7`.** It is a minor release, as opencode's was. Two
+changes are **breaking**: six experimental settings and the scratch location are removed, and code that
+names what opencode calls experimental inside a stable answer compiles only after an opt-in. Two waits
 now end as opencode's do: a server that does not get ready is given up after 60 seconds, and the wait
-for plugins fails when none has loaded after about five. Two more changes are **breaking**: six
-experimental settings and the scratch location are removed, and code that names what opencode calls
-experimental inside a stable answer compiles only after an opt-in. New are side threads of a session,
-the browser tunnel, a socket of your own for terminals, and the SDK's models in your own JSON context.
-Reading a session's messages takes about a third less time, and live events allocate much less memory.
+for plugins fails when none has loaded after about five. New are side threads of a session, the browser
+tunnel, a socket of your own for terminals, and the SDK's models in your own JSON context. Reading a
+session's messages takes about a third less time, and live events allocate much less memory.
 
 ### 🔌 Protocol changes
 
