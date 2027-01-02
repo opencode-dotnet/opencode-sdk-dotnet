@@ -22,14 +22,16 @@ Nightly builds of `master` are on
 - **Side threads of a session.** `client.Experimental.CreateSessionSideAsync` asks a question beside a
   session, in a fork whose edit tools are blocked; shell commands still follow the session's rules, so
   they can change files. `ListSessionSidesAsync` lists these threads, and `GetSessionSideMetadataAsync`
-  names the main session of one. A session listing leaves them out, and deleting the session deletes them.
-  The live event `SessionForked` of one carries `sideThread` in its `Metadata`. They are experimental
-  (`OPENCODE001`).
+  names the main session of one. A session listing leaves them out, deleting the session deletes them, and
+  moving it takes those in the same directory along. The live event `SessionForked` of one carries
+  `sideThread` in its `Metadata`. They are experimental (`OPENCODE001`).
 - `ConfigInfoExperimental` adds `SideThreads` and `ToolUpdates`, and `ModelCompatibility` adds
   `SupportsToolUpdates`, a list of `ModelToolUpdate`.
 - What a 2.7.0 server does differently:
   - A fork without `Before` stops before a revert that is staged. It used to copy the hidden messages, too.
   - A shell command in Code Mode stops after ten minutes when it sets no timeout.
+  - `MoveAsync` resolves links in the destination. When your path goes through one, the session and
+    `SessionMoved` carry the real path, and a listing filtered with your path does not find the session.
   - After a successful turn, a subagent reports once, when its own background work has ended. Until then
     its job stays `running`, although its session is idle.
   - When two answers come to one permission request at the same time, the second gets a

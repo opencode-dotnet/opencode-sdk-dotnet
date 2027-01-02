@@ -82,8 +82,9 @@ session archived.
 Scope a listing with `Directory`, or with `Project` optionally narrowed by `Subpath`. `Subpath`
 applies only with `Project`; both match by equality. `Directory` matches the stored directory
 exactly: no descendants, no case folding, and no trailing-slash trimming. Dot segments and symlinks
-are not resolved. The only normalization is `\` to `/` on Windows. These matching rules come from
-upstream's implementation at the pin.
+are not resolved. The only normalization is `\` to `/` on Windows. `MoveAsync` stores the real path of
+its destination, so after a move through a link, filter with the directory that the session reports.
+These matching rules come from upstream's implementation at the pin.
 
 > **🧭 Session-list continuations use the cursor's scope.** The server takes the filters and order
 > from the cursor, not from the request; only `Limit` is read again, so keep sending it. To change
