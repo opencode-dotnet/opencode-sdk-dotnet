@@ -9,6 +9,16 @@ Nightly builds of `master` are on
 [GitHub Packages](docs/guide/getting-started.md#nightly-builds-github-packages) as nightlies of the next version,
 `{version}-nightly.{yyyyMMdd}.g{shortSha}`.
 
+## [2.3.0] - 2027-01-03
+
+**`2.3.0` pins opencode `2.7.0`, up from `2.6.7`.** It is a minor release, as opencode's was. Two
+changes are **breaking**: six experimental settings and the scratch location are removed, and code that
+names what opencode calls experimental inside a stable answer compiles only after an opt-in. Two waits
+now end as opencode's do: a server that does not get ready is given up after 60 seconds, and the wait
+for plugins fails when none has loaded after about five. New are side threads of a session, the browser
+tunnel, a socket of your own for terminals, and the SDK's models in your own JSON context. Reading a
+session's messages takes about a third less time, and live events allocate much less memory.
+
 ### 🔌 Protocol changes
 
 - The SDK pins opencode `2.7.0`, where it pinned `2.6.7`. `OpenCodeServer.ResolveAsync`
@@ -28,6 +38,11 @@ Nightly builds of `master` are on
 - `ConfigInfoExperimental` adds `SideThreads` and `ToolUpdates`, and `ModelCompatibility` adds
   `SupportsToolUpdates`, a list of `ModelToolUpdate`.
 - What a 2.7.0 server does differently:
+  - **Some permissions changed. If you restrict the agent's tools with permission rules, read
+    [opencode's upgrade notes](https://github.com/anomalyco/opencode/releases/tag/v2.7.0) before you update:**
+    your rules may need an addition.
+  - The tool `webfetch` is gone. The agent reads web pages in Code Mode, with the tool `execute`, and still asks for
+    the permission `webfetch`. An agent that is denied `execute` cannot open a web page directly.
   - A fork without `Before` stops before a revert that is staged. It used to copy the hidden messages, too.
   - A shell command in Code Mode stops after ten minutes when it sets no timeout.
   - `MoveAsync` resolves links in the destination. When your path goes through one, the session and
@@ -38,8 +53,9 @@ Nightly builds of `master` are on
     `PermissionNotFoundError`, and the event comes once. A rule with an absolute path also covers a file
     that the request names relative to the session's directory.
   - The ID of a project can change once after the upgrade: on GitHub, GitLab.com, Bitbucket and Azure DevOps,
-    Git remotes that differ only in upper and lower case share one ID now. The server moves
-    sessions and saved permissions; look up an ID that you stored.
+    Git remotes that differ only in upper and lower case share one ID now. On every host, a remote without a user
+    name, such as `git.example.com:team/app.git`, has the same ID as the one with it. The server moves sessions
+    and saved permissions; look up an ID that you stored.
 
 ### ✨ Added
 
@@ -149,8 +165,8 @@ Nightly builds of `master` are on
   session. On .NET 10 and .NET 11 the inbox and the job list allocate 616 bytes less: an empty one took 696 bytes and
   now takes 80.
 - The answers that a waiting program asks for again and again allocate little more than what you keep. On .NET 10,
-  reading the server info took 1,120 bytes and takes 384, a session 2,008 and 600, an inbox with one prompt 1,896 and
-  400, a list with one job 2,320 and 768. Creating a session, sending a prompt and the list of changed files gain too.
+  reading the server info took 1,120 bytes and takes 384, a session 2,008 and 600, and an inbox with one prompt 1,896
+  and 400. Creating a session, sending a prompt and the list of changed files gain too.
 
 ### 🐛 Fixes
 
@@ -2842,6 +2858,7 @@ migration to perform, because no earlier version was ever published.
 - **Pre-1.0 API.** The public surface is locked by a reviewed baseline, but it may still move
   before `1.0.0`. Breaking changes will be called out here with impact and migration path.
 
+[2.3.0]: https://github.com/opencode-dotnet/opencode-sdk-dotnet/releases/tag/v2.3.0
 [2.2.2]: https://github.com/opencode-dotnet/opencode-sdk-dotnet/releases/tag/v2.2.2
 [2.2.1]: https://github.com/opencode-dotnet/opencode-sdk-dotnet/releases/tag/v2.2.1
 [2.2.0]: https://github.com/opencode-dotnet/opencode-sdk-dotnet/releases/tag/v2.2.0
