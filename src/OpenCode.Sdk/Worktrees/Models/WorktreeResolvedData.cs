@@ -27,7 +27,7 @@ public sealed record WorktreeResolvedData
     public required string Previous { get; init; }
 
     /// <summary>
-    /// IDs of projects without version control, in this folder or below it, which became part of this project. Unset when there are none.
+    /// IDs of other projects that became part of this project: those without version control in this folder or below it, and earlier IDs of this repository. Unset when there are none.
     /// </summary>
     [JsonPropertyName("adopted")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

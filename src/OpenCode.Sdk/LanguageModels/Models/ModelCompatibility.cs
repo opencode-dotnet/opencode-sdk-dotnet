@@ -93,6 +93,13 @@ public sealed record ModelCompatibility
     public bool? SupportsSystemUpdates { get; init; }
 
     /// <summary>
+    /// Changes of the tools during a conversation that the endpoint accepts in place, without breaking the prompt cache.
+    /// </summary>
+    [JsonPropertyName("supportsToolUpdates")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<ModelToolUpdate>? SupportsToolUpdates { get; init; }
+
+    /// <summary>
     /// System One: where the decision host reads media. Unset takes the default of the route.
     /// </summary>
     [JsonPropertyName("mediaInput")]

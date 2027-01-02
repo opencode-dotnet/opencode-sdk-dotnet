@@ -268,7 +268,7 @@ public sealed class SessionClientLiveTests(SimulatedDriveServerFixture server)
             await Assert.That(discovery).Count().IsEqualTo(1);
             var resolved = await client.Shells.GetShellClient(discovery[0].ShellId).GetAsync(cancellationToken: cancellationToken);
             // core/src/shell.ts:267,286 exposes the resolved executable, not merely an available shell.
-            // shell/select.ts:179-188 reuses that default; setting session variables does not select a shell.
+            // shell/select.ts:204-215 reuses that default; setting session variables does not select a shell.
             var shellName = new RealFileSystem().Path.GetFileNameWithoutExtension(resolved.Shell.Shell).ToLowerInvariant();
             var command = shellName switch
             {
@@ -310,6 +310,11 @@ public sealed class SessionClientLiveTests(SimulatedDriveServerFixture server)
     {
         using var source = server.CreateWorkspace();
         using var destination = server.CreateWorkspace();
+
+        // The move resolves links in the destination (packages/core/src/session/move.ts:88-89), and macOS
+        // keeps its temp directory behind one, so a marker file identifies the directory, not its path.
+        var owner = Guid.NewGuid().ToString("N");
+        _ = destination.WriteTextFile("move-destination.txt", owner);
         using var sourceClient = server.CreateClient(new LocationSelector { Directory = source.Path });
         using var destinationClient = server.CreateClient(new LocationSelector { Directory = destination.Path });
         var created = await sourceClient.Sessions.CreateSessionAsync(new SessionCreateRequest
@@ -341,7 +346,7 @@ public sealed class SessionClientLiveTests(SimulatedDriveServerFixture server)
             using var barrier = SessionEventProbe.Barrier(cancellationToken);
             var moved = await probe.WaitForAsync<SessionMoved>(
                 applied => applied.Data.SessionId == sessionId
-                    && applied.Data.Location.Directory == destination.Path,
+                    && destination.HasTextFile(applied.Data.Location.Directory, "move-destination.txt", owner),
                 "session.moved carrying the owned session at the destination", barrier.Token);
             await Assert.That(moved.Data.ProjectId).IsNotEmpty();
 
@@ -349,7 +354,7 @@ public sealed class SessionClientLiveTests(SimulatedDriveServerFixture server)
             var read = await destinationSession.GetAsync(cancellationToken: cancellationToken);
             await Assert.That(read.Status).IsEqualTo(200);
             await Assert.That(read.Session.Id).IsEqualTo(sessionId);
-            await Assert.That(read.Session.Location.Directory).IsEqualTo(destination.Path);
+            await Assert.That(read.Session.Location.Directory).IsEqualTo(moved.Data.Location.Directory);
             await Assert.That(read.Session.ProjectId).IsEqualTo(moved.Data.ProjectId);
 
             Console.WriteLine(

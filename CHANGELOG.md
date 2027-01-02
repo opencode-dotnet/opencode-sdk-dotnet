@@ -9,6 +9,38 @@ Nightly builds of `master` are on
 [GitHub Packages](docs/guide/getting-started.md#nightly-builds-github-packages) as nightlies of the next version,
 `{version}-nightly.{yyyyMMdd}.g{shortSha}`.
 
+### 🔌 Protocol changes
+
+- The SDK pins opencode `2.7.0`, where it pinned `2.6.7`. `OpenCodeServer.ResolveAsync`
+  compares an explicit server's version with `2.7.0` when reporting a version mismatch.
+- **Breaking:** six experimental settings are removed, because opencode 2.7.0 no longer has them:
+  `ConfigInfoExperimental.SubagentJoin`, `CodemodeShellTimeout`, `OpencodeApi`, `CompactionJobs`,
+  `LitellmGateways` and `NoProject`. Remove their reads and initializer assignments. The first five are
+  always on now, and opencode ignores them in a configuration, so `false` no longer switches them off.
+- **Breaking:** `ExperimentalClient.CreateScratchLocationAsync` and `ExperimentalLocationScratchResponse`
+  are removed. opencode no longer has the route, and nothing in its API replaces it.
+- **Side threads of a session.** `client.Experimental.CreateSessionSideAsync` asks a question beside a
+  session, in a fork whose edit tools are blocked; shell commands still follow the session's rules, so
+  they can change files. `ListSessionSidesAsync` lists these threads, and `GetSessionSideMetadataAsync`
+  names the main session of one. A session listing leaves them out, deleting the session deletes them, and
+  moving it takes those in the same directory along. The live event `SessionForked` of one carries
+  `sideThread` in its `Metadata`. They are experimental (`OPENCODE001`).
+- `ConfigInfoExperimental` adds `SideThreads` and `ToolUpdates`, and `ModelCompatibility` adds
+  `SupportsToolUpdates`, a list of `ModelToolUpdate`.
+- What a 2.7.0 server does differently:
+  - A fork without `Before` stops before a revert that is staged. It used to copy the hidden messages, too.
+  - A shell command in Code Mode stops after ten minutes when it sets no timeout.
+  - `MoveAsync` resolves links in the destination. When your path goes through one, the session and
+    `SessionMoved` carry the real path, and a listing filtered with your path does not find the session.
+  - After a successful turn, a subagent reports once, when its own background work has ended. Until then
+    its job stays `running`, although its session is idle.
+  - When two answers come to one permission request at the same time, the second gets a
+    `PermissionNotFoundError`, and the event comes once. A rule with an absolute path also covers a file
+    that the request names relative to the session's directory.
+  - The ID of a project can change once after the upgrade: on GitHub, GitLab.com, Bitbucket and Azure DevOps,
+    Git remotes that differ only in upper and lower case share one ID now. The server moves
+    sessions and saved permissions; look up an ID that you stored.
+
 ### ✨ Added
 
 - **The browser tunnel.** `client.Experimental.ConnectBrowserTunnelAsync` opens the network of the opencode
@@ -31,6 +63,15 @@ Nightly builds of `master` are on
 
 ### 🔧 Changes
 
+- **A server that does not get ready is given up after 60 seconds,** as opencode's CLI does since 2.7.0.
+  Before: `OpenCodeServer.StartAsync()` waited until your cancellation token fired. After: it ends the
+  server and throws an `OpenCodeServerException` that names the time. To wait without an end, set
+  `OpenCodeServerOptions.ReadinessTimeout = Timeout.InfiniteTimeSpan`.
+- **The wait for plugins fails when none has loaded after about five seconds,** as opencode's own commands
+  do since 2.7.0. Before: `Plugins.WaitForPluginsAsync` returned, and `LanguageModels.WaitForDefaultAsync`
+  read the default model, which could be missing then. After: both throw an `OpenCodeException`. Call the
+  wait again, or read without waiting, for example with `LanguageModels.GetDefaultAsync`. A plugin list that fails
+  still ends the wait without an error.
 - **Breaking when you build: what opencode calls experimental inside stable answers now carries the experimental
   mark.** Until now only the operations under `/api/experimental/` and their types had it. In opencode 2.6.7
   four settings and three types of this kind went away, and the compiler had warned nobody. The mark is now on:

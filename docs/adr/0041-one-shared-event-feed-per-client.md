@@ -24,7 +24,7 @@ for the others, and several consumers do not duplicate wire traffic and decoding
   included. The source sends no Types query and only the ambient Location header. It reads the
   whole bus once and shares event/metadata references. Consumers treat payload graphs as read-only.
 - An event that no subscription selects is never made. Upstream's promise client parses each frame as
-  JSON without checking its shape (`client/src/promise/generated/client.ts:538`) and drops an unselected
+  JSON without checking its shape (`client/src/promise/generated/client.ts:543`) and drops an unselected
   event afterwards (`client/src/shared-events.ts:107`), so broken JSON ends the attempt for everybody and
   an unselected event of an unexpected shape does not. The feed does the same: it passes over a frame
   only after it has walked all of it and asked for its type under the gate, and leaves every frame that it

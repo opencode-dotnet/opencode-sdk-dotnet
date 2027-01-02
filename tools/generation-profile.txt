@@ -48,7 +48,6 @@ experimental.generate.video.get
 experimental.integration.wellknown.add
 experimental.job.cancel
 experimental.job.list
-experimental.location.scratch
 experimental.machine.add
 experimental.machine.file.list
 experimental.machine.file.read
@@ -93,6 +92,9 @@ experimental.session.instructions.entry.list
 experimental.session.instructions.entry.put
 experimental.session.instructions.entry.remove
 experimental.session.log
+experimental.session.side.create
+experimental.session.side.list
+experimental.session.side.metadata
 experimental.session.skill
 experimental.session.stats
 experimental.session.wait

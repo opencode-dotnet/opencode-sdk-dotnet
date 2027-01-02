@@ -29,7 +29,7 @@ public sealed class PluginWaitTests
     }
 
     [Test]
-    public async Task WaitAsync_Should_End_Only_After_More_Than_Five_Seconds_When_Lists_Stay_Empty()
+    public async Task WaitAsync_Should_Fail_Only_After_More_Than_Five_Seconds_When_Lists_Stay_Empty()
     {
         var time = new ManualTimeProvider();
         using var caller = new CancellationTokenSource();
@@ -45,10 +45,11 @@ public sealed class PluginWaitTests
             return Answer(HttpStatusCode.OK, WireBodyData.EmptyPluginList);
         });
 
-        await new ManualClockWaits(time).ConsumeWaitsAsync(
+        var failure = await Assert.That(async () => await new ManualClockWaits(time).ConsumeWaitsAsync(
             token => new PluginWait(scenario.Client.Plugins, time).WaitAsync(null, null, token),
-            [.. Enumerable.Repeat(TimeSpan.FromMilliseconds(25), 201)], caller);
+            [.. Enumerable.Repeat(TimeSpan.FromMilliseconds(25), 201)], caller)).Throws<OpenCodeException>();
 
+        await Assert.That(failure!.Message).Contains("No plugins were active after 5 seconds");
         await Assert.That(scenario.Requests.Select(static request => request.RequestUri!.AbsolutePath)).IsEquivalentTo(
             Enumerable.Repeat("/api/plugin", 202), CollectionOrdering.Matching);
         await Assert.That(time.ArmedIn(TimeSpan.FromMilliseconds(25))).IsEqualTo(0);

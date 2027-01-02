@@ -333,7 +333,6 @@
 /Experimental/ExperimentalJobCancelResponse.cs linguist-generated
 /Experimental/ExperimentalJobListRequest.cs linguist-generated
 /Experimental/ExperimentalJobListResponse.cs linguist-generated
-/Experimental/ExperimentalLocationScratchResponse.cs linguist-generated
 /Experimental/ExperimentalMachineAddRequest.cs linguist-generated
 /Experimental/ExperimentalMachineAddResponse.cs linguist-generated
 /Experimental/ExperimentalMachineFileListRequest.cs linguist-generated
@@ -386,6 +385,10 @@
 /Experimental/ExperimentalSessionInstructionsEntryPutResponse.cs linguist-generated
 /Experimental/ExperimentalSessionInstructionsEntryRemoveResponse.cs linguist-generated
 /Experimental/ExperimentalSessionLogRequest.cs linguist-generated
+/Experimental/ExperimentalSessionSideCreateRequest.cs linguist-generated
+/Experimental/ExperimentalSessionSideCreateResponse.cs linguist-generated
+/Experimental/ExperimentalSessionSideListResponse.cs linguist-generated
+/Experimental/ExperimentalSessionSideMetadataResponse.cs linguist-generated
 /Experimental/ExperimentalSessionSkillRequest.cs linguist-generated
 /Experimental/ExperimentalSessionSkillResponse.cs linguist-generated
 /Experimental/ExperimentalSessionStatsRequest.cs linguist-generated
@@ -480,7 +483,6 @@
 /Experimental/Internal/ExperimentalJobCancelResponseAdapter.cs linguist-generated
 /Experimental/Internal/ExperimentalJobListResponseAdapter.cs linguist-generated
 /Experimental/Internal/ExperimentalJobListResponseEnvelope.cs linguist-generated
-/Experimental/Internal/ExperimentalLocationScratchResponseAdapter.cs linguist-generated
 /Experimental/Internal/ExperimentalMachineAddResponseAdapter.cs linguist-generated
 /Experimental/Internal/ExperimentalMachineAddResponseEnvelope.cs linguist-generated
 /Experimental/Internal/ExperimentalMachineFileListResponseAdapter.cs linguist-generated
@@ -534,6 +536,12 @@
 /Experimental/Internal/ExperimentalSessionInstructionsEntryPutResponseAdapter.cs linguist-generated
 /Experimental/Internal/ExperimentalSessionInstructionsEntryRemoveResponseAdapter.cs linguist-generated
 /Experimental/Internal/ExperimentalSessionLogResponseStreamAdapter.cs linguist-generated
+/Experimental/Internal/ExperimentalSessionSideCreateResponseAdapter.cs linguist-generated
+/Experimental/Internal/ExperimentalSessionSideCreateResponseEnvelope.cs linguist-generated
+/Experimental/Internal/ExperimentalSessionSideListResponseAdapter.cs linguist-generated
+/Experimental/Internal/ExperimentalSessionSideListResponseEnvelope.cs linguist-generated
+/Experimental/Internal/ExperimentalSessionSideMetadataResponseAdapter.cs linguist-generated
+/Experimental/Internal/ExperimentalSessionSideMetadataResponseEnvelope.cs linguist-generated
 /Experimental/Internal/ExperimentalSessionSkillResponseAdapter.cs linguist-generated
 /Experimental/Internal/ExperimentalSessionStatsRequestToolsJsonConverter.cs linguist-generated
 /Experimental/Internal/ExperimentalSessionStatsResponseAdapter.cs linguist-generated
@@ -662,6 +670,7 @@
 /Experimental/Models/ExperimentalMigrationV1StatusRunning.cs linguist-generated
 /Experimental/Models/ExperimentalMigrationV1StatusRunningProgress.cs linguist-generated
 /Experimental/Models/ExperimentalPushUpdated.cs linguist-generated
+/Experimental/Models/ExperimentalSessionSideMetadata.cs linguist-generated
 /Experimental/Models/ExperimentalSessionStatsRequestTools.cs linguist-generated
 /Experimental/Models/ExperimentalSpaceDeleted.cs linguist-generated
 /Experimental/Models/ExperimentalSpaceDeletedData.cs linguist-generated
@@ -997,6 +1006,7 @@
 /LanguageModels/Internal/ModelRealtimeTransportsJsonConverter.cs linguist-generated
 /LanguageModels/Internal/ModelReasoningFieldJsonConverter.cs linguist-generated
 /LanguageModels/Internal/ModelRefJsonReader.cs linguist-generated
+/LanguageModels/Internal/ModelToolUpdateJsonConverter.cs linguist-generated
 /LanguageModels/Internal/ModelTypeJsonConverter.cs linguist-generated
 /LanguageModels/Internal/ModelUpdatedJsonReader.cs linguist-generated
 /LanguageModels/Internal/ModelsDevRefreshedJsonReader.cs linguist-generated
@@ -1028,6 +1038,7 @@
 /LanguageModels/Models/ModelRef.cs linguist-generated
 /LanguageModels/Models/ModelSettings.cs linguist-generated
 /LanguageModels/Models/ModelSpeed.cs linguist-generated
+/LanguageModels/Models/ModelToolUpdate.cs linguist-generated
 /LanguageModels/Models/ModelType.cs linguist-generated
 /LanguageModels/Models/ModelUpdated.cs linguist-generated
 /LanguageModels/Models/ModelVariant.cs linguist-generated

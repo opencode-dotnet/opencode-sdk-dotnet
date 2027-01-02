@@ -21,7 +21,7 @@ In a console project for .NET 10 or .NET 11 ([other targets](#-versions-and-limi
 ```bash
 dotnet add package OpenCodeDotNet.Sdk
 dotnet add package OpenCodeDotNet.Sdk.Extensions   # dependency injection, optional
-npm install -g @opencode/cli@2.6.7                 # the OpenCode CLI, which starts the server
+npm install -g @opencode/cli@2.7.0                 # the OpenCode CLI, which starts the server
 ```
 
 - **This version of the OpenCode CLI is the one the SDK is built and tested against.** Later versions usually
@@ -59,7 +59,7 @@ the session shows up there.
 
 This program picks a model of OpenCode's own provider that lists zero input and output rates, opens the live
 events before it prompts, and prints the answer as it arrives. After two minutes it stops with an
-`OperationCanceledException`.
+`OperationCanceledException`, and earlier when the server does not start or loads no plugin.
 
 ```csharp
 using OpenCode.Sdk;

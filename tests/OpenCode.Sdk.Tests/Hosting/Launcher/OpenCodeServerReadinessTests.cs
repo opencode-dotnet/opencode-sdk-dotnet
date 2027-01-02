@@ -76,7 +76,7 @@ public sealed class OpenCodeServerReadinessTests
 
     [Test]
     [Timeout(120_000)]
-    public async Task StartAsync_Should_Wait_Without_A_Default_Readiness_Timeout(CancellationToken cancellationToken)
+    public async Task StartAsync_Should_Wait_Without_An_End_When_The_Caller_Asks_For_It(CancellationToken cancellationToken)
     {
         using var caller = new CancellationTokenSource();
         var time = new ManualTimeProvider();
@@ -92,11 +92,11 @@ public sealed class OpenCodeServerReadinessTests
             },
         };
         var starting = OpenCodeServer.StartWithSeamsAsync(
-            new OpenCodeServerOptions { Command = ["bun", "-e", "setInterval(() => {}, 1000);"] }, seams, caller.Token);
+            new OpenCodeServerOptions { Command = ["bun", "-e", "setInterval(() => {}, 1000);"], ReadinessTimeout = Timeout.InfiniteTimeSpan }, seams, caller.Token);
         try
         {
             var readinessToken = await entered.Task.WaitAsync(HangGuard, cancellationToken);
-            // Past every finite value the option accepts, so no hidden finite default can pass.
+            // Past every finite value the option accepts, so no hidden bound can pass.
             time.Advance(TimeSpan.FromMilliseconds(int.MaxValue));
             await Assert.That(readinessToken.IsCancellationRequested).IsFalse();
             await Assert.That(starting.IsCompleted).IsFalse();

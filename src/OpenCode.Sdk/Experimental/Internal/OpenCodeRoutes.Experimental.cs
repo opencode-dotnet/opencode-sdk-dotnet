@@ -205,9 +205,21 @@ internal static partial class OpenCodeRoutes
         }
 
         /// <summary>
-        /// The &apos;POST /api/experimental/location/scratch&apos; route.
+        /// Builds the &apos;/api/experimental/session/{sessionID}/side&apos; route.
         /// </summary>
-        public const string CreateScratchLocation = "/api/experimental/location/scratch";
+        /// <param name = "sessionId">The &apos;sessionID&apos; route value.</param>
+        /// <returns>The escaped route.</returns>
+        public static string CreateSessionSide(string sessionId)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(sessionId);
+            if (sessionId is "." or "..")
+            {
+                throw new ArgumentException("Route values must not be dot segments.", nameof(sessionId));
+            }
+
+            return "/api/experimental/session/" + RouteValuePolicy.Escape(sessionId, nameof(sessionId)) + "/side";
+        }
+
         /// <summary>
         /// The &apos;POST /api/experimental/generate/video&apos; route.
         /// </summary>
@@ -511,6 +523,22 @@ internal static partial class OpenCodeRoutes
         }
 
         /// <summary>
+        /// Builds the &apos;/api/experimental/session/{sessionID}/side/metadata&apos; route.
+        /// </summary>
+        /// <param name = "sessionId">The &apos;sessionID&apos; route value.</param>
+        /// <returns>The escaped route.</returns>
+        public static string GetSessionSideMetadata(string sessionId)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(sessionId);
+            if (sessionId is "." or "..")
+            {
+                throw new ArgumentException("Route values must not be dot segments.", nameof(sessionId));
+            }
+
+            return "/api/experimental/session/" + RouteValuePolicy.Escape(sessionId, nameof(sessionId)) + "/side/metadata";
+        }
+
+        /// <summary>
         /// Builds the &apos;/api/experimental/session/stats&apos; route.
         /// </summary>
         /// <param name = "request">The request shaping the query.</param>
@@ -754,6 +782,22 @@ internal static partial class OpenCodeRoutes
             }
 
             return "/api/experimental/session/" + RouteValuePolicy.Escape(sessionId, nameof(sessionId)) + "/instructions/entries";
+        }
+
+        /// <summary>
+        /// Builds the &apos;/api/experimental/session/{sessionID}/side&apos; route.
+        /// </summary>
+        /// <param name = "sessionId">The &apos;sessionID&apos; route value.</param>
+        /// <returns>The escaped route.</returns>
+        public static string ListSessionSides(string sessionId)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(sessionId);
+            if (sessionId is "." or "..")
+            {
+                throw new ArgumentException("Route values must not be dot segments.", nameof(sessionId));
+            }
+
+            return "/api/experimental/session/" + RouteValuePolicy.Escape(sessionId, nameof(sessionId)) + "/side";
         }
 
         /// <summary>

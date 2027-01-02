@@ -9,11 +9,11 @@ public sealed class OpenCodeServerOptionsTests
     private static readonly TimeSpan TimerCeiling = TimeSpan.FromMilliseconds(int.MaxValue);
 
     [Test]
-    public async Task ReadinessTimeout_Should_Default_To_Infinite()
+    public async Task ReadinessTimeout_Should_Default_To_A_Minute()
     {
         var options = new OpenCodeServerOptions();
 
-        await Assert.That(options.ReadinessTimeout).IsEqualTo(Timeout.InfiniteTimeSpan);
+        await Assert.That(options.ReadinessTimeout).IsEqualTo(TimeSpan.FromSeconds(60));
     }
 
     [Test]
@@ -35,7 +35,7 @@ public sealed class OpenCodeServerOptionsTests
             var options = new OpenCodeServerOptions();
 
             _ = await Assert.That(() => options.ReadinessTimeout = value).Throws<ArgumentOutOfRangeException>();
-            await Assert.That(options.ReadinessTimeout).IsEqualTo(Timeout.InfiniteTimeSpan);
+            await Assert.That(options.ReadinessTimeout).IsEqualTo(TimeSpan.FromSeconds(60));
         }
     }
 

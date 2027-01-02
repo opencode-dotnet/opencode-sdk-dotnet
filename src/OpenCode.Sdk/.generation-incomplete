@@ -1,5 +1,5 @@
 Generation is complete at the declared coverage; packages may be published.
-Selected operations: 208
+Selected operations: 210
 Pending operations: 0
 Declined operations: 1
 Transport-owned operations: 5
@@ -54,7 +54,6 @@ Selected:
 - experimental.integration.wellknown.add
 - experimental.job.cancel
 - experimental.job.list
-- experimental.location.scratch
 - experimental.machine.add
 - experimental.machine.file.list
 - experimental.machine.file.read
@@ -99,6 +98,9 @@ Selected:
 - experimental.session.instructions.entry.put
 - experimental.session.instructions.entry.remove
 - experimental.session.log
+- experimental.session.side.create
+- experimental.session.side.list
+- experimental.session.side.metadata
 - experimental.session.skill
 - experimental.session.stats
 - experimental.session.wait

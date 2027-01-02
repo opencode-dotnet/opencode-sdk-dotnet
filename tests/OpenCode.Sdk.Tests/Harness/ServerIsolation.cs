@@ -64,7 +64,7 @@ internal static class ServerIsolation
             // does not replace (packages/cli/src/server-process.ts:119). Empty is absent at the
             // pin, where the path is taken only when truthy (packages/core/src/config/discovery.ts:65);
             // an owned file instead would hand every server one more config layer and one more
-            // watch target (packages/core/src/config/watch.ts:18). The launcher's environment sets
+            // watch target (packages/core/src/config/watch.ts:25). The launcher's environment sets
             // a variable and cannot remove one, so absence itself is not expressible here.
             ["OPENCODE_CONFIG"] = string.Empty,
             ["OPENCODE_DISABLE_MODELS_FETCH"] = "1",
@@ -89,8 +89,8 @@ internal static class ServerIsolation
             // global.home is OPENCODE_TEST_HOME before os.homedir() (packages/util/src/global.ts:17):
             // the home whose .claude and .agents directories config discovery reads and watches
             // (packages/core/src/config/discovery.ts:28-29). HOME is what os.homedir() answers
-            // everywhere else the server asks (config/variable.ts:57, filesystem/protected.ts:4,
-            // shell/parse.ts:322) and what the tools it spawns read.
+            // everywhere else the server asks (filesystem/protected.ts:4,
+            // shell/parse.ts:155) and what the tools it spawns read.
             ["OPENCODE_TEST_HOME"] = home,
             ["HOME"] = home,
             // A nested CLI must not register this disposable profile's tools on the user's PATH.

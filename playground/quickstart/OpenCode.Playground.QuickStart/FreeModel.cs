@@ -13,7 +13,6 @@ internal sealed class FreeModel(OpenCodeClient client)
     public async Task<ModelInfo?> FindAsync(CancellationToken cancellationToken)
     {
         using var startup = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        // This budget can end the default-model wait before its plugin poll ends, ending the search with no model.
         startup.CancelAfter(TimeSpan.FromSeconds(30));
         try
         {
@@ -42,8 +41,6 @@ internal sealed class FreeModel(OpenCodeClient client)
 
     private async Task<ModelInfo?> ReadAsync(CancellationToken cancellationToken)
     {
-        await client.LanguageModels.WaitForDefaultAsync(cancellationToken: cancellationToken);
-
         // Plugins load in the background, so the catalog can still be partial: the next round reads it again.
         var catalog = await client.LanguageModels.ListModelsAsync(cancellationToken: cancellationToken);
         return catalog.Models.FirstOrDefault(IsFree);

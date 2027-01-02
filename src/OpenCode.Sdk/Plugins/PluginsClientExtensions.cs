@@ -14,12 +14,15 @@ public static class PluginsClientExtensions
     /// <remarks>
     /// Lists the location's plugins until non-empty, waiting 25 ms after each empty answer for about
     /// five seconds. The schedule limit is checked after each answer, not a deadline that interrupts
-    /// requests. A failed plugin list is ignored and ends the wait early, as the CLI does. A non-empty
-    /// plugin list is not a completion barrier: a catalog can still grow after this method returns.
+    /// requests. When the list is still empty then, the wait fails, as it does for the CLI's commands
+    /// that print a catalog: call it again, or read the catalog without waiting. A failed plugin list
+    /// is ignored and ends the wait early, as the CLI does. A non-empty plugin list is not a
+    /// completion barrier: a catalog can still grow after this method returns.
     /// On a mocking instance built through the protected constructor, the plugin poll is skipped.
     /// </remarks>
     /// <exception cref="ArgumentNullException"><paramref name="client"/> is null.</exception>
     /// <exception cref="ArgumentException"><paramref name="requestOptions"/> selects NoThrow, which the wait refuses.</exception>
+    /// <exception cref="OpenCodeException">No plugin was active after about five seconds, so a catalog read now would be incomplete.</exception>
     /// <exception cref="OperationCanceledException">The caller canceled the plugin list or its wait.</exception>
     public static Task WaitForPluginsAsync(this PluginsClient client, PluginListRequest? request = null, OpenCodeRequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
     {

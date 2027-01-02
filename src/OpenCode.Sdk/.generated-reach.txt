@@ -208,6 +208,8 @@ ExperimentalPushDeviceUpdateRequest owner=Experimental reached-by=Experimental
 ExperimentalPushUpdated owner=Experimental reached-by=Events
 ExperimentalSessionImportRequest owner=Experimental reached-by=Experimental
 ExperimentalSessionInstructionsEntryPutRequest owner=Experimental reached-by=Experimental
+ExperimentalSessionSideCreateRequest owner=Experimental reached-by=Experimental
+ExperimentalSessionSideMetadata owner=Experimental reached-by=Experimental
 ExperimentalSessionSkillRequest owner=Experimental reached-by=Experimental
 ExperimentalSessionStatsRequestTools owner=Experimental reached-by=Experimental
 ExperimentalSpaceDeleted owner=Experimental reached-by=Events
@@ -485,6 +487,7 @@ ModelReasoningField owner=LanguageModels reached-by=Config,LanguageModels,Provid
 ModelRef owner=LanguageModels reached-by=Agents,Events,Experimental,Sessions
 ModelSettings owner=LanguageModels reached-by=LanguageModels
 ModelSpeed owner=LanguageModels reached-by=LanguageModels
+ModelToolUpdate owner=LanguageModels reached-by=Config,LanguageModels
 ModelType owner=LanguageModels reached-by=Config,LanguageModels
 ModelUpdated owner=LanguageModels reached-by=Events
 ModelVariant owner=LanguageModels reached-by=LanguageModels

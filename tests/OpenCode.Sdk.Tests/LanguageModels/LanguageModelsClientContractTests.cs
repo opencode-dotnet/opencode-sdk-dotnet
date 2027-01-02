@@ -92,20 +92,17 @@ public sealed class LanguageModelsClientContractTests
     }
 
     [Test]
-    public async Task WaitForDefaultAsync_Should_Read_Once_When_The_Plugin_List_Stays_Empty()
+    public async Task WaitForDefaultAsync_Should_Fail_Without_A_Read_When_The_Plugin_List_Stays_Empty()
     {
         var time = new ManualTimeProvider();
         using var caller = new CancellationTokenSource();
         using var scenario = ContractScenario.Responding(request => AnswerWithModel(request, WireBodyData.EmptyPluginList));
 
-        var response = await new ManualClockWaits(time).ConsumeWaitsAsync(
+        _ = await Assert.That(async () => await new ManualClockWaits(time).ConsumeWaitsAsync(
             token => new DefaultModelWait(scenario.Client.LanguageModels, time).WaitAsync(null, null, token),
-            [.. Enumerable.Repeat(TimeSpan.FromMilliseconds(25), 201)], caller);
+            [.. Enumerable.Repeat(TimeSpan.FromMilliseconds(25), 201)], caller)).Throws<OpenCodeException>();
 
-        await Assert.That(response.Default!.Id).IsEqualTo("anthropic/claude-3-5-sonnet");
-        await Assert.That(scenario.Requests.Select(static request => request.RequestUri!.AbsolutePath)).IsEquivalentTo(
-            Enumerable.Repeat("/api/plugin", 202).Append("/api/model/default"), CollectionOrdering.Matching);
-        await Assert.That(time.ArmedIn(TimeSpan.FromMilliseconds(25))).IsEqualTo(0);
+        await Assert.That(scenario.Requests.Select(static request => request.RequestUri!.AbsolutePath)).DoesNotContain("/api/model/default");
     }
 
     [Test]

@@ -466,7 +466,7 @@ use a nullable member instead of `Optional<T>`, which works only as a member of 
 
 Most generated members say no more than "Gets the action value", because the pinned API document
 describes no more. Some members need more than their types to use correctly. Where a rule below
-comes from upstream's implementation at the pin (`v2.6.7`) rather than from the pinned contract,
+comes from upstream's implementation at the pin (`v2.7.0`) rather than from the pinned contract,
 it says so.
 
 ### Session model
@@ -545,13 +545,16 @@ Listing permission requests or forms for a directory boots that location, includ
 How the server evaluates, as upstream implements it at the pin:
 
 - `Action` and `Resource` are wildcard patterns — `*` matches any run of characters, `?` one
-  character — and the **last** matching rule wins. An `Allow` for `artifact_publish` must name
-  that action explicitly. When no rule matches, the rule evaluator yields
+  character — and the **last** matching rule wins. An `Allow` for `artifact_publish` or `handoff` must name
+  that action explicitly. A rule with an absolute path also covers a file that a `read` or `edit` request
+  names relative to the session's directory; the request's `Resources` keep the relative path. When no rule matches, the rule evaluator yields
   `Ask`; saved grants and permission hooks can still change the final effect, and for unattended
   work an otherwise-`Ask` result is allowed only when the unattended rules allow every resource,
   and denied otherwise.
 - The session's rules come after its agent's rules, so a session rule overrides an agent rule for
   the same match. A `Deny` from those rules wins over any saved grant.
+- A side thread refuses `edit`, and every subagent but `explore`, whatever the rules say. Its shell
+  commands follow the session's rules, so they can still change files.
 - Managed policy can deny a tool call, require approval even if a rule allows it, or prevent the
   server from saving or using a grant. A required approval is denied when nobody is present.
 - Offer `Always` only when the pending request has a nonempty `Save` list. The server saves a
@@ -638,12 +641,11 @@ The shell **tool** has different rules. In an ordinary session, a foreground com
 the background when its wait expires. A positive timeout on a nonpersistent background command
 stops it.
 
-In Code Mode, a nonpersistent command stops on timeout and the tool call fails. With
-`codemode_shell_timeout` enabled, an omitted or zero timeout means ten minutes. The maximum
-is two hours. With the flag off, there is no Code Mode shell timer.
+In Code Mode, a nonpersistent command stops on timeout and the tool call fails. An omitted
+timeout means ten minutes, and `0` means none. There is no maximum.
 
-With `subagent_join` enabled, a shell tool call marked persistent runs in the background
-without a timeout in both ordinary sessions and Code Mode. Automations cannot start a
+A shell tool call marked persistent runs in the background without a timeout in both ordinary
+sessions and Code Mode. Automations cannot start a
 persistent shell.
 
 An automation can also set a **run** timeout as a duration such as `"10 minutes"`. For a code

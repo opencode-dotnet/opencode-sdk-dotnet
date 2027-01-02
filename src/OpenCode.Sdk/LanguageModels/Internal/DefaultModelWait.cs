@@ -2,13 +2,13 @@ namespace OpenCode.Sdk.Internal;
 
 /// <summary>
 /// Polls plugins before reading the default once, matching opencode's CLI one-shot wait
-/// (plugin-startup.ts:6-13): 25 ms between empty answers for about five seconds.
+/// (plugin-startup.ts:18-33): 25 ms between empty answers for about five seconds.
 /// </summary>
 /// <param name="client">The language-model family.</param>
 /// <param name="time">The clock the plugin poll's waits run on.</param>
 internal sealed class DefaultModelWait(LanguageModelsClient client, TimeProvider time)
 {
-    /// <summary>Polls plugins until non-empty, failed, or past five seconds, then reads once (plugin-startup.ts:6-13).</summary>
+    /// <summary>Waits for plugins (<see cref="PluginWait"/>), then reads once.</summary>
     /// <param name="request">The query.</param>
     /// <param name="requestOptions">Options for each request.</param>
     /// <param name="cancellationToken">Ends the wait.</param>

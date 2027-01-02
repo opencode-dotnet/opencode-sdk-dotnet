@@ -243,19 +243,23 @@ public class ExperimentalClient
     }
 
     /// <summary>
-    /// Create a scratch location. Experimental: may change without compatibility guarantees. Create a persistent working directory for a session without a project.
+    /// Ask a side question. Fork the session&apos;s current context into a /btw side thread, titled and prompted with the question. The thread blocks edit tools (shell follows the session&apos;s rules), can hand work to the session, and is listed only with its session&apos;s side threads. Returns once the question is queued. Experimental: may change without compatibility guarantees.
     /// </summary>
+    /// <param name = "sessionId">The &apos;sessionID&apos; route value.</param>
+    /// <param name = "request">The request body.</param>
     /// <param name = "requestOptions">The per-call options.</param>
     /// <param name = "cancellationToken">The cancellation token.</param>
-    /// <returns>The &apos;ExperimentalLocationScratchResponse&apos; envelope.</returns>
-    /// <exception cref = "OpenCodeApiException">The API returned an error status (declared: 400, 401, 403, 404, 503) and NoThrow was not selected.</exception>
+    /// <returns>The &apos;ExperimentalSessionSideCreateResponse&apos; envelope.</returns>
+    /// <exception cref = "OpenCodeApiException">The API returned an error status (declared: 400, 401, 404) and NoThrow was not selected.</exception>
     /// <exception cref = "OpenCodeTransportException">The server could not be reached or returned a malformed success body.</exception>
     /// <remarks>
-    /// Operation <c>experimental.location.scratch</c>: <c>POST /api/experimental/location/scratch</c>.
+    /// Operation <c>experimental.session.side.create</c>: <c>POST /api/experimental/session/{sessionID}/side</c>.
     /// </remarks>
-    public virtual Task<ExperimentalLocationScratchResponse> CreateScratchLocationAsync(OpenCodeRequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+    public virtual Task<ExperimentalSessionSideCreateResponse> CreateSessionSideAsync(string sessionId, ExperimentalSessionSideCreateRequest request, OpenCodeRequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
     {
-        return Pipeline.ExecuteAsync("experimental.location.scratch", HttpMethod.Post, OpenCodeRoutes.Experimental.CreateScratchLocation, ExperimentalLocationScratchResponseAdapter.Instance, requestOptions, cancellationToken);
+        ArgumentException.ThrowIfNullOrEmpty(sessionId);
+        ArgumentNullException.ThrowIfNull(request);
+        return Pipeline.ExecuteAsync("experimental.session.side.create", HttpMethod.Post, OpenCodeRoutes.Experimental.CreateSessionSide(sessionId), request, OpenCodeJsonContext.Default.ExperimentalSessionSideCreateRequest, ExperimentalSessionSideCreateResponseAdapter.Instance, requestOptions, cancellationToken);
     }
 
     /// <summary>
@@ -640,6 +644,24 @@ public class ExperimentalClient
     }
 
     /// <summary>
+    /// Get side thread metadata. Return the main session and current selection of a /btw thread, or null for an ordinary session or fork. Experimental: may change without compatibility guarantees.
+    /// </summary>
+    /// <param name = "sessionId">The &apos;sessionID&apos; route value.</param>
+    /// <param name = "requestOptions">The per-call options.</param>
+    /// <param name = "cancellationToken">The cancellation token.</param>
+    /// <returns>The &apos;ExperimentalSessionSideMetadataResponse&apos; envelope.</returns>
+    /// <exception cref = "OpenCodeApiException">The API returned an error status (declared: 400, 401, 404) and NoThrow was not selected.</exception>
+    /// <exception cref = "OpenCodeTransportException">The server could not be reached or returned a malformed success body.</exception>
+    /// <remarks>
+    /// Operation <c>experimental.session.side.metadata</c>: <c>GET /api/experimental/session/{sessionID}/side/metadata</c>.
+    /// </remarks>
+    public virtual Task<ExperimentalSessionSideMetadataResponse> GetSessionSideMetadataAsync(string sessionId, OpenCodeRequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(sessionId);
+        return Pipeline.ExecuteAsync("experimental.session.side.metadata", HttpMethod.Get, OpenCodeRoutes.Experimental.GetSessionSideMetadata(sessionId), ExperimentalSessionSideMetadataResponseAdapter.Instance, requestOptions, cancellationToken);
+    }
+
+    /// <summary>
     /// Get session statistics. Aggregate local session activity, usage, and tool reliability for a time range.
     /// </summary>
     /// <param name = "request">The request shaping the query.</param>
@@ -883,6 +905,24 @@ public class ExperimentalClient
     {
         ArgumentException.ThrowIfNullOrEmpty(sessionId);
         return Pipeline.ExecuteAsync("experimental.session.instructions.entry.list", HttpMethod.Get, OpenCodeRoutes.Experimental.ListSessionInstructionsEntries(sessionId), ExperimentalSessionInstructionsEntryListResponseAdapter.Instance, requestOptions, cancellationToken);
+    }
+
+    /// <summary>
+    /// List side threads. List the session&apos;s /btw side threads, newest first. Experimental: may change without compatibility guarantees.
+    /// </summary>
+    /// <param name = "sessionId">The &apos;sessionID&apos; route value.</param>
+    /// <param name = "requestOptions">The per-call options.</param>
+    /// <param name = "cancellationToken">The cancellation token.</param>
+    /// <returns>The &apos;ExperimentalSessionSideListResponse&apos; envelope.</returns>
+    /// <exception cref = "OpenCodeApiException">The API returned an error status (declared: 400, 401, 404) and NoThrow was not selected.</exception>
+    /// <exception cref = "OpenCodeTransportException">The server could not be reached or returned a malformed success body.</exception>
+    /// <remarks>
+    /// Operation <c>experimental.session.side.list</c>: <c>GET /api/experimental/session/{sessionID}/side</c>.
+    /// </remarks>
+    public virtual Task<ExperimentalSessionSideListResponse> ListSessionSidesAsync(string sessionId, OpenCodeRequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(sessionId);
+        return Pipeline.ExecuteAsync("experimental.session.side.list", HttpMethod.Get, OpenCodeRoutes.Experimental.ListSessionSides(sessionId), ExperimentalSessionSideListResponseAdapter.Instance, requestOptions, cancellationToken);
     }
 
     /// <summary>

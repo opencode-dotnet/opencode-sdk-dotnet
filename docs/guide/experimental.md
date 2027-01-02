@@ -57,7 +57,7 @@ operations reach: session stats, import and export, skills, the session wait, th
 event stream, session assets, the raw session context and its usage, instruction entries, text,
 image, video, speech and decision generation, transcription, automations, background jobs,
 machines, machine workers and machine files, push notifications, spaces, feature flags, usage
-limits, scratch locations, media and media references, blobs, artifacts, well-known
+limits, side threads of a session, media and media references, blobs, artifacts, well-known
 integrations, adding, removing, connecting and disconnecting MCP servers, MCP apps, client-hosted
 MCP connections and connect tokens, voice models and sessions, file write and file watching, the
 v1 migration status, and the config update. It also covers the member `Experimental` of
@@ -515,7 +515,7 @@ because it writes to the final place directly.
 
 A large copy to your application needs `WriteAsync`, `AppendAsync`, `MoveAsync` and `DeleteAsync` together; a copy from it
 only reads. `WriteAsync` alone is enough for what the agent writes itself. **The agent's tools that copy and move a file
-do not work between your application and another machine:** at the pin (`v2.6.7`), opencode connects the two machines
+do not work between your application and another machine:** at the pin (`v2.7.0`), opencode connects the two machines
 directly for that. This package refuses such a connection, and the agent gets an error.
 
 ### Machine files
